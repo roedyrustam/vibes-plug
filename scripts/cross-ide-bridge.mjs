@@ -26,6 +26,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -178,6 +179,48 @@ export async function checkBridgeStatus(targetDir = process.cwd()) {
   return statusReport;
 }
 
+async function existsAny(targetDir, relPaths) {
+  for (const rel of relPaths) {
+    try {
+      await fs.access(path.join(targetDir, rel));
+      return true;
+    } catch (err) {
+      void err;
+    }
+  }
+  return false;
+}
+
+/**
+ * Detects which AI IDEs / agent tools are already configured in `targetDir`.
+ * Falls back to ['antigravity'] when no platform markers exist to keep initialization non-intrusive.
+ */
+export async function detectInstalledPlatforms(targetDir = process.cwd()) {
+  const markers = {
+    antigravity: ['AGENTS.md', '.agents'],
+    claude: ['CLAUDE.md', '.claude'],
+    cursor: ['.cursorrules', '.cursor'],
+    codex: ['CODEX.md', '.codex'],
+    windsurf: ['.windsurfrules', '.windsurf'],
+    cline: ['.clinerules', '.clinerules.md'],
+    trae: ['.traerules', '.trae'],
+    kimi: ['.kimirules'],
+    kiro: ['.kirorules', '.kiro']
+  };
+
+  const detected = [];
+  for (const [key, relPaths] of Object.entries(markers)) {
+    if (await existsAny(targetDir, relPaths)) {
+      detected.push(key);
+    }
+  }
+
+  if (detected.length === 0) {
+    return ['antigravity'];
+  }
+  return detected.sort((a, b) => a.localeCompare(b));
+}
+
 /**
  * Reads canonical master rules from template or root
  * @returns {Promise<string>}
@@ -187,7 +230,7 @@ async function getMasterRuleContent() {
   try {
     return await fs.readFile(agentsPath, 'utf8');
   } catch {
-    return '# Core Rule for Vibes-Plug Agents\nUniversal 178-Skill Swarm Architecture.\n';
+    return `# Core Rule for Vibes-Plug Agents\nUniversal ${ECOSYSTEM_META.skillCount}-Skill Swarm Architecture.\n`;
   }
 }
 
@@ -198,13 +241,20 @@ async function getMasterRuleContent() {
  * @returns {Promise<Object>}
  */
 export async function syncBridge(targetDir = process.cwd(), options = {}) {
-  const target = options.target || 'all';
+  const target = options.autoDetect ? 'auto' : (options.target || 'all');
   const masterContent = await getMasterRuleContent();
   const results = [];
 
-  const platformsToSync = target === 'all' 
-    ? Object.keys(SUPPORTED_PLATFORMS)
-    : [target];
+  let detectedPlatforms = null;
+  let platformsToSync;
+  if (target === 'auto') {
+    detectedPlatforms = await detectInstalledPlatforms(targetDir);
+    platformsToSync = detectedPlatforms;
+  } else if (target === 'all') {
+    platformsToSync = Object.keys(SUPPORTED_PLATFORMS);
+  } else {
+    platformsToSync = [target];
+  }
 
   for (const pKey of platformsToSync) {
     const platform = SUPPORTED_PLATFORMS[pKey];
@@ -255,7 +305,12 @@ export async function syncBridge(targetDir = process.cwd(), options = {}) {
     }
   }
 
-  return { success: true, targetDir, results };
+  return {
+    success: true,
+    targetDir,
+    ...(detectedPlatforms ? { detectedPlatforms } : {}),
+    results
+  };
 }
 
 /**
@@ -282,7 +337,7 @@ export async function generateContextBundle(targetDir = process.cwd()) {
 
   return `<!-- VIBES-PLUG UNIVERSAL CONTEXT BUNDLE -->
 # 🌊 Vibes-Plug Sovereign Context Bundle (2026 Edition)
-> **Active Architecture:** 178-Skill Multi-Agent Swarm with Zero Tech Debt
+> **Active Architecture:** ${ECOSYSTEM_META.skillCount}-Skill Multi-Agent Swarm with Zero Tech Debt
 > **Generated:** ${new Date().toISOString()}
 
 ---
@@ -453,7 +508,7 @@ async function main() {
     return;
   }
 
-  console.log('Usage: vibes bridge [status|sync|bundle] [--dir <dir>] [--target all|claude|cursor|codex|windsurf|cline|trae|kimi|kiro]');
+  console.log('Usage: vibes bridge [status|sync|bundle] [--dir <dir>] [--target all|auto|claude|cursor|codex|windsurf|cline|trae|kimi|kiro]');
 }
 
 if (process.argv[1] && process.argv[1].endsWith('cross-ide-bridge.mjs')) {

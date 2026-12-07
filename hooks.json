@@ -6,6 +6,18 @@
         "type": "command",
         "command": "node ./scripts/hook-handler.mjs session-start"
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hook-handler.mjs prompt-submit"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hook-handler.mjs post-tool-use"
+      }
     ]
   }
 }

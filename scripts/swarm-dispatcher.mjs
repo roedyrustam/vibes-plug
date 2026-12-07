@@ -3,7 +3,7 @@
 /**
  * Vibes-Plug Headless Concurrent Swarm Dispatcher (2026 Edition)
  * 
- * Coordinates asynchronous, non-blocking multi-agent execution across the 178-skill registry
+ * Coordinates asynchronous, non-blocking multi-agent execution across the skill registry
  * and 9 native specialist subagents. Dispatches parallel workers with concurrency throttling,
  * workspace-grounded AST symbol discovery, Blackboard contract binding, in-memory sandbox
  * verification, Critic-in-the-Loop auditing, and unified result synthesis.
@@ -25,6 +25,9 @@ import { emitSwarmEvent, swarmBus } from './swarm-bus.mjs';
 import { getSkillCompactSlice } from './skill-dispatcher.mjs';
 import { hybridSearch } from './graphrag-indexer.mjs';
 import { recordFinOpsUsage } from './finops-tracker.mjs';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { executeWorkerWithBackend } from './lib/execution-backends.mjs';
+import { WorktreeSwarmManager } from './worktree-swarm.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -148,7 +151,7 @@ async function loadWorkerSkillContext(skillName) {
     return {
       name: skillName,
       description: descMatch ? descMatch[1].trim() : 'Specialized domain skill',
-      version: verMatch ? verMatch[1].trim() : '4.8.0',
+      version: verMatch ? verMatch[1].trim() : ECOSYSTEM_META.version,
       instructionsSnippet
     };
   } catch (loadErr) {
@@ -156,7 +159,7 @@ async function loadWorkerSkillContext(skillName) {
     return {
       name: skillName,
       description: 'Dynamic fallback skill context',
-      version: '4.8.0',
+      version: ECOSYSTEM_META.version,
       instructionsSnippet: 'Execute domain task conforming to Anti-Slop Directive.'
     };
   }
@@ -192,7 +195,7 @@ async function discoverWorkspaceTargets(taskDescription, workerSpec) {
  * @param {string} swarmId
  * @returns {Promise<Object>}
  */
-async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId) {
+async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId, options = {}) {
   const startTime = Date.now();
   const workerId = `worker-${workerSpec.skill}`;
   const subagentId = workerSpec.subagent || resolveNativeSubagent(workerSpec.skill, workerSpec.name);
@@ -222,33 +225,63 @@ async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId) 
     authorAgent: e.authorAgent
   }));
 
-  // Generate domain-specific contract draft adhering to 5-state UI & RLS invariants
-  let codeDraft = '';
-  let language = 'javascript';
-  if (workerSpec.name.includes('Frontend')) {
-    language = 'tsx';
-    codeDraft = `<button className="rounded-lg border border-border/50 px-4 py-2 hover:bg-muted focus-visible:ring-2 active:scale-[0.99] disabled:opacity-50 font-medium tabular-nums transition-colors">Action: ${workerSpec.name}</button>`;
-  } else if (workerSpec.name.includes('Database')) {
-    language = 'sql';
-    codeDraft = `CREATE TABLE IF NOT EXISTS tbl_${workerSpec.skill.replace(/-/g, '_')} (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id UUID NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()); ALTER TABLE tbl_${workerSpec.skill.replace(/-/g, '_')} ENABLE ROW LEVEL SECURITY;`;
-  } else {
-    language = 'javascript';
-    codeDraft = `export async function handle${workerSpec.name.replace(/[^a-zA-Z0-9]/g, '')}(req, res) { return { status: 200, success: true, domain: "${workerSpec.name}" }; }`;
-  }
-
-  // Audit code draft with Critic Validator
-  const criticReport = criticValidate(codeDraft, { strictness: 'high', language });
-
-  // If JavaScript snippet, verify in Ephemeral Micro-Sandbox
-  let sandboxVerification = null;
-  if (!workerSpec.name.includes('Database') && !workerSpec.name.includes('Frontend')) {
-    sandboxVerification = executeInSandbox(`(${codeDraft.replace(/^export\s+/, '')})({}, {});`, { timeoutMs: 150 });
-  }
-
   const subagentResolved = subagentId || resolveNativeSubagent(workerSpec.skill, workerSpec.name);
   const targetFilesSummary = workspaceTargets.length > 0
     ? `\nWorkspace Targets: ${workspaceTargets.map(t => `${t.file}:${t.line} (${t.symbol})`).join(', ')}`
     : '';
+  const workerPrompt = `[${workerSpec.name} | @${workerSpec.skill}] Task: ${taskDescription}\nFocus: ${workerSpec.focus}${targetFilesSummary}\nEnforce Anti-Slop 7 Pillars & ${profile.id} thinking budget (${profile.budgetTokens} tokens).`;
+
+  // Optional isolated Git Worktree allocation per worker
+  let worktreeInfo = { isolated: false };
+  let wtManager = null;
+  const wtWorkerKey = `${swarmId.slice(0, 8)}-${workerSpec.skill}`;
+  if (options.isolateWorktrees) {
+    wtManager = new WorktreeSwarmManager(options.cwd || process.cwd());
+    if (await wtManager.isGitRepo()) {
+      const wt = await wtManager.createWorktree(wtWorkerKey, options.baseRef || 'HEAD');
+      worktreeInfo = { isolated: true, branch: wt.branch, worktreeDir: wt.worktreeDir, workerId: wt.workerId };
+    }
+  }
+
+  let execRes;
+  let criticReport;
+  let sandboxVerification = null;
+
+  try {
+    execRes = await executeWorkerWithBackend({
+      workerSpec,
+      taskDescription,
+      profile,
+      modelAssignment,
+      prompt: workerPrompt,
+      options
+    });
+
+    const codeDraft = execRes.codeDraft;
+    const language = execRes.language;
+
+    if (worktreeInfo.isolated && options.writeArtifacts) {
+      const extMap = { tsx: 'tsx', sql: 'sql', typescript: 'ts', python: 'py', go: 'go', rust: 'rs' };
+      const ext = extMap[language] || 'mjs';
+      const artifactDir = path.join(worktreeInfo.worktreeDir, '.agents', 'artifacts');
+      await fs.mkdir(artifactDir, { recursive: true });
+      await fs.writeFile(path.join(artifactDir, `${workerSpec.skill}.${ext}`), codeDraft, 'utf8');
+    }
+
+    // Audit code draft with Critic Validator
+    criticReport = criticValidate(codeDraft, { strictness: 'high', language });
+
+    // If JavaScript snippet, verify in Ephemeral Micro-Sandbox
+    if (language === 'javascript') {
+      sandboxVerification = executeInSandbox(`(${codeDraft.replace(/^export\s+/, '')})({}, {});`, { timeoutMs: 150 });
+    }
+  } finally {
+    if (worktreeInfo.isolated && wtManager && options.cleanupWorktrees !== false) {
+      await wtManager.removeWorktree(wtWorkerKey).catch((cleanupErr) => {
+        process.stderr.write(`[Swarm Dispatcher] Worktree cleanup warning (${wtWorkerKey}): ${cleanupErr.message}\n`);
+      });
+    }
+  }
 
   const subagentInvocation = {
     subagent: subagentResolved,
@@ -256,7 +289,7 @@ async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId) 
     skill: workerSpec.skill,
     thinkingBudget: workerSpec.thinkingBudget,
     targetModelTier: profile.tier,
-    assignedModel: modelAssignment.assignedModel,
+    assignedModel: execRes.modelUsed || modelAssignment.assignedModel,
     fallbackModel: modelAssignment.fallbackModel,
     anthropicModel: modelAssignment.anthropicModel,
     anthropicFallback: modelAssignment.anthropicFallback,
@@ -269,24 +302,32 @@ async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId) 
       tokenEstimate: compactSlice?.tokenEstimate || 120,
       rules: Array.isArray(compactSlice?.rules) ? compactSlice.rules.slice(0, 4) : []
     },
-    prompt: `[${workerSpec.name} | @${workerSpec.skill}] Task: ${taskDescription}\nFocus: ${workerSpec.focus}${targetFilesSummary}\nEnforce Anti-Slop 7 Pillars & ${profile.id} thinking budget (${profile.budgetTokens} tokens).`
+    prompt: workerPrompt
   };
 
-  const mcpSamplingRequest = formatSamplingRequest(codeDraft, {
-    language,
+  const mcpSamplingRequest = formatSamplingRequest(execRes.codeDraft, {
+    language: execRes.language,
     prompt: `Audit worker [${workerId}] output for task "${taskDescription}" (@${workerSpec.skill}):`
   });
 
   const durationMs = Date.now() - startTime;
+  const executionMode = execRes.backendUsed !== 'heuristic'
+    ? execRes.backendUsed
+    : (profile?.execCli ? 'headless-cli' : 'sampling-manifest');
   const outcome = {
     workerId,
+    executionMode,
+    executionBackend: execRes.backendUsed,
+    modelUsed: execRes.modelUsed || modelAssignment.assignedModel,
+    fallbackTriggered: Boolean(execRes.fallbackTriggered),
+    worktree: worktreeInfo,
     domain: workerSpec.name,
     skill: workerSpec.skill,
     subagent: subagentResolved,
     focus: workerSpec.focus,
     thinkingBudget: workerSpec.thinkingBudget,
     targetModelTier: profile.tier,
-    assignedModel: modelAssignment.assignedModel,
+    assignedModel: execRes.modelUsed || modelAssignment.assignedModel,
     fallbackModel: modelAssignment.fallbackModel,
     anthropicModel: modelAssignment.anthropicModel,
     anthropicFallback: modelAssignment.anthropicFallback,
@@ -309,8 +350,9 @@ async function executeWorkerTask(workerSpec, taskDescription, profile, swarmId) 
     subagent: subagentResolved,
     domain: workerSpec.name,
     skill: workerSpec.skill,
-    assignedModel: modelAssignment.assignedModel,
+    assignedModel: outcome.assignedModel,
     fallbackModel: modelAssignment.fallbackModel,
+    executionBackend: execRes.backendUsed,
     status: outcome.status,
     criticScore: outcome.criticScore,
     sandboxVerified: outcome.sandboxVerified,
@@ -383,7 +425,7 @@ export async function dispatchSwarm(taskDescription, options = {}) {
 
   // Build task closures
   const workerTasks = plan.subagents.map(subagent => {
-    return () => executeWorkerTask(subagent, taskDescription, profile, swarmId);
+    return () => executeWorkerTask(subagent, taskDescription, profile, swarmId, options);
   });
 
   traceLogs.push(`⚡ Discarding sequential bottleneck; executing ${workerTasks.length} workers with concurrency ${concurrency}...`);
@@ -443,6 +485,8 @@ export async function dispatchSwarm(taskDescription, options = {}) {
     swarmId,
     success: allApproved,
     executionTier: options.executionTier || 'hybrid-ready',
+    executionBackend: workerResults[0]?.executionBackend || 'heuristic',
+    worktreeIsolation: Boolean(options.isolateWorktrees),
     taskDescription,
     topology: plan.topology,
     reasoningProfile: profile.id,

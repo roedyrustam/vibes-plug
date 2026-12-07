@@ -4,16 +4,8 @@
     "vibes-plug-tools": {
       "type": "stdio",
       "command": "node",
-      "args": ["${PLUGIN_ROOT}/bin/mcp-server.mjs"],
+      "args": ["${PLUGIN_ROOT}/bin/mcp-server.mjs", "--profile", "core"],
       "cwd": "${PLUGIN_ROOT}"
-    },
-    "xerj": {
-      "type": "stdio",
-      "command": "xerj",
-      "args": ["mcp"],
-      "env": {
-        "XERJ_URL": "http://localhost:9200"
-      }
     }
   }
 }

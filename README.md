@@ -1,12 +1,12 @@
 <div align="center">
   <img src="./logo.jpg" alt="VibesPlug Logo" width="220" style="border-radius: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
 
-# ⚡ VibesPlug Pro v4.9.0: 179-Skill AI Agent Swarm & SaaT Architecture
+# ⚡ VibesPlug Pro v5.0.0: 179-Skill AI Agent Swarm & SaaT Architecture
 
 **Turn any IDE into an autonomous 179-agent software development studio.**  
 *Zero AI Slop • Sovereign Anti-Slop Directive • Zero Tech Debt • Pure Production Velocity*
 
-<sub>💠 **3D Emblem Philosophy**: **Titanium Neural Plug** (Universal 6-IDE & MCP Connector) • **Obsidian Crystalline Brain** (Deterministic P1–P7 Reasoning) • **8 Orbital Spheres** (8 Specialist Subagents & 179 Domain Skills)</sub>
+<sub>💠 **3D Emblem Philosophy**: **Titanium Neural Plug** (Universal 6-IDE & MCP Connector) • **Obsidian Crystalline Brain** (Deterministic P1–P7 Reasoning) • **9 Orbital Spheres** (9 Specialist Subagents & 179 Domain Skills)</sub>
 
 <p align="center">
   <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Web_Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
@@ -17,7 +17,7 @@
   <a href="https://github.com/roedyrustam/vibes-plug/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
   <a href="https://github.com/roedyrustam/vibes-plug/actions/workflows/plugin-security-scan.yml"><img src="https://img.shields.io/badge/Plugin_Trust-Verified-22c55e?style=for-the-badge&logo=shieldsdotio&labelColor=0d1117" alt="Plugin Trust Score" /></a>
   <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Security_Policy-Active-f59e0b?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
-  <a href="https://twitter.com/intent/tweet?text=Turn%20any%20IDE%20into%20a%20178-agent%20autonomous%20software%20studio%20with%20VibesPlug!%20%F0%9F%9A%80%20https%3A%2F%2Fgithub.com%2Froedyrustam%2Fvibes-plug%20%23VibeCoding%20%23AIAgents"><img src="https://img.shields.io/badge/Share%20on-X-000000?style=for-the-badge&logo=x&labelColor=0d1117" alt="Share on X" /></a>
+  <a href="https://twitter.com/intent/tweet?text=Turn%20any%20IDE%20into%20a%20179-agent%20autonomous%20software%20studio%20with%20VibesPlug!%20%F0%9F%9A%80%20https%3A%2F%2Fgithub.com%2Froedyrustam%2Fvibes-plug%20%23VibeCoding%20%23AIAgents"><img src="https://img.shields.io/badge/Share%20on-X-000000?style=for-the-badge&logo=x&labelColor=0d1117" alt="Share on X" /></a>
 </p>
 
 <p align="center">
@@ -61,12 +61,12 @@ npx github:roedyrustam/vibes-plug --all
 | **Full-Stack Lifecycle** | ❌ Fragmented & prone to regressions | ⚠️ Ad-hoc guidance | 🚀 **Autonomous 8-Phase Zero-To-Prod** |
 | **Self-Evolving Skills** | ❌ Stale knowledge | ❌ Manual rule authoring | 🧬 **`vibes evolve` & Multi-Platform Codex Generator** |
 | **CI Resilience** | ❌ Breaks on node version mismatches | ❌ No auto-remediation | 🩺 **Autonomous CI Auto-Healer (`vibes ci:heal`)** |
-| **Tech Stack** | ⚠️ Often outputs legacy 2022 patterns | ⚠️ Stale prompts | ⚡ **React 19, Next 15, Tailwind v4, Bun 1.2+** |
+| **Tech Stack** | ⚠️ Often outputs legacy 2022 patterns | ⚠️ Stale prompts | ⚡ **React 19, Next.js 16+, Tailwind v4, Bun 1.2+** |
 | **Code Gardening & QA** | ❌ Hallucinated dead code & slop | ❌ No automated debt check | 🧹 **Zero-Tech-Debt Auditor & Red Teaming** |
 | **Sovereign Anti-Slop** | ❌ Lazy stubs, placeholder stubs, & fluff | ⚠️ Untested static prompts | 🛡️ **Zero-Tolerance Anti-Slop Engine & Scanner** |
 | **Payment & Micro-Economy** | ❌ Incomplete integrations | ⚠️ Basic docs | 💳 **DOKU Checkout, SNAP BI, Stripe, M2M Agent Wallets** |
 | **Visual Studio Cockpit** | ❌ None | ❌ None | 🎨 **Interactive 2D Graph (2,435 edges) & Swarm Blackboard** |
-| **Native MCP Server** | ❌ None | ❌ None | 🔌 **Stdio & SSE MCP v1.x Server with 42 Frontier Tools & Profile Masking** |
+| **Native MCP Server** | ❌ None | ❌ None | 🔌 **Stdio & SSE MCP v1.x Server with 51 Frontier Tools & Profile Masking** |
 | **Distribution** | ⚠️ Complex global installs | ⚠️ Manual copying | 📦 **Single-Binary (`vibes package:binary`) & 1-Line Shell Installers** |
 | **IDE Portability** | ❌ Locked to one interface | ⚠️ Cursor only | 🌐 **Antigravity, Cursor, Claude Code, Codex, Windsurf, Trae** |
 
@@ -828,9 +828,9 @@ npm test
 ### 💻 主な CLI コマンド
 - `vibes init <project-name>` — 8フェーズ Zero-To-Prod 開発プロジェクトを初期化。
 - `vibes ui` — スキルを視覚的に選択してインストールするインタラクティブなターミナル TUI。
-- `vibes studio [--port <n>]` — ローカル Web Studio コックピットダッシュボードを起動 (178スキルの視覚的探索、サブエージェント、P1-P5)。
+- `vibes studio [--port <n>]` — ローカル Web Studio コックピットダッシュボードを起動 (179スキルの視覚的探索、サブエージェント、P1-P5)。
 - `vibes recipe list` — キュレーションされたスキルレシピ一覧 (ai-stack, fullstack-pro, fintech-core, spec-driven-api)。
-- `vibes docs [markdown|json]` — 178のスキル全カタログをターミナル、`CATALOG.md`、または `CATALOG.json` に出力。
+- `vibes docs [markdown|json]` — 179のスキル全カタログをターミナル、`CATALOG.md`、または `CATALOG.json` に出力。
 - `vibes guard` — 完全な Sovereign Guard CI パイプラインを実行 (P1–P5 + Anti-Slop)。
 - `vibes compile-cache` — 決定論的 KV-Cache プレフィックス (>1024 トークン) をコンパイルし、コストを 75-90% 削減。
 - `vibes db:eval` — インメモリで SQL DDL マイグレーションをシミュレーションし、RLS ポリシーを監査。

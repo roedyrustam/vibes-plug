@@ -35,7 +35,7 @@ async function validateSkills() {
     // Load orchestrators and domain maps to verify full registration
     const brainstormingContent = await fs.readFile(path.join(SKILLS_DIR, 'brainstorming', 'SKILL.md'), 'utf8');
     const zeroToProdContent = await fs.readFile(path.join(SKILLS_DIR, 'zero-to-prod-orchestrator', 'SKILL.md'), 'utf8');
-    const studioServerContent = await fs.readFile(path.join(process.cwd(), 'scripts', 'studio-server.mjs'), 'utf8');
+    const domainCatalogContent = await fs.readFile(path.join(process.cwd(), 'scripts', 'lib', 'domain-catalog.mjs'), 'utf8');
     const compileCacheContent = await fs.readFile(path.join(process.cwd(), 'scripts', 'compile-cache.mjs'), 'utf8');
     const vibesCliContent = await fs.readFile(path.join(process.cwd(), 'bin', 'vibes.mjs'), 'utf8');
 
@@ -110,8 +110,8 @@ async function validateSkills() {
           skillErrors.push(`Not registered in skills/zero-to-prod-orchestrator/SKILL.md`);
         }
         if (skillName !== 'agy-customizations') {
-          if (!studioServerContent.includes(`'${skillName}'`)) {
-            skillErrors.push(`Not mapped in scripts/studio-server.mjs SKILL_DOMAIN_MAP`);
+          if (!domainCatalogContent.includes(`'${skillName}'`)) {
+            skillErrors.push(`Not mapped in scripts/lib/domain-catalog.mjs SKILL_DOMAIN_MAP`);
           }
           if (!compileCacheContent.includes(`'${skillName}'`)) {
             skillErrors.push(`Not mapped in scripts/compile-cache.mjs domains`);

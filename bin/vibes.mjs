@@ -1227,7 +1227,44 @@ async function runDoctor(autoFix = false) {
     }
   }
 
-  // 7. Package version
+  // 7. MCP profile & optional XERJ binary check
+  try {
+    const mcpCfg = JSON.parse(await fs.readFile(path.join(PLUGIN_ROOT, 'mcp.json'), 'utf8'));
+    const serverArgs = mcpCfg?.mcpServers?.['vibes-plug-tools']?.args || [];
+    const profileIdx = serverArgs.indexOf('--profile');
+    const configuredProfile = profileIdx !== -1 && serverArgs[profileIdx + 1] ? serverArgs[profileIdx + 1] : 'full';
+    checks.push(`✅ MCP server profile: '${configuredProfile}' (${configuredProfile === 'core' ? 'token-optimized' : 'all tools exposed'})`);
+  } catch {
+    checks.push('⚠️  mcp.json unreadable or missing');
+  }
+
+  // 8. Rules size & AGENTS.md sync check
+  try {
+    const [canonicalRules, rootRules] = await Promise.all([
+      fs.readFile(path.join(PLUGIN_ROOT, 'rules', 'AGENTS.md'), 'utf8'),
+      fs.readFile(path.join(PLUGIN_ROOT, 'AGENTS.md'), 'utf8')
+    ]);
+    const rulesKb = (Buffer.byteLength(canonicalRules, 'utf8') / 1024).toFixed(1);
+    const inSync = canonicalRules === rootRules;
+    checks.push(inSync
+      ? `✅ Rules synchronized (${rulesKb} KB — lean per-turn footprint)`
+      : `⚠️  rules/AGENTS.md and root AGENTS.md are out of sync (run vibes bridge sync)`);
+  } catch {
+    checks.push('⚠️  rules/AGENTS.md missing');
+  }
+
+  // 9. Single-source-of-truth metadata sync
+  try {
+    const { runVerifySync } = await import('../scripts/verify-sync.mjs');
+    const syncReport = runVerifySync();
+    checks.push(syncReport.passed
+      ? `✅ Metadata sync verified (v${syncReport.version}, ${syncReport.skillCount} skills, ${syncReport.subagentCount} subagents)`
+      : `⚠️  Metadata drift detected (${syncReport.violations.length} issue(s) — run npm run verify:sync)`);
+  } catch {
+    // Non-fatal if verify-sync is unavailable in minimal install
+  }
+
+  // 10. Package version
   const pkg = JSON.parse(pkgRaw);
   checks.push(`📦 vibes-plug version: v${pkg.version}`);
 
@@ -1938,6 +1975,42 @@ Platform Eligibility & Economics:
   case 'init':
     runInit(args[1]);
     break;
+  case 'pack': {
+    const { SKILL_PACKS, detectRecommendedPacks, installSkillPack } = await import('../scripts/lib/skill-packs.mjs');
+    const sub = args[1] || 'list';
+    if (sub === 'list') {
+      console.log('\n📦 Vibes-Plug Curated Domain Skill Packs:\n');
+      for (const p of Object.values(SKILL_PACKS)) {
+        console.log(`  • ${p.name.padEnd(14)} (${p.skills.length} skills) — ${p.description}`);
+      }
+      console.log('\nUsage: vibes pack smart | vibes pack install <pack1> [pack2...]\n');
+    } else if (sub === 'smart') {
+      const rec = await detectRecommendedPacks(process.cwd());
+      console.log(`\n🧠 Smart Workspace Detection:`);
+      console.log(`  Signals : ${rec.signals.length > 0 ? rec.signals.join(', ') : 'generic workspace'}`);
+      console.log(`  Packs   : ${rec.packs.join(', ')} (${rec.totalSkills} unique skills)`);
+      if (args.includes('--install')) {
+        const res = await installSkillPack(rec.packs, process.cwd());
+        console.log(`  ✅ Installed ${res.count} skills into ${res.destination}\n`);
+      } else {
+        console.log(`  Run 'vibes pack smart --install' to install these skills into .agents/skills/\n`);
+      }
+    } else if (sub === 'install') {
+      const packNames = args.slice(2).filter((a) => !a.startsWith('-'));
+      if (packNames.length === 0) {
+        console.error('❌ Specify at least one pack name (e.g. vibes pack install fullstack fintech-id)');
+        process.exitCode = 1;
+      } else {
+        const res = await installSkillPack(packNames, process.cwd());
+        console.log(`\n✅ Installed ${res.count} skills from pack(s) [${res.packs.join(', ')}] into ${res.destination}\n`);
+      }
+    } else {
+      console.error(`❌ Unknown pack action '${sub}'. Use: list | smart | install <pack>`);
+      process.exitCode = 1;
+    }
+    rl.close();
+    break;
+  }
   case 'bootstrap':
     runBootstrap(args[1], args[2]);
     break;

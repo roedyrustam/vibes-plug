@@ -240,7 +240,13 @@ export async function getSkillCompactSlice(skillName) {
  */
 export async function extractSkillCode(skillName, options = {}) {
   const skillPath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
-  const content = await fs.readFile(skillPath, 'utf8');
+  let content = await fs.readFile(skillPath, 'utf8');
+  try {
+    const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
+    content += '\n' + bpExtra;
+  } catch (err) {
+    void err;
+  }
 
   const codeBlocks = [];
   const blockRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
@@ -291,6 +297,13 @@ export async function extractSkillCode(skillName, options = {}) {
 export async function inspectSkillCapabilities(skillName) {
   const skillPath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
   const content = await fs.readFile(skillPath, 'utf8');
+  let blueprintContent = content;
+  try {
+    const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
+    blueprintContent = content + '\n' + bpExtra;
+  } catch (err) {
+    void err;
+  }
 
   const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const fm = fmMatch ? fmMatch[1] : '';
@@ -300,8 +313,8 @@ export async function inspectSkillCapabilities(skillName) {
   const codeBlocks = [];
   const blockRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
   let match;
-  while ((match = blockRegex.exec(content)) !== null) {
-    const beforeBlock = content.slice(Math.max(0, match.index - 220), match.index);
+  while ((match = blockRegex.exec(blueprintContent)) !== null) {
+    const beforeBlock = blueprintContent.slice(Math.max(0, match.index - 220), match.index);
     const headingMatches = [...beforeBlock.matchAll(/#{2,4}\s+([^\r\n]+)/g)];
     const title = headingMatches.length > 0 ? headingMatches[headingMatches.length - 1][1].trim() : 'Blueprint';
     codeBlocks.push({
@@ -446,14 +459,24 @@ export async function dispatchSkillAction(request = {}) {
       result = await extractDeclarativeRulesFromSkill(skill, skillContent);
     } else if (action === 'read') {
       const targetLang = payload.lang || payload.language || 'en';
-      const segmented = extractLanguageSection(skillContent, targetLang, {
-        stripBoilerplate: Boolean(payload.stripBoilerplate)
-      });
-      const fullTokens = Math.ceil(skillContent.length / 4);
+      const refIdPath = path.join(SKILLS_DIR, skill, 'references', 'id.md');
+      let refIdContent = '';
+      try {
+        refIdContent = await fs.readFile(refIdPath, 'utf8');
+      } catch {
+        refIdContent = '';
+      }
+      const segmented = targetLang === 'id' && refIdContent
+        ? refIdContent
+        : extractLanguageSection(skillContent, targetLang, {
+            stripBoilerplate: Boolean(payload.stripBoilerplate)
+          });
+      const fullTokens = Math.ceil((skillContent.length + refIdContent.length) / 4);
       const segmentedTokens = Math.ceil(segmented.length / 4);
       result = {
         skill,
         lang: targetLang,
+        progressiveDisclosure: Boolean(refIdContent),
         fullTokens,
         segmentedTokens,
         tokenReductionPercent: `${Math.round(((fullTokens - segmentedTokens) / Math.max(1, fullTokens)) * 100)}%`,

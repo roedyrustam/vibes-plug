@@ -395,79 +395,9 @@ EXECUTE FUNCTION verify_transaction_balance();
 
 ---
 
+---
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
-### Direktif Eksekutif & Kebutuhan Verifikasi Formal
-Unit test konvensional hanya mengambil sampel titik acak: $N$ pengujian hanya mencakup $N$ skenario. Namun pada buku besar FinTech, state machine penagihan langganan, batas isolasi multi-tenant, dan pengelolaan kunci kriptografi, celah *race condition* tersembunyi di dalam ruang tak terhingga dari skenario yang belum diuji ($O(\infty)$).
-
-**Spesifikasi Formal & Verifikasi SMT** mengubah paradigma penjaminan kualitas dari sampel empiris menjadi **pembuktian teorema matematis**. Dengan memformulasikan batasan logika tingkat pertama dan SMT (*Satisfiability Modulo Theories*), kita memanfaatkan mesin pembuktian teorema otomatis (Microsoft Z3, TLA+, Dafny) untuk **membuktikan secara tuntas** bahwa:
-1. Buku besar keuangan entri ganda mustahil menciptakan atau menghilangkan saldo secara ilegal.
-2. State machine langganan tidak memiliki jalur transisi terlarang (misal akun dibatalkan tiba-tiba aktif kembali tanpa pembayaran).
-3. Pohon otorisasi RBAC/ABAC secara matematis memiliki celah eskalasi hak akses sebesar nol.
-
----
-
-### Integrasi Orkestrasi
-- **FinTech & Penagihan SaaS**: `saas-billing`, `doku-payment-gateway`, `payment-gateway-expert`, `agentic-m2m-settlement`.
-- **Verifikasi Identitas & Isolasi**: `authentication-identity-expert`, `saas-multi-tenant`, `zero-trust-secret-vault`.
-- **Database & Batasan Constraint**: `database-orm-expert`, `spec-driven-development-expert`.
-- **Pengujian Otonom & Red Teaming**: `property-mutation-testing-expert`, `autonomous-tdd-debugger`, `autonomous-red-teamer`, `anti-slop`.
-- **Siklus Hidup & Tata Kelola**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`.
-
----
-
-### 4 Pilar Metodologi Verifikasi Formal
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│               ALUR VERIFIKASI FORMAL & PEMBUKTIAN TEOREMA              │
-├────────────────────────────────────────────────────────────────────────┤
-│ 1. Definisikan Invarian Matematis (Konservasi Saldo, Monotonik)        │
-│                                   │                                    │
-│                                   ▼                                    │
-│ 2. Enkode ke Logika SMT / Formal (Z3 Logika Orde-1, TLA+, Dafny)       │
-│                                   │                                    │
-│                                   ▼                                    │
-│ 3. Pengecekan Mesin Solver SMT (solver.check() -> SAT atau UNSAT)      │
-│                 ┌─────────────────┴─────────────────┐                  │
-│                 ▼                                   ▼                  │
-│        [UNSAT: Teorema Terbukti]           [SAT: Bug Ditemukan!]       │
-│                 │                                   │                  │
-│                 │                          Ekstrak Counter-Example     │
-│                 │                          (State persis kegagalan)    │
-│                 ▼                                   │                  │
-│ 4. Terapkan Constraint Database PostgreSQL          ▼                  │
-│    (CHECK, Row-Level Locks, Types)         Perbaiki Logika & Uji Ulang │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-#### 1. Mesin SMT Solver Z3 Nyata (WebAssembly & Python)
-Gunakan mesin pembukti teorema Microsoft Z3 asli. Definisikan variabel simbolik, masukkan kondisi awal serta aturan transisi, lalu balikkan invarian (`Not(Invariant)`):
-- Jika solver menghasilkan `unsat` (tidak dapat dipenuhi), properti tersebut **terbukti benar secara matematis untuk semua kemungkinan input**.
-- Jika solver menghasilkan `sat`, Z3 secara otomatis memberikan **model *counter-example*** yang membongkar skenario kegagalan spesifik.
-
-#### 2. Spesifikasi TLA+ untuk Konkurensi Terdistribusi
-Memodelkan state konkuren dan transisi langkah tanpa gangguan detail implementasi. Membuktikan ketiadaan *deadlock* dan desinkronisasi pada sistem pembayaran terdistribusi.
-
-#### 3. Kontrak Terverifikasi Dafny
-Menghasilkan kode terverifikasi matematis dengan prasyarat (`requires`) dan pascasyarat (`ensures`) yang terbukti benar sebelum kompilasi.
-
-#### 4. Kompilasi ke Constraint Database PostgreSQL
-Setiap invarian yang terbukti wajib dikompilasi langsung ke skema database: domain PostgreSQL, klausa `CHECK`, foreign key, dan trigger penundaan transaksi (*deferred triggers*).
-
----
-
-### Standar Penegakan Anti-Slop
-1. **Dilarang Menggunakan Simulasi Kode Palsu**: Modul verifikasi formal wajib memanfaatkan antarmuka SMT solver nyata (Z3 WASM atau Z3 Python), bukan sekadar perulangan *if-else* biasa.
-2. **Keluaran Kode 100% Utuh**: Tidak boleh ada placeholder `// TODO` atau fungsi yang belum diimplementasikan.
-3. **Verifikasi Lulus Bersih**: Kode wajib tervalidasi bebas dari segala bentuk slop menggunakan `node scripts/check-anti-slop.js`.
-
-### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian
-| Dimensi | Mandat Berdaulat & Kontrak Deterministik |
-| :--- | :--- |
-| **Kaskade Model Frontier** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Invarian Fallback Ketersediaan** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Bebas gagal saat model belum tersedia/kuota penuh) |
-| **Protokol Hemat Token & KV-Cache** | Kunci instruksi & skema statis di prefix awal (`kv-cache-prefix-optimizer`); kirim potongan `CONTEXT_MAP.md` (<250 token/panggilan) saat Fan-Out |
-| **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec formal-spec-z3-verifier <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **Invarian NFR & Anti-Slop** | 100% cakupan pembuktian invarian matematis pada state buku besar & billing, batas timeout SMT solver <= 10 detik, 0 aksioma tanpa batasan; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |
+Panduan lengkap, pola produksi, dan contoh kode dalam Bahasa Indonesia untuk skill `formal-spec-z3-verifier` tersedia melalui Progressive Disclosure di [references/id.md](references/id.md).

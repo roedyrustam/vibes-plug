@@ -14,11 +14,16 @@ import { fileURLToPath } from 'node:url';
 import { planSwarm } from '../../scripts/swarm-runner.mjs';
 import { dispatchSwarm, resolveNativeSubagent } from '../../scripts/swarm-dispatcher.mjs';
 import { swarmBus, emitSwarmEvent } from '../../scripts/swarm-bus.mjs';
+import { ECOSYSTEM_META } from '../../scripts/lib/metadata.mjs';
+import { NATIVE_AGENTS } from '../../scripts/lib/domain-catalog.mjs';
+import { resolveRuntimeMemoryDir } from '../../scripts/hook-handler.mjs';
+
+export { NATIVE_AGENTS };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PLUGIN_ROOT = path.resolve(__dirname, '../..');
-const MEMORY_DIR = path.join(PLUGIN_ROOT, '.agents/memory');
+const FALLBACK_MEMORY_DIR = path.join(PLUGIN_ROOT, '.agents/memory');
 
 const DEFAULT_PORT = parseInt(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || process.env.PORT || '53888', 10);
 const DEFAULT_HOST = '127.0.0.1';
@@ -34,18 +39,6 @@ try {
   process.stderr.write(`[Vibes Swarm Cockpit] Failed to load icon: ${iconErr.message}\n`);
 }
 
-export const NATIVE_AGENTS = [
-  { id: 'swarm-architect', name: 'Swarm Architect', role: 'System Discovery, PRD, ERD & High-Level Architecture', badge: 'ARCH', color: '#8b5cf6' },
-  { id: 'fullstack-craftsman', name: 'Fullstack Craftsman', role: 'React 19, Next.js 16, Tailwind v4, Node/Bun & ORM', badge: 'FULL', color: '#06b6d4' },
-  { id: 'quality-guardian', name: 'Quality Guardian', role: 'Testing, TDD Debugging, Anti-Slop Audit & Red-Teaming', badge: 'QA', color: '#10b981' },
-  { id: 'data-rag-architect', name: 'Data RAG Architect', role: 'Postgres DDL, Hybrid Vector/Graph RAG, OLAP & ReBAC', badge: 'DATA', color: '#f59e0b' },
-  { id: 'fintech-payment-sentinel', name: 'FinTech Payment Sentinel', role: 'DOKU Checkout, SNAP BI Direct API & Atomic Ledgers', badge: 'FIN', color: '#ec4899' },
-  { id: 'cloud-devops-sre', name: 'Cloud DevOps SRE', role: 'Kubernetes GitOps, Docker Distroless, CI/CD & Secrets', badge: 'OPS', color: '#6366f1' },
-  { id: 'ai-mcp-engineer', name: 'AI MCP Engineer', role: 'MCP v1.x Protocols, Agent Swarms & Tool Design', badge: 'MCP', color: '#3b82f6' },
-  { id: 'mobile-spatial-craftsman', name: 'Mobile Spatial Craftsman', role: 'Expo SDK, Flutter, Tauri v2, WebGPU & 3D Shaders', badge: 'DEV', color: '#14b8a6' },
-  { id: 'reverse-security-auditor', name: 'Reverse Security Auditor', role: 'Evidence-Backed REA, Ghidra Decompilation & SBOM', badge: 'SEC', color: '#ef4444' }
-];
-
 function createInitialAgentStates() {
   const map = {};
   for (const agent of NATIVE_AGENTS) {
@@ -54,9 +47,16 @@ function createInitialAgentStates() {
   return map;
 }
 
+function resolveSidecarMemoryFile(filename) {
+  const workspaceDir = resolveRuntimeMemoryDir(process.cwd());
+  const workspaceFile = path.join(workspaceDir, filename);
+  if (fs.existsSync(workspaceFile)) return workspaceFile;
+  return path.join(FALLBACK_MEMORY_DIR, filename);
+}
+
 function readSwarmState() {
   try {
-    const busFile = path.join(MEMORY_DIR, 'swarm_bus_state.json');
+    const busFile = resolveSidecarMemoryFile('swarm_bus_state.json');
     if (fs.existsSync(busFile)) {
       return JSON.parse(fs.readFileSync(busFile, 'utf8'));
     }
@@ -68,7 +68,7 @@ function readSwarmState() {
 
 function readBlackboardState() {
   try {
-    const bbFile = path.join(MEMORY_DIR, 'blackboard_state.json');
+    const bbFile = resolveSidecarMemoryFile('blackboard_state.json');
     if (fs.existsSync(bbFile)) {
       return JSON.parse(fs.readFileSync(bbFile, 'utf8'));
     }
@@ -665,7 +665,7 @@ export function renderHtml(activeSwarmRun = null) {
       ${iconDataUrl ? `<img src="${iconDataUrl}" class="brand-logo-img" alt="VibesPlug" />` : `<div class="brand-logo">V</div>`}
       <div>
         <div class="brand-title">Vibes Swarm Cockpit</div>
-        <div class="brand-sub tabular-nums">v4.8.0 • 178 Skills • 9 Subagents</div>
+        <div class="brand-sub tabular-nums">v${ECOSYSTEM_META.version} • ${ECOSYSTEM_META.skillCount} Skills • ${ECOSYSTEM_META.subagentCount} Subagents</div>
       </div>
     </div>
     <div id="globalSwarmPill" class="status-pill ${runSnapshot.running ? 'is-running' : ''}">
@@ -1022,10 +1022,10 @@ export function createSidecarServer() {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         status: 'ACTIVE',
-        version: '4.8.0',
+        version: ECOSYSTEM_META.version,
         auto_swarm: blackboard.auto_swarm !== false,
         active_topology: blackboard.active_topology || 'FAN-OUT / FAN-IN',
-        total_skills: 178,
+        total_skills: ECOSYSTEM_META.skillCount,
         agentsCount: NATIVE_AGENTS.length,
         activeSwarm: controller.activeSwarmRun,
         activeSwarms: swarmState.activeSwarms || {},

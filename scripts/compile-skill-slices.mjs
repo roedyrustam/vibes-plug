@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * scripts/compile-skill-slices.mjs
- * Sovereign Skill Micro-Slice Compiler (v4.8.0)
+ * Sovereign Skill Micro-Slice Compiler
  *
- * Compiles all 178 SKILL.md specifications into ultra-compact (<350 tokens/skill)
+ * Compiles all SKILL.md specifications into ultra-compact (<350 tokens/skill)
  * contract slices in `.skill-slices.json` for 90%+ token reduction during Swarm Fan-Out.
  * Uses concurrent Promise.all file I/O for sub-100ms compilation.
  */
@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolveSkillAdapter } from './skill-dispatcher.mjs';
 import { extractSmartCodeSnippet, extractDeclarativeRulesFromSkill } from './skill-rules-engine.mjs';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,18 +36,25 @@ export async function compileSkillSlices() {
     skillNames.map(async (skillName) => {
       const filePath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
       const content = await fs.readFile(filePath, 'utf8');
+      let blueprintContent = content;
+      try {
+        const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
+        blueprintContent = content + '\n' + bpExtra;
+      } catch (err) {
+        void err;
+      }
       const fullBytes = Buffer.byteLength(content, 'utf8');
 
       const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
       const fm = fmMatch ? fmMatch[1] : '';
-      const version = fm.match(/version:\s*"([^"]+)"/)?.[1] || '4.8.0';
+      const version = fm.match(/version:\s*"([^"]+)"/)?.[1] || ECOSYSTEM_META.version;
       const description = fm.match(/description:\s*"?([^"\r\n]+)"?/)?.[1]?.trim() || '';
 
       const codeBlocks = [];
       const codeRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
       let match;
-      while ((match = codeRegex.exec(content)) !== null) {
-        const beforeBlock = content.slice(Math.max(0, match.index - 220), match.index);
+      while ((match = codeRegex.exec(blueprintContent)) !== null) {
+        const beforeBlock = blueprintContent.slice(Math.max(0, match.index - 220), match.index);
         const headingMatches = [...beforeBlock.matchAll(/#{2,4}\s+([^\r\n]+)/g)];
         const title = headingMatches.length > 0 ? headingMatches[headingMatches.length - 1][1].trim() : 'Blueprint';
         codeBlocks.push({
@@ -63,7 +71,7 @@ export async function compileSkillSlices() {
         : [];
       const connectedSkills = allConnectedSkills.slice(0, 12);
 
-      const firstCodeMatch = content.match(/```([a-zA-Z0-9_-]+)\r?\n([\s\S]*?)```/);
+      const firstCodeMatch = blueprintContent.match(/```([a-zA-Z0-9_-]+)\r?\n([\s\S]*?)```/);
       const primarySnippet = firstCodeMatch
         ? {
             lang: firstCodeMatch[1].trim(),
@@ -152,8 +160,8 @@ export async function compileSkillSlices() {
   }
 
   const payload = {
-    schema: 'vibes-skill-slices/v4.8.0',
-    version: '4.8.0',
+    schema: `vibes-skill-slices/v${ECOSYSTEM_META.version}`,
+    version: ECOSYSTEM_META.version,
     compiledAt,
     contentDigest,
     totalSkills: skillNames.length,

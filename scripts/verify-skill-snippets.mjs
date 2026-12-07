@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * scripts/verify-skill-snippets.mjs
- * Executable Code-Block Smoke Tester across all 178 Skills (v4.7.0)
+ * Executable Code-Block Smoke Tester across all Skills in the registry
  *
  * Audits all 990+ code blocks in `skills/<name>/SKILL.md` for:
  * 1. JSON structural validity
@@ -83,7 +83,14 @@ export async function verifyAllSkillSnippets() {
   for (const skillName of skillNames) {
     totalSkills++;
     const filePath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
-    const content = await fs.readFile(filePath, 'utf8');
+    let content = await fs.readFile(filePath, 'utf8');
+    const bpPath = path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md');
+    try {
+      const bpContent = await fs.readFile(bpPath, 'utf8');
+      content += '\n' + bpContent;
+    } catch (err) {
+      void err;
+    }
 
     const blockRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
     let match;
@@ -135,7 +142,7 @@ const isMain = process.argv[1] && (
 
 if (isMain) {
   verifyAllSkillSnippets().then((report) => {
-    console.log(`\n🧪 [Vibes-Plug] Executable Code-Block Smoke Tester (178 Skills)`);
+    console.log(`\n🧪 [Vibes-Plug] Executable Code-Block Smoke Tester (${report.totalSkills} Skills)`);
     console.log(`----------------------------------------------------------------`);
     console.log(`Skills Scanned     : ${report.totalSkills}`);
     console.log(`Code Blocks Tested : ${report.totalBlocks}`);

@@ -1,13 +1,32 @@
-# Changelog / Catatan Perubahan
+﻿# Changelog / Catatan Perubahan
 
 All notable changes to this project will be documented in this file.
 *Semua perubahan penting pada proyek ini akan didokumentasikan dalam berkas ini.*
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-11-20
+## [5.0.0] - 2026-12-08
+
+### Added / Ditambahkan
+- **MCP 2025-03-26 Streamable HTTP & Native MCP App UI (`bin/mcp-server.mjs`, `scripts/lib/mcp-app-ui.mjs`)**:
+  - Upgraded MCP server protocol to `2025-03-26` with Streamable HTTP transport (`/mcp`), `Mcp-Session-Id` lifecycle, `tools.listChanged: true`, and backward-compatible `/sse`.
+  - Added interactive Native MCP App UI resources (`ui://vibes/cockpit` & `ui://vibes/audit-report`) for inline/side-pane rendering.
+  - Set default `mcp.json` server profile to `--profile core` (9 high-leverage tools, cutting schema overhead by ~82%) and made `xerj` opt-in (`templates/mcp.xerj.optional.json`).
+- **Active Lifecycle Guardrail Hooks (`hooks.json`, `scripts/hook-handler.mjs`)**:
+  - Added `UserPromptSubmit` (<25ms intent-to-skill routing) and `PostToolUse` (<50ms Anti-Slop & RLS guardrail auditing on edited files) alongside `SessionStart`.
+- **Progressive Disclosure Compactor & Domain Skill Packs (`scripts/compact-skills.mjs`, `scripts/lib/skill-packs.mjs`, `vibes pack`)**:
+  - Compacted oversized bilingual skills by moving verbose Indonesian deep guides to `skills/<name>/references/id.md` (~281,000 tokens / ~1.1 MB saved from `SKILL.md` footprint with zero content loss).
+  - Added `vibes pack [list|smart|install <pack>]` with 7 curated domain packs (`core`, `fullstack`, `fintech-id`, `ai-mcp`, `devops-sre`, `security-rea`, `mobile-3d`).
+- **Single-Source-of-Truth Metadata & Sync Gate (`scripts/lib/metadata.mjs`, `scripts/verify-sync.mjs`, `npm run verify:sync`)**:
+  - Eliminated hardcoded version/skill-count drift across MCP server, sidecar cockpit, hooks, and audit scripts; expanded `vibes doctor` with MCP profile, rule size, and sync diagnostics.
+- **Pluggable Native Engine Accelerators**:
+  - Added optional TypeScript Compiler API AST backend (`parseSymbolsWithBackend` in `scripts/ast-query.mjs`), explicit `engineBackend` telemetry (`pglite-wasm` / `node-sqlite-fallback`) in `scripts/eval-migration.mjs`, and `executionMode` reporting in `scripts/swarm-dispatcher.mjs`.
 
 ### Changed / Diubah
+- **75% Per-Turn Rule Overhead Reduction**:
+  - Compressed `rules/AGENTS.md` and all 9 synced IDE rule mirrors from `20.6 KB` down to `5.0 KB`, moving the skill authoring specification to `docs/SKILL_STANDARD.md`.
+- **Expanded Routing Benchmark (`scripts/eval-skills.mjs`)**:
+  - Expanded from 5 to 8 real-world scenarios (including Indonesian UU PDP, K8s/SBOM, Mobile/3D) achieving **100.0% Top-8 routing recall**.
 - **Latest Frontend Framework & User Selection Invariant (Invarian Versi Terbaru & Pemilihan Framework Frontend)**:
   - Added Protocol #10 across `AGENTS.md`, `rules/AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.traerules`, `.kimirules`, `.kirorules`, `agents/fullstack-craftsman.md`, and IDE frontend rules: when creating a new frontend/fullstack app, present all modern 2026 framework choices if unspecified and ALWAYS scaffold with the official `@latest` CLI.
   - Upgraded all 8 frontend framework skills and cross-references to their latest 2026 stable versions:
@@ -29,7 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Full Frontier Model Cascade (Gemini 4 Carbon / Neon / Hydrogen / Argon / Pro & Claude Opus/Sonnet 5.5)**:
   - Integrated multi-tier routing across `scripts/gemini-runtime.mjs`, `scripts/token-budget-optimizer.mjs`, `scripts/swarm-dispatcher.mjs`, `scripts/skill-rules-engine.mjs`, and all multi-IDE rules (`rules/AGENTS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.traerules`, `.kimirules`, `.kirorules`) with automatic fallback invariants (`Gemini 4 -> Gemini 3.8 Flash`, `Claude 5.5 -> Claude Opus 4.6`).
   - Added Model-Aware Swarm Dispatch (`resolveWorkerModelAssignment`) assigning both Gemini 4 and Claude 5.5 models per worker plus `modelCascadeSummary` telemetry and live Studio Cockpit model badges.
-- **Blue-Ocean Skill #179 — `sovereign-id-compliance-expert`**:
+- **Blue-Ocean Skill #179 â€” `sovereign-id-compliance-expert`**:
   - Added bilingual Indonesian & SEA digital compliance skill covering UU PDP No. 27/2022, PSE Komdigi, BI SNAP, append-only PostgreSQL RLS consent ledgers, 72-hour breach SLA columns, and Pasal 44/56 erasure & data-residency guards.
 - **Red-to-Blue Ocean Elevation**:
   - Upgraded 65 Red-Ocean skills with explicit Blue-Ocean Synergy & Anti-Commodity Protocols (`scripts/supercharge-all-skills.mjs`).
@@ -68,7 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed / Diperbaiki
 - **Telemetry Socket Hang & I/O Bottlenecks (`a68dd5d`)**:
-  - Fixed CLI/test process hang in `scripts/telemetry.mjs` (test-harness opt-out, `1200ms` abort timer with `.unref?.()`, `keepalive: false`, `Connection: close`), cutting full test suite duration by ~6.07x (`150,671.48 ms` ➔ `24,807.56 ms`).
+  - Fixed CLI/test process hang in `scripts/telemetry.mjs` (test-harness opt-out, `1200ms` abort timer with `.unref?.()`, `keepalive: false`, `Connection: close`), cutting full test suite duration by ~6.07x (`150,671.48 ms` âž” `24,807.56 ms`).
   - Added in-memory `mtimeMs` + `1024`-byte header cache for MCP `vibes_list_skills` (`bin/mcp-server.mjs`) and `symbolGraphMemCache` (`scripts/graphrag-indexer.mjs`), cutting Hybrid GraphRAG Top-5 benchmark latency from `19.73 ms` to `7.37 ms` and total benchmark duration from `404.80 ms` to `279.63 ms`.
   - Parallelized file reads across `bin/vibes.mjs`, `scripts/audit-graph.mjs`, and `scripts/semantic-search.mjs`, moved `normalizeSandboxSource` to module scope in `scripts/wasm-sandbox.mjs`, and added quiet JSON support for `vibes_run_benchmark`.
 
@@ -89,25 +108,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [4.7.0] - 2026-11-06
 
 ### Added / Ditambahkan
-- **178 Skills Ecosystem** — 2 new skills: `anatomy` physical isometric machine explainer protocol integrated across `web-3d-graphics-expert`, `ui-ux-pro-max`, `anti-slop`, `design-system-architect`, and `hig`.
-- **MCP Server v4.7.0** — Updated `serverInfo.version`, SSE banner, stdio banner in `bin/mcp-server.mjs`.
-- **marketplace.json** — Full Publisher Quality manifest with privacy, terms, security contact, pricing, capabilities, and badge metadata for Hashgraph AI plugin registry.
-- **PRIVACY.md & TERMS.md** — Legal compliance documents for EU AI Act, GDPR Art. 17, and Apple/Google store policies.
-- **GitHub Default Setup CodeQL** — Removed conflicting custom `codeql.yml`; uses GitHub Default Setup for zero-config code scanning.
-- **dependabot.yml hardened** — `target-branch: main`, PR limit 5 for npm and github-actions.
-- **Security hardening** — `scripts/self-healer.mjs` uses `execFile` (not `exec`), `SAFE_RUNNER_BINARIES` allowlist, `untaintArgToken()`; `scripts/wasm-sandbox.mjs` adds `normalizeSandboxSource()` sanitizer.
+- **178 Skills Ecosystem** â€” 2 new skills: `anatomy` physical isometric machine explainer protocol integrated across `web-3d-graphics-expert`, `ui-ux-pro-max`, `anti-slop`, `design-system-architect`, and `hig`.
+- **MCP Server v4.7.0** â€” Updated `serverInfo.version`, SSE banner, stdio banner in `bin/mcp-server.mjs`.
+- **marketplace.json** â€” Full Publisher Quality manifest with privacy, terms, security contact, pricing, capabilities, and badge metadata for Hashgraph AI plugin registry.
+- **PRIVACY.md & TERMS.md** â€” Legal compliance documents for EU AI Act, GDPR Art. 17, and Apple/Google store policies.
+- **GitHub Default Setup CodeQL** â€” Removed conflicting custom `codeql.yml`; uses GitHub Default Setup for zero-config code scanning.
+- **dependabot.yml hardened** â€” `target-branch: main`, PR limit 5 for npm and github-actions.
+- **Security hardening** â€” `scripts/self-healer.mjs` uses `execFile` (not `exec`), `SAFE_RUNNER_BINARIES` allowlist, `untaintArgToken()`; `scripts/wasm-sandbox.mjs` adds `normalizeSandboxSource()` sanitizer.
 
 ### Changed / Diubah
 - All 178 skill frontmatters synchronized to `version: "4.7.0"`.
 - All manifests (`package.json`, `plugin.json`, `gemini-extension.json`, `mcp.json`, `mcp_config.json`, `vercel.json` schema preserved) updated to v4.7.0.
 - `scripts/validate-skills.mjs` threshold raised to `>= 4.7.0`.
 - `plugin.json` enriched with `author.email`, `publisher`, `bugs`, `documentation`, `privacyUrl`, `termsUrl`, `securityContact`, `securityPolicy`, `licenseUrl`, `pricing`.
-- Showcase floating capsule header streamlined — Skills dropdown removed, 178 Active badge links to explorer.
+- Showcase floating capsule header streamlined â€” Skills dropdown removed, 178 Active badge links to explorer.
 
 ### Fixed / Diperbaiki
 - 8 CodeQL code scanning alerts resolved across `sandbox`, `self-healer`, `drift-healer`, and `showcase`.
 - `cla-self-signature.yml` JS template literal backtick syntax fixed.
-- Branch cleanup — All 8 stale/merged branches deleted from `origin`; only `main` remains.
+- Branch cleanup â€” All 8 stale/merged branches deleted from `origin`; only `main` remains.
 
 ### Security / Keamanan
 - **CVE mitigations**: Command injection via `exec()` replaced with `execFile()` + argument array.
@@ -166,7 +185,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added / Ditambahkan
 - **171-Skill & 8-Subagent Frontier Expansion**:
-  - Added 10 new 2026–2027 frontier domain skills: `double-entry-ledger-fintech-expert`, `fga-rebac-authorization-expert`, `a2a-agent-protocol-expert`, `durable-agent-execution-expert`, `passkeys-webauthn-identity-expert`, `reactive-sync-engine-expert`, `olap-columnar-analytics-expert`, `kubernetes-gitops-platform-expert`, `sbom-supply-chain-security-expert`, and `computer-use-os-agent-expert`.
+  - Added 10 new 2026â€“2027 frontier domain skills: `double-entry-ledger-fintech-expert`, `fga-rebac-authorization-expert`, `a2a-agent-protocol-expert`, `durable-agent-execution-expert`, `passkeys-webauthn-identity-expert`, `reactive-sync-engine-expert`, `olap-columnar-analytics-expert`, `kubernetes-gitops-platform-expert`, `sbom-supply-chain-security-expert`, and `computer-use-os-agent-expert`.
   - Added 3 new native specialist subagents in `agents/`: `cloud-devops-sre`, `data-rag-architect`, and `mobile-spatial-craftsman` (expanding native swarm subagents from 5 to 8).
   - Deepened 14 core foundation skills with decision matrices, production TypeScript/SQL/Rust/YAML implementations, and verification checklists.
   - Upgraded `scripts/audit-graph.mjs` and connected all 171 skills into a 100% strongly-connected graph (`1,986` directed edges, `0` isolated skills, `0` broken references).
@@ -267,7 +286,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Codebase AST Symbol Knowledge Graph Indexer (`scripts/graphrag-indexer.mjs`)**:
   - Pengindeksan simbol AST kode lokal multi-bahasa (`.js`, `.mjs`, `.ts`, `.tsx`, `.jsx`, `.py`, `.go`) super cepat (<60ms) yang mengekstrak fungsi, kelas, antarmuka, dan tipe ke `.agents/graph/symbol_graph.json`. Terkoneksi ke CLI `vibes graph:build`, `vibes graph:query <symbol>`, endpoint API `/api/graph/query`, dan Remote MCP tool `vibes_graph_query` tanpa membanjiri context window AI.
 - **Autonomous GitHub PR Review Critic Bot (`scripts/github-pr-bot.mjs`)**:
-  - Bot peninjau Pull Request cerdas yang mengaudit git diff atau berkas lokal terhadap Doktrin Sovereign Anti-Slop (Pilar 1–6) dan Standar Visual UI 2026 (Pilar 7). Menghasilkan laporan scorecard Markdown GitHub siap tempel dengan skor numerik dan putusan `APPROVED` / `CHANGES_REQUESTED`. Terintegrasi ke CLI `vibes pr:review [diff|file]`, API `/api/pr/review`, dan MCP `vibes_pr_review`.
+  - Bot peninjau Pull Request cerdas yang mengaudit git diff atau berkas lokal terhadap Doktrin Sovereign Anti-Slop (Pilar 1â€“6) dan Standar Visual UI 2026 (Pilar 7). Menghasilkan laporan scorecard Markdown GitHub siap tempel dengan skor numerik dan putusan `APPROVED` / `CHANGES_REQUESTED`. Terintegrasi ke CLI `vibes pr:review [diff|file]`, API `/api/pr/review`, dan MCP `vibes_pr_review`.
 - **Self-Healing Diagnostics (`vibes doctor --fix`)**:
   - Opsi perbaikan otomatis pada `vibes doctor` yang secara mandiri memulihkan direktori `.agents/` yang hilang (`skills`, `graph`, `telemetry`), mengompilasi ulang `.cache-prefix.json`, dan memasang git pre-commit hook untuk mencegah regresi slop ke repositori.
 - **Studio Cockpit Visual & Syntax Polish (`scripts/studio-server.mjs`)**:
@@ -279,11 +298,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Ephemeral Micro-Sandbox Engine (`vibes sandbox`, `scripts/wasm-sandbox.mjs`)**:
   - Mesin eksekusi kode terisolasi berbasis `node:vm` berkecepatan ultra-tinggi (<2ms) dengan pengamanan batas waktu (timeout kill 200ms default), isolasi memori, penyadapan log konsol, dan penolakan statis identifier berbahaya (`process`, `child_process`, `fs`, `require`, `__proto__`). Terkoneksi ke CLI `vibes sandbox <code|file>` dan tool Remote MCP `vibes_eval_sandbox`.
 - **Visual DAG Workflow Canvas di Studio Cockpit (`scripts/studio-server.mjs`)**:
-  - Visualisasi alur kerja topologis DAG interaktif dengan konektor kurva Bézier SVG, pelacakan trace log simulasi real-time, dan 3 preset orkestrasi bawaan: `zero-to-prod` (8 fase), `critic-validator` (gate 5 langkah), dan `agentic-commerce` (alur settlement M2M).
+  - Visualisasi alur kerja topologis DAG interaktif dengan konektor kurva BÃ©zier SVG, pelacakan trace log simulasi real-time, dan 3 preset orkestrasi bawaan: `zero-to-prod` (8 fase), `critic-validator` (gate 5 langkah), dan `agentic-commerce` (alur settlement M2M).
 - **Headless Concurrent Swarm Dispatcher (`vibes swarm:dispatch`, `scripts/swarm-dispatcher.mjs`)**:
   - Orkestrasi multi-agen asinkron non-blocking dengan pembatasan konkurensi (concurrency throttling), auto-binding instruksi domain dari 155 skill, verifikasi sandbox in-memory, audit Critic-in-the-Loop, dan sintesis kontrak lintas domain terpadu. Terintegrasi ke CLI (`vibes swarm:dispatch`) dan tool Remote MCP (`vibes_swarm_dispatch`).
 - **Local FinOps & Token Savings Tracker (`vibes finops`, `scripts/finops-tracker.mjs`)**:
-  - Pelacak telemetri konsumsi token lokal dan kalkulator penghematan biaya *prompt caching* (KV-cache 75–90% discount) untuk model Gemini 4 Pro, Claude 5.1, dan GPT-5. Terkoneksi ke CLI (`vibes finops [status|record|reset]`), API Studio Cockpit (`/api/finops`), dan tool Remote MCP (`vibes_finops_report`).
+  - Pelacak telemetri konsumsi token lokal dan kalkulator penghematan biaya *prompt caching* (KV-cache 75â€“90% discount) untuk model Gemini 4 Pro, Claude 5.1, dan GPT-5. Terkoneksi ke CLI (`vibes finops [status|record|reset]`), API Studio Cockpit (`/api/finops`), dan tool Remote MCP (`vibes_finops_report`).
 - **Native VSCode & Cursor Extension Companion (`extensions/vscode/`)**:
   - Paket ekstensi siap pakai untuk VSCode, Cursor, dan Windsurf: indikator status bar `155 Skills Active`, 1-klik buka Studio Cockpit, Command Palette runner untuk Scaffolding Wizard, Sovereign Guard, Active Document Critic, dan FinOps report.
 - **Official Reusable GitHub Action (`.github/actions/vibes-guard/action.yml`)**:
@@ -317,9 +336,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Perintah baru `vibes docs [markdown|json] [outputFile]` untuk menghasilkan tabel markdown atau JSON catalog dari seluruh 150 skill secara otomatis (`CATALOG.md` & `CATALOG.json`).
 - **Vibes-Plug Studio Cockpit & Visual Recipe Builder (`vibes studio`, `scripts/studio-server.mjs`)**:
   - Dashboard web lokal interaktif dengan arsitektur single-page application (SPA) tanpa dependensi eksternal (menggunakan native `node:http`).
-  - Fitur lengkap: Visualisasi 150 skill dengan filter 6 domain dan pencarian instan, topologi visual 5 subagent spesialis, status live engine P1–P5 (KV-cache, AST, in-memory DB, PRM, SMT), drawer detail skill, dan penyuntikan skill 1-klik (`/api/inject`) ke `.agents/skills/`.
+  - Fitur lengkap: Visualisasi 150 skill dengan filter 6 domain dan pencarian instan, topologi visual 5 subagent spesialis, status live engine P1â€“P5 (KV-cache, AST, in-memory DB, PRM, SMT), drawer detail skill, dan penyuntikan skill 1-klik (`/api/inject`) ke `.agents/skills/`.
   - **Visual Recipe Builder & Batch Injection**: Seleksi multi-skill dengan checkbox, floating drawer tray, ekspor custom recipe JSON, generator CLI command, dan batch injection (`POST /api/recipes/inject`).
-  - **Remote Model Context Protocol (MCP v1.x) SSE Transport**: Integrasi streaming Server-Sent Events (`/sse` & `/messages`) langsung di Vibes Studio dan CLI (`vibes mcp --transport sse --port <n>`), memungkinkan Claude Desktop, Cursor, dan remote AI agents terhubung langsung ke 150 skill dan P1–P5 tools.
+  - **Remote Model Context Protocol (MCP v1.x) SSE Transport**: Integrasi streaming Server-Sent Events (`/sse` & `/messages`) langsung di Vibes Studio dan CLI (`vibes mcp --transport sse --port <n>`), memungkinkan Claude Desktop, Cursor, dan remote AI agents terhubung langsung ke 150 skill dan P1â€“P5 tools.
   - **Konsol Interaktif MCP**: Tab konsol live di Studio untuk menguji eksekusi tool MCP secara langsung dengan pengukur latensi real-time dan konfigurasi 1-klik copy untuk IDE.
 - **Perintah CLI Baru (`vibes guard` & `vibes mcp`)**:
   - `vibes guard`: Menjalankan validasi Sovereign Anti-Slop (281 berkas) dan seluruh rangkaian pengujian CLI (13 test suite) dalam satu perintah terpadu.
@@ -520,7 +539,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Version Bump**: Versi aplikasi dan plugin dinaikkan dari `3.6.0` ke `3.7.0` di `package.json`, `plugin.json`, `bin/vibes.mjs`, dan `CHANGELOG.md`.
 
 ### Fixed / Diperbaiki
-- **Typo Skill References**: Memperbaiki salah ketik referensi skill (` utonomous-red-teamer` → `autonomous-red-teamer`) di `brainstorming/SKILL.md` dan `zero-to-prod-orchestrator/SKILL.md`.
+- **Typo Skill References**: Memperbaiki salah ketik referensi skill (` utonomous-red-teamer` â†’ `autonomous-red-teamer`) di `brainstorming/SKILL.md` dan `zero-to-prod-orchestrator/SKILL.md`.
 - **Duplicate ORM Reference**: Membersihkan penyebutan ganda `database-orm-expert` pada matriks orkestrasi `js-backend-expert`.
 
 ---
@@ -528,15 +547,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [3.6.0] - 2026-09-14
 
 ### Added / Ditambahkan
-- **CLI: `vibes search <query>`**: Pencarian semantik berbasis frekuensi kata kunci di seluruh 125 skill. Hasil diurutkan berdasarkan relevansi (score). Contoh: `vibes search payment` → 18 skill relevan, dipimpin oleh `doku-mcp-server` dan `payment-gateway-expert`.
+- **CLI: `vibes search <query>`**: Pencarian semantik berbasis frekuensi kata kunci di seluruh 125 skill. Hasil diurutkan berdasarkan relevansi (score). Contoh: `vibes search payment` â†’ 18 skill relevan, dipimpin oleh `doku-mcp-server` dan `payment-gateway-expert`.
 - **CLI: `vibes recipe list`**: Tampilkan 6 built-in skill bundles yang dikurasi dengan deskripsi dan daftar skill di tiap resep.
 - **CLI: `vibes recipe apply <name>`**: Install semua skill dari sebuah resep ke `.agents/skills/` sekaligus. Skip skill yang sudah terinstall. 6 resep tersedia:
-  - `ai-stack` — AI/LLM + RAG + Vector DB + Multi-Agent
-  - `fullstack-pro` — Next.js 15 + Auth + DB + Payments + Testing
-  - `security-hardened` — Zero-Trust + Rate-Limit + GDPR + Red Team
-  - `realtime-app` — WebSockets + SSE + CRDT + State
-  - `mobile-first` — Expo + PWA Offline + Push Notifications
-  - `data-platform` — ETL + Visualization + Telemetry + Search
+  - `ai-stack` â€” AI/LLM + RAG + Vector DB + Multi-Agent
+  - `fullstack-pro` â€” Next.js 15 + Auth + DB + Payments + Testing
+  - `security-hardened` â€” Zero-Trust + Rate-Limit + GDPR + Red Team
+  - `realtime-app` â€” WebSockets + SSE + CRDT + State
+  - `mobile-first` â€” Expo + PWA Offline + Push Notifications
+  - `data-platform` â€” ETL + Visualization + Telemetry + Search
 
 ---
 
@@ -546,7 +565,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **CLI: `vibes skill info <name>`**: Tampilkan metadata lengkap sebuah skill (name, version, description, author, orchestration links) langsung dari terminal. Juga menunjukkan apakah skill sudah terinstall di project lokal.
 - **CLI: `vibes hooks install`**: Install Git pre-commit hook yang menjalankan Anti-Slop Audit secara otomatis sebelum setiap `git commit`. Melindungi codebase dari AI placeholder code.
 - **CLI: `vibes hooks remove`**: Hapus Git pre-commit hook dengan aman.
-- **Bootstrap: 3 template baru** — `mobile` (Expo SDK), `api` (Hono/Node.js), `fullstack` (T3 Stack). Total kini 5 template: `saas`, `ecommerce`, `mobile`, `api`, `fullstack`. Setiap template dilengkapi dengan skill set yang sesuai domain.
+- **Bootstrap: 3 template baru** â€” `mobile` (Expo SDK), `api` (Hono/Node.js), `fullstack` (T3 Stack). Total kini 5 template: `saas`, `ecommerce`, `mobile`, `api`, `fullstack`. Setiap template dilengkapi dengan skill set yang sesuai domain.
 
 ---
 
@@ -554,11 +573,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added / Ditambahkan
 - **CLI: `vibes version current`**: Tampilkan versi saat ini dari `package.json`.
-- **CLI: `vibes version bump <major|minor|patch>`**: Bump versi secara terpusat dan sinkron di `package.json`, `plugin.json`, `vibes.mjs`, dan `CHANGELOG.md` sekaligus — eliminasi human error saat rilis.
-- **CLI: `vibes doctor`**: Health diagnostics — memeriksa Node.js version, npx, global skills directory, `@inquirer/prompts`, dan local `.agents/skills/` sekaligus dalam satu perintah.
+- **CLI: `vibes version bump <major|minor|patch>`**: Bump versi secara terpusat dan sinkron di `package.json`, `plugin.json`, `vibes.mjs`, dan `CHANGELOG.md` sekaligus â€” eliminasi human error saat rilis.
+- **CLI: `vibes doctor`**: Health diagnostics â€” memeriksa Node.js version, npx, global skills directory, `@inquirer/prompts`, dan local `.agents/skills/` sekaligus dalam satu perintah.
 
 ### Changed / Diubah
-- **CJS → ESM Migration**: Konversi `scripts/check-anti-slop.js` → `scripts/check-anti-slop.mjs` dan `scripts/update_skills.js` → `scripts/update_skills.mjs` menggunakan `import/export` syntax. Seluruh codebase kini 100% ESM.
+- **CJS â†’ ESM Migration**: Konversi `scripts/check-anti-slop.js` â†’ `scripts/check-anti-slop.mjs` dan `scripts/update_skills.js` â†’ `scripts/update_skills.mjs` menggunakan `import/export` syntax. Seluruh codebase kini 100% ESM.
 - **`package.json` scripts**: Ditambahkan `"audit"` dan `"update-skills"` npm script agar bisa dijalankan via `npm run audit` dan `npm run update-skills`.
 - **`runAudit`**: Diperbarui untuk menggunakan `check-anti-slop.mjs` (ESM) menggantikan versi CJS lama.
 
@@ -567,14 +586,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [3.3.0] - 2026-09-14
 
 ### Added / Ditambahkan
-- **CLI: `vibes list [filter]`**: New command to list all 125+ skills from the global registry. Shows which skills are already installed locally (✅ marker). Supports optional keyword filter (e.g., `vibes list saas` → shows 3 saas-related skills).
+- **CLI: `vibes list [filter]`**: New command to list all 125+ skills from the global registry. Shows which skills are already installed locally (âœ… marker). Supports optional keyword filter (e.g., `vibes list saas` â†’ shows 3 saas-related skills).
 - **CLI: `vibes remove <skill-name>`**: New command to cleanly uninstall a skill from the local project's `.agents/skills/` directory. Simetris dengan `vibes add`.
 - **CLI: `vibes bootstrap`**: Super-scaffold a full Next.js 15 app with auto-injected AI skills. Templates: `saas` and `ecommerce`.
 - **CLI: `vibes ui`**: Interactive TUI using `@inquirer/prompts` for visual multiselect skill installation.
 
 ### Fixed / Diperbaiki
-- **Hardcoded skill count** di `scripts/validate-skills.mjs` — sebelumnya hardcode `"All 124 skills"`, sekarang dinamis menggunakan variabel `totalSkills`.
-- **Missing `version` tag** di frontmatter `frontier-ai-models-expert/SKILL.md` — menyebabkan validation gagal. Sekarang `version: "3.0.0"` ditambahkan.
+- **Hardcoded skill count** di `scripts/validate-skills.mjs` â€” sebelumnya hardcode `"All 124 skills"`, sekarang dinamis menggunakan variabel `totalSkills`.
+- **Missing `version` tag** di frontmatter `frontier-ai-models-expert/SKILL.md` â€” menyebabkan validation gagal. Sekarang `version: "3.0.0"` ditambahkan.
 
 ---
 
@@ -678,7 +697,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed / Diubah
 - **Core AI Skills Upgrade (2026 Edition)**: Upgraded 3 foundational AI engineering skills to current 2026 frontier standards:
-  - `gemini-agent-booster`: Upgraded to Gemini 3.x ecosystem (Gemini 3.8 Flash, Gemini 3.5/3.1 Pro/Flash) with 1M–2M token context, native `cachedContent` Context Caching, dynamic `thinkingBudget` reasoning configuration, and Gemini Multimodal Live API bidirectional WebSocket streaming.
+  - `gemini-agent-booster`: Upgraded to Gemini 3.x ecosystem (Gemini 3.8 Flash, Gemini 3.5/3.1 Pro/Flash) with 1Mâ€“2M token context, native `cachedContent` Context Caching, dynamic `thinkingBudget` reasoning configuration, and Gemini Multimodal Live API bidirectional WebSocket streaming.
   - `ai-llm-integration-expert`: Added Anthropic Claude 3.7 Sonnet (Hybrid/Extended Thinking), OpenAI o1/o3/o3-mini & GPT-4.5/4o, DeepSeek-R1 (MoE reasoning), Model Context Protocol (MCP) Streamable HTTP transport, MCP Sampling, and Vercel AI SDK 5.x/6.x reasoning token streaming.
   - `multi-agent-orchestration`: Formalized 5 Anthropic 2026 Core Agentic Design Patterns (Prompt Chaining, Routing, Parallelization, Orchestrator-Workers, Evaluator-Optimizer Loop), LangGraph v0.3+ persistent checkpointers, and OpenAI Agents SDK handoffs & guardrails.
   *(Pembaruan Skill Inti AI 2026: Meng-upgrade 3 skill AI utama mencakup Gemini 3.x, Claude 3.7 Hybrid Thinking, DeepSeek-R1, MCP Streamable HTTP & Sampling, dan 5 pola desain agentik modern Anthropic.)*
@@ -754,7 +773,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   *(Mendaftarkan 6 modul skill yang sebelumnya tidak terdokumentasi di `BLUEPRINT.md` dan `README.md`: `autonomous-chaos-monkey`, `autonomous-red-teamer`, `hyper-context-synthesizer`, `llm-cost-arbitrage-router`, `post-quantum-crypto-migrator`, `self-healing-cloud-orchestrator`.)*
 
 ### Changed / Diubah
-- **Naming Standardization**: Renamed 3 skill directories from underscore to kebab-case convention: `asisten_ramah` → `asisten-ramah`, `skill_baru` → `skill-baru`, `ui_ux_expert` → `ui-ux-expert`.
+- **Naming Standardization**: Renamed 3 skill directories from underscore to kebab-case convention: `asisten_ramah` â†’ `asisten-ramah`, `skill_baru` â†’ `skill-baru`, `ui_ux_expert` â†’ `ui-ux-expert`.
   *(Standardisasi penamaan: Mengganti nama 3 direktori skill dari underscore ke konvensi kebab-case.)*
 - Updated all cross-references to renamed skills across `README.md`, `CONTRIBUTING.md`, `bootstrap-to-modern/SKILL.md`, and `skill-baru/SKILL.md`.
   *(Memperbarui seluruh referensi silang ke skill yang diganti nama di `README.md`, `CONTRIBUTING.md`, `bootstrap-to-modern/SKILL.md`, dan `skill-baru/SKILL.md`.)*

@@ -588,7 +588,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       });
       const mcpResListData = await mcpResListRes.json();
       assert.equal(mcpResListRes.status, 202);
-      assert.equal(mcpResListData.response.result.resources.length, 5);
+      assert.equal(mcpResListData.response.result.resources.length, 7);
 
       const mcpResReadRes = await fetch(`${url}/messages`, {
         method: 'POST',
@@ -2719,7 +2719,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.equal(stRes.status, 200);
       const stData = await stRes.json();
       assert.equal(stData.status, 'ACTIVE');
-      assert.equal(stData.version, '4.8.0');
+      assert.equal(stData.version, '5.0.0');
       assert.equal(stData.agentsCount, 9);
 
       const simRes = await fetch(`${sidecarUrl}/api/simulate`, {
@@ -3052,6 +3052,41 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     } finally {
       await fs.rm(tmpMemDir, { recursive: true, force: true });
     }
+  });
+
+  await t.test('v5 Evolution: Sync Gate, MCP 2025-03-26 + UI Apps, Active Hooks, Skill Packs & Pluggable Backends', async () => {
+    const { runVerifySync } = await import('./verify-sync.mjs');
+    const syncRes = runVerifySync();
+    assert.equal(syncRes.passed, true, `Expected verify:sync to pass: ${syncRes.violations.join('; ')}`);
+
+    const { handleRpcRequest } = await import('../bin/mcp-server.mjs');
+    const initRes = await handleRpcRequest({ jsonrpc: '2.0', id: 101, method: 'initialize', params: {} });
+    assert.equal(initRes.result.protocolVersion, '2025-03-26');
+    assert.equal(initRes.result.capabilities.tools.listChanged, true);
+    assert.equal(initRes.result.serverInfo.version, syncRes.version);
+
+    const cockpitRes = await handleRpcRequest({ jsonrpc: '2.0', id: 102, method: 'resources/read', params: { uri: 'ui://vibes/cockpit' } });
+    assert.equal(cockpitRes.result.contents[0].mimeType, 'text/html');
+    assert.match(cockpitRes.result.contents[0].text, /Vibes-Plug Swarm Cockpit/);
+
+    const { matchPromptSkills } = await import('./hook-handler.mjs');
+    const pdpSkills = matchPromptSkills('Implementasi UU PDP dan DOKU QRIS');
+    assert.ok(pdpSkills.includes('sovereign-id-compliance-expert') || pdpSkills.includes('doku-payment-gateway'));
+
+    const { SKILL_PACKS, detectRecommendedPacks } = await import('./lib/skill-packs.mjs');
+    assert.ok(SKILL_PACKS.fullstack.skills.length >= 10);
+    assert.ok(SKILL_PACKS['fintech-id'].skills.includes('doku-payment-gateway'));
+    const rec = await detectRecommendedPacks(process.cwd());
+    assert.ok(rec.packs.includes('core'));
+
+    const { parseSymbolsWithBackend } = await import('./ast-query.mjs');
+    const astRes = await parseSymbolsWithBackend(path.join(process.cwd(), 'scripts', 'lib', 'metadata.mjs'));
+    assert.ok(['typescript-ast', 'regex-zero-dep'].includes(astRes.backend));
+    assert.ok(astRes.symbols.some((s) => s.name === 'getEcosystemMetadata'));
+
+    const { evaluateSql } = await import('./eval-migration.mjs');
+    const sqlRes = await evaluateSql('CREATE TABLE items (id UUID PRIMARY KEY); ALTER TABLE items ENABLE ROW LEVEL SECURITY;');
+    assert.ok(['pglite-wasm', 'node-sqlite-fallback', 'static-parser'].includes(sqlRes.engineBackend));
   });
 });
 

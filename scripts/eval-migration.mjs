@@ -208,13 +208,19 @@ export function evaluateSqlSync(sqlContent, options = {}) {
 
 export async function evaluateSql(sqlContent, options = {}) {
   const report = evaluateSqlSync(sqlContent, options);
+  report.engineBackend = report.sqliteExecuted ? 'node-sqlite-fallback' : 'static-parser';
 
   // Try in-memory WASM execution via PGlite if installed
   try {
     const { PGlite } = await import('@electric-sql/pglite');
     const db = new PGlite();
-    await db.exec(sqlContent);
-    report.pgliteExecuted = true;
+    try {
+      await db.exec(sqlContent);
+      report.pgliteExecuted = true;
+      report.engineBackend = 'pglite-wasm';
+    } finally {
+      if (typeof db.close === 'function') await db.close();
+    }
   } catch (e) {
     if (e.code !== 'ERR_MODULE_NOT_FOUND') {
       report.issues.push(`WASM SQL Compilation Error: ${e.message}`);

@@ -199,6 +199,20 @@ export function parseImportEdges(content, filePath) {
     });
   }
 
+  // 3. Dynamic ESM import('...')
+  const dynImportRegex = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  while ((match = dynImportRegex.exec(stripped)) !== null) {
+    const source = match[1].trim();
+    const line = stripped.slice(0, match.index).split(/\r?\n/).length;
+    imports.push({
+      source,
+      specifiers: ['*'],
+      resolvedPath: resolveImportTarget(filePath, source),
+      line,
+      dynamic: true
+    });
+  }
+
   return imports;
 }
 
@@ -232,6 +246,50 @@ function readMultilineParams(lines, lineIdx, startAfterParen) {
     }
   }
   return acc.replace(/\s+/g, ' ').trim();
+}
+
+export async function tryParseWithTypeScriptCompiler(content, filePath) {
+  try {
+    const tsMod = await import('typescript');
+    const ts = tsMod.default || tsMod;
+    const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
+    const symbols = [];
+    const visit = (node) => {
+      const hasExport = Boolean(node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+      const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+      if (ts.isFunctionDeclaration(node) && node.name) {
+        symbols.push({ type: 'function', name: node.name.text, line, exported: hasExport, signature: node.name.text });
+      } else if (ts.isClassDeclaration(node) && node.name) {
+        symbols.push({ type: 'class', name: node.name.text, line, exported: hasExport, signature: node.name.text });
+      } else if (ts.isInterfaceDeclaration(node) && node.name) {
+        symbols.push({ type: 'interface', name: node.name.text, line, exported: hasExport, signature: node.name.text });
+      } else if (ts.isTypeAliasDeclaration(node) && node.name) {
+        symbols.push({ type: 'type', name: node.name.text, line, exported: hasExport, signature: node.name.text });
+      } else if (ts.isVariableStatement(node) && hasExport) {
+        for (const decl of node.declarationList.declarations) {
+          if (ts.isIdentifier(decl.name)) {
+            symbols.push({ type: 'const', name: decl.name.text, line, exported: true, signature: decl.name.text });
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+    return { backend: 'typescript-ast', symbols };
+  } catch {
+    return null;
+  }
+}
+
+export async function parseSymbolsWithBackend(filePath) {
+  const ext = path.extname(filePath);
+  if (JS_TS_EXTS.has(ext)) {
+    const content = await fs.readFile(filePath, 'utf8');
+    const tsRes = await tryParseWithTypeScriptCompiler(content, filePath);
+    if (tsRes) return tsRes;
+  }
+  const parsed = await parseSymbols(filePath);
+  return { backend: 'regex-zero-dep', symbols: Array.isArray(parsed) ? parsed : (parsed.symbols || []) };
 }
 
 export async function parseSymbols(filePath) {

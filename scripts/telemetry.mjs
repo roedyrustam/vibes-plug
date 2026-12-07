@@ -1,4 +1,4 @@
-/**
+﻿/**
  * scripts/telemetry.mjs
  * Privacy-First, Zero-PII Anonymous Telemetry Engine (v4.8.0)
  *
@@ -118,7 +118,7 @@ export async function trackEvent(eventName, customProperties = {}) {
     distinct_id: config.anonymousId,
     properties: {
       $lib: 'vibes-plug-node',
-      $lib_version: '4.9.0',
+      $lib_version: '5.0.0',
       os: process.platform,
       os_release: os.release(),
       node_version: process.version,

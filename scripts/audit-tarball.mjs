@@ -38,7 +38,8 @@ const FORBIDDEN_FILE_PATTERNS = [
   { name: 'native_binary', regex: /\.(exe|dll|so|dylib)$/i },
   { name: 'python_bytecode', regex: /(^|\/)__pycache__(\/|$)|\.(pyc|pyo)$/i },
   { name: 'git_metadata', regex: /(^|\/)\.git(\/|$)/i },
-  { name: 'node_modules', regex: /(^|\/)node_modules(\/|$)/i }
+  { name: 'node_modules', regex: /(^|\/)node_modules(\/|$)/i },
+  { name: 'vscode_extension_archive', regex: /\.vsix$/i }
 ];
 
 function extractLastJsonArray(stdout) {
