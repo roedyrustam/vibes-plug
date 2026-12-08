@@ -21,7 +21,7 @@ version: "4.8.0"
 - **Domain Server Implementations**: `doku-mcp-server`, `xerj-search-expert`, `database-orm-expert`
 - **Security & Authorization**: `zero-trust-secret-vault`, `authentication-identity-expert`, `prompt-injection-firewall`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`, `anti-slop`
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `a2a-agent-protocol-expert`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `a2a-agent-protocol-expert`, `mcp-apps-ui-expert`
 
 ### Description
 Ultimate architectural guide for engineering high-performance, production-ready AI Tools/Bots via the **Model Context Protocol (MCP v1.x)**. Enforces the use of `FastMCP` (Python) and `@modelcontextprotocol/sdk` (TypeScript). Mandates strict security guardrails, schema validation, stateful resource streaming, and support for both Standard Stdio and Streamable HTTP / Server-Sent Events (SSE) transports.
@@ -189,6 +189,12 @@ When acting as an AI Agent consuming external MCP servers:
 ---
 
 ---
+
+### Executable Verification Script
+Audit `mcp.json` server contracts, transport declarations, and secret hygiene:
+```bash
+node skills/mcp-server-architect/scripts/mcp-contract-check.mjs mcp.json
+```
 
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia

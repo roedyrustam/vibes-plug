@@ -140,6 +140,26 @@ const EVAL_SCENARIOS = [
     id: 'kv-cache-finops',
     prompt: 'Optimize LLM prompt KV-cache prefix hits and LiteLLM FinOps token cost routing',
     expectedSkills: ['kv-cache-prefix-optimizer', 'llm-finops-router']
+  },
+  {
+    id: 'mcp-apps-ui',
+    prompt: 'Build interactive MCP Apps ui:// iframe resource with host theming and postMessage bridge',
+    expectedSkills: ['mcp-apps-ui-expert']
+  },
+  {
+    id: 'agent-evals',
+    prompt: 'Create deterministic AI agent evals trajectory grading and negative routing regression suite',
+    expectedSkills: ['agent-evals-benchmark-expert']
+  },
+  {
+    id: 'ai-cloud-sandbox',
+    prompt: 'Run untrusted LLM code in isolated Firecracker E2B Modal cloud microVM sandbox with egress controls',
+    expectedSkills: ['ai-cloud-sandbox-expert']
+  },
+  {
+    id: 'cdp-browser-debug',
+    prompt: 'Debug live Chrome DevTools Protocol CDP DOM inspection, network waterfall traces, and hydration errors',
+    expectedSkills: ['cdp-browser-debugging-expert']
   }
 ];
 
@@ -148,7 +168,10 @@ const NEGATIVE_SCENARIOS = [
   'What is the weather forecast in Tokyo tomorrow morning',
   'Write a short haiku about autumn maple leaves',
   'Jadwal pertandingan sepak bola malam ini',
-  'Best mountain hiking trails and coffee shops in Bali'
+  'Best mountain hiking trails and coffee shops in Bali',
+  'Cara merawat tanaman hias monstera di dalam ruangan',
+  'Summarize the plot of Romeo and Juliet in three sentences',
+  'Rekomendasi film komedi keluarga akhir pekan'
 ];
 
 const EVAL_STOPWORDS = new Set([

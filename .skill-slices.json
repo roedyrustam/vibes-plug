@@ -1,18 +1,19 @@
 {
-  "schema": "vibes-skill-slices/v5.0.0",
-  "version": "5.0.0",
-  "compiledAt": "2026-12-07T16:38:58.677Z",
-  "contentDigest": "77df41a11aecb9531e2f9b6defdc34213e61abfde3fa87c6e607b696be526db6",
-  "totalSkills": 179,
-  "totalCodeBlueprints": 1008,
+  "schema": "vibes-skill-slices/v5.1.0",
+  "version": "5.1.0",
+  "compiledAt": "2026-12-08T13:36:24.189Z",
+  "contentDigest": "435c6e0e6db13a68f2890ab947e07a3320fc91193c5ba9ff43338d46b95ae865",
+  "totalSkills": 183,
+  "totalCodeBlueprints": 1004,
   "domains": {
     "ai-llm": {
-      "count": 36,
-      "blueprints": 173,
+      "count": 38,
+      "blueprints": 176,
       "skills": [
         "a2a-agent-protocol-expert",
         "adaptive-model-cascade",
         "affective-computing-emotion-ai",
+        "agent-evals-benchmark-expert",
         "agentic-coding-workflow-expert",
         "agentic-memory-architect",
         "agentic-micro-economy-architect",
@@ -31,6 +32,7 @@
         "llm-finops-router",
         "llm-observability-expert",
         "local-slm-edge-ai-expert",
+        "mcp-apps-ui-expert",
         "mcp-sampling-critic",
         "mcp-server-architect",
         "multi-agent-orchestration",
@@ -49,8 +51,8 @@
       ]
     },
     "api-contracts": {
-      "count": 32,
-      "blueprints": 148,
+      "count": 33,
+      "blueprints": 149,
       "skills": [
         "api-design-expert",
         "api-gateway-proxy-expert",
@@ -58,6 +60,7 @@
         "autonomous-api-drift-healer",
         "brainstorming",
         "bun-runtime-expert",
+        "cdp-browser-debugging-expert",
         "chatbot-messaging-expert",
         "composable-mach-architect",
         "domain-driven-design-expert",
@@ -87,9 +90,10 @@
       ]
     },
     "database-storage": {
-      "count": 13,
-      "blueprints": 67,
+      "count": 14,
+      "blueprints": 70,
       "skills": [
+        "ai-cloud-sandbox-expert",
         "data-pipeline-etl-expert",
         "database-orm-expert",
         "double-entry-ledger-fintech-expert",
@@ -107,7 +111,7 @@
     },
     "devops-cicd": {
       "count": 14,
-      "blueprints": 83,
+      "blueprints": 84,
       "skills": [
         "ci-cd-devops-architect",
         "cloud-hosting-expert",
@@ -127,7 +131,7 @@
     },
     "frontend": {
       "count": 31,
-      "blueprints": 231,
+      "blueprints": 219,
       "skills": [
         "accessibility-testing-expert",
         "angular-expert",
@@ -229,10 +233,10 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 639823,
-    "compiledSlicesTokensApprox": 137495,
-    "avgTokensPerSlice": 768,
-    "tokenReductionPercent": "79%"
+    "fullRegistryTokensApprox": 610745,
+    "compiledSlicesTokensApprox": 138532,
+    "avgTokensPerSlice": 757,
+    "tokenReductionPercent": "77%"
   },
   "slices": {
     "a2a-agent-protocol-expert": {
@@ -552,6 +556,65 @@
       "snippet": {
         "lang": "typescript",
         "code": "export interface AcousticFeatures {\n  pitchMeanHz: number;\n  pitchVariance: number;\n  speechRateWpm: number;\n  pauseRatio: number; // 0.0 to 1.0 (silence vs speech)\n  energyRms: number;\n}\n\nexport interface AffectVector {\n  valence: number; // -1.0 to +1.0\n  arousal: number; // -1.0 to +1.0\n  confidence: number; // 0.0 to 1.0\n  dominantState: 'agitated' | 'fatigued' | 'calm' | 'delighted';\n}\n\nexport interface UIAdaptationContract {\n  theme: 'calm-slate' | 'high-contrast-focus' | 'vibrant-standard';\n  layoutDensity: 'compact-single' | 'balanced' | 'exploratory-multi';"
+      }
+    },
+    "agent-evals-benchmark-expert": {
+      "skill": "agent-evals-benchmark-expert",
+      "version": "5.0.0",
+      "domain": "ai-llm",
+      "description": "Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites",
+      "actions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize"
+      ],
+      "supportedActions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize",
+        "blueprint",
+        "slice",
+        "extract-code",
+        "rules",
+        "read",
+        "health",
+        "budget"
+      ],
+      "guardRulesCount": 6,
+      "nfrContract": "100% complete zero-placeholder implementation",
+      "codeBlueprintsCount": 1,
+      "languagesAvailable": [
+        "typescript"
+      ],
+      "codeBlueprints": [
+        {
+          "title": "Core Blueprint: Deterministic Trajectory & Negative-Routing Grader",
+          "language": "typescript",
+          "lines": 23,
+          "preview": "export interface EvalCase {\n  id: string;\n  prompt: string;\n  expectedTools: string[];\n  forbiddenTools?: string[];\n  maxSteps: number;"
+        }
+      ],
+      "connectedSkillsCount": 9,
+      "connectedSkills": [
+        "adaptive-model-cascade",
+        "ai-prompt-engineering-expert",
+        "autonomous-tdd-debugger",
+        "brainstorming",
+        "llm-finops-router",
+        "llm-observability-expert",
+        "mcp-sampling-critic",
+        "session-memory-manager",
+        "zero-to-prod-orchestrator"
+      ],
+      "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
+      "cli": "vibes skill exec agent-evals-benchmark-expert verify",
+      "snippet": {
+        "lang": "typescript",
+        "code": "export interface EvalCase {\n  id: string;\n  prompt: string;\n  expectedTools: string[];\n  forbiddenTools?: string[];\n  maxSteps: number;\n}\n\nexport interface EvalTrace {\n  calledTools: string[];\n  steps: number;\n  finalPassed: boolean;\n}\n\nexport function gradeTrajectory(testCase: EvalCase, trace: EvalTrace) {\n  const called = new Set(trace.calledTools);\n  const missing = testCase.expectedTools.filter(t => !called.has(t));\n  const forbiddenHit = (testCase.forbiddenTools ?? []).filter(t => called.has(t));"
       }
     },
     "agentic-coding-workflow-expert": {
@@ -903,6 +966,65 @@
         "code": "import { NextRequest, NextResponse } from 'next/server';\nimport crypto from 'node:crypto';\nexport interface PaymentChallenge {\n  invoiceId: string;\n  amountCents: number;\n  recipientWallet: string;\n  expiresAt: string;\n  currency: 'USD' | 'IDR';\n}\n\nexport function createHttp402Challenge(\n  amountCents: number,\n  recipientWallet: string,\n  secretKey: string\n): { response: NextResponse; challenge: PaymentChallenge } {\n  const invoiceId = `inv_${crypto.randomUUID()}`;\n  const expiresAt = new Date(Date.now() + 60000).toISOString(); // 60s TTL\n"
       }
     },
+    "ai-cloud-sandbox-expert": {
+      "skill": "ai-cloud-sandbox-expert",
+      "version": "5.0.0",
+      "domain": "database-storage",
+      "description": "Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls",
+      "actions": [
+        "eval",
+        "audit",
+        "generate",
+        "verify",
+        "optimize"
+      ],
+      "supportedActions": [
+        "eval",
+        "audit",
+        "generate",
+        "verify",
+        "optimize",
+        "blueprint",
+        "slice",
+        "extract-code",
+        "rules",
+        "read",
+        "health",
+        "budget"
+      ],
+      "guardRulesCount": 6,
+      "nfrContract": "100% complete zero-placeholder implementation",
+      "codeBlueprintsCount": 1,
+      "languagesAvailable": [
+        "typescript"
+      ],
+      "codeBlueprints": [
+        {
+          "title": "Core Blueprint: Bounded Sandbox Execution Contract",
+          "language": "typescript",
+          "lines": 28,
+          "preview": "export interface SandboxExecPolicy {\n  timeoutMs: number;\n  maxMemoryMb: number;\n  maxOutputBytes: number;\n  egressAllowlist: string[];\n}"
+        }
+      ],
+      "connectedSkillsCount": 9,
+      "connectedSkills": [
+        "brainstorming",
+        "docker-container-expert",
+        "durable-agent-execution-expert",
+        "ephemeral-wasm-sandbox-executor",
+        "kubernetes-gitops-platform-expert",
+        "prompt-injection-firewall",
+        "session-memory-manager",
+        "zero-to-prod-orchestrator",
+        "zero-trust-secret-vault"
+      ],
+      "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
+      "cli": "vibes skill exec ai-cloud-sandbox-expert verify",
+      "snippet": {
+        "lang": "typescript",
+        "code": "export interface SandboxExecPolicy {\n  timeoutMs: number;\n  maxMemoryMb: number;\n  maxOutputBytes: number;\n  egressAllowlist: string[];\n}\n\nexport const DEFAULT_AGENT_SANDBOX_POLICY: Readonly<SandboxExecPolicy> = {\n  timeoutMs: 30_000,\n  maxMemoryMb: 1024,\n  maxOutputBytes: 262_144,\n  egressAllowlist: []\n};\n\nexport function assertSafeSandboxPolicy(policy: SandboxExecPolicy): void {\n  if (policy.timeoutMs <= 0 || policy.timeoutMs > 120_000) {\n    throw new Error(`Unsafe timeoutMs=${policy.timeoutMs}; must be within 1..120000ms.`);\n  }"
+      }
+    },
     "ai-code-review-autonomous": {
       "skill": "ai-code-review-autonomous",
       "version": "4.8.0",
@@ -1215,8 +1337,9 @@
           "preview": "from ragas import evaluate\nfrom ragas.metrics import faithfulness, answer_relevancy, context_precision, context_recall\nfrom datasets import Dataset\n\n# Prepare evaluation dataset\neval_data = Dataset.from_dict({"
         }
       ],
-      "connectedSkillsCount": 14,
+      "connectedSkillsCount": 15,
       "connectedSkills": [
+        "agent-evals-benchmark-expert",
         "ai-llm-integration-expert",
         "ai-safety-governance-expert",
         "anti-slop",
@@ -1227,8 +1350,7 @@
         "gemini-agent-booster",
         "github-actions-expert",
         "prompt-injection-firewall",
-        "session-memory-manager",
-        "spec-driven-development-expert"
+        "session-memory-manager"
       ],
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec ai-prompt-engineering-expert verify",
@@ -2629,24 +2751,17 @@
         "budget"
       ],
       "guardRulesCount": 10,
-      "nfrContract": "P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 2,
+      "nfrContract": "100% complete zero-placeholder implementation",
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "markdown",
         "text"
       ],
       "codeBlueprints": [
         {
-          "title": "The 8-Step Integrated Orchestration Pipeline",
+          "title": "Blueprint",
           "language": "text",
-          "lines": 8,
-          "preview": "STEP 1                 STEP 2                STEP 3                 STEP 4\nContext Discovery ---> Product Ideation ---> Modern Stack & NFRs ---> Understanding Lock\n  (Audit Skills)        (Tri-Track Q&A)       (Domain Skills)          (Hard Gate)\n        |                                                                   |\n        v                                                                   v\n  STEP 8                 STEP 7                STEP 6                 STEP 5"
-        },
-        {
-          "title": "Step 7️⃣: Decision Log (MADR), Blueprint & Subagent Contract Slice",
-          "language": "markdown",
-          "lines": 26,
-          "preview": "# [Project Name] — Design & Skill Orchestration Document\n\n## 1. Understanding Summary\n- Core Goal, Audience, User Flows, Non-Goals\n\n## 2. Technical Architecture & Skill Delegation"
+          "lines": 2,
+          "preview": "Context Discovery -> Product Ideation -> Stack & NFRs -> Understanding Lock (Gate)\n  -> Design Exploration -> UX/DX Review -> PRD.md / ERD.md / BLUEPRINT.md -> Handoff"
         }
       ],
       "connectedSkillsCount": 26,
@@ -2667,8 +2782,8 @@
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec brainstorming verify",
       "snippet": {
-        "lang": "markdown",
-        "code": "# [Project Name] — Design & Skill Orchestration Document\n\n## 1. Understanding Summary\n- Core Goal, Audience, User Flows, Non-Goals\n\n## 2. Technical Architecture & Skill Delegation\n- Rendering & Framework (`senior-frontend` / `mobile-expo-expert`)\n- API & Microservices (`nextjs-app-router-expert`, `database-orm-expert`, `js-backend-expert` / `go-programming-expert`)\n- Database & Security (`database-orm-expert` / `supabase-security-expert`)\n- AI & LLM Systems (`ai-llm-integration-expert`, `ai-prompt-engineering-expert` / `mcp-server-architect`)\n- SaaS & Billing (`saas-multi-tenant` / `saas-billing`, `agentic-micro-economy-architect`)\n\n## 3. Component & UI Architecture\n- Design System (`design-system-architect`, `tailwind-expert`)\n- RSC vs Client boundaries\n\n## 4. Architectural Decision Records (MADR Standard)\n| # | Decision Title | Status | Context & Problem | Chosen Solution & Rationale | Consequences & Trade-offs | Orchestrated Skill |"
+        "lang": "text",
+        "code": "Context Discovery -> Product Ideation -> Stack & NFRs -> Understanding Lock (Gate)\n  -> Design Exploration -> UX/DX Review -> PRD.md / ERD.md / BLUEPRINT.md -> Handoff"
       }
     },
     "browser-automation-expert": {
@@ -2900,6 +3015,66 @@
       "snippet": {
         "lang": "typescript",
         "code": "// src/lib/db.ts\nimport { SQL } from 'bun';\nexport const sql = new SQL({\n  url: process.env.DATABASE_URL || 'postgres://user:password@localhost:5432/production_db',\n  max: 20, // Connection pool size\n  idleTimeout: 30, // Max idle time in seconds\n});\n\nexport interface UserAccount {\n  id: string;\n  email: string;\n  balance: number;\n}\n\n// 1. Tagged template query with automatic parameterized SQL injection defense\nexport async function getActiveUser(email: string): Promise<UserAccount | null> {\n  const users = await sql<UserAccount[]>`\n    SELECT id, email, balance "
+      }
+    },
+    "cdp-browser-debugging-expert": {
+      "skill": "cdp-browser-debugging-expert",
+      "version": "5.0.0",
+      "domain": "api-contracts",
+      "description": "Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals",
+      "actions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize",
+        "heal"
+      ],
+      "supportedActions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize",
+        "heal",
+        "blueprint",
+        "slice",
+        "extract-code",
+        "rules",
+        "read",
+        "health",
+        "budget"
+      ],
+      "guardRulesCount": 6,
+      "nfrContract": "100% complete zero-placeholder implementation",
+      "codeBlueprintsCount": 1,
+      "languagesAvailable": [
+        "typescript"
+      ],
+      "codeBlueprints": [
+        {
+          "title": "Core Blueprint: Playwright CDP Console, Network & Layout-Shift Probe",
+          "language": "typescript",
+          "lines": 22,
+          "preview": "import type { Page } from '@playwright/test';\n\nexport async function captureLiveDiagnostics(page: Page, url: string) {\n  const consoleErrors: string[] = [];\n  const failedRequests: Array<{ url: string; status: number }> = [];\n"
+        }
+      ],
+      "connectedSkillsCount": 8,
+      "connectedSkills": [
+        "anti-slop",
+        "brainstorming",
+        "browser-automation-expert",
+        "e2e-testing-expert",
+        "performance-web-vitals",
+        "session-memory-manager",
+        "visual-ui-auditor",
+        "zero-to-prod-orchestrator"
+      ],
+      "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
+      "cli": "vibes skill exec cdp-browser-debugging-expert verify",
+      "snippet": {
+        "lang": "typescript",
+        "code": "import type { Page } from '@playwright/test';\n\nexport async function captureLiveDiagnostics(page: Page, url: string) {\n  const consoleErrors: string[] = [];\n  const failedRequests: Array<{ url: string; status: number }> = [];\n\n  page.on('console', msg => {\n    if (msg.type() === 'error') consoleErrors.push(msg.text());\n  });\n  page.on('response', res => {\n    if (res.status() >= 400) failedRequests.push({ url: res.url(), status: res.status() });\n  });\n\n  await page.goto(url, { waitUntil: 'networkidle' });\n\n  const layoutMetrics = await page.evaluate(() => ({\n    horizontalOverflowPx: document.documentElement.scrollWidth - window.innerWidth,\n    brokenImages: Array.from(document.images).filter(img => img.complete && img.naturalWidth === 0).length"
       }
     },
     "chatbot-messaging-expert": {
@@ -4000,8 +4175,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 5,
+      "codeBlueprintsCount": 6,
       "languagesAvailable": [
+        "bash",
         "sql",
         "typescript"
       ],
@@ -4426,8 +4602,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 5,
+      "codeBlueprintsCount": 6,
       "languagesAvailable": [
+        "bash",
         "dockerfile",
         "typescript",
         "yaml"
@@ -4683,8 +4860,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 16,
+      "codeBlueprintsCount": 17,
       "languagesAvailable": [
+        "bash",
         "html",
         "http",
         "json",
@@ -5396,8 +5574,9 @@
           "preview": "export interface WasmExecutionResult {\n  success: boolean;\n  output?: unknown;\n  fuelConsumed: number;\n  executionTimeMs: number;\n  error?: string;"
         }
       ],
-      "connectedSkillsCount": 14,
+      "connectedSkillsCount": 15,
       "connectedSkills": [
+        "ai-cloud-sandbox-expert",
         "anti-slop",
         "autonomous-red-teamer",
         "autonomous-tdd-debugger",
@@ -5408,8 +5587,7 @@
         "prompt-injection-firewall",
         "property-mutation-testing-expert",
         "rust-programming-expert",
-        "session-memory-manager",
-        "wasm-edge-computing-expert"
+        "session-memory-manager"
       ],
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec ephemeral-wasm-sandbox-executor verify",
@@ -7120,7 +7298,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 9,
+      "guardRulesCount": 10,
       "nfrContract": "Webhook cache revalidation latency < 200ms, 100% cryptographic webhook signature verification, zero unoptimized raw CMS images; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
       "codeBlueprintsCount": 5,
       "languagesAvailable": [
@@ -8072,6 +8250,65 @@
         "code": "// lib/logger.ts\nimport pino from 'pino';\nexport const logger = pino({\n  level: process.env.LOG_LEVEL ?? 'info',\n  // Redact sensitive fields (GDPR/PII)\n  redact: {\n    paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token', '*.ssn', '*.creditCard'],\n    censor: '[REDACTED]',\n  },\n  // Standardized format\n  formatters: {\n    level: (label) => ({ level: label }),\n    bindings: (bindings) => ({\n      service: process.env.SERVICE_NAME ?? 'app',\n      environment: process.env.NODE_ENV,\n      version: process.env.APP_VERSION,\n      pid: bindings.pid,\n      hostname: bindings.hostname,"
       }
     },
+    "mcp-apps-ui-expert": {
+      "skill": "mcp-apps-ui-expert",
+      "version": "5.0.0",
+      "domain": "ai-llm",
+      "description": "Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges",
+      "actions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize"
+      ],
+      "supportedActions": [
+        "audit",
+        "verify",
+        "eval",
+        "generate",
+        "optimize",
+        "blueprint",
+        "slice",
+        "extract-code",
+        "rules",
+        "read",
+        "health",
+        "budget"
+      ],
+      "guardRulesCount": 6,
+      "nfrContract": "100% complete zero-placeholder implementation",
+      "codeBlueprintsCount": 1,
+      "languagesAvailable": [
+        "typescript"
+      ],
+      "codeBlueprints": [
+        {
+          "title": "Core Blueprint: Registering a `ui://` Resource & Tool Metadata",
+          "language": "typescript",
+          "lines": 21,
+          "preview": "export const AUDIT_UI_URI = 'ui://vibes/audit-dashboard';\n\nexport function buildAuditToolDescriptor() {\n  return {\n    name: 'vibes_audit_dashboard',\n    description: 'Run workspace audit and render interactive findings dashboard.',"
+        }
+      ],
+      "connectedSkillsCount": 9,
+      "connectedSkills": [
+        "anti-slop",
+        "brainstorming",
+        "ephemeral-generative-ui-architect",
+        "mcp-server-architect",
+        "prompt-injection-firewall",
+        "session-memory-manager",
+        "tabular-nums",
+        "visual-ui-auditor",
+        "zero-to-prod-orchestrator"
+      ],
+      "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
+      "cli": "vibes skill exec mcp-apps-ui-expert verify",
+      "snippet": {
+        "lang": "typescript",
+        "code": "export const AUDIT_UI_URI = 'ui://vibes/audit-dashboard';\n\nexport function buildAuditToolDescriptor() {\n  return {\n    name: 'vibes_audit_dashboard',\n    description: 'Run workspace audit and render interactive findings dashboard.',\n    inputSchema: { type: 'object', properties: { target: { type: 'string' } } },\n    _meta: {\n      ui: {\n        resourceUri: AUDIT_UI_URI,\n        preferredLayout: 'side-pane'\n      }\n    }\n  };\n}\n\nexport function renderEscapedHtml(title: string, rows: Array<{ rule: string; status: string }>): string {\n  const esc = (v: string) => v.replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[ch] ?? ch));"
+      }
+    },
     "mcp-sampling-critic": {
       "skill": "mcp-sampling-critic",
       "version": "4.8.0",
@@ -8169,8 +8406,9 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 2,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
+        "bash",
         "python",
         "typescript"
       ],
@@ -8186,9 +8424,15 @@
           "language": "python",
           "lines": 31,
           "preview": "from fastmcp import FastMCP, Context\nfrom pydantic import BaseModel, Field\nclass QueryParams(BaseModel):\n    account_id: str = Field(..., description=\"UUID of customer account\")\n    status_filter: Literal[\"active\", \"suspended\", \"all\"] = Field(\"active\", description=\"Status filter\")\n"
+        },
+        {
+          "title": "Executable Verification Script",
+          "language": "bash",
+          "lines": 1,
+          "preview": "node skills/mcp-server-architect/scripts/mcp-contract-check.mjs mcp.json"
         }
       ],
-      "connectedSkillsCount": 16,
+      "connectedSkillsCount": 17,
       "connectedSkills": [
         "a2a-agent-protocol-expert",
         "ai-llm-integration-expert",
@@ -8198,10 +8442,10 @@
         "doku-mcp-server",
         "frontier-ai-models-expert",
         "gemini-agent-booster",
+        "mcp-apps-ui-expert",
         "mcp-sampling-critic",
         "multi-agent-orchestration",
-        "parallel-tool-orchestrator",
-        "prompt-injection-firewall"
+        "parallel-tool-orchestrator"
       ],
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec mcp-server-architect verify",
@@ -10994,10 +11238,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 4,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
         "bash",
-        "python",
         "typescript"
       ],
       "codeBlueprints": [
@@ -11005,13 +11248,7 @@
           "title": "Blueprint",
           "language": "bash",
           "lines": 1,
-          "preview": "npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json"
-        },
-        {
-          "title": "2. Headless Ghidra PyGhidra Function & Cross-Reference Extractor (Python)",
-          "language": "python",
-          "lines": 28,
-          "preview": "from dataclasses import dataclass\nfrom typing import List\nclass DecompiledEvidence:\n    symbol_name: str\n    entry_point_hex: str\n    callers: List[str]"
+          "preview": "npx -y rea-agents@latest analyze-javascript-application /abs/path/to/app --json"
         },
         {
           "title": "Blueprint 1: 1. Native Binary (ELF/PE/Mach-O) & Electron ASAR Triage Inspector (TypeScript)",
@@ -11044,7 +11281,7 @@
       "cli": "vibes skill exec reverse-engineer-anything verify",
       "snippet": {
         "lang": "bash",
-        "code": "npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json"
+        "code": "npx -y rea-agents@latest analyze-javascript-application /abs/path/to/app --json"
       }
     },
     "rich-text-editor-expert": {
@@ -12200,8 +12437,9 @@
       ],
       "guardRulesCount": 4,
       "nfrContract": "100% RLS coverage on PII/consent tables, deterministic 72-hour breach SLA tracking, local region guard (`ap-southeast-3` / `asia-southeast2`), verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 2,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
+        "bash",
         "sql",
         "typescript"
       ],
@@ -12217,6 +12455,12 @@
           "language": "typescript",
           "lines": 39,
           "preview": "import crypto from 'node:crypto';\n\nexport interface ErasureRequest {\n  tenantId: string;\n  userId: string;\n  requestedAtIso: string;"
+        },
+        {
+          "title": "Executable Verification Script",
+          "language": "bash",
+          "lines": 1,
+          "preview": "node skills/sovereign-id-compliance-expert/scripts/pdp-audit.mjs ."
         }
       ],
       "connectedSkillsCount": 9,
@@ -12760,7 +13004,7 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 9,
+      "codeBlueprintsCount": 10,
       "languagesAvailable": [
         "bash",
         "sql",
@@ -12846,7 +13090,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 8,
+      "guardRulesCount": 10,
       "nfrContract": "LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
       "codeBlueprintsCount": 7,
       "languagesAvailable": [
@@ -13102,12 +13346,11 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 10,
+      "guardRulesCount": 7,
       "nfrContract": "LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 12,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
-        "css",
-        "html"
+        "css"
       ],
       "codeBlueprints": [
         {
@@ -13117,28 +13360,16 @@
           "preview": "/* app/globals.css */\n@import \"tailwindcss\";\n@theme {\n  /* OKLCH Colors for wide-gamut displays */\n  --color-brand-50: oklch(97% 0.02 250);\n  --color-brand-500: oklch(55% 0.2 250);"
         },
         {
-          "title": "Blueprint",
+          "title": "Blueprint 1: 7. Material Design 3 (M3) System Mapping in Tailwind v4",
           "language": "css",
-          "lines": 2,
-          "preview": "@variant hocus (&:hover, &:focus);\n   @variant dark (&:where(.dark, .dark *));"
+          "lines": 35,
+          "preview": "/* app/globals.css */\n@import \"tailwindcss\";\n@theme {\n  /* M3 System Color Roles (HCT / OKLCH mapped) */\n  --color-md-primary:               oklch(55% 0.22 270);\n  --color-md-on-primary:            oklch(100% 0 0);"
         },
         {
-          "title": "Blueprint",
-          "language": "html",
-          "lines": 15,
-          "preview": "<!-- M3 Filled Button (High Emphasis Primary CTA) -->\n<button class=\"bg-md-primary text-md-on-primary rounded-md-full px-6 h-10 font-medium inline-flex items-center gap-2 transition hover:brightness-110 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2 disabled:opacity-38 disabled:pointer-events-none\">\n  Primary Action\n</button>\n\n<!-- M3 Tonal Button (Medium-High Emphasis Secondary) -->"
-        },
-        {
-          "title": "NiubiGEO Cosmic Evidence Architecture Token Preset (Tailwind CSS v4)",
+          "title": "Blueprint 2: 7. Pemetaan Sistem Material Design 3 (M3) pada Tailwind v4",
           "language": "css",
-          "lines": 16,
-          "preview": "@import \"tailwindcss\";\n\n@theme {\n  /* NiubiGEO Cosmic Obsidian Palette */\n  --color-canvas-obsidian: #080a0f;\n  --color-panel-navy: #11141e;"
-        },
-        {
-          "title": "Blueprint",
-          "language": "html",
-          "lines": 14,
-          "preview": "<!-- NiubiGEO Embedded Diagnostic Input Card -->\n<div class=\"rounded-2xl border border-[#272b3c] bg-[#11141e] p-6 shadow-2xl\">\n  <div class=\"flex items-center justify-between border-b border-[#272b3c] pb-4\">\n    <span class=\"text-sm font-semibold text-[#f5f4fa]\">AI Visibility Diagnostic</span>\n    <span class=\"inline-flex items-center gap-1.5 rounded-full border border-[#7ce4b0]/20 bg-[#7ce4b0]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#7ce4b0]\">\n      <span class=\"h-1.5 w-1.5 rounded-full bg-[#7ce4b0] animate-pulse\"></span>"
+          "lines": 35,
+          "preview": "/* app/globals.css */\n@import \"tailwindcss\";\n@theme {\n  /* Peran Warna M3 (Dipetakan ke OKLCH / HCT) */\n  --color-md-primary:               oklch(55% 0.22 270);\n  --color-md-on-primary:            oklch(100% 0 0);"
         }
       ],
       "connectedSkillsCount": 10,
@@ -13578,11 +13809,10 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 7,
+      "codeBlueprintsCount": 4,
       "languagesAvailable": [
         "bash",
-        "css",
-        "text"
+        "css"
       ],
       "codeBlueprints": [
         {
@@ -13604,16 +13834,10 @@
           "preview": "python scripts/search.py \"<query>\" --stack <stack> --max-results 3"
         },
         {
-          "title": "Blueprint",
-          "language": "text",
-          "lines": 11,
-          "preview": "┌───────────────────────────────────────────────────────────┐\n                     │          ANTI-MONOTONY ARCHITECTURAL TAXONOMY             │\n                     └─────────────────────────────┬─────────────────────────────┘\n                                                   │\n        ┌───────────────────┬──────────────────────┼─────────────────────┬───────────────────┐\n        ▼                   ▼                      ▼                     ▼                   ▼"
-        },
-        {
-          "title": "Blueprint",
+          "title": "Blueprint 1: Blueprint 1",
           "language": "css",
-          "lines": 11,
-          "preview": "@theme {\n    --color-bg: #080a0f;           /* Deep Cosmic Obsidian */\n    --color-panel: #11141e;        /* Layer 1 Surface */\n    --color-panel-2: #181b29;      /* Layer 2 Surface */\n    --color-line: #272b3c;         /* Hairline 1px Divider */\n    --color-text-main: #f5f4fa;    /* Crisp Off-White */"
+          "lines": 41,
+          "preview": ":root {\n  --ground:  #F3EFEA;\n  --ink:     #111110;\n  --muted:   #6E6A63;\n  --line:    rgba(17, 17, 16, 0.12);\n  --accent:  #D9381E;"
         }
       ],
       "connectedSkillsCount": 15,
@@ -13866,20 +14090,20 @@
           "preview": "# 1. Multi-route viewport sweep, hover pixel-diff, mobile 4x CPU + slow 4G, keyboard & reduced-motion\nnode skills/visual-ui-auditor/scripts/shoot.mjs http://localhost:4321 --out .shots --crawl --nav\n\n# 2. Structural DOM, Typography, SEO, Contrast, Perf & A11y Audit\nnode skills/visual-ui-auditor/scripts/audit.mjs http://localhost:4321 > .shots/audit.txt\n"
         }
       ],
-      "connectedSkillsCount": 12,
+      "connectedSkillsCount": 13,
       "connectedSkills": [
         "accessibility-testing-expert",
         "anti-slop",
         "brainstorming",
         "browser-automation-expert",
+        "cdp-browser-debugging-expert",
         "design-system-architect",
         "e2e-testing-expert",
         "hig",
         "modern-css-native-expert",
         "screenshot-to-code-expert",
         "tailwind-expert",
-        "ui-ux-pro-max",
-        "zero-to-prod-orchestrator"
+        "ui-ux-pro-max"
       ],
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec visual-ui-auditor verify",

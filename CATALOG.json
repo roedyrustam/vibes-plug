@@ -1,5 +1,5 @@
 {
-  "total": 179,
+  "total": 183,
   "skills": [
     {
       "name": "a2a-agent-protocol-expert",
@@ -26,6 +26,12 @@
       "author": "Roedy Rustam"
     },
     {
+      "name": "agent-evals-benchmark-expert",
+      "description": "Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites / Evaluasi agen AI deterministik: penilaian trajektori, akurasi tool-call, gerbang routing negatif, dan regresi CI.",
+      "version": "5.0.0",
+      "author": "Roedy Rustam"
+    },
+    {
       "name": "agentic-coding-workflow-expert",
       "description": "AI coding workflows, multi-agent code swarms, and CI/CD self-healing / Workflow koding AI, swarm multi-agen, dan self-healing CI/CD.",
       "version": "4.8.0",
@@ -47,6 +53,12 @@
       "name": "agentic-micro-economy-architect",
       "description": "M2M micro-economies, agent wallets, swarm budgets, and HTTP 402 / Ekonomi mikro M2M, dompet agen, budget swarm, dan HTTP 402.",
       "version": "4.8.0",
+      "author": "Roedy Rustam"
+    },
+    {
+      "name": "ai-cloud-sandbox-expert",
+      "description": "Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls / Sandbox microVM cloud terisolasi untuk eksekusi kode AI: Firecracker, E2B, Modal, Daytona, dan kontrol egress.",
+      "version": "5.0.0",
       "author": "Roedy Rustam"
     },
     {
@@ -191,6 +203,12 @@
       "name": "bun-runtime-expert",
       "description": "Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test / Runtime Bun 1.2+: native Bun.sql, Bun.s3, HTTP multi-core, bun:test.",
       "version": "4.8.0",
+      "author": "Roedy Rustam"
+    },
+    {
+      "name": "cdp-browser-debugging-expert",
+      "description": "Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals / Debugging live Chrome DevTools Protocol (CDP) & Playwright MCP: inspeksi DOM, trace jaringan, error hidrasi, dan Web Vitals.",
+      "version": "5.0.0",
       "author": "Roedy Rustam"
     },
     {
@@ -563,6 +581,12 @@
       "name": "logging-error-tracking-expert",
       "description": "Structured logging (Pino) and error tracking (Sentry, Axiom) / Logging terstruktur (Pino) dan pelacakan error (Sentry, Axiom).",
       "version": "4.8.0",
+      "author": "Roedy Rustam"
+    },
+    {
+      "name": "mcp-apps-ui-expert",
+      "description": "Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges / Aplikasi UI interaktif MCP & resource ui://: HTML/iframe sandbox, tema host, dan bridge postMessage.",
+      "version": "5.0.0",
       "author": "Roedy Rustam"
     },
     {

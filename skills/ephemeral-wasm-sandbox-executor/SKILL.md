@@ -22,7 +22,7 @@ When autonomous AI agents generate dynamic code, complex regular expressions, or
 ---
 
 ### Orchestration & Integration
-- **Upstream Languages & Runtimes**: `wasm-edge-computing-expert`, `rust-programming-expert`, `bun-runtime-expert`.
+- **Upstream Languages & Runtimes**: `wasm-edge-computing-expert`, `ai-cloud-sandbox-expert`, `rust-programming-expert`, `bun-runtime-expert`.
 - **Database & Migration Dry-Runs**: `database-orm-expert`, `living-codebase-ast-graph`.
 - **Security Fuzzing & Red-Teaming**: `autonomous-red-teamer`, `prompt-injection-firewall`, `zero-trust-secret-vault`.
 - **Testing & Debugging**: `autonomous-tdd-debugger`, `property-mutation-testing-expert`, `anti-slop`.

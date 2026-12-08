@@ -19,7 +19,7 @@ version: "4.8.0"
 - **Foundation Models & Reasoning**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `gemini-agent-booster`
 - **Output Contracts & Schemas**: `structured-output-contracts`, `spec-driven-development-expert`
 - **Security & Red Teaming**: `prompt-injection-firewall`, `autonomous-red-teamer`, `ai-safety-governance-expert`
-- **CI/CD & Regression Evals**: `ci-cd-devops-architect`, `autonomous-tdd-debugger`, `github-actions-expert`
+- **CI/CD & Regression Evals**: `agent-evals-benchmark-expert`, `ci-cd-devops-architect`, `autonomous-tdd-debugger`, `github-actions-expert`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`, `anti-slop`
 
 ### Description

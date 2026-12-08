@@ -1,4 +1,4 @@
-# Vibes-Plug Skills Catalog (179 Skills)
+# Vibes-Plug Skills Catalog (183 Skills)
 
 *Universal AI Agent Swarm Architecture (v4.8.0)*
 
@@ -8,10 +8,12 @@
 | `accessibility-testing-expert` | `4.8.0` | Web accessibility testing with axe-core, Playwright, and WCAG 2.2 / Pengujian aksesibilitas web axe-core, Playwright, dan WCAG 2.2. |
 | `adaptive-model-cascade` | `4.8.0` | Model cascading & complexity-scored routing (Grok, Gemini, Claude) / Routing kaskade model & scoring kompleksitas (Grok, Gemini, Claude). |
 | `affective-computing-emotion-ai` | `4.8.0` | Affective computing, emotion AI, and multimodal sentiment analysis / Komputasi afektif, AI emosional, dan analisis sentimen multimodal. |
+| `agent-evals-benchmark-expert` | `5.0.0` | Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites / Evaluasi agen AI deterministik: penilaian trajektori, akurasi tool-call, gerbang routing negatif, dan regresi CI. |
 | `agentic-coding-workflow-expert` | `4.8.0` | AI coding workflows, multi-agent code swarms, and CI/CD self-healing / Workflow koding AI, swarm multi-agen, dan self-healing CI/CD. |
 | `agentic-m2m-settlement` | `4.8.0` | Autonomous M2M agent settlement, SNAP BI, and stablecoin clearing / Settlement agen M2M otonom, SNAP BI, dan kliring stablecoin. |
 | `agentic-memory-architect` | `4.8.0` | Long-term episodic memory (Mem0, Letta) and pgvector HNSW storage / Memori episodik jangka panjang (Mem0, Letta) dan storage pgvector. |
 | `agentic-micro-economy-architect` | `4.8.0` | M2M micro-economies, agent wallets, swarm budgets, and HTTP 402 / Ekonomi mikro M2M, dompet agen, budget swarm, dan HTTP 402. |
+| `ai-cloud-sandbox-expert` | `5.0.0` | Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls / Sandbox microVM cloud terisolasi untuk eksekusi kode AI: Firecracker, E2B, Modal, Daytona, dan kontrol egress. |
 | `ai-code-review-autonomous` | `4.8.0` | Autonomous AI code self-review: syntax, logic, security, and perf / Review mandiri kode AI: sintaks, logika, keamanan, dan performa. |
 | `ai-llm-integration-expert` | `4.8.0` | LLM integration, MCP v1.x protocols, hybrid reasoning, and RAG / Integrasi LLM, protokol MCP v1.x, hybrid reasoning, dan RAG. |
 | `ai-media-generation-expert` | `4.8.0` | AI media generation: Flux, Sora, Runway, ElevenLabs TTS, and Whisper / Generasi media AI: Flux, Sora, Runway, ElevenLabs TTS, dan Whisper. |
@@ -36,6 +38,7 @@
 | `browser-automation-expert` | `4.8.0` | Autonomous web agents (Stagehand, Browser-Use) & anti-bot evasion / Agen web otonom (Stagehand, Browser-Use) dan bypass deteksi bot. |
 | `browser-extension-mv3-pro` | `4.8.0` | Manifest V3 browser extensions, SidePanel API, and service workers / Pengembangan ekstensi browser Manifest V3, SidePanel, dan workers. |
 | `bun-runtime-expert` | `4.8.0` | Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test / Runtime Bun 1.2+: native Bun.sql, Bun.s3, HTTP multi-core, bun:test. |
+| `cdp-browser-debugging-expert` | `5.0.0` | Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals / Debugging live Chrome DevTools Protocol (CDP) & Playwright MCP: inspeksi DOM, trace jaringan, error hidrasi, dan Web Vitals. |
 | `chatbot-messaging-expert` | `4.8.0` | Chatbots & messaging APIs: WhatsApp Business, Telegram, Discord, Slack / Integrasi chatbot & messaging: WhatsApp, Telegram, Discord, Slack. |
 | `ci-cd-devops-architect` | `4.8.0` | CI/CD deployment pipelines, Docker, Kubernetes, and IaC architectures / Pipeline deploy CI/CD, Docker, Kubernetes, dan arsitektur IaC. |
 | `cloud-hosting-expert` | `4.8.0` | Multi-tenant SaaS deployment on modern edge (Vercel, Cloudflare) / Deployment SaaS multi-tenant di edge modern (Vercel, Cloudflare). |
@@ -98,6 +101,7 @@
 | `llm-observability-expert` | `4.8.0` | Production LLM observability, token cost tracking, and GenAI tracing / Observabilitas LLM produksi, pelacakan biaya, dan tracing GenAI. |
 | `local-slm-edge-ai-expert` | `4.8.0` | Local SLMs & edge AI: WebLLM, Transformers.js v3, and WebGPU / SLM lokal & edge AI: WebLLM, Transformers.js v3, dan WebGPU. |
 | `logging-error-tracking-expert` | `4.8.0` | Structured logging (Pino) and error tracking (Sentry, Axiom) / Logging terstruktur (Pino) dan pelacakan error (Sentry, Axiom). |
+| `mcp-apps-ui-expert` | `5.0.0` | Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges / Aplikasi UI interaktif MCP & resource ui://: HTML/iframe sandbox, tema host, dan bridge postMessage. |
 | `mcp-sampling-critic` | `4.8.0` | MCP client sampling and critic-in-the-loop multi-model consensus / Sampling MCP client dan validasi konsensus multi-model AI. |
 | `mcp-server-architect` | `4.8.0` | Model Context Protocol (MCP v1.x) server design in TS and Python / Merancang server Model Context Protocol (MCP v1.x) TS dan Python. |
 | `micro-frontend-architect` | `4.8.0` | Micro-frontends with Webpack & Vite Module Federation / Arsitektur micro-frontend dengan Webpack & Vite Module Federation. |

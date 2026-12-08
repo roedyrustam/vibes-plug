@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.0] - 2026-12-08
+
+### Added / Ditambahkan
+- **4 New Late-2026 Domain Skills (`179 -> 183` Skills)**:
+  - `mcp-apps-ui-expert`: Interactive MCP Apps & `ui://` sandboxed HTML/iframe UIs, host theming, and `postMessage` JSON-RPC bridges.
+  - `agent-evals-benchmark-expert`: Deterministic AI agent evals, trajectory grading, negative routing gates, and CI regression suites.
+  - `ai-cloud-sandbox-expert`: Isolated cloud microVM sandboxes (Firecracker, E2B, Modal, Daytona) with default-deny egress controls.
+  - `cdp-browser-debugging-expert`: Live Chrome DevTools Protocol (CDP) & Playwright MCP DOM, network waterfall, hydration, and Core Web Vitals debugging.
+- **6 New Executable Skill Verifier Scripts (`8 -> 14` Executable Skills)**:
+  - `skills/supabase-security-expert/scripts/rls-audit.mjs` (SQL RLS & permissive policy auditor).
+  - `skills/sovereign-id-compliance-expert/scripts/pdp-audit.mjs` (UU PDP No. 27/2022 Legal Trio & raw PII console leak scanner).
+  - `skills/doku-payment-gateway/scripts/snap-signature-verify.mjs` (DOKU Checkout HMAC-SHA256 digest/signature test harness).
+  - `skills/mcp-server-architect/scripts/mcp-contract-check.mjs` (`mcp.json` contract & secret-hygiene auditor).
+  - `skills/database-orm-expert/scripts/migration-lint.mjs` (SQL migration safety linter).
+  - `skills/docker-container-expert/scripts/dockerfile-audit.mjs` (Dockerfile hardening auditor).
+- **Expanded Domain Skill Packs & Negative Routing Evals**:
+  - Added `data-analytics` and `backend-systems` packs (9 packs total) plus auto-detection for `Cargo.toml`, `go.mod`, `pyproject.toml`, `requirements.txt`, `docker-compose.yml`, and `dbt_project.yml` in `scripts/lib/skill-packs.mjs`.
+  - Expanded `scripts/eval-skills.mjs` to 28 positive scenarios + 8 negative probes (100% negative rejection, 97.8% Top-8 recall, MRR = 1.0).
+
+### Changed / Diubah
+- **Phase-2 Progressive Disclosure Compression (~34,000 tokens saved)**:
+  - Slimmed top 5 heaviest skills (`anti-slop`, `reverse-engineer-anything`, `ui-ux-pro-max`, `tailwind-expert`, `brainstorming`) by archiving deep catalogs/playbooks into `references/` with zero content loss, and removed stale `__pycache__` directories.
+- **High-Overlap Boundary Differentiation**:
+  - Clarified explicit scope boundaries across `wordpress-headless-expert`, `headless-cms-expert`, `github-actions-expert`, and `svelte-sveltekit-expert` (reducing high-overlap pairs from 4 to 1).
+
 ## [5.0.0] - 2026-12-08
 
 ### Added / Ditambahkan

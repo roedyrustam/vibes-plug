@@ -127,6 +127,12 @@ export function processUupdpErasureRequest(req: ErasureRequest, hasTaxRetentionO
 
 ---
 
+### Executable Verification Script
+Audit Legal Trio routes (`/privacy`, `/terms`, `/delete-account`) and raw PII console leaks:
+```bash
+node skills/sovereign-id-compliance-expert/scripts/pdp-audit.mjs .
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

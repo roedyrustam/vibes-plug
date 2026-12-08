@@ -19,12 +19,12 @@ export const SKILL_PACKS = Object.freeze({
   },
   fullstack: {
     name: 'fullstack',
-    description: 'Modern 2026 Fullstack Web (React 19, Next.js 16+, Tailwind v4, ORM, Auth, E2E) (14 skills)',
+    description: 'Modern 2026 Fullstack Web (React 19, Next.js 16+, Tailwind v4, ORM, Auth, E2E, CDP) (15 skills)',
     skills: [
       'brainstorming', 'anti-slop', 'senior-frontend', 'nextjs-app-router-expert', 'tailwind-expert',
       'design-system-architect', 'form-validation-expert', 'tanstack-query-expert', 'js-backend-expert',
       'database-orm-expert', 'api-design-expert', 'authentication-identity-expert', 'e2e-testing-expert',
-      'autonomous-tdd-debugger'
+      'autonomous-tdd-debugger', 'cdp-browser-debugging-expert'
     ]
   },
   'fintech-id': {
@@ -38,9 +38,10 @@ export const SKILL_PACKS = Object.freeze({
   },
   'ai-mcp': {
     name: 'ai-mcp',
-    description: 'Frontier AI, MCP v1.x, A2A, Multi-Agent Swarms & Hybrid RAG (13 skills)',
+    description: 'Frontier AI, MCP v1.x, MCP Apps UI, A2A, Agent Evals, Sandboxes & Hybrid RAG (16 skills)',
     skills: [
-      'brainstorming', 'anti-slop', 'mcp-server-architect', 'a2a-agent-protocol-expert',
+      'brainstorming', 'anti-slop', 'mcp-server-architect', 'mcp-apps-ui-expert',
+      'agent-evals-benchmark-expert', 'ai-cloud-sandbox-expert', 'a2a-agent-protocol-expert',
       'multi-agent-orchestration', 'ai-llm-integration-expert', 'frontier-ai-models-expert',
       'vercel-ai-sdk-expert', 'vector-db-rag-expert', 'graph-rag-knowledge-expert',
       'prompt-injection-firewall', 'llm-finops-router', 'structured-output-contracts'
@@ -74,6 +75,25 @@ export const SKILL_PACKS = Object.freeze({
       'tauri-expert', 'web-3d-graphics-expert', 'glsl-shader-expert', 'webxr-ar-vr-expert',
       'hig', 'svg-animation-motion-expert'
     ]
+  },
+  'data-analytics': {
+    name: 'data-analytics',
+    description: 'Real-Time OLAP (ClickHouse/DuckDB), ETL Pipelines, Vector/Graph RAG & Data Viz (9 skills)',
+    skills: [
+      'brainstorming', 'anti-slop', 'olap-columnar-analytics-expert', 'data-pipeline-etl-expert',
+      'database-orm-expert', 'vector-db-rag-expert', 'graph-rag-knowledge-expert',
+      'data-visualization-expert', 'data-telemetry-expert'
+    ]
+  },
+  'backend-systems': {
+    name: 'backend-systems',
+    description: 'Polyglot Backend Systems (Go, Rust, Python, Bun/Node, Event-Driven, Temporal & Sandboxes) (11 skills)',
+    skills: [
+      'brainstorming', 'anti-slop', 'go-programming-expert', 'rust-programming-expert',
+      'python-programming-expert', 'js-backend-expert', 'bun-runtime-expert',
+      'api-design-expert', 'event-driven-architect', 'async-queue-temporal-expert',
+      'ai-cloud-sandbox-expert'
+    ]
   }
 });
 
@@ -104,9 +124,9 @@ export async function detectRecommendedPacks(workspaceDir = process.cwd()) {
     }
   }
 
-  if (fssync.existsSync(path.join(workspaceDir, 'Dockerfile')) || fssync.existsSync(path.join(workspaceDir, 'k8s'))) {
+  if (fssync.existsSync(path.join(workspaceDir, 'Dockerfile')) || fssync.existsSync(path.join(workspaceDir, 'k8s')) || fssync.existsSync(path.join(workspaceDir, 'docker-compose.yml')) || fssync.existsSync(path.join(workspaceDir, 'compose.yml'))) {
     recommended.add('devops-sre');
-    signals.push('Dockerfile/k8s manifests');
+    signals.push('Dockerfile/Compose/k8s manifests');
   }
   if (fssync.existsSync(path.join(workspaceDir, 'supabase'))) {
     recommended.add('fullstack');
@@ -115,6 +135,14 @@ export async function detectRecommendedPacks(workspaceDir = process.cwd()) {
   if (fssync.existsSync(path.join(workspaceDir, 'pubspec.yaml'))) {
     recommended.add('mobile-3d');
     signals.push('Flutter pubspec.yaml');
+  }
+  if (fssync.existsSync(path.join(workspaceDir, 'Cargo.toml')) || fssync.existsSync(path.join(workspaceDir, 'go.mod')) || fssync.existsSync(path.join(workspaceDir, 'pyproject.toml')) || fssync.existsSync(path.join(workspaceDir, 'requirements.txt'))) {
+    recommended.add('backend-systems');
+    signals.push('Polyglot backend manifest (Cargo/Go/Python)');
+  }
+  if (fssync.existsSync(path.join(workspaceDir, 'dbt_project.yml'))) {
+    recommended.add('data-analytics');
+    signals.push('dbt_project.yml analytics manifest');
   }
 
   const packs = [...recommended];

@@ -325,6 +325,12 @@ export function registerContainerSignalHandlers(deps: GracefulShutdownDeps): voi
 
 ---
 
+### Executable Verification Script
+Audit Dockerfiles for pinned tags, non-root `USER`, multi-stage builds, and secret leaks:
+```bash
+node skills/docker-container-expert/scripts/dockerfile-audit.mjs Dockerfile
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

@@ -1,13 +1,14 @@
 {
   "version": "4.8.0",
   "timestamp": "2026-10-06T00:00:00.000Z",
-  "architecture": "Vibes-Plug Swarm Architecture (179 Skills)",
+  "architecture": "Vibes-Plug Swarm Architecture (183 Skills)",
   "orchestrator": "Primary Trigger (Pemicu Utama)",
   "domains": {
     "ai_agentic": [
       "a2a-agent-protocol-expert",
       "adaptive-model-cascade",
       "affective-computing-emotion-ai",
+      "agent-evals-benchmark-expert",
       "agentic-coding-workflow-expert",
       "agentic-memory-architect",
       "agentic-micro-economy-architect",
@@ -27,6 +28,7 @@
       "llm-finops-router",
       "llm-observability-expert",
       "local-slm-edge-ai-expert",
+      "mcp-apps-ui-expert",
       "mcp-server-architect",
       "multi-agent-orchestration",
       "neurosymbolic-genetic-synthesizer",
@@ -42,6 +44,7 @@
       "xerj-search-expert"
     ],
     "design_ui_ux": [
+      "cdp-browser-debugging-expert",
       "design-system-architect",
       "ephemeral-generative-ui-architect",
       "glsl-shader-expert",
@@ -133,6 +136,7 @@
     ],
     "security_testing": [
       "accessibility-testing-expert",
+      "ai-cloud-sandbox-expert",
       "ai-code-review-autonomous",
       "anti-slop",
       "authentication-identity-expert",
@@ -200,7 +204,7 @@
       "zero-to-prod-orchestrator"
     ]
   },
-  "totalSkills": 179,
+  "totalSkills": 183,
   "antiSlopStandard": {
     "strictMode": true,
     "prohibited": [

@@ -42,6 +42,11 @@ npx sv create my-svelte-app
 npm install svelte@latest @sveltejs/kit@latest
 ```
 
+### Scope Boundary & SvelteKit-Native Primitives
+- **Use this skill** exclusively for Svelte 5 compiler runes (`.svelte.ts` universal reactivity modules, `$state`, `$state.raw`, `$state.snapshot`, `$derived`, `$effect`, `$props`, `$bindable`, `$host`), `{#snippet}` / `{@render}` composition, SvelteKit file-based routing (`+page.svelte`, `+page.server.ts`, `+layout.server.ts`, `+server.ts`, `+error.svelte`), `hooks.server.ts` `sequence()`/`handleFetch`/`handleError`, `use:enhance` progressive form actions, `$app/state`, `$env/static/private`, `$env/dynamic/private`, and SvelteKit adapters (`adapter-auto`, `adapter-node`, `adapter-cloudflare`, `adapter-vercel`).
+- **Delegate to `nextjs-app-router-expert`** for React Server Components / Next.js App Router, and **`vue-frontend-expert`** for Vue 3.5 / Nuxt 4 / Pinia.
+- **Compiler Hygiene**: Prefer `.svelte.ts` class stores with private `$state` fields over legacy `svelte/store` `writable`/`readable`, avoid mutating `$derived` unexpectedly, and type `locals` strictly via `App.Locals` in `src/app.d.ts`.
+
 ### Core Architectural Patterns
 
 #### 1. Complete Svelte 5 Runes Reference

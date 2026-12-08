@@ -78,7 +78,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
       t.test('vibes doctor should verify 178 skills and pass health checks', async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'doctor']);
-        assert.match(stdout, /Global skills registry: 1[67]\d skills found/);
+        assert.match(stdout, /Global skills registry: 1[6-9]\d skills found/);
         assert.match(stdout, /All checks passed/);
       }),
 
@@ -114,7 +114,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
       t.test('vibes docs should generate 178 skill ecosystem preview', async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'docs']);
-        assert.match(stdout, /Vibes-Plug Skills Catalog \(1[67]\d Skills\)/);
+        assert.match(stdout, /Vibes-Plug Skills Catalog \(1[6-9]\d Skills\)/);
         assert.match(stdout, /accessibility-testing-expert/);
       }),
 
@@ -430,7 +430,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       });
       const mcpData = await mcpExecRes.json();
       assert.equal(mcpExecRes.status, 200);
-      assert.match(mcpData.result.result.content[0].text, /"total":\s*1[67]\d/);
+      assert.match(mcpData.result.result.content[0].text, /"total":\s*1[6-9]\d/);
 
       // Test Batch recipe injection validation
       const batchRes = await fetch(`${url}/api/recipes/inject`, {
@@ -1182,7 +1182,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       });
       const mcpMonitorData = await mcpMonitorRes.json();
       assert.equal(mcpMonitorRes.status, 200);
-      assert.match(mcpMonitorData.result.result.content[0].text, /"totalSkills":\s*1[67]\d/);
+      assert.match(mcpMonitorData.result.result.content[0].text, /"totalSkills":\s*1[6-9]\d/);
       assert.match(mcpMonitorData.result.result.content[0].text, /"ecosystemStatus":\s*"PRISTINE"/);
 
       // Test Studio REST POST /api/consensus endpoint
@@ -2894,7 +2894,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     const bridgeCheckJson = JSON.parse(bridgeCheckOut);
     assert.equal(bridgeCheckJson.inSync, true);
     assert.equal(bridgeCheckJson.driftedFiles.length, 0);
-    assert.equal(bridgeCheckJson.checkedSkillsCount, 179);
+    assert.equal(bridgeCheckJson.checkedSkillsCount, 183);
     assert.equal(bridgeCheckJson.driftedSkills.length, 0);
 
     const { loadFinOpsData } = await import('./finops-tracker.mjs');
@@ -2943,7 +2943,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
     const { auditSkillBloat } = await import('./audit-skill-bloat.mjs');
     const bloatReport = await auditSkillBloat({ skillsDir: path.join(PLUGIN_ROOT, 'skills') });
-    assert.equal(bloatReport.skillCount, 179);
+    assert.equal(bloatReport.skillCount, 183);
     assert.ok(bloatReport.totalApproxTokens > 0);
     assert.ok(Array.isArray(bloatReport.highOverlaps));
 
@@ -2990,7 +2990,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       params: { name: 'vibes_audit_bloat', arguments: { top: 3 } }
     });
     const mcpBloatJson = JSON.parse(mcpBloatRes.result.content[0].text);
-    assert.equal(mcpBloatJson.skillCount, 179);
+    assert.equal(mcpBloatJson.skillCount, 183);
 
     const { arbitrateCandidates } = await import('./speculative-arbiter.mjs');
     const identicalCode = 'export function add(a: number, b: number): number { return a + b; }\n';

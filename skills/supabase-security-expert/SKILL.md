@@ -289,6 +289,12 @@ CREATE INDEX IF NOT EXISTS idx_workspace_members_lookup ON public.workspace_memb
 
 ---
 
+### Executable Verification Script
+Run deterministic SQL RLS auditing before applying migrations:
+```bash
+node skills/supabase-security-expert/scripts/rls-audit.mjs supabase/migrations
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

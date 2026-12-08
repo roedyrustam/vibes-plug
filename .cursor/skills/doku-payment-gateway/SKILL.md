@@ -339,6 +339,12 @@ Guarantee exactly-once order fulfillment on DOKU Checkout or SNAP BI webhooks by
 
 ---
 
+### Executable Verification Script
+Verify DOKU Checkout HMAC-SHA256 digests and webhook signatures locally:
+```bash
+node skills/doku-payment-gateway/scripts/snap-signature-verify.mjs --self-test
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

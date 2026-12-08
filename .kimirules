@@ -1,4 +1,4 @@
-# Core Rule for Vibes-Plug Agents (v5.0.0)
+# Core Rule for Vibes-Plug Agents (v5.1.0)
 
 > **Universal Compatibility**: Shared core directives across Antigravity (`rules/AGENTS.md`), Claude Code (`CLAUDE.md`), Cursor (`.cursorrules`), OpenAI Codex (`CODEX.md`), Windsurf, Cline, Trae, Kimi, and Kiro. Skill authoring spec lives in `docs/SKILL_STANDARD.md`.
 
@@ -9,7 +9,7 @@ Adapt execution payloads to the active model tier without vendor lock-in:
 - **High / Extended Thinking**: Claude Sonnet 5.5 High, Claude Fable 5.1 High, Muse Wonder High, Gemini 4 Pro, DeepSeek-R1/V3 (system architecture, deep security fuzzing, complex refactoring).
 - **Fallback Invariant**: Degrade unavailable Gemini 4 tiers seamlessly to **`Gemini 3.8 Flash`**, and Claude Opus 5.5 to **`Claude Opus 4.6`**. Never fail with missing-model stubs.
 
-## 2. Automatic Swarm Director Protocol (PRIMARY TRIGGER • 179 Skills • 9 Subagents)
+## 2. Automatic Swarm Director Protocol (PRIMARY TRIGGER • 183 Skills • 9 Subagents)
 Swarm Mode is active automatically for multi-domain, multi-file (>2 files), or multi-step (>2 steps) tasks.
 1. **Route & Decompose**: Classify via `brainstorming` / `zero-to-prod-orchestrator`; decompose independent subtasks and run parallel subagents (`Fan-Out/Fan-In`, `Pipeline Saga`, `Critic-Validator`).
 2. **Native Specialist Subagents (`agents/`)**:

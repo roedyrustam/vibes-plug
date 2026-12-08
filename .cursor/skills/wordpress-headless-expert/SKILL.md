@@ -45,6 +45,11 @@ Production guide for architecting, deploying, and maintaining headless WordPress
 
 ---
 
+### Scope Boundary & WordPress-Specific Idioms
+- **Use this skill** strictly for PHP/WordPress backends (`wp-graphql`, `wp-graphql-acf`, `wp-graphql-woocommerce`, `wp-graphql-smart-cache`, `wp-json`, Faust.js, Gutenberg block parsing, WP-CLI multisite, Yoast/RankMath SEO schema bridges, and WordPress Application Passwords).
+- **Delegate to `headless-cms-expert`** for non-WordPress CMS platforms (Sanity GROQ, Payload CMS, Strapi, Contentful, Directus, Hygraph).
+- **WordPress-Specific Hardening**: Disable `xmlrpc.php`, enforce WPGraphQL persisted queries (`graphql_persisted_query`) + query depth/complexity limits, map Gutenberg blocks via `@faustwp/blocks` or `html-react-parser`, and offload media to S3/R2 via WP Offload Media.
+
 ### Core Architecture & Patterns
 
 #### 1. WPGraphQL Query Integration (Next.js 16 Server Component)

@@ -309,6 +309,12 @@ export async function getTenantCached(slug: string) {
 
 ---
 
+### Executable Verification Script
+Lint SQL migrations for destructive DDL, lock-heavy `NOT NULL` changes, and non-concurrent indexes:
+```bash
+node skills/database-orm-expert/scripts/migration-lint.mjs migrations
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

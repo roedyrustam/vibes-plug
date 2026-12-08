@@ -38,7 +38,7 @@ Text-based code linters (ESLint, Biome, TypeScript) analyze syntax abstractly. T
 ### Orchestration & Integration
 - **Upstream Orchestrators**: Works under `brainstorming` and `zero-to-prod-orchestrator` (Phase 5/6 - Frontend Assembly & QA Gate).
 - **Core Design & Anti-Slop Standards**: `anti-slop` (40 Mandatory Anti-Slop Rules R-01 to R-40, Pillar 7 Sovereign UI Craft), `design-system-architect`, `tailwind-expert`, `modern-css-native-expert`.
-- **E2E Testing & Screen Capture**: `e2e-testing-expert`, `browser-automation-expert`, `screenshot-to-code-expert`.
+- **E2E Testing & Screen Capture**: `e2e-testing-expert`, `cdp-browser-debugging-expert`, `browser-automation-expert`, `screenshot-to-code-expert`.
 - **A11y & Visual Compliance**: `accessibility-testing-expert`, `ui-ux-pro-max`, `hig`.
 
 ---

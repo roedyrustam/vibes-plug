@@ -111,7 +111,7 @@ export async function compileCache(options = {}) {
       'deep-research-analyst', 'doku-mcp-server', 'durable-agent-execution-expert',
       'frontier-ai-models-expert', 'gemini-agent-booster', 'graph-rag-knowledge-expert',
       'kv-cache-prefix-optimizer', 'llm-finops-router', 'llm-observability-expert',
-      'local-slm-edge-ai-expert', 'mcp-server-architect', 'multi-agent-orchestration',
+      'local-slm-edge-ai-expert', 'mcp-server-architect', 'mcp-apps-ui-expert', 'agent-evals-benchmark-expert', 'multi-agent-orchestration',
       'neurosymbolic-genetic-synthesizer', 'parallel-tool-orchestrator', 'pydantic-ai-expert',
       'speculative-multi-draft-synthesizer', 'synthetic-data-finetuning-expert',
       'test-time-compute-optimizer', 'thinking-budget-orchestrator', 'vector-db-rag-expert',
@@ -121,7 +121,7 @@ export async function compileCache(options = {}) {
       'design-system-architect', 'ephemeral-generative-ui-architect', 'glsl-shader-expert',
       'hig', 'modern-css-native-expert', 'multimodal-spatial-video-cloner',
       'rich-text-editor-expert', 'screenshot-to-code-expert', 'svg-animation-motion-expert',
-      'tailwind-expert', 'ui-ux-pro-max', 'visual-ui-auditor', 'web-3d-graphics-expert', 'webxr-ar-vr-expert'
+      'tailwind-expert', 'ui-ux-pro-max', 'visual-ui-auditor', 'cdp-browser-debugging-expert', 'web-3d-graphics-expert', 'webxr-ar-vr-expert'
     ],
     frontend: [
       'angular-expert', 'apple-ecosystem-expert', 'astro-framework-expert',
@@ -156,7 +156,7 @@ export async function compileCache(options = {}) {
       'accessibility-testing-expert', 'ai-code-review-autonomous', 'anti-slop',
       'authentication-identity-expert', 'autonomous-red-teamer', 'autonomous-tdd-debugger',
       'biome-linter-formatter-expert', 'compliance-gdpr-privacy-expert', 'e2e-testing-expert',
-      'ephemeral-wasm-sandbox-executor', 'error-resilience-expert', 'fga-rebac-authorization-expert',
+      'ephemeral-wasm-sandbox-executor', 'ai-cloud-sandbox-expert', 'error-resilience-expert', 'fga-rebac-authorization-expert',
       'firebase-security-expert', 'formal-spec-z3-verifier', 'formal-theorem-verifier-lean4',
       'logging-error-tracking-expert', 'mcp-sampling-critic', 'passkeys-webauthn-identity-expert',
       'post-quantum-crypto-migrator', 'production-ready-hardener', 'prompt-injection-firewall',

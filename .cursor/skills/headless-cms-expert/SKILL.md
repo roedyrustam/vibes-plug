@@ -36,6 +36,10 @@ Expert guide for selecting, integrating, and optimizing Headless CMS platforms i
 
 ---
 
+### Scope Boundary & Non-WordPress CMS Primitives
+- **Use this skill** for API-first, non-WordPress CMS platforms: Sanity v3 (GROQ projections, Portable Text serializers, Sanity Studio v3, Presentation tool, Content Releases), Payload CMS 3.x (Next.js native Local API, Drizzle/Postgres adapter, Lexical editor, Collection access hooks), Strapi v5 (Document Service API, Draft & Publish, i18n plugin), Contentful (CDA/CPA, Content Modeling migrations), Storyblok (Visual Editor Bridge), Directus, and Hygraph.
+- **Delegate to wordpress-headless-expert** for PHP/WordPress backends, WPGraphQL, ACF Pro, WooCommerce, and Faust.js.
+
 ### CMS Selection Guide
 
 | Criteria | Sanity v3 | Payload 3.x | Strapi 5 | Contentful | Storyblok |

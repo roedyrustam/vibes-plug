@@ -118,7 +118,7 @@ export async function trackEvent(eventName, customProperties = {}) {
     distinct_id: config.anonymousId,
     properties: {
       $lib: 'vibes-plug-node',
-      $lib_version: '5.0.0',
+      $lib_version: '5.1.0',
       os: process.platform,
       os_release: os.release(),
       node_version: process.version,

@@ -48,6 +48,11 @@ Enterprise-grade guide for engineering hardened, high-performance Continuous Int
 
 ---
 
+### Scope Boundary & GitHub-Native Mechanics
+- **Use this skill** specifically for GitHub Actions workflow authoring (`.github/workflows/*.yml`, `.github/actions/*/action.yml`, `GITHUB_OUTPUT`/`GITHUB_STEP_SUMMARY`, `workflow_dispatch`, `workflow_call`, `pull_request_target` injection defense, GitHub Environments approval gates, `actions/attest-build-provenance`, `npm publish --provenance` Trusted Publishing, and `gh` CLI release automation).
+- **Delegate to `ci-cd-devops-architect`** for platform-agnostic deployment topology, Terraform/OpenTofu IaC, blue-green/canary infrastructure strategy, and multi-cloud Kubernetes/ArgoCD architecture.
+- **Expression Injection Guardrail**: Never interpolate untrusted event contexts (`github.event.issue.title`, `github.head_ref`, `github.event.comment.body`) directly inside `run:` shell commands; always pass them through `env:` bindings first.
+
 ### Core Architecture Patterns
 
 #### Pattern 1: Production Hardened CI Pipeline (`.github/workflows/ci.yml`)
