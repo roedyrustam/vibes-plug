@@ -139,7 +139,13 @@
     "bun",
     "skills",
     "developer-tools",
-    "zero-to-prod"
+    "zero-to-prod",
+    "anti-slop",
+    "mcp-apps",
+    "agent-evals",
+    "ai-coding-agent",
+    "microvm-sandbox",
+    "chrome-devtools-protocol"
   ],
   "author": "Roedy Rustam",
   "license": "MIT",
