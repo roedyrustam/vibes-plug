@@ -2719,7 +2719,8 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.equal(stRes.status, 200);
       const stData = await stRes.json();
       assert.equal(stData.status, 'ACTIVE');
-      assert.equal(stData.version, '5.0.0');
+      const sidecarPkg = JSON.parse(await fs.readFile(path.join(PLUGIN_ROOT, 'package.json'), 'utf8'));
+      assert.equal(stData.version, sidecarPkg.version);
       assert.equal(stData.agentsCount, 9);
 
       const simRes = await fetch(`${sidecarUrl}/api/simulate`, {
