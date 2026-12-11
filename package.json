@@ -100,7 +100,7 @@
     "skill:exec": "node scripts/skill-dispatcher.mjs"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.8.1"
+    "@inquirer/prompts": "^9.0.0"
   },
   "repository": {
     "type": "git",
