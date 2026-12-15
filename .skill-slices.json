@@ -1,8 +1,8 @@
 {
   "schema": "vibes-skill-slices/v5.1.1",
   "version": "5.1.1",
-  "compiledAt": "2026-12-15T04:53:46.910Z",
-  "contentDigest": "3424d6ddf8eb4c4840d1d79c9b2203292633c9ff3e291d6c3bfe589f3cf433b3",
+  "compiledAt": "2026-12-15T04:55:01.833Z",
+  "contentDigest": "fb434ee016456bf2a11cfce7efd94a26bb1128c785ba10eeff614116761b8b3e",
   "totalSkills": 183,
   "totalCodeBlueprints": 1004,
   "domains": {
@@ -233,7 +233,7 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 610788,
+    "fullRegistryTokensApprox": 610790,
     "compiledSlicesTokensApprox": 138546,
     "avgTokensPerSlice": 757,
     "tokenReductionPercent": "77%"
