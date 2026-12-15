@@ -1,10 +1,10 @@
-# Vibes-Plug Pro — Full 178 Domain Skill Ecosystem Catalog
+# Vibes-Plug Pro — Full 183 Domain Skill Ecosystem Catalog
 
-> Complete machine-readable index of all 178 verified domain skills, triggers, and architectural contracts.
-> Official Website: https://roedyrustam.github.io/vibes-plug/
+> Complete machine-readable index of all 183 verified domain skills, triggers, and architectural contracts.
+> Official Website: https://vibes-plug.vercel.app/
 > GitHub: https://github.com/roedyrustam/vibes-plug
 > Author: Roedy Rustam
-> Version: 4.8.0
+> Version: 5.1.0
 
 ---
 
@@ -22,9 +22,9 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 ---
 
-## 178 Verified Domain Skills Directory
+## 183 Verified Domain Skills Directory
 
-### Domain: Frontier AI, LLM & MCP (35 Skills)
+### Domain: Frontier AI, LLM & MCP (37 Skills)
 
 #### `a2a-agent-protocol-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@a2a-agent-protocol-expert`
@@ -47,6 +47,13 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Tags**: #affective, #computing, #emotion, #ai
 - **Repository Path**: [`skills/affective-computing-emotion-ai/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/affective-computing-emotion-ai/SKILL.md)
 
+#### `agent-evals-benchmark-expert` (v5.0.0)
+- **Native Prompt Trigger**: `@agent-evals-benchmark-expert`
+- **English Summary**: Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites
+- **Indonesian Summary**: Evaluasi agen AI deterministik: penilaian trajektori, akurasi tool-call, gerbang routing negatif, dan regresi CI.
+- **Tags**: #agent, #evals, #benchmark, #ai
+- **Repository Path**: [`skills/agent-evals-benchmark-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/agent-evals-benchmark-expert/SKILL.md)
+
 #### `agentic-coding-workflow-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@agentic-coding-workflow-expert`
 - **English Summary**: AI coding workflows, multi-agent code swarms, and CI/CD self-healing
@@ -58,14 +65,14 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@agentic-memory-architect`
 - **English Summary**: Long-term episodic memory (Mem0, Letta) and pgvector HNSW storage
 - **Indonesian Summary**: Memori episodik jangka panjang (Mem0, Letta) dan storage pgvector.
-- **Tags**: #agentic, #memory, #ai
+- **Tags**: #agentic, #memory, #architect, #ai
 - **Repository Path**: [`skills/agentic-memory-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/agentic-memory-architect/SKILL.md)
 
 #### `agentic-micro-economy-architect` (v4.8.0)
 - **Native Prompt Trigger**: `@agentic-micro-economy-architect`
 - **English Summary**: M2M micro-economies, agent wallets, swarm budgets, and HTTP 402
 - **Indonesian Summary**: Ekonomi mikro M2M, dompet agen, budget swarm, dan HTTP 402.
-- **Tags**: #agentic, #micro, #economy, #ai
+- **Tags**: #agentic, #micro, #economy, #architect, #ai
 - **Repository Path**: [`skills/agentic-micro-economy-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/agentic-micro-economy-architect/SKILL.md)
 
 #### `ai-llm-integration-expert` (v4.8.0)
@@ -180,11 +187,18 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Tags**: #local, #slm, #edge, #ai
 - **Repository Path**: [`skills/local-slm-edge-ai-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/local-slm-edge-ai-expert/SKILL.md)
 
+#### `mcp-apps-ui-expert` (v5.0.0)
+- **Native Prompt Trigger**: `@mcp-apps-ui-expert`
+- **English Summary**: Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges
+- **Indonesian Summary**: Aplikasi UI interaktif MCP & resource ui://: HTML/iframe sandbox, tema host, dan bridge postMessage.
+- **Tags**: #mcp, #apps, #ui, #ai
+- **Repository Path**: [`skills/mcp-apps-ui-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/mcp-apps-ui-expert/SKILL.md)
+
 #### `mcp-server-architect` (v4.8.0)
 - **Native Prompt Trigger**: `@mcp-server-architect`
 - **English Summary**: Model Context Protocol (MCP v1.x) server design in TS and Python
 - **Indonesian Summary**: Merancang server Model Context Protocol (MCP v1.x) TS dan Python.
-- **Tags**: #mcp, #server, #ai
+- **Tags**: #mcp, #server, #architect, #ai
 - **Repository Path**: [`skills/mcp-server-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/mcp-server-architect/SKILL.md)
 
 #### `multi-agent-orchestration` (v4.8.0)
@@ -273,7 +287,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 ---
 
-### Domain: Testing, Security & Anti-Slop (32 Skills)
+### Domain: Testing, Security & Anti-Slop (33 Skills)
 
 #### `accessibility-testing-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@accessibility-testing-expert`
@@ -404,7 +418,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 #### `passkeys-webauthn-identity-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@passkeys-webauthn-identity-expert`
 - **English Summary**: FIDO2
-- **Indonesian Summary**: WebAuthn Passkeys, SimpleWebAuthn, and passwordless auth
+- **Indonesian Summary**: WebAuthn Passkeys, SimpleWebAuthn, and passwordless auth.
 - **Tags**: #passkeys, #webauthn, #identity, #security
 - **Repository Path**: [`skills/passkeys-webauthn-identity-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/passkeys-webauthn-identity-expert/SKILL.md)
 
@@ -477,6 +491,13 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Indonesian Summary**: Keamanan rantai pasok software, SBOM CycloneDX, dan tanda tangan Cosign.
 - **Tags**: #sbom, #supply, #chain, #security
 - **Repository Path**: [`skills/sbom-supply-chain-security-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/sbom-supply-chain-security-expert/SKILL.md)
+
+#### `sovereign-id-compliance-expert` (v4.9.0)
+- **Native Prompt Trigger**: `@sovereign-id-compliance-expert`
+- **English Summary**: Indonesian & SEA digital compliance: UU PDP No. 27/2022, PSE Komdigi, BI SNAP, consent ledgers, and data residency
+- **Indonesian Summary**: Kepatuhan digital Indonesia & SEA: UU PDP No. 27/2022, PSE Komdigi, BI SNAP, consent ledger, dan residensi data.
+- **Tags**: #sovereign, #id, #compliance, #security
+- **Repository Path**: [`skills/sovereign-id-compliance-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/sovereign-id-compliance-expert/SKILL.md)
 
 #### `supabase-security-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@supabase-security-expert`
@@ -591,7 +612,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@saas-architect`
 - **English Summary**: Master SaaS orchestrator: MVP launches (0 to 1) and transformation
 - **Indonesian Summary**: Master orkestrator SaaS: peluncuran MVP (0 ke 1) dan transformasi.
-- **Tags**: #saas
+- **Tags**: #saas, #architect
 - **Repository Path**: [`skills/saas-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/saas-architect/SKILL.md)
 
 #### `saas-billing` (v4.8.0)
@@ -624,7 +645,214 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 ---
 
-### Domain: Frontend & Mobile UI/UX (39 Skills)
+### Domain: Backend & System Design (29 Skills)
+
+#### `ai-cloud-sandbox-expert` (v5.0.0)
+- **Native Prompt Trigger**: `@ai-cloud-sandbox-expert`
+- **English Summary**: Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls
+- **Indonesian Summary**: Sandbox microVM cloud terisolasi untuk eksekusi kode AI: Firecracker, E2B, Modal, Daytona, dan kontrol egress.
+- **Tags**: #ai, #cloud, #sandbox, #backend
+- **Repository Path**: [`skills/ai-cloud-sandbox-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/ai-cloud-sandbox-expert/SKILL.md)
+
+#### `api-design-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@api-design-expert`
+- **English Summary**: API design best practices: REST, GraphQL, gRPC, tRPC, OpenAPI 3.1
+- **Indonesian Summary**: Desain API: praktik terbaik REST, GraphQL, gRPC, tRPC, OpenAPI 3.1.
+- **Tags**: #api, #design, #backend
+- **Repository Path**: [`skills/api-design-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/api-design-expert/SKILL.md)
+
+#### `api-gateway-proxy-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@api-gateway-proxy-expert`
+- **English Summary**: API gateways, reverse proxies, and service mesh (Kong, Traefik, NGINX)
+- **Indonesian Summary**: API gateway, reverse proxy, dan service mesh (Kong, Traefik, NGINX).
+- **Tags**: #api, #gateway, #proxy, #backend
+- **Repository Path**: [`skills/api-gateway-proxy-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/api-gateway-proxy-expert/SKILL.md)
+
+#### `async-queue-temporal-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@async-queue-temporal-expert`
+- **English Summary**: Async queues & durable sagas: BullMQ v5, Trigger.dev, and Temporal.io
+- **Indonesian Summary**: Antrean async & workflow tahan-gagal: BullMQ, Trigger.dev, Temporal.
+- **Tags**: #async, #queue, #temporal, #backend
+- **Repository Path**: [`skills/async-queue-temporal-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/async-queue-temporal-expert/SKILL.md)
+
+#### `autonomous-api-drift-healer` (v4.8.0)
+- **Native Prompt Trigger**: `@autonomous-api-drift-healer`
+- **English Summary**: Autonomous API schema drift detection and breaking change healing
+- **Indonesian Summary**: Deteksi drift skema API otonom dan perbaikan breaking change.
+- **Tags**: #autonomous, #api, #drift, #healer, #backend
+- **Repository Path**: [`skills/autonomous-api-drift-healer/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/autonomous-api-drift-healer/SKILL.md)
+
+#### `bun-runtime-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@bun-runtime-expert`
+- **English Summary**: Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test
+- **Indonesian Summary**: Runtime Bun 1.2+: native Bun.sql, Bun.s3, HTTP multi-core, bun:test.
+- **Tags**: #bun, #runtime, #backend
+- **Repository Path**: [`skills/bun-runtime-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/bun-runtime-expert/SKILL.md)
+
+#### `cloudflare-workers-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@cloudflare-workers-expert`
+- **English Summary**: Cloudflare Workers ecosystem: D1, KV, R2, Queues, Durable Objects
+- **Indonesian Summary**: Ekosistem Cloudflare Workers: D1, KV, R2, Queues, Durable Objects.
+- **Tags**: #cloudflare, #workers, #backend
+- **Repository Path**: [`skills/cloudflare-workers-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/cloudflare-workers-expert/SKILL.md)
+
+#### `composable-mach-architect` (v4.8.0)
+- **Native Prompt Trigger**: `@composable-mach-architect`
+- **English Summary**: Composable MACH architecture: microservices, API mesh, and headless
+- **Indonesian Summary**: Arsitektur MACH komposabel: microservices, API mesh, dan headless.
+- **Tags**: #composable, #mach, #architect, #backend
+- **Repository Path**: [`skills/composable-mach-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/composable-mach-architect/SKILL.md)
+
+#### `cron-scheduler-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@cron-scheduler-expert`
+- **English Summary**: Scheduled cron tasks and background workflows (Vercel, Cloudflare)
+- **Indonesian Summary**: Tugas terjadwal cron dan background job (Vercel, Cloudflare).
+- **Tags**: #cron, #scheduler, #backend
+- **Repository Path**: [`skills/cron-scheduler-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/cron-scheduler-expert/SKILL.md)
+
+#### `domain-driven-design-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@domain-driven-design-expert`
+- **English Summary**: Domain-Driven Design (DDD), aggregates, bounded contexts, and CQRS
+- **Indonesian Summary**: Desain Berbasis Domain (DDD), aggregate, bounded context, dan CQRS.
+- **Tags**: #domain, #driven, #design, #backend
+- **Repository Path**: [`skills/domain-driven-design-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/domain-driven-design-expert/SKILL.md)
+
+#### `ephemeral-wasm-sandbox-executor` (v4.8.0)
+- **Native Prompt Trigger**: `@ephemeral-wasm-sandbox-executor`
+- **English Summary**: Ephemeral WebAssembly sandboxes for secure code execution and tests
+- **Indonesian Summary**: Sandbox WASM efemeral untuk eksekusi kode aman dan pengujian.
+- **Tags**: #ephemeral, #wasm, #sandbox, #executor, #backend
+- **Repository Path**: [`skills/ephemeral-wasm-sandbox-executor/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/ephemeral-wasm-sandbox-executor/SKILL.md)
+
+#### `event-driven-architect` (v4.8.0)
+- **Native Prompt Trigger**: `@event-driven-architect`
+- **English Summary**: Event-driven microservices, message queues, and event sourcing
+- **Indonesian Summary**: Arsitektur event-driven, antrean pesan, dan event sourcing.
+- **Tags**: #event, #driven, #architect, #backend
+- **Repository Path**: [`skills/event-driven-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/event-driven-architect/SKILL.md)
+
+#### `fullstack-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@fullstack-expert`
+- **English Summary**: Polyglot fullstack development: TypeScript, Python, Go, and Rust
+- **Indonesian Summary**: Pengembangan fullstack polyglot: TypeScript, Python, Go, dan Rust.
+- **Tags**: #fullstack, #backend
+- **Repository Path**: [`skills/fullstack-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/fullstack-expert/SKILL.md)
+
+#### `go-programming-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@go-programming-expert`
+- **English Summary**: Go 1.24+ microservices, sqlc, net/http, and concurrency patterns
+- **Indonesian Summary**: Pemrograman Go 1.24+, microservices, sqlc, dan pola konkuren.
+- **Tags**: #go, #programming, #backend
+- **Repository Path**: [`skills/go-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/go-programming-expert/SKILL.md)
+
+#### `graphql-apollo-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@graphql-apollo-expert`
+- **English Summary**: GraphQL APIs with Apollo Server/Client, NestJS, and query caching
+- **Indonesian Summary**: API GraphQL dengan Apollo Server/Client, NestJS, dan optimasi query.
+- **Tags**: #graphql, #apollo, #backend
+- **Repository Path**: [`skills/graphql-apollo-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/graphql-apollo-expert/SKILL.md)
+
+#### `js-backend-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@js-backend-expert`
+- **English Summary**: Node.js 24+, Bun, and Deno backend development (Hono, Fastify, Express)
+- **Indonesian Summary**: Pengembangan backend Node.js, Bun, dan Deno (Hono, Fastify, Express).
+- **Tags**: #js, #backend
+- **Repository Path**: [`skills/js-backend-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/js-backend-expert/SKILL.md)
+
+#### `legacy-code-translator` (v4.8.0)
+- **Native Prompt Trigger**: `@legacy-code-translator`
+- **English Summary**: Safely modernize legacy codebases (PHP, old React) into modern stacks
+- **Indonesian Summary**: Modernisasi codebase legacy (PHP, React lama) ke stack modern.
+- **Tags**: #legacy, #code, #translator, #backend
+- **Repository Path**: [`skills/legacy-code-translator/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/legacy-code-translator/SKILL.md)
+
+#### `living-codebase-ast-graph` (v4.8.0)
+- **Native Prompt Trigger**: `@living-codebase-ast-graph`
+- **English Summary**: In-memory AST code knowledge graphs and refactoring blast radius
+- **Indonesian Summary**: Graf pengetahuan AST in-memory dan radius dampak refaktor kode.
+- **Tags**: #living, #codebase, #ast, #graph, #backend
+- **Repository Path**: [`skills/living-codebase-ast-graph/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/living-codebase-ast-graph/SKILL.md)
+
+#### `monorepo-architect` (v4.8.0)
+- **Native Prompt Trigger**: `@monorepo-architect`
+- **English Summary**: Scalable monorepo architecture with Turborepo and pnpm workspaces
+- **Indonesian Summary**: Arsitektur monorepo skalabel dengan Turborepo dan pnpm workspaces.
+- **Tags**: #monorepo, #architect, #backend
+- **Repository Path**: [`skills/monorepo-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/monorepo-architect/SKILL.md)
+
+#### `mvc-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@mvc-expert`
+- **English Summary**: Refactor legacy codebases into clean and scalable MVC architecture
+- **Indonesian Summary**: Refaktor codebase legacy menjadi arsitektur MVC yang bersih.
+- **Tags**: #mvc, #backend
+- **Repository Path**: [`skills/mvc-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/mvc-expert/SKILL.md)
+
+#### `openapi-swagger-codegen-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@openapi-swagger-codegen-expert`
+- **English Summary**: OpenAPI 3.1 specifications, Swagger UI, and typed code generation
+- **Indonesian Summary**: Spesifikasi OpenAPI 3.1, Swagger UI, dan pembuatan kode otomatis.
+- **Tags**: #openapi, #swagger, #codegen, #backend
+- **Repository Path**: [`skills/openapi-swagger-codegen-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/openapi-swagger-codegen-expert/SKILL.md)
+
+#### `python-programming-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@python-programming-expert`
+- **English Summary**: Python 3.13/3.14+ type safety, FastAPI, Pydantic v2, uv, and pytest
+- **Indonesian Summary**: Pemrograman Python modern: FastAPI, Pydantic v2, uv, dan pytest.
+- **Tags**: #python, #programming, #backend
+- **Repository Path**: [`skills/python-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/python-programming-expert/SKILL.md)
+
+#### `rust-programming-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@rust-programming-expert`
+- **English Summary**: Rust 2024
+- **Indonesian Summary**: v1.88+ memory safety, Brown Grounded Ownership & Permissions, async Axum, and zero-cost patterns.
+- **Tags**: #rust, #programming, #backend
+- **Repository Path**: [`skills/rust-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/rust-programming-expert/SKILL.md)
+
+#### `scalability-clean-code` (v4.8.0)
+- **Native Prompt Trigger**: `@scalability-clean-code`
+- **English Summary**: Clean code architecture, SOLID principles, and system scalability
+- **Indonesian Summary**: Arsitektur clean code, prinsip SOLID, dan skalabilitas sistem.
+- **Tags**: #scalability, #clean, #code, #backend
+- **Repository Path**: [`skills/scalability-clean-code/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/scalability-clean-code/SKILL.md)
+
+#### `spec-driven-development-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@spec-driven-development-expert`
+- **English Summary**: Spec-Driven Development: TypeSpec, OpenAPI 3.1, and contract testing
+- **Indonesian Summary**: Pengembangan berbasis spesifikasi: TypeSpec, OpenAPI 3.1, dan kontrak.
+- **Tags**: #spec, #driven, #development, #backend
+- **Repository Path**: [`skills/spec-driven-development-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/spec-driven-development-expert/SKILL.md)
+
+#### `structured-output-contracts` (v4.8.0)
+- **Native Prompt Trigger**: `@structured-output-contracts`
+- **English Summary**: Strict JSON Schema structured outputs and MCP contract enforcement
+- **Indonesian Summary**: Penegakan kontrak output terstruktur JSON Schema ketat dan MCP.
+- **Tags**: #structured, #output, #contracts, #backend
+- **Repository Path**: [`skills/structured-output-contracts/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/structured-output-contracts/SKILL.md)
+
+#### `typescript-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@typescript-expert`
+- **English Summary**: TypeScript 5.8+ type system, strict types, generics, and branded types
+- **Indonesian Summary**: Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types.
+- **Tags**: #typescript, #backend
+- **Repository Path**: [`skills/typescript-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/typescript-expert/SKILL.md)
+
+#### `wasm-edge-computing-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@wasm-edge-computing-expert`
+- **English Summary**: WebAssembly (WASM) and edge computing: WASI preview 2 and Cloudflare
+- **Indonesian Summary**: WebAssembly (WASM) dan edge computing: WASI preview 2 dan Cloudflare.
+- **Tags**: #wasm, #edge, #computing, #backend
+- **Repository Path**: [`skills/wasm-edge-computing-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/wasm-edge-computing-expert/SKILL.md)
+
+#### `web-game-engine-expert` (v4.8.0)
+- **Native Prompt Trigger**: `@web-game-engine-expert`
+- **English Summary**: Modern web game development: Three.js, Babylon.js, ECS, and physics
+- **Indonesian Summary**: Pengembangan game web modern: Three.js, Babylon.js, ECS, dan fisika.
+- **Tags**: #web, #game, #engine, #backend
+- **Repository Path**: [`skills/web-game-engine-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/web-game-engine-expert/SKILL.md)
+
+---
+
+### Domain: Frontend & Mobile UI/UX (40 Skills)
 
 #### `angular-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@angular-expert`
@@ -661,11 +889,18 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Tags**: #browser, #extension, #mv3, #frontend
 - **Repository Path**: [`skills/browser-extension-mv3-pro/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/browser-extension-mv3-pro/SKILL.md)
 
+#### `cdp-browser-debugging-expert` (v5.0.0)
+- **Native Prompt Trigger**: `@cdp-browser-debugging-expert`
+- **English Summary**: Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals
+- **Indonesian Summary**: Debugging live Chrome DevTools Protocol (CDP) & Playwright MCP: inspeksi DOM, trace jaringan, error hidrasi, dan Web Vitals.
+- **Tags**: #cdp, #browser, #debugging, #frontend
+- **Repository Path**: [`skills/cdp-browser-debugging-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/cdp-browser-debugging-expert/SKILL.md)
+
 #### `design-system-architect` (v4.8.0)
 - **Native Prompt Trigger**: `@design-system-architect`
 - **English Summary**: UI design systems, design tokens, headless primitives, and WCAG 2.2
 - **Indonesian Summary**: Sistem desain UI, token desain, headless primitives, dan WCAG 2.2.
-- **Tags**: #design, #system, #frontend
+- **Tags**: #design, #system, #architect, #frontend
 - **Repository Path**: [`skills/design-system-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/design-system-architect/SKILL.md)
 
 #### `desktop-electron-expert` (v4.8.0)
@@ -679,7 +914,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@ephemeral-generative-ui-architect`
 - **English Summary**: Ephemeral generative UI streaming with React 19 RSC & Vercel AI SDK
 - **Indonesian Summary**: Streaming UI generatif efemeral dengan React 19 RSC & Vercel AI SDK.
-- **Tags**: #ephemeral, #generative, #ui, #frontend
+- **Tags**: #ephemeral, #generative, #ui, #architect, #frontend
 - **Repository Path**: [`skills/ephemeral-generative-ui-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/ephemeral-generative-ui-architect/SKILL.md)
 
 #### `flutter-dart-expert` (v4.8.0)
@@ -728,7 +963,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@micro-frontend-architect`
 - **English Summary**: Micro-frontends with Webpack & Vite Module Federation
 - **Indonesian Summary**: Arsitektur micro-frontend dengan Webpack & Vite Module Federation.
-- **Tags**: #micro, #frontend
+- **Tags**: #micro, #frontend, #architect
 - **Repository Path**: [`skills/micro-frontend-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/micro-frontend-architect/SKILL.md)
 
 #### `mobile-expo-expert` (v4.8.0)
@@ -761,8 +996,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `nextjs-app-router-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@nextjs-app-router-expert`
-- **English Summary**: Next.js 16 App Router: RSC, Server Actions, PPR, and caching
-- **Indonesian Summary**: Panduan Next.js 16 App Router: RSC, Server Actions, PPR, dan cache.
+- **English Summary**: Next.js 16+ (latest) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, and React Compiler
+- **Indonesian Summary**: Panduan Next.js 16+ (terbaru) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, dan React Compiler.
 - **Tags**: #nextjs, #app, #router, #frontend
 - **Repository Path**: [`skills/nextjs-app-router-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/nextjs-app-router-expert/SKILL.md)
 
@@ -803,15 +1038,15 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `senior-frontend` (v4.8.0)
 - **Native Prompt Trigger**: `@senior-frontend`
-- **English Summary**: Senior frontend: React 19, Next.js 16, TypeScript, and Tailwind v4
-- **Indonesian Summary**: Frontend tingkat lanjut: React 19, Next.js 16, dan Tailwind v4.
+- **English Summary**: Senior frontend: React 19, Next.js 16+ (latest), TypeScript, and Tailwind v4
+- **Indonesian Summary**: Frontend tingkat lanjut: React 19, Next.js 16+ (latest), dan Tailwind v4.
 - **Tags**: #senior, #frontend
 - **Repository Path**: [`skills/senior-frontend/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/senior-frontend/SKILL.md)
 
 #### `solidjs-expert` (v4.8.0)
 - **Native Prompt Trigger**: `@solidjs-expert`
-- **English Summary**: SolidJS 2 and SolidStart fine-grained reactivity and server rendering
-- **Indonesian Summary**: SolidJS 2 dan SolidStart dengan reaktivitas fine-grained.
+- **English Summary**: SolidJS 2+ and SolidStart (latest) fine-grained reactivity and server rendering
+- **Indonesian Summary**: SolidJS 2+ dan SolidStart (terbaru) dengan reaktivitas fine-grained.
 - **Tags**: #solidjs, #frontend
 - **Repository Path**: [`skills/solidjs-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/solidjs-expert/SKILL.md)
 
@@ -901,206 +1136,6 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 ---
 
-### Domain: Backend & System Design (28 Skills)
-
-#### `api-design-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@api-design-expert`
-- **English Summary**: API design best practices: REST, GraphQL, gRPC, tRPC, OpenAPI 3.1
-- **Indonesian Summary**: Desain API: praktik terbaik REST, GraphQL, gRPC, tRPC, OpenAPI 3.1.
-- **Tags**: #api, #design, #backend
-- **Repository Path**: [`skills/api-design-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/api-design-expert/SKILL.md)
-
-#### `api-gateway-proxy-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@api-gateway-proxy-expert`
-- **English Summary**: API gateways, reverse proxies, and service mesh (Kong, Traefik, NGINX)
-- **Indonesian Summary**: API gateway, reverse proxy, dan service mesh (Kong, Traefik, NGINX).
-- **Tags**: #api, #gateway, #proxy, #backend
-- **Repository Path**: [`skills/api-gateway-proxy-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/api-gateway-proxy-expert/SKILL.md)
-
-#### `async-queue-temporal-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@async-queue-temporal-expert`
-- **English Summary**: Async queues & durable sagas: BullMQ v5, Trigger.dev, and Temporal.io
-- **Indonesian Summary**: Antrean async & workflow tahan-gagal: BullMQ, Trigger.dev, Temporal.
-- **Tags**: #async, #queue, #temporal, #backend
-- **Repository Path**: [`skills/async-queue-temporal-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/async-queue-temporal-expert/SKILL.md)
-
-#### `autonomous-api-drift-healer` (v4.8.0)
-- **Native Prompt Trigger**: `@autonomous-api-drift-healer`
-- **English Summary**: Autonomous API schema drift detection and breaking change healing
-- **Indonesian Summary**: Deteksi drift skema API otonom dan perbaikan breaking change.
-- **Tags**: #autonomous, #api, #drift, #healer, #backend
-- **Repository Path**: [`skills/autonomous-api-drift-healer/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/autonomous-api-drift-healer/SKILL.md)
-
-#### `bun-runtime-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@bun-runtime-expert`
-- **English Summary**: Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test
-- **Indonesian Summary**: Runtime Bun 1.2+: native Bun.sql, Bun.s3, HTTP multi-core, bun:test.
-- **Tags**: #bun, #runtime, #backend
-- **Repository Path**: [`skills/bun-runtime-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/bun-runtime-expert/SKILL.md)
-
-#### `cloudflare-workers-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@cloudflare-workers-expert`
-- **English Summary**: Cloudflare Workers ecosystem: D1, KV, R2, Queues, Durable Objects
-- **Indonesian Summary**: Ekosistem Cloudflare Workers: D1, KV, R2, Queues, Durable Objects.
-- **Tags**: #cloudflare, #workers, #backend
-- **Repository Path**: [`skills/cloudflare-workers-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/cloudflare-workers-expert/SKILL.md)
-
-#### `composable-mach-architect` (v4.8.0)
-- **Native Prompt Trigger**: `@composable-mach-architect`
-- **English Summary**: Composable MACH architecture: microservices, API mesh, and headless
-- **Indonesian Summary**: Arsitektur MACH komposabel: microservices, API mesh, dan headless.
-- **Tags**: #composable, #mach, #backend
-- **Repository Path**: [`skills/composable-mach-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/composable-mach-architect/SKILL.md)
-
-#### `cron-scheduler-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@cron-scheduler-expert`
-- **English Summary**: Scheduled cron tasks and background workflows (Vercel, Cloudflare)
-- **Indonesian Summary**: Tugas terjadwal cron dan background job (Vercel, Cloudflare).
-- **Tags**: #cron, #scheduler, #backend
-- **Repository Path**: [`skills/cron-scheduler-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/cron-scheduler-expert/SKILL.md)
-
-#### `domain-driven-design-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@domain-driven-design-expert`
-- **English Summary**: Domain-Driven Design (DDD), aggregates, bounded contexts, and CQRS
-- **Indonesian Summary**: Desain Berbasis Domain (DDD), aggregate, bounded context, dan CQRS.
-- **Tags**: #domain, #driven, #design, #backend
-- **Repository Path**: [`skills/domain-driven-design-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/domain-driven-design-expert/SKILL.md)
-
-#### `ephemeral-wasm-sandbox-executor` (v4.8.0)
-- **Native Prompt Trigger**: `@ephemeral-wasm-sandbox-executor`
-- **English Summary**: Ephemeral WebAssembly sandboxes for secure code execution and tests
-- **Indonesian Summary**: Sandbox WASM efemeral untuk eksekusi kode aman dan pengujian.
-- **Tags**: #ephemeral, #wasm, #sandbox, #executor, #backend
-- **Repository Path**: [`skills/ephemeral-wasm-sandbox-executor/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/ephemeral-wasm-sandbox-executor/SKILL.md)
-
-#### `event-driven-architect` (v4.8.0)
-- **Native Prompt Trigger**: `@event-driven-architect`
-- **English Summary**: Event-driven microservices, message queues, and event sourcing
-- **Indonesian Summary**: Arsitektur event-driven, antrean pesan, dan event sourcing.
-- **Tags**: #event, #driven, #backend
-- **Repository Path**: [`skills/event-driven-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/event-driven-architect/SKILL.md)
-
-#### `fullstack-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@fullstack-expert`
-- **English Summary**: Polyglot fullstack development: TypeScript, Python, Go, and Rust
-- **Indonesian Summary**: Pengembangan fullstack polyglot: TypeScript, Python, Go, dan Rust.
-- **Tags**: #fullstack, #backend
-- **Repository Path**: [`skills/fullstack-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/fullstack-expert/SKILL.md)
-
-#### `go-programming-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@go-programming-expert`
-- **English Summary**: Go 1.24+ microservices, sqlc, net/http, and concurrency patterns
-- **Indonesian Summary**: Pemrograman Go 1.24+, microservices, sqlc, dan pola konkuren.
-- **Tags**: #go, #programming, #backend
-- **Repository Path**: [`skills/go-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/go-programming-expert/SKILL.md)
-
-#### `graphql-apollo-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@graphql-apollo-expert`
-- **English Summary**: GraphQL APIs with Apollo Server/Client, NestJS, and query caching
-- **Indonesian Summary**: API GraphQL dengan Apollo Server/Client, NestJS, dan optimasi query.
-- **Tags**: #graphql, #apollo, #backend
-- **Repository Path**: [`skills/graphql-apollo-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/graphql-apollo-expert/SKILL.md)
-
-#### `js-backend-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@js-backend-expert`
-- **English Summary**: Node.js 24+, Bun, and Deno backend development (Hono, Fastify, Express)
-- **Indonesian Summary**: Pengembangan backend Node.js, Bun, dan Deno (Hono, Fastify, Express).
-- **Tags**: #js, #backend
-- **Repository Path**: [`skills/js-backend-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/js-backend-expert/SKILL.md)
-
-#### `legacy-code-translator` (v4.8.0)
-- **Native Prompt Trigger**: `@legacy-code-translator`
-- **English Summary**: Safely modernize legacy codebases (PHP, old React) into modern stacks
-- **Indonesian Summary**: Modernisasi codebase legacy (PHP, React lama) ke stack modern.
-- **Tags**: #legacy, #code, #translator, #backend
-- **Repository Path**: [`skills/legacy-code-translator/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/legacy-code-translator/SKILL.md)
-
-#### `living-codebase-ast-graph` (v4.8.0)
-- **Native Prompt Trigger**: `@living-codebase-ast-graph`
-- **English Summary**: In-memory AST code knowledge graphs and refactoring blast radius
-- **Indonesian Summary**: Graf pengetahuan AST in-memory dan radius dampak refaktor kode.
-- **Tags**: #living, #codebase, #ast, #graph, #backend
-- **Repository Path**: [`skills/living-codebase-ast-graph/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/living-codebase-ast-graph/SKILL.md)
-
-#### `monorepo-architect` (v4.8.0)
-- **Native Prompt Trigger**: `@monorepo-architect`
-- **English Summary**: Scalable monorepo architecture with Turborepo and pnpm workspaces
-- **Indonesian Summary**: Arsitektur monorepo skalabel dengan Turborepo dan pnpm workspaces.
-- **Tags**: #monorepo, #backend
-- **Repository Path**: [`skills/monorepo-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/monorepo-architect/SKILL.md)
-
-#### `mvc-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@mvc-expert`
-- **English Summary**: Refactor legacy codebases into clean and scalable MVC architecture
-- **Indonesian Summary**: Refaktor codebase legacy menjadi arsitektur MVC yang bersih.
-- **Tags**: #mvc, #backend
-- **Repository Path**: [`skills/mvc-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/mvc-expert/SKILL.md)
-
-#### `openapi-swagger-codegen-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@openapi-swagger-codegen-expert`
-- **English Summary**: OpenAPI 3.1 specifications, Swagger UI, and typed code generation
-- **Indonesian Summary**: Spesifikasi OpenAPI 3.1, Swagger UI, dan pembuatan kode otomatis.
-- **Tags**: #openapi, #swagger, #codegen, #backend
-- **Repository Path**: [`skills/openapi-swagger-codegen-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/openapi-swagger-codegen-expert/SKILL.md)
-
-#### `python-programming-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@python-programming-expert`
-- **English Summary**: Python 3.13/3.14+ type safety, FastAPI, Pydantic v2, uv, and pytest
-- **Indonesian Summary**: Pemrograman Python modern: FastAPI, Pydantic v2, uv, dan pytest.
-- **Tags**: #python, #programming, #backend
-- **Repository Path**: [`skills/python-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/python-programming-expert/SKILL.md)
-
-#### `rust-programming-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@rust-programming-expert`
-- **English Summary**: Rust 2024
-- **Indonesian Summary**: v1.88+ memory safety, Brown Grounded Ownership & Permissions, async Axum, and zero-cost patterns
-- **Tags**: #rust, #programming, #backend
-- **Repository Path**: [`skills/rust-programming-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/rust-programming-expert/SKILL.md)
-
-#### `scalability-clean-code` (v4.8.0)
-- **Native Prompt Trigger**: `@scalability-clean-code`
-- **English Summary**: Clean code architecture, SOLID principles, and system scalability
-- **Indonesian Summary**: Arsitektur clean code, prinsip SOLID, dan skalabilitas sistem.
-- **Tags**: #scalability, #clean, #code, #backend
-- **Repository Path**: [`skills/scalability-clean-code/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/scalability-clean-code/SKILL.md)
-
-#### `spec-driven-development-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@spec-driven-development-expert`
-- **English Summary**: Spec-Driven Development: TypeSpec, OpenAPI 3.1, and contract testing
-- **Indonesian Summary**: Pengembangan berbasis spesifikasi: TypeSpec, OpenAPI 3.1, dan kontrak.
-- **Tags**: #spec, #driven, #development, #backend
-- **Repository Path**: [`skills/spec-driven-development-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/spec-driven-development-expert/SKILL.md)
-
-#### `structured-output-contracts` (v4.8.0)
-- **Native Prompt Trigger**: `@structured-output-contracts`
-- **English Summary**: Strict JSON Schema structured outputs and MCP contract enforcement
-- **Indonesian Summary**: Penegakan kontrak output terstruktur JSON Schema ketat dan MCP.
-- **Tags**: #structured, #output, #contracts, #backend
-- **Repository Path**: [`skills/structured-output-contracts/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/structured-output-contracts/SKILL.md)
-
-#### `typescript-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@typescript-expert`
-- **English Summary**: TypeScript 5.8+ type system, strict types, generics, and branded types
-- **Indonesian Summary**: Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types.
-- **Tags**: #typescript, #backend
-- **Repository Path**: [`skills/typescript-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/typescript-expert/SKILL.md)
-
-#### `wasm-edge-computing-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@wasm-edge-computing-expert`
-- **English Summary**: WebAssembly (WASM) and edge computing: WASI preview 2 and Cloudflare
-- **Indonesian Summary**: WebAssembly (WASM) dan edge computing: WASI preview 2 dan Cloudflare.
-- **Tags**: #wasm, #edge, #computing, #backend
-- **Repository Path**: [`skills/wasm-edge-computing-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/wasm-edge-computing-expert/SKILL.md)
-
-#### `web-game-engine-expert` (v4.8.0)
-- **Native Prompt Trigger**: `@web-game-engine-expert`
-- **English Summary**: Modern web game development: Three.js, Babylon.js, ECS, and physics
-- **Indonesian Summary**: Pengembangan game web modern: Three.js, Babylon.js, ECS, dan fisika.
-- **Tags**: #web, #game, #engine, #backend
-- **Repository Path**: [`skills/web-game-engine-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/web-game-engine-expert/SKILL.md)
-
----
-
 ### Domain: Data, Media & Orchestration (27 Skills)
 
 #### `brainstorming` (v4.8.0)
@@ -1121,7 +1156,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@ci-cd-devops-architect`
 - **English Summary**: CI/CD deployment pipelines, Docker, Kubernetes, and IaC architectures
 - **Indonesian Summary**: Pipeline deploy CI/CD, Docker, Kubernetes, dan arsitektur IaC.
-- **Tags**: #ci, #cd, #devops, #data
+- **Tags**: #ci, #cd, #devops, #architect, #data
 - **Repository Path**: [`skills/ci-cd-devops-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/ci-cd-devops-architect/SKILL.md)
 
 #### `cloud-hosting-expert` (v4.8.0)
@@ -1219,7 +1254,7 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 - **Native Prompt Trigger**: `@prd-architect`
 - **English Summary**: Continuous PRD, ERD, and architectural documentation generation
 - **Indonesian Summary**: Pembuatan dokumen PRD, ERD, dan arsitektur sistem secara kontinu.
-- **Tags**: #prd, #data
+- **Tags**: #prd, #architect, #data
 - **Repository Path**: [`skills/prd-architect/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/prd-architect/SKILL.md)
 
 #### `proactive-background-watcher` (v4.8.0)

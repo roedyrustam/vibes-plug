@@ -59,7 +59,7 @@ describe('Sprint 1: Hook Runtime, Remote MCP Security & Sync Gate', () => {
     }
   });
 
-  it('matchPromptSkills routes across full 179-skill catalog quickly', () => {
+  it('matchPromptSkills routes across full 183-skill catalog quickly', () => {
     const idx = buildSkillCatalogIndex();
     assert.ok(idx.size > 200, `Expected rich catalog index, got ${idx.size} tokens`);
 

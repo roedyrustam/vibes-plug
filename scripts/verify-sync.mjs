@@ -8,14 +8,33 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getEcosystemMetadata, PLUGIN_ROOT } from './lib/metadata.mjs';
+import { SKILL_GUARD_RULES } from './rules/index.mjs';
+import { SKILL_DOMAIN_MAP } from './lib/domain-catalog.mjs';
 
 export function runVerifySync() {
   const meta = getEcosystemMetadata(true);
   const violations = [];
 
-  const pluginJson = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'plugin.json'), 'utf8'));
-  if (pluginJson.version !== meta.version) {
-    violations.push(`plugin.json version (${pluginJson.version}) !== package.json (${meta.version})`);
+  const versionedJsonFiles = [
+    'plugin.json',
+    'gemini-extension.json',
+    '.codex-plugin/plugin.json',
+    '.cursor-plugin/plugin.json',
+    '.well-known/agent.json',
+    '.agents/agent-card.json',
+    'extensions/vscode/package.json'
+  ];
+
+  for (const rel of versionedJsonFiles) {
+    const fullPath = path.join(PLUGIN_ROOT, rel);
+    if (!fs.existsSync(fullPath)) continue;
+    const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    if (parsed.version !== meta.version) {
+      violations.push(`${rel} version (${parsed.version}) !== package.json (${meta.version})`);
+    }
+    if ((rel === '.well-known/agent.json' || rel === '.agents/agent-card.json') && parsed.metadata?.totalSkillsCount !== meta.skillCount) {
+      violations.push(`${rel} totalSkillsCount (${parsed.metadata?.totalSkillsCount}) !== skills/ directory (${meta.skillCount})`);
+    }
   }
 
   const catalogPath = path.join(PLUGIN_ROOT, 'CATALOG.json');
@@ -38,6 +57,40 @@ export function runVerifySync() {
     }
   }
 
+  const showcaseDataPath = path.join(PLUGIN_ROOT, 'showcase', 'skills-data.js');
+  if (fs.existsSync(showcaseDataPath)) {
+    const rawShowcase = fs.readFileSync(showcaseDataPath, 'utf8');
+    const jsonMatch = rawShowcase.match(/export const SKILLS_DATA = (\[[\s\S]*?\]);/);
+    if (!jsonMatch) {
+      violations.push('showcase/skills-data.js missing export const SKILLS_DATA array');
+    } else {
+      const showcaseSkills = JSON.parse(jsonMatch[1]);
+      if (showcaseSkills.length !== meta.skillCount) {
+        violations.push(`showcase/skills-data.js skill count (${showcaseSkills.length}) !== skills/ directory (${meta.skillCount})`);
+      }
+    }
+  }
+
+  const guardCount = Object.keys(SKILL_GUARD_RULES).length;
+  if (guardCount !== meta.skillCount) {
+    violations.push(`SKILL_GUARD_RULES coverage (${guardCount}) !== skills/ directory (${meta.skillCount})`);
+  }
+
+  const actualSkills = fs
+    .readdirSync(path.join(PLUGIN_ROOT, 'skills'), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+  const domainMapKeys = Object.keys(SKILL_DOMAIN_MAP).sort();
+  const extraDomainKeys = domainMapKeys.filter((k) => !actualSkills.includes(k));
+  const missingDomainKeys = actualSkills.filter((s) => !Object.prototype.hasOwnProperty.call(SKILL_DOMAIN_MAP, s));
+  if (extraDomainKeys.length > 0) {
+    violations.push(`SKILL_DOMAIN_MAP contains phantom skills not in skills/: ${extraDomainKeys.join(', ')}`);
+  }
+  if (missingDomainKeys.length > 0) {
+    violations.push(`SKILL_DOMAIN_MAP missing skills from skills/: ${missingDomainKeys.join(', ')}`);
+  }
+
   const guardedFiles = [
     'bin/mcp-server.mjs',
     'scripts/hook-handler.mjs',
@@ -47,21 +100,42 @@ export function runVerifySync() {
     'scripts/lib/metadata.mjs',
     'scripts/compile-skill-slices.mjs',
     'scripts/swarm-dispatcher.mjs',
+    'gemini-extension.json',
+    '.codex-plugin/plugin.json',
+    '.cursor-plugin/plugin.json',
+    'rules/vibes-plug-core.mdc',
     'extensions/vscode/package.json',
+    'extensions/vscode/README.md',
+    'extensions/vscode/extension.js',
+    'showcase/index.html',
+    'llms.txt',
     'README.md',
-    'PRD.md'
+    'PRD.md',
+    'DOCUMENTATION.md',
+    'install.sh',
+    'install.ps1',
+    'index.js'
   ];
 
+  const staleVersions = ['4.8.0', '4.9.0', '5.0.0'].filter((v) => v !== meta.version);
+  const staleCounts = [178, 179].filter((c) => c !== meta.skillCount);
+
   for (const rel of guardedFiles) {
-    const raw = fs.readFileSync(path.join(PLUGIN_ROOT, rel), 'utf8');
-    if (meta.version !== '4.8.0' && (/['"]4\.8\.0['"]/.test(raw) || /v4\.8\.0/.test(raw))) {
-      violations.push(`${rel} contains stale hardcoded version 4.8.0 (expected dynamic ECOSYSTEM_META.version=${meta.version})`);
+    const fullPath = path.join(PLUGIN_ROOT, rel);
+    if (!fs.existsSync(fullPath)) continue;
+    const raw = fs.readFileSync(fullPath, 'utf8');
+    for (const staleVer of staleVersions) {
+      const escaped = staleVer.replace(/\./g, '\\.');
+      const verRe = new RegExp(`(['"]${escaped}['"]|\\bv${escaped}\\b|\\*\\*Version\\*\\*:\\s*${escaped}\\b)`);
+      if (verRe.test(raw)) {
+        violations.push(`${rel} contains stale hardcoded version ${staleVer} (expected dynamic ECOSYSTEM_META.version=${meta.version})`);
+      }
     }
-    if (meta.version !== '4.9.0' && (/['"]4\.9\.0['"]/.test(raw) || /v4\.9\.0/.test(raw) || /\*\*Version\*\*:\s*4\.9\.0/.test(raw))) {
-      violations.push(`${rel} contains stale hardcoded version 4.9.0 (expected dynamic ECOSYSTEM_META.version=${meta.version})`);
-    }
-    if (meta.skillCount !== 178 && /\b178(?:\s*(?:Skills?|agents?|スキル|のスキル)|-(?:Skill|skill|agent))\b/i.test(raw)) {
-      violations.push(`${rel} contains stale hardcoded skill/agent count 178 (expected dynamic ECOSYSTEM_META.skillCount=${meta.skillCount})`);
+    for (const staleCnt of staleCounts) {
+      const cntRe = new RegExp(`\\b${staleCnt}(?:\\s*(?:Skills?|agents?|specialized|verified|Active|スキル|のスキル)|-(?:Skill|skill|agent))\\b`, 'i');
+      if (cntRe.test(raw)) {
+        violations.push(`${rel} contains stale hardcoded skill/agent count ${staleCnt} (expected dynamic ECOSYSTEM_META.skillCount=${meta.skillCount})`);
+      }
     }
   }
 

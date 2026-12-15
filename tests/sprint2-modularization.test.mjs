@@ -68,7 +68,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
     assert.equal(typeof startSseServer, 'function');
   });
 
-  it('Modular scripts/rules/*.mjs preserves all 178 skill rules and contextual guardrails', async () => {
+  it('Modular scripts/rules/*.mjs preserves all 183 skill rules and contextual guardrails', async () => {
     const unionCount =
       Object.keys(FRONTEND_GUARD_RULES).length +
       Object.keys(BACKEND_GUARD_RULES).length +
@@ -77,7 +77,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
       Object.keys(DATA_CLOUD_FINTECH_GUARD_RULES).length;
 
     assert.equal(Object.keys(SKILL_GUARD_RULES).length, unionCount);
-    assert.ok(Object.keys(SKILL_GUARD_RULES).length >= 178);
+    assert.ok(Object.keys(SKILL_GUARD_RULES).length >= 183);
     assert.strictEqual(SKILL_GUARD_RULES, ENGINE_GUARD_RULES);
     assert.deepEqual(Object.keys(RULE_DOMAINS).sort(), [
       'ai-mcp',
@@ -98,7 +98,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
   it('scripts/lib/domain-catalog.mjs serves unified domain categories, skill map, and 9 native subagents', () => {
     assert.equal(Object.keys(DOMAIN_CATEGORIES).length, 6);
     assert.equal(NATIVE_AGENTS.length, 9);
-    assert.ok(Object.keys(SKILL_DOMAIN_MAP).length >= 178);
+    assert.ok(Object.keys(SKILL_DOMAIN_MAP).length >= 183);
     assert.equal(SKILL_DOMAIN_MAP['senior-frontend'], 'frontend');
     assert.equal(SKILL_DOMAIN_MAP['doku-payment-gateway'], 'saas');
     assert.equal(SKILL_DOMAIN_MAP['reverse-engineer-anything'], 'security');

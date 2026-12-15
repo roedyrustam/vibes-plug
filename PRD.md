@@ -1,13 +1,13 @@
 # 📋 Product Requirements Document (PRD): Skill-as-a-Tool (SaaT) Engine
 **Product**: `vibes-plug` Skill Supercharger & Tool Execution Engine  
-**Version**: 5.0.0  
+**Version**: 5.1.0  
 **Status**: APPROVED ARCHITECTURE  
 **Target Release**: Q4 2026  
 
 ---
 
 ## 1. Executive Summary & Problem Definition
-`vibes-plug` maintains 179 high-caliber skills (including the 5-skill REA Reverse Engineering suite). To ensure skills do not remain only passive markdown documentation relying solely on LLM context ingestion, the Universal Skill-as-a-Tool (SaaT) engine turns all 179 skills and 1,000 code blueprints into deterministic runtime tools, eliminating:
+`vibes-plug` maintains 183 high-caliber skills (including the 5-skill REA Reverse Engineering suite, MCP Apps UI, Agent Evals, Cloud MicroVM Sandboxes, and CDP Browser Debugging). To ensure skills do not remain only passive markdown documentation relying solely on LLM context ingestion, the Universal Skill-as-a-Tool (SaaT) engine turns all 183 skills and 1,004 smoke-tested code blueprints into deterministic runtime tools, eliminating:
 1. Context window bloat (~5k–15k tokens per loaded skill).
 2. Non-deterministic execution and hallucinated command flags.
 3. Inability to run automated verification loops, TDD self-healing, or AST inspections without manual intervention.

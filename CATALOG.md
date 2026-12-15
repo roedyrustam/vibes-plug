@@ -1,6 +1,6 @@
 # Vibes-Plug Skills Catalog (183 Skills)
 
-*Universal AI Agent Swarm Architecture (v4.8.0)*
+*Universal AI Agent Swarm Architecture (v5.1.0)*
 
 | Skill Name | Version | Description |
 | :--- | :---: | :--- |

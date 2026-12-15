@@ -1,8 +1,8 @@
 {
   "schema": "vibes-skill-slices/v5.1.0",
   "version": "5.1.0",
-  "compiledAt": "2026-12-08T13:36:24.189Z",
-  "contentDigest": "435c6e0e6db13a68f2890ab947e07a3320fc91193c5ba9ff43338d46b95ae865",
+  "compiledAt": "2026-12-15T04:39:56.333Z",
+  "contentDigest": "91054754769d986b8a0235c7cdcd59e5a45b9717712232eb7e8afc219c14aaf9",
   "totalSkills": 183,
   "totalCodeBlueprints": 1004,
   "domains": {
@@ -233,8 +233,8 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 610745,
-    "compiledSlicesTokensApprox": 138532,
+    "fullRegistryTokensApprox": 610777,
+    "compiledSlicesTokensApprox": 138540,
     "avgTokensPerSlice": 757,
     "tokenReductionPercent": "77%"
   },
@@ -584,7 +584,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 6,
+      "guardRulesCount": 8,
       "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 1,
       "languagesAvailable": [
@@ -992,7 +992,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 6,
+      "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 1,
       "languagesAvailable": [
@@ -3045,7 +3045,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 6,
+      "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 1,
       "languagesAvailable": [
@@ -4383,10 +4383,10 @@
           "preview": "// Key breaking changes:\n// 1. forwardRef no longer needed (ref is a regular prop)\nconst Input = forwardRef<HTMLInputElement, Props>((props, ref) => (\n  <input ref={ref} {...props} />\n));\n"
         },
         {
-          "title": "Next.js 14 → 15",
+          "title": "Next.js 14/15 → 16",
           "language": "typescript",
           "lines": 12,
-          "preview": "// Key changes:\n// 1. params/searchParams are now async in page/layout/route\n// ❌ Before: export default function Page({ params }: { params: { id: string } })\n// ✅ After:  export default async function Page({ params }: { params: Promise<{ id: string }> }) {\n//             const { id } = await params;\n"
+          "preview": "// Key changes:\n// 1. params/searchParams are async Promises in page/layout/route (breaking from Next 14)\n// ❌ Before: export default function Page({ params }: { params: { id: string } })\n// ✅ After:  export default async function Page({ params }: { params: Promise<{ id: string }> }) {\n//             const { id } = await params;\n"
         }
       ],
       "connectedSkillsCount": 10,
@@ -8276,7 +8276,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 6,
+      "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 1,
       "languagesAvailable": [
@@ -12435,7 +12435,7 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 4,
+      "guardRulesCount": 6,
       "nfrContract": "100% RLS coverage on PII/consent tables, deterministic 72-hour breach SLA tracking, local region guard (`ap-southeast-3` / `asia-southeast2`), verified via `node scripts/check-anti-slop.js --strict`",
       "codeBlueprintsCount": 3,
       "languagesAvailable": [

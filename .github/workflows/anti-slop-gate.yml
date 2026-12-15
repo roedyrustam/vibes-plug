@@ -33,11 +33,14 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Validate 178 Skills Ecosystem & Orchestrator Sync
+      - name: Validate 183 Skills Ecosystem, Sync Gate & Routing Evals
         run: |
+          node scripts/verify-sync.mjs
           node scripts/audit-graph.mjs
           node scripts/validate-skills.mjs
           node scripts/verify-skill-snippets.mjs
+          node scripts/audit-tarball.mjs
+          node scripts/eval-skills.mjs
 
       - name: Run Sovereign Anti-Slop Strict Audit (Zero Slop Standard)
         run: node scripts/check-anti-slop.js --strict
@@ -94,8 +97,8 @@ jobs:
           bash -n install.sh
         if: runner.os != 'Windows'
 
-      - name: Run Full CLI, Studio & MCP Integration Test Suite (55 Tests)
-        run: node --test scripts/test-cli.mjs
+      - name: Run Full CLI, Studio, Security & Engine Test Suite
+        run: node --test scripts/test-cli.mjs tests/sprint1-security-hooks.test.mjs tests/sprint2-modularization.test.mjs tests/sprint3-real-engines.test.mjs
 
       - name: Run Autonomous CI Healer Diagnostics on Failure
         if: failure()

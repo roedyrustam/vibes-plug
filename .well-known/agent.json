@@ -1,7 +1,7 @@
 {
   "$schema": "https://a2a-protocol.org/schemas/v1/agent-card.json",
   "name": "vibes-plug-swarm-master",
-  "description": "Universal 178-Skill Autonomous Multi-Agent Swarm & SaaT Superintelligence Substrate",
+  "description": "Universal 183-Skill Autonomous Multi-Agent Swarm & SaaT Superintelligence Substrate",
   "url": "http://localhost:3888",
   "version": "5.1.0",
   "protocolVersion": "1.0.0",
@@ -22,7 +22,7 @@
     ]
   },
   "metadata": {
-    "totalSkillsCount": 178,
+    "totalSkillsCount": 183,
     "subagentsCount": 9,
     "author": "Roedy Rustam",
     "license": "MIT",
@@ -37,7 +37,7 @@
     {
       "id": "fullstack-craftsman",
       "name": "Fullstack Craftsman",
-      "role": "Fullstack React 19, Next 15, Hono, Bun, and Drizzle/Prisma development"
+      "role": "Fullstack React 19, Next.js 16+, Hono, Bun, and Drizzle/Prisma development"
     },
     {
       "id": "quality-guardian",
@@ -105,7 +105,7 @@
     {
       "id": "fullstack-craftsman",
       "name": "Fullstack Craftsman",
-      "description": "Fullstack React 19, Next 15, Hono, Bun, and Drizzle/Prisma development",
+      "description": "Fullstack React 19, Next.js 16+, Hono, Bun, and Drizzle/Prisma development",
       "tags": [
         "swarm",
         "subagent",
@@ -315,7 +315,7 @@
     "stdio": "node bin/mcp-server.mjs",
     "sseEndpoint": "http://localhost:3888/sse",
     "rpcEndpoint": "http://localhost:3888/api/mcp/execute",
-    "totalTools": 48
+    "totalTools": 51
   },
-  "timestamp": "2026-11-07T14:46:35.414Z"
+  "timestamp": "2026-12-15T04:39:51.664Z"
 }

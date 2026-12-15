@@ -76,7 +76,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
         assert.ok(stdout.includes(pkg.version));
       }),
 
-      t.test('vibes doctor should verify 178 skills and pass health checks', async () => {
+      t.test('vibes doctor should verify 183 skills and pass health checks', async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'doctor']);
         assert.match(stdout, /Global skills registry: 1[6-9]\d skills found/);
         assert.match(stdout, /All checks passed/);
@@ -112,7 +112,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
         assert.match(stdout, /openapi-swagger-codegen-expert/);
       }),
 
-      t.test('vibes docs should generate 178 skill ecosystem preview', async () => {
+      t.test('vibes docs should generate 183 skill ecosystem preview', async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'docs']);
         assert.match(stdout, /Vibes-Plug Skills Catalog \(1[6-9]\d Skills\)/);
         assert.match(stdout, /accessibility-testing-expert/);
@@ -283,7 +283,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.match(stdout, /payment-gateway-expert/);
   });
 
-  await t.test('vibes registry pack should audit custom skill against 178 gold standards', async () => {
+  await t.test('vibes registry pack should audit custom skill against 183 gold standards', async () => {
     const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'registry', 'pack', 'skills/spec-driven-development-expert']);
     assert.match(stdout, /Skill validated and packaged successfully/);
     assert.match(stdout, /"goldStandardCompliant":\s*true/);
@@ -374,7 +374,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.match(bcastOut, /Agent sync beacon/);
   });
 
-  await t.test('studio server should serve 178 skills, cockpit HTML, and Remote MCP SSE', async () => {
+  await t.test('studio server should serve 183 skills, cockpit HTML, and Remote MCP SSE', async () => {
     const { startStudioServer } = await import('./studio-server.mjs');
     const testPort = 3991;
     const memFilePath = path.join(process.cwd(), '.agents', 'memory', 'episodic_graph.json');
@@ -397,7 +397,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       const htmlRes = await fetch(url);
       const htmlText = await htmlRes.text();
       assert.match(htmlText, /VibesPlug Pro Studio/);
-      assert.match(htmlText, /178-Skill Swarm Architecture/);
+      assert.match(htmlText, /183-Skill Swarm Architecture/);
       assert.match(htmlText, /Remote Model Context Protocol/);
 
       const scriptMatch = htmlText.match(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/i);
@@ -1238,7 +1238,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.equal(showcaseRes.status, 200);
       assert.match(showcaseRes.headers.get('content-type'), /text\/html/);
       const showcaseHtml = await showcaseRes.text();
-      assert.match(showcaseHtml, /17[89] Skill Ecosystem/);
+      assert.match(showcaseHtml, /183 Skill Ecosystem/);
 
       const showcaseCssRes = await fetch(`${url}/showcase/styles.css`);
       assert.equal(showcaseCssRes.status, 200);
@@ -1482,7 +1482,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     }
   });
 
-  await t.test('vibes skill exec should dispatch deterministic actions across all 178 skills', async () => {
+  await t.test('vibes skill exec should dispatch deterministic actions across all 183 skills', async () => {
     const { stdout: dbOut } = await execFileAsync(process.execPath, [
       CLI_PATH,
       'skill',
@@ -2391,7 +2391,16 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
     }
 
-    assert.equal(Object.keys(SKILL_GUARD_RULES).length, 178, 'All 178 skills in the entire ecosystem must be guarded');
+    const deepenedG19 = [
+      'cdp-browser-debugging-expert', 'ai-cloud-sandbox-expert',
+      'mcp-apps-ui-expert', 'agent-evals-benchmark-expert',
+      'sovereign-id-compliance-expert'
+    ];
+    for (const skill of deepenedG19) {
+      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
+    }
+
+    assert.equal(Object.keys(SKILL_GUARD_RULES).length, 183, 'All 183 skills in the entire ecosystem must be guarded');
 
     const expectViolation = async (params, ruleId) => {
       const res = await evaluateContextualSkillGuards(params);
@@ -2428,6 +2437,18 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
     await expectViolation({ filePath: 'src/passkey.ts', code: "import { verifyAuthenticationResponse } from '@simplewebauthn/server';\nawait verifyAuthenticationResponse({ response, expectedChallenge, expectedRPID: 'acme.id', credential });" }, 'WEBAUTHN_MISSING_EXPECTED_ORIGIN');
     await expectViolation({ filePath: 'src/passkey.ts', code: "import { generateAuthenticationOptions } from '@simplewebauthn/server';\nconst opts = { challenge: 'static-challenge' };" }, 'WEBAUTHN_STATIC_CHALLENGE');
+
+    // Wave 19 (v5.1.0 Complete 183/183 Guardrail Assertions)
+    await expectViolation({ filePath: 'scripts/debug-cdp.ts', code: "const args = ['--remote-debugging-address=0.0.0.0', '--remote-debugging-port=9222'];" }, 'CDP_PUBLIC_DEBUG_PORT');
+    await expectClean({ filePath: 'scripts/debug-cdp.ts', code: "const args = ['--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9222'];" }, 'CDP_PUBLIC_DEBUG_PORT');
+    await expectViolation({ filePath: 'src/sandbox.ts', code: "import { Sandbox } from '@e2b/code-interpreter';\nconst sb = await Sandbox.create({ envs: process.env });" }, 'SANDBOX_HOST_ENV_PASSTHROUGH');
+    await expectClean({ filePath: 'src/sandbox.ts', code: "import { Sandbox } from '@e2b/code-interpreter';\nconst sb = await Sandbox.create({ envs: { SANDBOX_TOKEN: scopedToken } });" }, 'SANDBOX_HOST_ENV_PASSTHROUGH');
+    await expectViolation({ filePath: 'src/mcp-app.ts', code: "const uri = 'ui://vibes/audit';\nconst html = '<script src=\"https://cdn.example.com/lib.js\"></script>';" }, 'MCP_APP_EXTERNAL_CDN_SCRIPT');
+    await expectClean({ filePath: 'src/mcp-app.ts', code: "const uri = 'ui://vibes/audit';\nconst html = '<script>console.error(\"self-contained\")</script>';" }, 'MCP_APP_EXTERNAL_CDN_SCRIPT');
+    await expectViolation({ filePath: 'tests/eval.ts', code: 'export function gradeTrajectory() { return Math.random() > 0.5; }' }, 'EVAL_NONDETERMINISTIC_MATH_RANDOM');
+    await expectClean({ filePath: 'tests/eval.ts', code: 'export function gradeTrajectory(score: number) { return score >= 0.95; }' }, 'EVAL_NONDETERMINISTIC_MATH_RANDOM');
+    await expectViolation({ filePath: 'src/pdp.ts', code: "const ledger = 'pdp_consent_ledger';\nlogger.info({ nik: user.nik });" }, 'UUPDP_PLAINTEXT_NIK_LOGGING');
+    await expectClean({ filePath: 'src/pdp.ts', code: "const ledger = 'pdp_consent_ledger';\nlogger.info({ subjectHash: hashId(user.id) });" }, 'UUPDP_PLAINTEXT_NIK_LOGGING');
 
     assert.ok(matchSkillsForTarget({ filePath: 'k8s/route.yaml', code: 'apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute' }).includes('kubernetes-gitops-platform-expert'));
     assert.ok(matchSkillsForTarget({ filePath: 'model.fga', code: 'model\n  schema 1.1' }).includes('fga-rebac-authorization-expert'));

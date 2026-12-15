@@ -1,5 +1,5 @@
 /**
- * Vibes-Plug 178 Verified Skills Registry
+ * Vibes-Plug 183 Verified Skills Registry
  * Auto-synchronized dataset for Public Web Showcase & Interactive Explorer
  */
 
@@ -76,6 +76,24 @@ export const SKILLS_DATA = [
     ]
   },
   {
+    "name": "agent-evals-benchmark-expert",
+    "domain": "ai",
+    "domainLabel": "Frontier AI, LLM & MCP",
+    "domainColor": "#a855f7",
+    "domainIcon": "AI",
+    "version": "5.0.0",
+    "author": "Roedy Rustam",
+    "trigger": "@agent-evals-benchmark-expert",
+    "summaryEn": "Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites",
+    "summaryId": "Evaluasi agen AI deterministik: penilaian trajektori, akurasi tool-call, gerbang routing negatif, dan regresi CI.",
+    "tags": [
+      "agent",
+      "evals",
+      "benchmark",
+      "ai"
+    ]
+  },
+  {
     "name": "agentic-coding-workflow-expert",
     "domain": "ai",
     "domainLabel": "Frontier AI, LLM & MCP",
@@ -125,6 +143,7 @@ export const SKILLS_DATA = [
     "tags": [
       "agentic",
       "memory",
+      "architect",
       "ai"
     ]
   },
@@ -143,7 +162,26 @@ export const SKILLS_DATA = [
       "agentic",
       "micro",
       "economy",
+      "architect",
       "ai"
+    ]
+  },
+  {
+    "name": "ai-cloud-sandbox-expert",
+    "domain": "backend",
+    "domainLabel": "Backend & System Design",
+    "domainColor": "#3b82f6",
+    "domainIcon": "SYS",
+    "version": "5.0.0",
+    "author": "Roedy Rustam",
+    "trigger": "@ai-cloud-sandbox-expert",
+    "summaryEn": "Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls",
+    "summaryId": "Sandbox microVM cloud terisolasi untuk eksekusi kode AI: Firecracker, E2B, Modal, Daytona, dan kontrol egress.",
+    "tags": [
+      "ai",
+      "cloud",
+      "sandbox",
+      "backend"
     ]
   },
   {
@@ -565,6 +603,24 @@ export const SKILLS_DATA = [
     ]
   },
   {
+    "name": "cdp-browser-debugging-expert",
+    "domain": "frontend",
+    "domainLabel": "Frontend & Mobile UI/UX",
+    "domainColor": "#06b6d4",
+    "domainIcon": "UI",
+    "version": "5.0.0",
+    "author": "Roedy Rustam",
+    "trigger": "@cdp-browser-debugging-expert",
+    "summaryEn": "Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals",
+    "summaryId": "Debugging live Chrome DevTools Protocol (CDP) & Playwright MCP: inspeksi DOM, trace jaringan, error hidrasi, dan Web Vitals.",
+    "tags": [
+      "cdp",
+      "browser",
+      "debugging",
+      "frontend"
+    ]
+  },
+  {
     "name": "chatbot-messaging-expert",
     "domain": "saas",
     "domainLabel": "SaaS, FinTech & Growth",
@@ -596,6 +652,7 @@ export const SKILLS_DATA = [
       "ci",
       "cd",
       "devops",
+      "architect",
       "data"
     ]
   },
@@ -681,6 +738,7 @@ export const SKILLS_DATA = [
     "tags": [
       "composable",
       "mach",
+      "architect",
       "backend"
     ]
   },
@@ -855,6 +913,7 @@ export const SKILLS_DATA = [
     "tags": [
       "design",
       "system",
+      "architect",
       "frontend"
     ]
   },
@@ -1065,6 +1124,7 @@ export const SKILLS_DATA = [
       "ephemeral",
       "generative",
       "ui",
+      "architect",
       "frontend"
     ]
   },
@@ -1118,6 +1178,7 @@ export const SKILLS_DATA = [
     "tags": [
       "event",
       "driven",
+      "architect",
       "backend"
     ]
   },
@@ -1647,6 +1708,24 @@ export const SKILLS_DATA = [
     ]
   },
   {
+    "name": "mcp-apps-ui-expert",
+    "domain": "ai",
+    "domainLabel": "Frontier AI, LLM & MCP",
+    "domainColor": "#a855f7",
+    "domainIcon": "AI",
+    "version": "5.0.0",
+    "author": "Roedy Rustam",
+    "trigger": "@mcp-apps-ui-expert",
+    "summaryEn": "Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges",
+    "summaryId": "Aplikasi UI interaktif MCP & resource ui://: HTML/iframe sandbox, tema host, dan bridge postMessage.",
+    "tags": [
+      "mcp",
+      "apps",
+      "ui",
+      "ai"
+    ]
+  },
+  {
     "name": "mcp-sampling-critic",
     "domain": "security",
     "domainLabel": "Testing, Security & Anti-Slop",
@@ -1678,6 +1757,7 @@ export const SKILLS_DATA = [
     "tags": [
       "mcp",
       "server",
+      "architect",
       "ai"
     ]
   },
@@ -1694,7 +1774,8 @@ export const SKILLS_DATA = [
     "summaryId": "Arsitektur micro-frontend dengan Webpack & Vite Module Federation.",
     "tags": [
       "micro",
-      "frontend"
+      "frontend",
+      "architect"
     ]
   },
   {
@@ -1745,6 +1826,7 @@ export const SKILLS_DATA = [
     "summaryId": "Arsitektur monorepo skalabel dengan Turborepo dan pnpm workspaces.",
     "tags": [
       "monorepo",
+      "architect",
       "backend"
     ]
   },
@@ -1862,8 +1944,8 @@ export const SKILLS_DATA = [
     "version": "4.8.0",
     "author": "Roedy Rustam",
     "trigger": "@nextjs-app-router-expert",
-    "summaryEn": "Next.js 16 App Router: RSC, Server Actions, PPR, and caching",
-    "summaryId": "Panduan Next.js 16 App Router: RSC, Server Actions, PPR, dan cache.",
+    "summaryEn": "Next.js 16+ (latest) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, and React Compiler",
+    "summaryId": "Panduan Next.js 16+ (terbaru) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, dan React Compiler.",
     "tags": [
       "nextjs",
       "app",
@@ -1935,7 +2017,7 @@ export const SKILLS_DATA = [
     "author": "Roedy Rustam",
     "trigger": "@passkeys-webauthn-identity-expert",
     "summaryEn": "FIDO2",
-    "summaryId": "WebAuthn Passkeys, SimpleWebAuthn, and passwordless auth",
+    "summaryId": "WebAuthn Passkeys, SimpleWebAuthn, and passwordless auth.",
     "tags": [
       "passkeys",
       "webauthn",
@@ -2028,6 +2110,7 @@ export const SKILLS_DATA = [
     "summaryId": "Pembuatan dokumen PRD, ERD, dan arsitektur sistem secara kontinu.",
     "tags": [
       "prd",
+      "architect",
       "data"
     ]
   },
@@ -2327,7 +2410,7 @@ export const SKILLS_DATA = [
     "author": "Roedy Rustam",
     "trigger": "@rust-programming-expert",
     "summaryEn": "Rust 2024",
-    "summaryId": "v1.88+ memory safety, Brown Grounded Ownership & Permissions, async Axum, and zero-cost patterns",
+    "summaryId": "v1.88+ memory safety, Brown Grounded Ownership & Permissions, async Axum, and zero-cost patterns.",
     "tags": [
       "rust",
       "programming",
@@ -2346,7 +2429,8 @@ export const SKILLS_DATA = [
     "summaryEn": "Master SaaS orchestrator: MVP launches (0 to 1) and transformation",
     "summaryId": "Master orkestrator SaaS: peluncuran MVP (0 ke 1) dan transformasi.",
     "tags": [
-      "saas"
+      "saas",
+      "architect"
     ]
   },
   {
@@ -2481,8 +2565,8 @@ export const SKILLS_DATA = [
     "version": "4.8.0",
     "author": "Roedy Rustam",
     "trigger": "@senior-frontend",
-    "summaryEn": "Senior frontend: React 19, Next.js 16, TypeScript, and Tailwind v4",
-    "summaryId": "Frontend tingkat lanjut: React 19, Next.js 16, dan Tailwind v4.",
+    "summaryEn": "Senior frontend: React 19, Next.js 16+ (latest), TypeScript, and Tailwind v4",
+    "summaryId": "Frontend tingkat lanjut: React 19, Next.js 16+ (latest), dan Tailwind v4.",
     "tags": [
       "senior",
       "frontend"
@@ -2531,11 +2615,29 @@ export const SKILLS_DATA = [
     "version": "4.8.0",
     "author": "Roedy Rustam",
     "trigger": "@solidjs-expert",
-    "summaryEn": "SolidJS 2 and SolidStart fine-grained reactivity and server rendering",
-    "summaryId": "SolidJS 2 dan SolidStart dengan reaktivitas fine-grained.",
+    "summaryEn": "SolidJS 2+ and SolidStart (latest) fine-grained reactivity and server rendering",
+    "summaryId": "SolidJS 2+ dan SolidStart (terbaru) dengan reaktivitas fine-grained.",
     "tags": [
       "solidjs",
       "frontend"
+    ]
+  },
+  {
+    "name": "sovereign-id-compliance-expert",
+    "domain": "security",
+    "domainLabel": "Testing, Security & Anti-Slop",
+    "domainColor": "#ef4444",
+    "domainIcon": "SEC",
+    "version": "4.9.0",
+    "author": "Roedy Rustam",
+    "trigger": "@sovereign-id-compliance-expert",
+    "summaryEn": "Indonesian & SEA digital compliance: UU PDP No. 27/2022, PSE Komdigi, BI SNAP, consent ledgers, and data residency",
+    "summaryId": "Kepatuhan digital Indonesia & SEA: UU PDP No. 27/2022, PSE Komdigi, BI SNAP, consent ledger, dan residensi data.",
+    "tags": [
+      "sovereign",
+      "id",
+      "compliance",
+      "security"
     ]
   },
   {
@@ -3120,36 +3222,3 @@ export const SKILLS_DATA = [
     ]
   }
 ];
-
-export const DOMAIN_CATEGORIES = {
-  "frontend": {
-    "label": "Frontend & Mobile UI/UX",
-    "icon": "UI",
-    "color": "#06b6d4"
-  },
-  "backend": {
-    "label": "Backend & System Design",
-    "icon": "SYS",
-    "color": "#3b82f6"
-  },
-  "ai": {
-    "label": "Frontier AI, LLM & MCP",
-    "icon": "AI",
-    "color": "#a855f7"
-  },
-  "saas": {
-    "label": "SaaS, FinTech & Growth",
-    "icon": "BIZ",
-    "color": "#10b981"
-  },
-  "security": {
-    "label": "Testing, Security & Anti-Slop",
-    "icon": "SEC",
-    "color": "#ef4444"
-  },
-  "data": {
-    "label": "Data, Media & Orchestration",
-    "icon": "DATA",
-    "color": "#f59e0b"
-  }
-};
