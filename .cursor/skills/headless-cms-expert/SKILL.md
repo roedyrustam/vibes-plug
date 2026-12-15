@@ -178,24 +178,11 @@ export async function GET(req: NextRequest) {
 4. **Strict Schema-as-Code Type Safety**:
    - All CMS document models (Sanity, Payload, Strapi) MUST be maintained as code schemas with generated TypeScript types. Un-typed `any` querying of CMS payload blocks is strictly prohibited.
 
-### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `headless-cms-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
-- **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
-- **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec headless-cms-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | Webhook cache revalidation latency < 200ms, 100% cryptographic webhook signature verification, zero unoptimized raw CMS images; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
-
-
----
+### API-First CMS Execution Contract
+- **Sanity GROQ & Presentation**: Co-locate typed GROQ queries (`defineQuery`), validate webhook HMAC signatures via `parseBody`, and isolate draft previews with `SANITY_PREVIEW_SECRET`.
+- **Payload CMS 3.x Local API**: Prefer direct server-side `getPayload({ config })` queries in React Server Components over HTTP loopback; enforce collection-level `access` predicates per tenant.
+- **Strapi 5 Document Service**: Query via Document IDs (`documentId`) with explicit `status: 'published' | 'draft'` and strict `populate` projections to avoid over-fetching.
+- **Verification**: `vibes skill exec headless-cms-expert audit` and `node scripts/check-anti-slop.js --strict`.
 
 ---
 

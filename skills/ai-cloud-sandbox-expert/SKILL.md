@@ -68,6 +68,12 @@ export function assertSafeSandboxPolicy(policy: SandboxExecPolicy): void {
 - **`durable-agent-execution-expert`**: Persists workspace snapshots across durable workflow retries.
 - **`brainstorming`**, **`zero-to-prod-orchestrator`**, **`session-memory-manager`**: Architecture and lifecycle alignment.
 
+### Executable Verification Script
+Audit cloud microVM sandbox configs for SSRF metadata egress allowlists, host `process.env` leaks, and unbounded timeouts:
+```bash
+node skills/ai-cloud-sandbox-expert/scripts/sandbox-policy-audit.mjs src/
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

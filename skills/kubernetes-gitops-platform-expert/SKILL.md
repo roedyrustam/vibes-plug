@@ -388,6 +388,12 @@ spec:
 
 ---
 
+### Executable Verification Script
+Audit Kubernetes YAML manifests for `:latest` tags, `privileged: true`, missing non-root/read-only rootfs, missing QoS limits, and plaintext Secrets:
+```bash
+node skills/kubernetes-gitops-platform-expert/scripts/k8s-manifest-audit.mjs k8s/
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

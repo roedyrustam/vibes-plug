@@ -105,7 +105,8 @@ export async function fetchWordPressPosts(): Promise<PostPreview[]> {
 
 #### 2. Yoast / RankMath SEO Metadata Extraction
 ```typescript
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const query = `
     query GetPostSEO($slug: ID!) {
       post(id: $slug, idType: SLUG) {
@@ -126,7 +127,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const res = await fetch(WP_GRAPHQL_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables: { slug: params.slug } }),
+    body: JSON.stringify({ query, variables: { slug } }),
   });
 
   const { data } = await res.json();
@@ -144,24 +145,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 ```
 
-### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `wordpress-headless-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
-- **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
-- **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec wordpress-headless-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
-
-
----
+### WordPress Decoupled Operations & Hardening Contract
+- **WPGraphQL Smart Cache & Persisted Queries**: Enable `wp-graphql-smart-cache` with CDN surrogate keys (`X-GraphQL-Keys`) and persisted query allowlists to block arbitrary nested GraphQL DoS attacks.
+- **ACF Pro & Gutenberg Block Serialization**: Expose ACF Flexible Content via `wp-graphql-acf` with `show_in_graphql => true`, and parse Gutenberg blocks deterministically using `@faustwp/blocks` or typed AST renderers.
+- **PHP Backend Perimeter**: Disable `xmlrpc.php` and public `/wp-json/wp/v2/users` enumeration; authenticate previews via short-lived JWT or Application Passwords stored exclusively in server-only secrets.
+- **Verification**: `vibes skill exec wordpress-headless-expert audit` and `node scripts/check-anti-slop.js --strict`.
 
 ---
 

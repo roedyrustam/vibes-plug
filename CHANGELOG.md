@@ -11,6 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **100% Deterministic Guardrail Coverage (`178 -> 183` Guarded Skills)**:
   - Added domain AST/regex guardrails and contextual auto-routing triggers for `cdp-browser-debugging-expert`, `ai-cloud-sandbox-expert`, `mcp-apps-ui-expert`, `agent-evals-benchmark-expert`, and `sovereign-id-compliance-expert` across `scripts/rules/*.mjs`, `scripts/skill-rules-engine.mjs`, and `scripts/project-detector.mjs`.
   - Bound all 5 newest skills to their native specialist subagents (`ai-mcp-engineer`, `quality-guardian`, `fullstack-craftsman`, `cloud-devops-sre`, `fintech-payment-sentinel`).
+- **5 New Executable Skill Verifier Scripts (`14 -> 19` Executable Skills)**:
+  - `skills/kubernetes-gitops-platform-expert/scripts/k8s-manifest-audit.mjs` (restricted PSS, `:latest` tags, resource limits, plaintext Secret checks).
+  - `skills/mcp-apps-ui-expert/scripts/mcp-app-ui-audit.mjs` (`<64KB` budget, CSP zero-CDN scripts, XSS-safe DOM, `postMessage` origin & host theme checks).
+  - `skills/ai-cloud-sandbox-expert/scripts/sandbox-policy-audit.mjs` (SSRF metadata egress, `process.env` leak, and timeout bounds checks).
+  - `skills/nextjs-app-router-expert/scripts/next16-audit.mjs` (async `params`/`searchParams`, `middleware.ts` vs `proxy.ts`, `NEXT_PUBLIC_*` secret checks).
+  - `skills/rust-programming-expert/scripts/rust-safety-audit.mjs` (`// SAFETY:` proofs, production `.unwrap()`, Axum 0.8 `{param}`, and blocking `std::thread::sleep` checks).
+- **Phase-3 Progressive Disclosure Compression & Zero High-Overlap Pairs**:
+  - Compressed top 5 heaviest domain skills (`web-3d-graphics-expert`, `hig`, `rust-programming-expert`, `visual-ui-auditor`, `llm-finops-router`) by offloading deep blueprints to `references/` (~16,000 tokens saved, zero content loss).
+  - Eliminated the last remaining high-overlap pair (`headless-cms-expert` ↔ `wordpress-headless-expert` -> `0` high-overlap pairs `>= 0.42`) and fixed Next.js 16 async `params` in `wordpress-headless-expert`.
 - **Expanded Single-Source-of-Truth Sync Gate (`scripts/verify-sync.mjs`) & CI Coverage**:
   - Enforced exact version & 183-skill parity across all manifests (`plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.well-known/agent.json`, `.agents/agent-card.json`, `extensions/vscode/package.json`), `showcase/skills-data.js`, `SKILL_GUARD_RULES`, and `SKILL_DOMAIN_MAP`.
   - Added `verify-sync`, `audit-tarball`, `eval-skills`, and Sprint 1–3 test suites to `.github/workflows/anti-slop-gate.yml`.

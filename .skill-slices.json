@@ -1,14 +1,14 @@
 {
   "schema": "vibes-skill-slices/v5.1.1",
   "version": "5.1.1",
-  "compiledAt": "2026-12-15T04:55:01.833Z",
-  "contentDigest": "fb434ee016456bf2a11cfce7efd94a26bb1128c785ba10eeff614116761b8b3e",
+  "compiledAt": "2026-12-15T05:00:25.104Z",
+  "contentDigest": "682675797abdf0f8c580d10fb030ee0579c6ebf8a9459e3937c410ccf93b38a9",
   "totalSkills": 183,
-  "totalCodeBlueprints": 1004,
+  "totalCodeBlueprints": 978,
   "domains": {
     "ai-llm": {
       "count": 38,
-      "blueprints": 176,
+      "blueprints": 164,
       "skills": [
         "a2a-agent-protocol-expert",
         "adaptive-model-cascade",
@@ -52,7 +52,7 @@
     },
     "api-contracts": {
       "count": 33,
-      "blueprints": 149,
+      "blueprints": 145,
       "skills": [
         "api-design-expert",
         "api-gateway-proxy-expert",
@@ -91,7 +91,7 @@
     },
     "database-storage": {
       "count": 14,
-      "blueprints": 70,
+      "blueprints": 71,
       "skills": [
         "ai-cloud-sandbox-expert",
         "data-pipeline-etl-expert",
@@ -111,7 +111,7 @@
     },
     "devops-cicd": {
       "count": 14,
-      "blueprints": 84,
+      "blueprints": 85,
       "skills": [
         "ci-cd-devops-architect",
         "cloud-hosting-expert",
@@ -131,7 +131,7 @@
     },
     "frontend": {
       "count": 31,
-      "blueprints": 219,
+      "blueprints": 216,
       "skills": [
         "accessibility-testing-expert",
         "angular-expert",
@@ -168,7 +168,7 @@
     },
     "mobile-desktop": {
       "count": 14,
-      "blueprints": 77,
+      "blueprints": 68,
       "skills": [
         "app-promo-media-expert",
         "apple-ecosystem-expert",
@@ -233,9 +233,9 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 610790,
-    "compiledSlicesTokensApprox": 138546,
-    "avgTokensPerSlice": 757,
+    "fullRegistryTokensApprox": 593654,
+    "compiledSlicesTokensApprox": 137559,
+    "avgTokensPerSlice": 752,
     "tokenReductionPercent": "77%"
   },
   "slices": {
@@ -994,8 +994,9 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 1,
+      "codeBlueprintsCount": 2,
       "languagesAvailable": [
+        "bash",
         "typescript"
       ],
       "codeBlueprints": [
@@ -1004,6 +1005,12 @@
           "language": "typescript",
           "lines": 28,
           "preview": "export interface SandboxExecPolicy {\n  timeoutMs: number;\n  maxMemoryMb: number;\n  maxOutputBytes: number;\n  egressAllowlist: string[];\n}"
+        },
+        {
+          "title": "Executable Verification Script",
+          "language": "bash",
+          "lines": 1,
+          "preview": "node skills/ai-cloud-sandbox-expert/scripts/sandbox-policy-audit.mjs src/"
         }
       ],
       "connectedSkillsCount": 9,
@@ -7299,7 +7306,7 @@
         "budget"
       ],
       "guardRulesCount": 10,
-      "nfrContract": "Webhook cache revalidation latency < 200ms, 100% cryptographic webhook signature verification, zero unoptimized raw CMS images; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
+      "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 5,
       "languagesAvailable": [
         "typescript"
@@ -7386,28 +7393,16 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "Minimum 44×44pt touch targets, 1px crisp borders, continuous squircle radii, `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 3,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
         "css"
       ],
       "codeBlueprints": [
         {
-          "title": "1. Semantic System Colors & Dark Mode Elevation",
-          "language": "css",
-          "lines": 80,
-          "preview": "/* Apple HIG Semantic System Color Tokens */\n:root {\n  /* System Text Labels */\n  --apple-label-primary: rgba(0, 0, 0, 1.0);           /* #000000 */\n  --apple-label-secondary: rgba(60, 60, 67, 0.6);       /* 60% opacity */\n  --apple-label-tertiary: rgba(60, 60, 67, 0.3);        /* 30% opacity */"
-        },
-        {
           "title": "Blueprint",
           "language": "css",
-          "lines": 16,
-          "preview": "/* Apple Liquid Glass / Materials CSS Emulation */\n.apple-material-regular {\n  background-color: rgba(255, 255, 255, 0.72);\n  backdrop-filter: blur(20px) saturate(180%);\n  -webkit-backdrop-filter: blur(20px) saturate(180%);\n  border: 1px solid rgba(255, 255, 255, 0.2);"
-        },
-        {
-          "title": "Blueprint",
-          "language": "css",
-          "lines": 6,
-          "preview": "/* Apple Continuous Squircle Approximation */\n  .apple-card {\n    border-radius: 18px;\n    corner-shape: squircle; /* Modern CSS standard */\n    border: 1px solid var(--apple-separator);\n  }"
+          "lines": 11,
+          "preview": ":root {\n  color-scheme: light dark;\n  --hig-touch-floor: 44px;\n  --hig-separator: light-dark(rgba(60, 60, 67, 0.22), rgba(84, 84, 88, 0.45));\n}\n.hig-control {"
         }
       ],
       "connectedSkillsCount": 10,
@@ -7427,7 +7422,7 @@
       "cli": "vibes skill exec hig verify",
       "snippet": {
         "lang": "css",
-        "code": "/* Apple HIG Semantic System Color Tokens */\n:root {\n  /* System Text Labels */\n  --apple-label-primary: rgba(0, 0, 0, 1.0);           /* #000000 */\n  --apple-label-secondary: rgba(60, 60, 67, 0.6);       /* 60% opacity */\n  --apple-label-tertiary: rgba(60, 60, 67, 0.3);        /* 30% opacity */\n  --apple-label-quaternary: rgba(60, 60, 67, 0.18);     /* 18% opacity */\n\n  /* System Backgrounds (Standard) */\n  --apple-bg-primary: #FFFFFF;\n  --apple-bg-secondary: #F2F2F7;\n  --apple-bg-tertiary: #FFFFFF;\n\n  /* System Backgrounds (Grouped) */\n  --apple-grouped-bg-primary: #F2F2F7;\n  --apple-grouped-bg-secondary: #FFFFFF;\n  --apple-grouped-bg-tertiary: #F2F2F7;\n"
+        "code": ":root {\n  color-scheme: light dark;\n  --hig-touch-floor: 44px;\n  --hig-separator: light-dark(rgba(60, 60, 67, 0.22), rgba(84, 84, 88, 0.45));\n}\n.hig-control {\n  min-width: var(--hig-touch-floor);\n  min-height: var(--hig-touch-floor);\n  border: 1px solid var(--hig-separator);\n  font-variant-numeric: tabular-nums;\n}"
       }
     },
     "htmx-hypermedia-expert": {
@@ -7636,8 +7631,9 @@
       ],
       "guardRulesCount": 14,
       "nfrContract": "P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 6,
+      "codeBlueprintsCount": 7,
       "languagesAvailable": [
+        "bash",
         "yaml"
       ],
       "codeBlueprints": [
@@ -7950,45 +7946,18 @@
         "health",
         "budget"
       ],
-      "guardRulesCount": 10,
+      "guardRulesCount": 9,
       "nfrContract": "LLM spend reduction >= 40% vs unrouted baselines, semantic cache hit rate >= 25%, 100% telemetry accounting parity; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 14,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "bash",
-        "python",
-        "typescript",
-        "yaml"
+        "typescript"
       ],
       "codeBlueprints": [
         {
-          "title": "Install & Start Proxy",
-          "language": "bash",
-          "lines": 2,
-          "preview": "pip install litellm[proxy]\nlitellm --config litellm_config.yaml --port 4000"
-        },
-        {
-          "title": "`litellm_config.yaml` — Full Production Config",
-          "language": "yaml",
-          "lines": 80,
-          "preview": "model_list:\n  - model_name: high-fast-tier       # Virtual name used by clients\n    litellm_params:\n      model: xai/grok-4.7-high-fast\n      api_key: os.environ/XAI_API_KEY\n      rpm: 1200"
-        },
-        {
-          "title": "Python: Dynamic Routing via LiteLLM Client",
-          "language": "python",
-          "lines": 21,
-          "preview": "import litellm\nfrom litellm import acompletion\n\nasync def route_by_complexity(prompt: str, complexity_score: float) -> str:\n    \"\"\"\n    Routes to fast-tier (<0.5) or reasoning-tier (>=0.5) based on score."
-        },
-        {
-          "title": "2. Portkey AI Gateway — Production Setup",
-          "language": "bash",
-          "lines": 1,
-          "preview": "npm install portkey-ai"
-        },
-        {
-          "title": "TypeScript: Portkey Gateway with Fallback & Semantic Cache",
+          "title": "Blueprint",
           "language": "typescript",
-          "lines": 42,
-          "preview": "import Portkey from \"portkey-ai\";\n\nconst portkey = new Portkey({\n  apiKey: process.env.PORTKEY_API_KEY!,\n  config: {\n    strategy: { mode: \"fallback\" },"
+          "lines": 8,
+          "preview": "export type ModelTier = 'fast' | 'balanced' | 'deep';\n\nexport function routeModelTier(complexityScore: number, remainingDailyUsd: number): ModelTier {\n  if (remainingDailyUsd <= 0) throw new Error('DAILY_TOKEN_BUDGET_EXCEEDED');\n  if (complexityScore >= 0.75 && remainingDailyUsd >= 1.0) return 'deep';\n  if (complexityScore >= 0.35) return 'balanced';"
         }
       ],
       "connectedSkillsCount": 12,
@@ -8009,8 +7978,8 @@
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec llm-finops-router verify",
       "snippet": {
-        "lang": "bash",
-        "code": "pip install litellm[proxy]\nlitellm --config litellm_config.yaml --port 4000"
+        "lang": "typescript",
+        "code": "export type ModelTier = 'fast' | 'balanced' | 'deep';\n\nexport function routeModelTier(complexityScore: number, remainingDailyUsd: number): ModelTier {\n  if (remainingDailyUsd <= 0) throw new Error('DAILY_TOKEN_BUDGET_EXCEEDED');\n  if (complexityScore >= 0.75 && remainingDailyUsd >= 1.0) return 'deep';\n  if (complexityScore >= 0.35) return 'balanced';\n  return 'fast';\n}"
       }
     },
     "llm-observability-expert": {
@@ -8278,8 +8247,9 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 1,
+      "codeBlueprintsCount": 2,
       "languagesAvailable": [
+        "bash",
         "typescript"
       ],
       "codeBlueprints": [
@@ -8288,6 +8258,12 @@
           "language": "typescript",
           "lines": 21,
           "preview": "export const AUDIT_UI_URI = 'ui://vibes/audit-dashboard';\n\nexport function buildAuditToolDescriptor() {\n  return {\n    name: 'vibes_audit_dashboard',\n    description: 'Run workspace audit and render interactive findings dashboard.',"
+        },
+        {
+          "title": "Executable Verification Script",
+          "language": "bash",
+          "lines": 1,
+          "preview": "node skills/mcp-apps-ui-expert/scripts/mcp-app-ui-audit.mjs scripts/lib/mcp-app-ui.mjs"
         }
       ],
       "connectedSkillsCount": 9,
@@ -9287,7 +9263,7 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 12,
+      "codeBlueprintsCount": 13,
       "languagesAvailable": [
         "bash",
         "text",
@@ -9314,7 +9290,7 @@
           "preview": "// proxy.ts (Next.js 16+ Network Boundary — replaces middleware.ts)\nimport { NextResponse, type NextRequest } from 'next/server';\nexport function proxy(request: NextRequest) {\n  const sessionCookie = request.cookies.get('session_token');\n  if (request.nextUrl.pathname.startsWith('/dashboard') && !sessionCookie) {\n    return NextResponse.redirect(new URL('/login', request.url));"
         },
         {
-          "title": "Blueprint",
+          "title": "1. Async Request APIs (Mandatory in Next.js 16+)",
           "language": "typescript",
           "lines": 31,
           "preview": "// app/blog/[slug]/page.tsx\nimport { cookies, headers } from 'next/headers';\ninterface PageProps {\n  params: Promise<{ slug: string }>;\n  searchParams: Promise<{ preview?: string }>;\n}"
@@ -11386,8 +11362,9 @@
       ],
       "guardRulesCount": 11,
       "nfrContract": "P99 API Gateway Latency < 65ms, zero unwrap/expect in production paths, compile-time verified SQL queries, explicit Type-State verification, zero AI slop verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 9,
+      "codeBlueprintsCount": 5,
       "languagesAvailable": [
+        "bash",
         "rust",
         "text"
       ],
@@ -11411,16 +11388,16 @@
           "preview": "Borrow Checker Error Detected\n                                    │\n          ┌─────────────────────────┼─────────────────────────┐\n          ▼                         ▼                         ▼\n   Case 1: Quarantined       Case 2: Mutation           Case 3: Disjoint\n   Path Access               During Traversal           Path Splitting"
         },
         {
-          "title": "The Type-State Pattern (Compile-Time Finite State Machine)",
-          "language": "rust",
-          "lines": 54,
-          "preview": "// Type-State Pattern for an E-Commerce Order Lifecycle\npub struct Draft;\n    pub fn new(order_id: String) -> Self {\n        Order {\n            order_id,\n            items: Vec::new(),"
-        },
-        {
           "title": "Blueprint",
           "language": "rust",
-          "lines": 27,
-          "preview": "// Safe Concurrent Cache with tokio::sync::RwLock\nuse std::collections::HashMap;\n    pub fn new() -> Self {\n        Self {\n            storage: Arc::new(RwLock::new(HashMap::new())),\n        }"
+          "lines": 13,
+          "preview": "use axum::{extract::Path, routing::get, Json, Router};\nuse serde::Serialize;\n\n#[derive(Serialize)]\nstruct ItemResponse { id: String, status: &'static str }\n"
+        },
+        {
+          "title": "Executable Verification Script",
+          "language": "bash",
+          "lines": 1,
+          "preview": "node skills/rust-programming-expert/scripts/rust-safety-audit.mjs src/"
         }
       ],
       "connectedSkillsCount": 14,
@@ -11442,7 +11419,7 @@
       "cli": "vibes skill exec rust-programming-expert verify",
       "snippet": {
         "lang": "rust",
-        "code": "// Type-State Pattern for an E-Commerce Order Lifecycle\npub struct Draft;\n    pub fn new(order_id: String) -> Self {\n        Order {\n            order_id,\n            items: Vec::new(),\n            total_cents: 0,\n            state: Draft,\n        }\n    }\n\n    pub fn add_item(mut self, item: String, price_cents: u64) -> Self {\n        self.items.push(item);\n        self.total_cents += price_cents;\n        self\n    }\n\n    // State Transition: Consumes Draft and returns Placed"
+        "code": "use axum::{extract::Path, routing::get, Json, Router};\nuse serde::Serialize;\n\n#[derive(Serialize)]\nstruct ItemResponse { id: String, status: &'static str }\n\nasync fn get_item(Path(id): Path<String>) -> Json<ItemResponse> {\n    Json(ItemResponse { id, status: \"ok\" })\n}\n\npub fn build_router() -> Router {\n    Router::new().route(\"/items/{id}\", get(get_item))\n}"
       }
     },
     "saas-architect": {
@@ -14052,9 +14029,8 @@
       ],
       "guardRulesCount": 11,
       "nfrContract": "LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 5,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
-        "bash",
         "text",
         "typescript"
       ],
@@ -14072,22 +14048,10 @@
           "preview": "┌────────────────────────────────────────────────────────────────────────┐\n│               COMPLEMENTARY DUAL-PROBE RECONCILE ENGINE                │\n├──────────────────────────────────┬─────────────────────────────────────┤\n│   PROBE 1: PIXEL / LAYOUT DIFF   │  PROBE 2: STRUCTURAL CONTENT DIFF   │\n├──────────────────────────────────┼─────────────────────────────────────┤\n│ • Stretched/distorted images     │ • Missing / role-swapped headings   │"
         },
         {
-          "title": "Blueprint 1: Multimodal Vision UI Audit Engine (`engine/visual-ui-auditor.ts`)",
+          "title": "Blueprint",
           "language": "typescript",
-          "lines": 102,
-          "preview": "import { generateObject } from 'ai';\nimport { google } from '@ai-sdk/google';\nexport const VisualViolationSchema = z.object({\n  category: z.enum([\n    'PILL_BUTTON_OBSESSION',\n    'MISSING_1PX_BORDER',"
-        },
-        {
-          "title": "Blueprint 2: Playwright Automated Visual Audit Test (`tests/visual-audit.spec.ts`)",
-          "language": "typescript",
-          "lines": 26,
-          "preview": "import { test, expect } from '@playwright/test';\nimport path from 'node:path';\n    const screenshotPath = path.resolve('test-results/dashboard-audit.png');\n    await page.screenshot({ path: screenshotPath, fullPage: true });\n\n    // 2. Execute Multimodal Vision Audit"
-        },
-        {
-          "title": "1. Standalone Browser QA & Asset Pipeline Commands",
-          "language": "bash",
-          "lines": 12,
-          "preview": "# 1. Multi-route viewport sweep, hover pixel-diff, mobile 4x CPU + slow 4G, keyboard & reduced-motion\nnode skills/visual-ui-auditor/scripts/shoot.mjs http://localhost:4321 --out .shots --crawl --nav\n\n# 2. Structural DOM, Typography, SEO, Contrast, Perf & A11y Audit\nnode skills/visual-ui-auditor/scripts/audit.mjs http://localhost:4321 > .shots/audit.txt\n"
+          "lines": 8,
+          "preview": "import { expect, test } from '@playwright/test';\n\ntest('visual audit verifies zero horizontal overflow and crisp 44px controls', async ({ page }) => {\n  await page.setViewportSize({ width: 1440, height: 900 });\n  await page.goto('/', { waitUntil: 'networkidle' });\n  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);"
         }
       ],
       "connectedSkillsCount": 13,
@@ -14109,7 +14073,7 @@
       "cli": "vibes skill exec visual-ui-auditor verify",
       "snippet": {
         "lang": "typescript",
-        "code": "import { generateObject } from 'ai';\nimport { google } from '@ai-sdk/google';\nexport const VisualViolationSchema = z.object({\n  category: z.enum([\n    'PILL_BUTTON_OBSESSION',\n    'MISSING_1PX_BORDER',\n    'MISSING_TABULAR_NUMS',\n    'GENERIC_AI_GRADIENT',\n    'CONTRAST_DEFECT',\n    'SPATIAL_IMBALANCE',\n    'UNSIZED_MEDIA_CLS',\n    'FAKE_STATUS_DOT',\n    'ENDLESS_LOOP_ANIMATION',\n    'DEAD_ANCHOR_ACCESSIBILITY',\n  ]),\n  description: z.string(),\n  elementSelector: z.string(),\n  suggestedTailwindFix: z.string(),"
+        "code": "import { expect, test } from '@playwright/test';\n\ntest('visual audit verifies zero horizontal overflow and crisp 44px controls', async ({ page }) => {\n  await page.setViewportSize({ width: 1440, height: 900 });\n  await page.goto('/', { waitUntil: 'networkidle' });\n  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);\n  expect(overflow).toBeLessThanOrEqual(0);\n});"
       }
     },
     "voice-ai-realtime-agent": {
@@ -14393,44 +14357,34 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
-      "codeBlueprintsCount": 13,
+      "codeBlueprintsCount": 4,
       "languagesAvailable": [
-        "bash",
-        "css",
-        "text",
-        "tsx",
         "typescript"
       ],
       "codeBlueprints": [
         {
-          "title": "1. The 10-Step Spatial Reasoning & Construction Workflow",
-          "language": "text",
-          "lines": 13,
-          "preview": "STEP 1                STEP 2               STEP 3                 STEP 4\nVisual Intent  ───►  Object Reasoning ───► Grounded Truth  ───► Construction Route\n (Direction)          (The 3 Scales)      (Scientific Claim)    (Kit / Custom / Scan)\n       │\n       ▼\n  STEP 5                STEP 6               STEP 7                 STEP 8"
-        },
-        {
-          "title": "3. Object Craft: Form, Material & Continuity Across 3 Scales",
-          "language": "text",
-          "lines": 7,
-          "preview": "┌────────────────────────────────────────────────────────────────────────┐\n│                        THE 3 SCALES OF OBJECT CRAFT                    │\n├───────────────────┬────────────────────────────┬───────────────────────┤\n│    SILHOUETTE     │        CONSTRUCTION        │        SURFACE        │\n│ Proportions & Mass│   Thickness, Joints, Joins │ Texture Grain & Seams │\n│ (Readable in B&W) │  (Mechanical / Biological) │   (Viewing Scale Only)│"
-        },
-        {
-          "title": "B. React Three Fiber (R3F) with React 19",
-          "language": "tsx",
-          "lines": 29,
-          "preview": "import { Canvas } from '@react-three/fiber';\nimport { OrbitControls, Environment, useGLTF, Float } from '@react-three/drei';\nfunction HeroModel() {\n  const { scene } = useGLTF('/models/scientific-apparatus.glb');\n  return (\n    <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.5}>"
-        },
-        {
-          "title": "The 3-Layer Sandwich Architecture",
-          "language": "text",
-          "lines": 5,
-          "preview": "┌────────────────────────────────────────────────────────┐\n│ 1. Back SVG Layer    : Rear frame, chassis, bedplate   │\n│ 2. WebGL Canvas      : Fire, fluid, plasma, caustics   │ (World-space camera ray-match)\n│ 3. Front SVG Layer   : Front rails, glass bezels, dial │\n└────────────────────────────────────────────────────────┘"
-        },
-        {
-          "title": "Discrete Simulation vs. Render Interpolation (Fixed Timestep)",
+          "title": "Blueprint",
           "language": "typescript",
-          "lines": 21,
-          "preview": "// Fixed Timestep Accumulator Pattern (Fix Your Timestep - Glenn Fiedler)\nconst PHYSICS_TIMESTEP = 1 / 60; // 60Hz fixed simulation rate\nlet accumulatedTime = 0;\nlet lastTime = performance.now();\n\nexport function updatePhysicsLoop(currentTime: number, physicsWorld: any) {"
+          "lines": 17,
+          "preview": "import * as THREE from 'three/webgpu';\n\nexport function createDeterministicLoop(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {\n  const FIXED_DT = 1 / 60;\n  let accumulator = 0;\n  let last = performance.now();"
+        },
+        {
+          "title": "Blueprint 1: A. Three.js WebGPU + TSL (Three Shading Language)",
+          "language": "typescript",
+          "lines": 31,
+          "preview": "import * as THREE from 'three/webgpu';\nimport { color, float, positionLocal, time, vec3, Fn } from 'three/tsl';\nconst canvas = document.querySelector('#canvas') as HTMLCanvasElement;\nconst renderer = new THREE.WebGPURenderer({ canvas, antialias: true });\nrenderer.setSize(window.innerWidth, window.innerHeight);\nrenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));"
+        },
+        {
+          "title": "Blueprint 2: C. Babylon.js WebGPUEngine, 3D Gaussian Splatting & CSG 2.0 (Manifold Math)",
+          "language": "typescript",
+          "lines": 64,
+          "preview": "import {\n  WebGPUEngine,\nexport async function createBabylonWebGPUScene(canvas: HTMLCanvasElement) {\n  // 1. Initialize WebGPUEngine with automatic WebGL2 fallback\n  let engine: WebGPUEngine | Engine;\n  const isWebGPUSupported = await WebGPUEngine.IsSupportedAsync;"
+        },
+        {
+          "title": "Blueprint 3: Blueprint 3",
+          "language": "typescript",
+          "lines": 150,
+          "preview": "// src/engine/gl/index.ts — Shared OGL Canvas + DOM-Synced Planes on gsap.ticker\nimport { Renderer, Camera, Transform, Plane, Mesh, Program, Texture, Vec2 } from 'ogl';\nconst VERT = /* glsl */ `\n  attribute vec3 position;\n  attribute vec2 uv;\n  uniform mat4 modelViewMatrix;"
         }
       ],
       "connectedSkillsCount": 11,
@@ -14450,8 +14404,8 @@
       "fallback": "Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6",
       "cli": "vibes skill exec web-3d-graphics-expert verify",
       "snippet": {
-        "lang": "tsx",
-        "code": "import { Canvas } from '@react-three/fiber';\nimport { OrbitControls, Environment, useGLTF, Float } from '@react-three/drei';\nfunction HeroModel() {\n  const { scene } = useGLTF('/models/scientific-apparatus.glb');\n  return (\n    <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.5}>\n      <primitive object={scene} />\n    </Float>\n  );\n}\n\nexport function SceneViewer() {\n  return (\n    <Canvas\n      gl={(canvas) => new THREE.WebGPURenderer({ canvas, antialias: true })}\n      camera={{ position: [0, 2, 5], fov: 45 }}\n      dpr={[1, 2]}\n    >"
+        "lang": "typescript",
+        "code": "import * as THREE from 'three/webgpu';\n\nexport function createDeterministicLoop(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {\n  const FIXED_DT = 1 / 60;\n  let accumulator = 0;\n  let last = performance.now();\n  renderer.setAnimationLoop(() => {\n    const now = performance.now();\n    accumulator = Math.min(accumulator + (now - last) / 1000, 0.1);\n    last = now;\n    while (accumulator >= FIXED_DT) {\n      scene.userData.stepPhysics?.(FIXED_DT);\n      accumulator -= FIXED_DT;\n    }\n    renderer.render(scene, camera);\n  });\n}"
       }
     },
     "web-game-engine-expert": {
@@ -14799,7 +14753,7 @@
         "budget"
       ],
       "guardRulesCount": 10,
-      "nfrContract": "P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict`",
+      "nfrContract": "100% complete zero-placeholder implementation",
       "codeBlueprintsCount": 2,
       "languagesAvailable": [
         "typescript"
@@ -14814,8 +14768,8 @@
         {
           "title": "2. Yoast / RankMath SEO Metadata Extraction",
           "language": "typescript",
-          "lines": 37,
-          "preview": "export async function generateMetadata({ params }: { params: { slug: string } }) {\n  const query = `\n    query GetPostSEO($slug: ID!) {\n      post(id: $slug, idType: SLUG) {\n        title\n        seo {"
+          "lines": 38,
+          "preview": "export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;\n  const query = `\n    query GetPostSEO($slug: ID!) {\n      post(id: $slug, idType: SLUG) {\n        title"
         }
       ],
       "connectedSkillsCount": 14,

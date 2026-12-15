@@ -473,6 +473,12 @@ export function createProjectDal(db: DalDatabaseClient, verifySession: () => Pro
 
 ---
 
+### Executable Verification Script
+Audit Next.js 16+ App Router sources for synchronous `params`/`searchParams`, legacy `middleware.ts`, exposed `NEXT_PUBLIC_*` secrets, and unsized `<img>` tags:
+```bash
+node skills/nextjs-app-router-expert/scripts/next16-audit.mjs src/
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

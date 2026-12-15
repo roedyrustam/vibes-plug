@@ -61,6 +61,12 @@ export function renderEscapedHtml(title: string, rows: Array<{ rule: string; sta
 - **`prompt-injection-firewall`**: Sanitizes untrusted external data before rendering in iframe UIs.
 - **`brainstorming`**, **`zero-to-prod-orchestrator`**, **`session-memory-manager`**: Lifecycle integration.
 
+### Executable Verification Script
+Audit `ui://` MCP App payloads for `<64KB` size ceiling, zero external CDN scripts, XSS-safe DOM updates, host theme variables, and `postMessage` origin hygiene:
+```bash
+node skills/mcp-apps-ui-expert/scripts/mcp-app-ui-audit.mjs scripts/lib/mcp-app-ui.mjs
+```
+
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 
