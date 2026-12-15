@@ -12,7 +12,7 @@
  *   vibes detect [targetDir] [--apply] [--json]
  * 
  * @author Roedy Rustam
- * @version 4.7.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
@@ -83,7 +83,17 @@ const NPM_DEPENDENCY_MAP = {
   // AI & MCP
   'ai': ['vercel-ai-sdk-expert'],
   '@modelcontextprotocol/sdk': ['mcp-server-architect'],
+  '@modelcontextprotocol/ext-apps': ['mcp-apps-ui-expert', 'mcp-server-architect'],
   '@google/genai': ['gemini-agent-booster', 'ai-llm-integration-expert'],
+  'e2b': ['ai-cloud-sandbox-expert'],
+  '@e2b/code-interpreter': ['ai-cloud-sandbox-expert'],
+  '@daytonaio/sdk': ['ai-cloud-sandbox-expert'],
+  'promptfoo': ['agent-evals-benchmark-expert'],
+  'braintrust': ['agent-evals-benchmark-expert'],
+  'langfuse': ['agent-evals-benchmark-expert', 'llm-observability-expert'],
+  'chrome-remote-interface': ['cdp-browser-debugging-expert'],
+  'puppeteer': ['cdp-browser-debugging-expert', 'browser-automation-expert'],
+  '@playwright/mcp': ['cdp-browser-debugging-expert', 'e2e-testing-expert'],
 
   // Desktop & Native
   'electron': ['desktop-electron-expert'],

@@ -296,7 +296,7 @@ const TERMINAL_OUTPUTS = {
 ----------------------------------------------------------------------
 ⚡ Server Port         : http://localhost:3888
 📡 Remote MCP SSE      : http://localhost:3888/sse
-📦 Verified Skills     : 178 loaded from registry
+📦 Verified Skills     : ${SKILLS_DATA.length} loaded from registry
 🛡️  Anti-Slop Engine   : ACTIVE (STRICT mode)
 👥 Swarm Topologies    : 3 Native topologies primed
 🧠 Memory Daemon       : Connected to /_memory/active
@@ -347,7 +347,7 @@ Actual Vibes-Plug Billing   : $5.75 USD
 <span class="term-badge term-badge-cyan">DOCTOR</span> Diagnostic Health Verification & Environment Audit:
 ----------------------------------------------------------------------
 [OK] Node.js Runtime        : v24.2.0 (LTS verified)
-[OK] Skill Registry         : 178/178 skills valid with frontmatter & matrix
+[OK] Skill Registry         : ${SKILLS_DATA.length}/${SKILLS_DATA.length} skills valid with frontmatter & matrix
 [OK] Sovereign Anti-Slop    : 0 errors, 0 warnings across 331 files
 [OK] IDE Bridge Targets     : 6 IDEs configured (AGY, Claude, Cursor, Windsurf, Codex, Trae)
 [OK] MCP Server Protocol    : v1.x JSON-RPC compliant
@@ -458,14 +458,18 @@ Available interactive commands:
   }
 
   if (cleanCmd === 'skills') {
+    const counts = SKILLS_DATA.reduce((acc, s) => {
+      acc[s.domain] = (acc[s.domain] || 0) + 1;
+      return acc;
+    }, {});
     appendTerminalLine(`
-Total 178 Verified Skills in Vibes-Plug:
-  • Frontend & Mobile UI/UX   : 39 skills
-  • Backend & System Design   : 28 skills
-  • Frontier AI, LLM & MCP    : 35 skills
-  • SaaS, FinTech & Growth    : 17 skills
-  • Testing & Anti-Slop       : 32 skills
-  • Data & Orchestration      : 27 skills
+Total ${SKILLS_DATA.length} Verified Skills in Vibes-Plug:
+  • Frontend & Mobile UI/UX   : ${counts.frontend || 0} skills
+  • Backend & System Design   : ${counts.backend || 0} skills
+  • Frontier AI, LLM & MCP    : ${counts.ai || 0} skills
+  • SaaS, FinTech & Growth    : ${counts.saas || 0} skills
+  • Testing & Anti-Slop       : ${counts.security || 0} skills
+  • Data & Orchestration      : ${counts.data || 0} skills
 `);
     return;
   }
@@ -497,7 +501,7 @@ Total 178 Verified Skills in Vibes-Plug:
       badge,
       ' Interpreting task: "',
       taskEm,
-      '"\n⚡ Routing through Brainstorming & Zero-to-Prod Orchestrator...\n🤝 Synchronizing relevant cooperating skills across 178 registry...\n✅ Spec-driven execution plan compiled in 12ms. Anti-slop gate: PASSED.\n'
+      `"\n⚡ Routing through Brainstorming & Zero-to-Prod Orchestrator...\n🤝 Synchronizing relevant cooperating skills across ${SKILLS_DATA.length} registry...\n✅ Spec-driven execution plan compiled in 12ms. Anti-slop gate: PASSED.\n`
     );
     line.appendChild(out);
     dom.terminalBody.appendChild(line);
@@ -780,8 +784,8 @@ Enforce deep reasoning prior to code generation:
   trae: {
     file: '.traerules',
     code: `# Trae IDE Universal Bridge
-ecosystem: vibes-plug-v4.8.0
-skills_total: 178
+ecosystem: vibes-plug-v5.1.0
+skills_total: ${SKILLS_DATA.length}
 orchestrator: zero-to-prod-orchestrator
 quality_gate: sovereign-anti-slop-strict
 `
@@ -1108,7 +1112,7 @@ export function initShowcase() {
 
   // Welcome terminal line
   appendTerminalLine(`
-<span class="term-badge term-badge-cyan">VIBES-PLUG v4.8.0</span> Sovereign AI Agent Swarm & Skill Ecosystem
+<span class="term-badge term-badge-cyan">VIBES-PLUG v5.1.0</span> Sovereign AI Agent Swarm & Skill Ecosystem
 Type '<span class="term-cmd">help</span>' or click any preset badge above to simulate real agent workflows.
 `);
 }

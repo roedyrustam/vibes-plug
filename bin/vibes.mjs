@@ -3,6 +3,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { ECOSYSTEM_META } from '../scripts/lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1527,7 +1528,7 @@ async function runSearch(query) {
 
   if (results.length === 0) {
     console.log(`\n\ud83d\udd0d No skills found matching "${query}".`);
-    console.log('Try: vibes list  to browse all 178 skills.');
+    console.log(`Try: vibes list  to browse all ${ECOSYSTEM_META.skillCount} skills.`);
   } else {
     console.log(`\n\ud83d\udd0d Found ${results.length} skill(s) matching "${query}":\n`);
     results.slice(0, 10).forEach(({ skill, score, desc }) => {
@@ -1593,7 +1594,7 @@ async function runSync() {
   }
 
   console.log('\n⚡ Vibes-Plug is operational as the PRIMARY TRIGGER (Pemicu Utama).');
-  console.log('   All 178 skills automatically synchronize when the user submits any coding prompt.\n');
+  console.log(`   All ${ECOSYSTEM_META.skillCount} skills automatically synchronize when the user submits any coding prompt.\n`);
   rl.close();
 }
 
@@ -1626,7 +1627,7 @@ async function runDocs(format = 'markdown', outputFile) {
               return {
                 name: skillName,
                 description: descMatch ? descMatch[1].trim() : '',
-                version: versionMatch ? versionMatch[1].trim() : '4.8.0',
+                version: versionMatch ? versionMatch[1].trim() : ECOSYSTEM_META.version,
                 author: authorMatch ? authorMatch[1].trim() : 'Roedy Rustam'
               };
             } finally {
@@ -1649,7 +1650,7 @@ async function runDocs(format = 'markdown', outputFile) {
       }
     } else {
       let md = `# Vibes-Plug Skills Catalog (${catalog.length} Skills)\n\n`;
-      md += `*Universal AI Agent Swarm Architecture (v4.8.0)*\n\n`;
+      md += `*Universal AI Agent Swarm Architecture (v${ECOSYSTEM_META.version})*\n\n`;
       md += `| Skill Name | Version | Description |\n`;
       md += `| :--- | :---: | :--- |\n`;
       for (const item of catalog) {
@@ -1679,7 +1680,7 @@ async function runDocs(format = 'markdown', outputFile) {
 
 function showHelp() {
   console.log(`
-🌊 Vibes-Plug CLI (v4.9.0)
+🌊 Vibes-Plug CLI (v${ECOSYSTEM_META.version})
 The ultimate AI Swarm Orchestrator tool.
 
 Usage:
@@ -1692,7 +1693,7 @@ Commands:
   wizard                    Interactive CLI wizard to scaffold a project & custom AI skill bundle
   ui                        Launch the interactive TUI to visually select and install skills
   list [filter]             List all available skills (optional: filter by keyword)
-  search <query>            Search all 178 skills by keyword (ranked by relevance)
+  search <query>            Search all ${ECOSYSTEM_META.skillCount} skills by keyword (ranked by relevance)
   add <skill-name>          Inject a skill from the global registry into your local project
   remove <skill-name>       Remove an installed skill from your local project (.agents/skills)
   skill info <skill-name>   Show metadata, description, and orchestration info for a skill
@@ -1701,7 +1702,7 @@ Commands:
   skill slice <skill-name>  Retrieve <350-token compact contract slice for subagent fan-out
   skill auto-diff [--staged] [--json] Inject compact skill slices from git diff
   skill extract-code <sk>   Extract runnable production code blueprints from a skill (--lang=<l>)
-  skill matrix [--json]     Compile & inspect the 178-skill SaaT domain matrix (.skill-slices.json)
+  skill matrix [--json]     Compile & inspect the ${ECOSYSTEM_META.skillCount}-skill SaaT domain matrix (.skill-slices.json)
   recipe list               List all built-in skill bundles/recipes
   recipe apply <name>       Apply a recipe bundle to your project (ai-stack, fullstack-pro, ...)
   create-skill <skill-name> Scaffold a new skill using the standard template (kebab-case)
@@ -1753,7 +1754,7 @@ Commands:
   guard [--fast] [--json]   Run cross-platform Sovereign Guard (parallel static + supply-chain + suite)
   validate                  Run the strict skill ecosystem validation check
   docs [markdown|json|llms] Export catalog or compile LLMO (llms.txt) specifications
-  studio [--port <n>]       Launch local web Studio Cockpit dashboard (visual 178-skill explorer)
+  studio [--port <n>]       Launch local web Studio Cockpit dashboard (visual ${ECOSYSTEM_META.skillCount}-skill explorer)
   showcase [--port <n>]     Launch public Web Showcase with interactive skill explorer & terminal simulator
   detect [dir] [--apply]    Smart Project Stack Detector: auto-detect frameworks & recommend skill bundle
   evolve <name> [options]   Autonomous Skill & Codex Evolver: synthesize skills & multi-platform codex rules

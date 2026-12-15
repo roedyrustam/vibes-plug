@@ -1,6 +1,6 @@
 /**
  * Vibes-Plug Domain Skill Packs & Smart Workspace Detector
- * Allows installing curated 10-18 skill packs instead of flooding .agents/skills/ with all 179 skills.
+ * Allows installing curated 8-16 skill packs instead of flooding .agents/skills/ with all skills.
  */
 
 import fs from 'node:fs/promises';

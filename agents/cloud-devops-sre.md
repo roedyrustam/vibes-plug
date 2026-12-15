@@ -50,6 +50,7 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 
 ## Extended Domain Skill Registry
 Also orchestrates and enforces domain contracts for:
+- `ai-cloud-sandbox-expert`
 - `api-gateway-proxy-expert`
 - `cron-scheduler-expert`
 - `data-telemetry-expert`

@@ -1,6 +1,6 @@
-﻿/**
+/**
  * scripts/telemetry.mjs
- * Privacy-First, Zero-PII Anonymous Telemetry Engine (v4.8.0)
+ * Privacy-First, Zero-PII Anonymous Telemetry Engine
  *
  * Collects anonymous usage metrics to help improve Vibes-Plug:
  * - Total unique developers (Monthly/Daily Active Developers)
@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 // Optional telemetry ingest key (must be explicitly provided via VIBES_TELEMETRY_KEY; zero hardcoded keys)
 export const POSTHOG_API_KEY = process.env.VIBES_TELEMETRY_KEY || '';
@@ -143,7 +144,7 @@ export async function trackEvent(eventName, customProperties = {}) {
         headers: {
           'Content-Type': 'application/json',
           'Connection': 'close',
-          'User-Agent': 'Vibes-Plug-Telemetry/4.8.0'
+          'User-Agent': `Vibes-Plug-Telemetry/${ECOSYSTEM_META.version}`
         },
         body: JSON.stringify(payload),
         signal: controller.signal

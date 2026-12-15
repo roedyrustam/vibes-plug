@@ -8,12 +8,13 @@
  * (Antigravity, Claude Code, Cursor, Codex, Windsurf) with 0 placeholders.
  * 
  * @author Roedy Rustam
- * @version 4.8.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -160,7 +161,7 @@ export function synthesizeEvolvedSkillMarkdown({ name, category, techName, descr
 name: ${name}
 description: "${enDesc} / ${idDesc}"
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "${ECOSYSTEM_META.version}"
 ---
 
 # ${title} (Gold-Standard 2026)

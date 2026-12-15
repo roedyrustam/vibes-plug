@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-rules-engine.mjs
- * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v4.8.0)
+ * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v5.1.0)
  *
- * Bridges declarative knowledge across all 178 skills with:
+ * Bridges declarative knowledge across all 183 skills with:
  * 1. Per-Skill Deterministic AST/Regex Guardrails (React 19, Next.js 16, Vue 3.5, Svelte 5,
- *    Tailwind v4, Rust 2024, Go 1.24, Python/Pydantic v2, PostgreSQL RLS, FinTech SNAP BI,
- *    Docker/K8s, MCP v1.x, Zero-Trust Security, WebGPU/Three.js, ClickHouse/DuckDB OLAP,
+ *    Tailwind v4, Rust 2024, Go 1.24+, Python/Pydantic v2, PostgreSQL RLS, FinTech SNAP BI,
+ *    Docker/K8s, MCP v1.x, MCP Apps UI, Agent Evals, Cloud MicroVM Sandboxes, CDP Debugging,
+ *    UU PDP Compliance, Zero-Trust Security, WebGPU/Three.js, ClickHouse/DuckDB OLAP,
  *    SLSA/Sigstore supply chain, Lean 4 proofs, Electric/Yjs sync, OpenFGA ReBAC, WebAuthn).
- * 2. Dynamic Markdown Rule & Invariant Extractor for any of the 178 SKILL.md files.
+ * 2. Dynamic Markdown Rule & Invariant Extractor for any of the 183 SKILL.md files.
  * 3. Contextual File-Extension, Import-Signature & Prompt Intent Auto-Router.
  */
 
@@ -50,7 +51,12 @@ export const CONTEXTUAL_SKILL_TRIGGERS = Object.freeze([
   { ext: [], imports: ['@electric-sql/client', '@electric-sql/pglite', '@rocicorp/zero', '@sqlite.org/sqlite-wasm'], skills: ['reactive-sync-engine-expert', 'pwa-offline-first-expert'] },
   { ext: [], imports: ["from 'yjs'", '@hocuspocus/server', '@hocuspocus/provider', 'loro-crdt', 'y-protocols'], skills: ['realtime-collaboration-expert'] },
   { ext: ['.fga'], imports: ['@openfga/sdk', 'OpenFgaClient'], skills: ['fga-rebac-authorization-expert'] },
-  { ext: [], imports: ['@simplewebauthn/server', '@simplewebauthn/browser', 'navigator.credentials.'], skills: ['passkeys-webauthn-identity-expert', 'authentication-identity-expert'] }
+  { ext: [], imports: ['@simplewebauthn/server', '@simplewebauthn/browser', 'navigator.credentials.'], skills: ['passkeys-webauthn-identity-expert', 'authentication-identity-expert'] },
+  { ext: [], imports: ['ui://', '@modelcontextprotocol/ext-apps'], skills: ['mcp-apps-ui-expert', 'mcp-server-architect'] },
+  { ext: [], imports: ['e2b', '@e2b/code-interpreter', '@daytonaio/sdk', 'Sandbox.create'], skills: ['ai-cloud-sandbox-expert'] },
+  { ext: [], imports: ['promptfoo', 'deepeval', 'gradeTrajectory', 'expectedTools'], skills: ['agent-evals-benchmark-expert'] },
+  { ext: [], imports: ['chrome-remote-interface', 'Emulation.setDeviceMetricsOverride', 'remote-debugging-address', '@playwright/mcp'], skills: ['cdp-browser-debugging-expert'] },
+  { ext: [], imports: ['pdp_consent_ledger', 'pdp_breach_incidents', 'UU PDP', 'ap-southeast-3'], skills: ['sovereign-id-compliance-expert'] }
 ]);
 
 /**

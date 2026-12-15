@@ -1,6 +1,6 @@
 /**
  * Backend, Systems & API Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (28 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (29 skills).
  */
 export const BACKEND_GUARD_RULES = Object.freeze({
   'rust-programming-expert': [
@@ -470,6 +470,29 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Heap Allocation (Vector3/Quaternion) Instantiated in Render Loop',
       regex: /(?:requestAnimationFrame|function\s+animate|function\s+render|useFrame\s*\(\s*\([^)]*\)\s*=>)\s*\{[\s\S]{0,150}?\bnew\s+(?:THREE\.)?(?:Vector3|Quaternion|Matrix4|Color)\s*\(/,
       remediation: 'Avoid allocating new Vector3, Quaternion, or Matrix4 objects inside the animation tick; pre-allocate scratch instances in module scope or an object pool to prevent GC stalls.'
+    }
+  ],
+  'ai-cloud-sandbox-expert': [
+    {
+      id: 'SANDBOX_SSRF_METADATA_EGRESS',
+      severity: 'ERROR',
+      name: 'Cloud Metadata or Loopback IP Allowed in Agent Sandbox Egress Allowlist',
+      regex: /(?:egressAllowlist|allowedHosts|allowlist)\s*[:=]\s*\[[^\]]*(?:169\.254\.169\.254|metadata\.google\.internal|127\.0\.0\.1)[^\]]*\]/i,
+      remediation: 'Block RFC1918, loopback, and cloud metadata endpoints (169.254.169.254, metadata.google.internal) from agent sandbox egress allowlists.'
+    },
+    {
+      id: 'SANDBOX_HOST_ENV_PASSTHROUGH',
+      severity: 'ERROR',
+      name: 'Host process.env Passed Directly Into Cloud MicroVM Sandbox',
+      regex: /(?:Sandbox\.create|createSandbox|daytona\.\w+|modal\.\w+)\s*\([^)]*\benvs?\s*:\s*process\.env\b/,
+      remediation: 'Never pass host process.env into untrusted AI sandboxes; inject only scoped, short-lived credentials through a host-side broker.'
+    },
+    {
+      id: 'SANDBOX_UNBOUNDED_EXEC_TIMEOUT',
+      severity: 'WARN',
+      name: 'Unbounded Execution Timeout Configured for Cloud Sandbox',
+      regex: /(?:Sandbox|sandbox|execPolicy)[\s\S]{0,120}?\btimeout(?:Ms)?\s*:\s*(?:0|Infinity|null)\b/,
+      remediation: 'Enforce strict wall-clock timeouts (<= 60,000ms per command, <= 15m TTL) on every cloud sandbox execution.'
     }
   ]
 });

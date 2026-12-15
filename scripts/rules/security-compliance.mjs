@@ -1,6 +1,6 @@
 /**
  * Security, Testing, Anti-Slop & REA Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (32 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (33 skills).
  */
 export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
   'supabase-security-expert': [
@@ -548,6 +548,22 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       name: 'Circular Dependency Prone Barrel Self-Import in Submodule',
       regex: /import\s+[^;]+from\s+['"]\.\/index(?:\.js|\.ts)?['"]\s*;[\s\S]{0,100}?export\s+/,
       remediation: 'Avoid importing from local "./index" within sibling submodules; import directly from leaf modules to prevent circular initialization deadlocks.'
+    }
+  ],
+  'sovereign-id-compliance-expert': [
+    {
+      id: 'UUPDP_PLAINTEXT_NIK_LOGGING',
+      severity: 'ERROR',
+      name: 'Indonesian Sensitive PII (NIK / NPWP / KTP) Printed to Application Logs',
+      regex: /(?:console\.(?:log|info|warn|error)|logger\.\w+)\s*\([^)]*\b(?:nik|npwp|no_ktp|ktpNumber)\b/i,
+      remediation: 'Never log raw NIK, NPWP, or KTP identifiers in plaintext under UU PDP No. 27/2022; mask or HMAC-SHA256 hash PII before logging.'
+    },
+    {
+      id: 'UUPDP_CONSENT_TABLE_NO_RLS',
+      severity: 'ERROR',
+      name: 'UU PDP Consent or Breach Ledger Table Created Without PostgreSQL RLS',
+      regex: /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+(?:pdp_|consent_ledger)[\w."]*[\s\S]+?;(?![\s\S]*ENABLE\s+ROW\s+LEVEL\s+SECURITY)/i,
+      remediation: 'Enable Row Level Security (ALTER TABLE ... ENABLE ROW LEVEL SECURITY;) and tenant isolation policies on all UU PDP consent and breach ledger tables.'
     }
   ]
 });

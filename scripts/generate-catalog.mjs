@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { DOMAIN_CATEGORIES, SKILL_DOMAIN_MAP } from './lib/domain-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +32,7 @@ for (const dir of dirs.sort()) {
     description = description.slice(1, -1);
   }
 
-  const version = versionMatch ? versionMatch[1].trim() : '4.8.0';
+  const version = versionMatch ? versionMatch[1].trim() : ECOSYSTEM_META.version;
   const author = authorMatch ? authorMatch[1].trim() : 'Roedy Rustam';
 
   skills.push({ name, description, version, author });
@@ -45,7 +47,7 @@ const catalogJson = {
 fs.writeFileSync(path.join(PLUGIN_ROOT, 'CATALOG.json'), JSON.stringify(catalogJson, null, 2) + '\n', 'utf8');
 console.log('✅ Updated CATALOG.json');
 
-let catalogMd = `# Vibes-Plug Skills Catalog (${skills.length} Skills)\n\n*Universal AI Agent Swarm Architecture (v4.8.0)*\n\n| Skill Name | Version | Description |\n| :--- | :---: | :--- |\n`;
+let catalogMd = `# Vibes-Plug Skills Catalog (${skills.length} Skills)\n\n*Universal AI Agent Swarm Architecture (v${ECOSYSTEM_META.version})*\n\n| Skill Name | Version | Description |\n| :--- | :---: | :--- |\n`;
 
 for (const s of skills) {
   const safeDesc = s.description.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
@@ -54,3 +56,35 @@ for (const s of skills) {
 
 fs.writeFileSync(path.join(PLUGIN_ROOT, 'CATALOG.md'), catalogMd, 'utf8');
 console.log('✅ Updated CATALOG.md');
+
+// Synchronize showcase/skills-data.js with the exact skills registry
+const showcaseData = skills.map((s) => {
+  const domain = SKILL_DOMAIN_MAP[s.name] || 'data';
+  const cat = DOMAIN_CATEGORIES[domain] || DOMAIN_CATEGORIES.data;
+  const parts = s.description.split(/\s+\/\s+/);
+  const summaryEn = (parts[0] || s.description).trim();
+  const rawId = (parts[1] || summaryEn).trim();
+  const summaryId = rawId.endsWith('.') ? rawId : `${rawId}.`;
+  const tags = [...new Set([
+    ...s.name.split('-').filter((tok) => tok && tok !== 'expert' && tok !== 'pro'),
+    domain
+  ])];
+
+  return {
+    name: s.name,
+    domain,
+    domainLabel: cat.label,
+    domainColor: cat.color,
+    domainIcon: cat.icon,
+    version: s.version,
+    author: s.author,
+    trigger: `@${s.name}`,
+    summaryEn,
+    summaryId,
+    tags
+  };
+});
+
+const showcaseFile = `/**\n * Vibes-Plug ${skills.length} Verified Skills Registry\n * Auto-synchronized dataset for Public Web Showcase & Interactive Explorer\n */\n\nexport const SKILLS_DATA = ${JSON.stringify(showcaseData, null, 2)};\n`;
+fs.writeFileSync(path.join(PLUGIN_ROOT, 'showcase', 'skills-data.js'), showcaseFile, 'utf8');
+console.log('✅ Updated showcase/skills-data.js');

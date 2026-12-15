@@ -1,6 +1,6 @@
 /**
  * Frontend & UI/UX Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (39 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (40 skills).
  */
 export const FRONTEND_GUARD_RULES = Object.freeze({
   'senior-frontend': [
@@ -618,6 +618,29 @@ export const FRONTEND_GUARD_RULES = Object.freeze({
       name: 'Single-Probe Pixel-Only Visual Diff Without Structural Content/Typography Role Reconcile',
       regex: /\b(?:pixelmatch|toMatchImageSnapshot)\s*\([^)]{0,160}\)(?![\s\S]{0,300}?\b(?:contentDiff|roleDiff|classifyRole|heading|eyebrow|cta|aria-label)\b)/,
       remediation: 'Pair pixel-level visual diffing (visual-diff) with structural content & typography role verification (content-diff checking eyebrow, heading, cta+href, body, and aria-label).'
+    }
+  ],
+  'cdp-browser-debugging-expert': [
+    {
+      id: 'CDP_PUBLIC_DEBUG_PORT',
+      severity: 'ERROR',
+      name: 'Chrome DevTools Protocol Exposed on Public 0.0.0.0 Interface',
+      regex: /--remote-debugging-address\s*=\s*0\.0\.0\.0/,
+      remediation: 'Bind CDP debugging sockets strictly to loopback (127.0.0.1) or SSH/Unix socket tunnels; exposing 0.0.0.0 allows full remote browser compromise.'
+    },
+    {
+      id: 'CDP_SENSITIVE_HEADER_TRACE_LEAK',
+      severity: 'WARN',
+      name: 'Unredacted Authorization or Cookie Headers Logged in Network Trace',
+      regex: /(?:console\.(?:log|info|debug)|writeFile(?:Sync)?)\s*\([\s\S]{0,160}?(?:authorization|set-cookie|cookie)[\s\S]{0,80}?(?:headers|har|trace)/i,
+      remediation: 'Strip Authorization, Cookie, and Set-Cookie headers before persisting or logging CDP/Playwright HAR and network traces.'
+    },
+    {
+      id: 'CDP_WAIT_FOR_TIMEOUT_FLAKE',
+      severity: 'WARN',
+      name: 'Arbitrary page.waitForTimeout() Sleep in Live Browser Diagnostic Script',
+      regex: /\.waitForTimeout\s*\(\s*\d+\s*\)/,
+      remediation: 'Replace brittle waitForTimeout sleeps with deterministic Playwright locator assertions, waitForResponse, or CDP event listeners.'
     }
   ]
 });

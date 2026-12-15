@@ -70,6 +70,7 @@ Also orchestrates and enforces domain contracts for:
 - `authentication-identity-expert`
 - `browser-automation-expert`
 - `bun-runtime-expert`
+- `cdp-browser-debugging-expert`
 - `chatbot-messaging-expert`
 - `context-window-engineer`
 - `deep-research-analyst`
@@ -86,6 +87,7 @@ Also orchestrates and enforces domain contracts for:
 - `headless-cms-expert`
 - `hig`
 - `htmx-hypermedia-expert`
+- `mcp-apps-ui-expert`
 - `modern-css-native-expert`
 - `n8n-automation-expert`
 - `nextjs-app-router-expert`

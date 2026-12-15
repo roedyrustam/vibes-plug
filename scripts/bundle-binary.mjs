@@ -8,7 +8,7 @@
  * architecture for instant one-click distribution on Linux, macOS, and Windows.
  * 
  * @author Roedy Rustam
- * @version 4.8.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
@@ -62,7 +63,7 @@ export async function compileStandaloneBinary(options = {}) {
 
   const manifest = {
     name: 'vibes',
-    version: '4.8.0',
+    version: ECOSYSTEM_META.version,
     platform: targetPlatform,
     arch: targetArch,
     entry: ENTRY_FILE,

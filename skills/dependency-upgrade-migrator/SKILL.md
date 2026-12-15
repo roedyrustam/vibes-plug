@@ -118,7 +118,7 @@ npx ncu --target minor  # Only show minor updates
 ```typescript
 // Key breaking changes:
 // 1. forwardRef no longer needed (ref is a regular prop)
-// ❌ Before (React 19)
+// ❌ Before (React 18)
 const Input = forwardRef<HTMLInputElement, Props>((props, ref) => (
   <input ref={ref} {...props} />
 ));
@@ -137,23 +137,23 @@ function Input({ ref, ...props }: Props & { ref?: React.Ref<HTMLInputElement> })
 // ✅ New: const theme = use(ThemeContext);
 ```
 
-#### Next.js 14 → 15
+#### Next.js 14/15 → 16
 ```typescript
 // Key changes:
-// 1. params/searchParams are now async in page/layout/route
+// 1. params/searchParams are async Promises in page/layout/route (breaking from Next 14)
 // ❌ Before: export default function Page({ params }: { params: { id: string } })
 // ✅ After:  export default async function Page({ params }: { params: Promise<{ id: string }> }) {
 //             const { id } = await params;
 
-// 2. Caching: fetch() no longer cached by default
-// ❌ Before: fetch() was cached by default
-// ✅ After:  fetch(url, { cache: 'force-cache' }) for explicit caching
+// 2. Caching: fetch() uncached by default; Next.js 16 adds Cache Components ('use cache')
+// ❌ Before: fetch() cached implicitly or legacy experimental PPR
+// ✅ After:  'use cache' directive + cacheLife() / cacheTag() for deterministic caching
 
-// 3. Route handlers: GET is no longer cached by default
-// Add: export const dynamic = 'force-static' if you want caching
+// 3. Turbopack & Proxy boundary (Next.js 16)
+// - Turbopack is default bundler for dev & build; middleware.ts migrates to proxy.ts
 ```
 
-#### Tailwind CSS v4 → v4
+#### Tailwind CSS v3 → v4
 ```css
 /* Key changes: */
 /* 1. Configuration moves from JS to CSS */

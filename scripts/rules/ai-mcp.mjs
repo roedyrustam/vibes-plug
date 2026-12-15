@@ -1,6 +1,6 @@
 /**
  * Frontier AI, LLM & MCP Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (35 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (37 skills).
  */
 export const AI_MCP_GUARD_RULES = Object.freeze({
   'mcp-server-architect': [
@@ -554,6 +554,45 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'Unsanitized or Path-Traversed Namespace Identifier in Agent Memory Route',
       regex: /(?:post|get)\s*\(\s*['"]\/_memory\/\$\{?(?:req\.(?:params|query|body)\.[a-zA-Z0-9_]+|namespace)\b|\/_memory\/[^'"]*?\.\.\//,
       remediation: 'Sanitize namespace strings in "/_memory/{ns}" to alphanumeric characters and dashes ([a-zA-Z0-9_-]+); reject directory traversal tokens ("..") and raw request inputs.'
+    }
+  ],
+  'mcp-apps-ui-expert': [
+    {
+      id: 'MCP_APP_UNSAFE_INNERHTML',
+      severity: 'ERROR',
+      name: 'Unescaped innerHTML Assignment Inside MCP App UI Bridge',
+      regex: /(?:ui:\/\/|addEventListener\s*\(\s*['"]message['"])[\s\S]{0,240}?\.innerHTML\s*=\s*(?![\s\S]{0,60}?\b(?:esc|escapeHtml|DOMPurify\.sanitize)\b)/,
+      remediation: 'Never assign raw postMessage or tool output strings to innerHTML in ui:// MCP App views; use textContent or HTML-escape every interpolated field.'
+    },
+    {
+      id: 'MCP_APP_WILDCARD_POSTMESSAGE',
+      severity: 'WARN',
+      name: 'Wildcard Origin (*) Used in MCP App postMessage Bridge',
+      regex: /(?:parent|window)\.postMessage\s*\([^,]+,\s*['"]\*['"]\s*\)/,
+      remediation: 'Restrict postMessage targetOrigin to the verified host origin and validate event.source and jsonrpc: "2.0" on incoming messages.'
+    },
+    {
+      id: 'MCP_APP_EXTERNAL_CDN_SCRIPT',
+      severity: 'ERROR',
+      name: 'External CDN Script Loaded Inside Self-Contained ui:// MCP App',
+      regex: /(?:ui:\/\/|resourceUri)[\s\S]{0,240}?<script\s+[^>]*src\s*=\s*['"]https?:\/\//i,
+      remediation: 'Keep ui:// MCP App payloads self-contained with strict CSP (default-src \'none\'; script-src \'unsafe-inline\') and zero external CDN script tags.'
+    }
+  ],
+  'agent-evals-benchmark-expert': [
+    {
+      id: 'EVAL_NONDETERMINISTIC_MATH_RANDOM',
+      severity: 'WARN',
+      name: 'Non-Deterministic Math.random() Used in Agent Eval Grader',
+      regex: /(?:gradeTrajectory|evalCases|benchmarkSuite|evalHarness)[\s\S]{0,240}?\bMath\.random\s*\(/,
+      remediation: 'Use deterministic seeded PRNGs and fixed golden fixtures in agent eval suites so CI pass@k metrics remain reproducible.'
+    },
+    {
+      id: 'EVAL_MISSING_NEGATIVE_PROBES',
+      severity: 'WARN',
+      name: 'Agent Routing Eval Suite Missing Negative / Forbidden Tool Probes',
+      regex: /evalCases\s*[:=]\s*\[[\s\S]{0,200}?\bexpectedTools\b(?![\s\S]{0,300}?\b(?:forbiddenTools|negativeProbes|shouldReject)\b)/,
+      remediation: 'Include explicit negative/out-of-scope probes (forbiddenTools) in every routing benchmark to measure false-positive trigger rate (FPR <= 5%).'
     }
   ]
 });

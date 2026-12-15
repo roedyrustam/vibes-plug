@@ -12,12 +12,13 @@
  *   vibes learn <skill-name> [--from-repo <dir>] [--category <domain>]
  * 
  * @author Roedy Rustam
- * @version 4.8.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -309,7 +310,7 @@ export class ${humanTitle.replace(/\s+/g, '')}Service {
 name: ${skillName}
 description: "${enDescription} / ${idDescription}"
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "${ECOSYSTEM_META.version}"
 ---
 
 # ${humanTitle} Expert — vibes-plug Sovereign Skill

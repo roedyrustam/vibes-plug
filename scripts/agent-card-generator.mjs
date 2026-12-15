@@ -8,12 +8,14 @@
  * typed capability exchange across LangGraph, Pydantic AI, ADK, and Swarms.
  * 
  * @author Roedy Rustam
- * @version 4.8.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { TOOLS } from './mcp/tool-registry.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +30,7 @@ const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 export async function loadSubagentsMetadata() {
   const agentFiles = [
     { id: 'swarm-architect', name: 'Swarm Architect', role: 'System discovery, PRD, and database ERD architecture' },
-    { id: 'fullstack-craftsman', name: 'Fullstack Craftsman', role: 'Fullstack React 19, Next 15, Hono, Bun, and Drizzle/Prisma development' },
+    { id: 'fullstack-craftsman', name: 'Fullstack Craftsman', role: 'Fullstack React 19, Next.js 16+, Hono, Bun, and Drizzle/Prisma development' },
     { id: 'quality-guardian', name: 'Quality Guardian', role: 'Anti-Slop auditing, automated TDD debugging, and penetration testing' },
     { id: 'fintech-payment-sentinel', name: 'FinTech Payment Sentinel', role: 'DOKU SNAP BI checkout, Stripe subscriptions, and atomic ledgers' },
     { id: 'ai-mcp-engineer', name: 'AI & MCP Engineer', role: 'Model Context Protocol v1.x tools, agent swarms, and LLM pipelines' },
@@ -69,12 +71,13 @@ export async function generateA2ACard(options = {}) {
     supportedReasoningTiers: ['speed', 'balanced', 'deep', 'exhaustive']
   }));
 
+  const skillCount = skillsList.length || ECOSYSTEM_META.skillCount;
   const card = {
     $schema: 'https://a2a-protocol.org/schemas/v1/agent-card.json',
     name: 'vibes-plug-swarm-master',
-    description: 'Universal 178-Skill Autonomous Multi-Agent Swarm & SaaT Superintelligence Substrate',
+    description: `Universal ${skillCount}-Skill Autonomous Multi-Agent Swarm & SaaT Superintelligence Substrate`,
     url: hostUrl,
-    version: '4.8.0',
+    version: ECOSYSTEM_META.version,
     protocolVersion: '1.0.0',
     capabilities: {
       streaming: true,
@@ -89,7 +92,7 @@ export async function generateA2ACard(options = {}) {
       schemes: ['Bearer', 'MutualTLS', 'None']
     },
     metadata: {
-      totalSkillsCount: skillsList.length || 178,
+      totalSkillsCount: skillCount,
       subagentsCount: subagents.length,
       author: 'Roedy Rustam',
       license: 'MIT',
@@ -101,7 +104,7 @@ export async function generateA2ACard(options = {}) {
       stdio: 'node bin/mcp-server.mjs',
       sseEndpoint: `${hostUrl}/sse`,
       rpcEndpoint: `${hostUrl}/api/mcp/execute`,
-      totalTools: 48
+      totalTools: TOOLS.length
     },
     timestamp: new Date().toISOString()
   };

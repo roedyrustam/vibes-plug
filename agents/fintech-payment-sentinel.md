@@ -52,3 +52,4 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 Also orchestrates and enforces domain contracts for:
 - `double-entry-ledger-fintech-expert`
 - `ecommerce-expert`
+- `sovereign-id-compliance-expert`

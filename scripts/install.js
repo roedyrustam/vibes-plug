@@ -334,7 +334,13 @@ function main() {
     }
 
     const pkg = require('../package.json');
-    const version = pkg.version || '4.8.0';
+    const version = pkg.version || '5.1.0';
+    let skillCount = 183;
+    try {
+        skillCount = fs.readdirSync(path.join(PLUGIN_ROOT, 'skills'), { withFileTypes: true }).filter(e => e.isDirectory()).length || 183;
+    } catch {
+        skillCount = 183;
+    }
 
     if (helpFlag || args.length === 0) {
         console.log(`
@@ -435,7 +441,7 @@ Examples:
 
     console.log('✨ Installation complete!');
     console.log('⚡ Vibes-Plug is now configured as the PRIMARY TRIGGER (Pemicu Utama).');
-    console.log('🔗 All 178 skills are automatically synchronized across all major AI IDE platforms!\n');
+    console.log(`🔗 All ${skillCount} skills are automatically synchronized across all major AI IDE platforms!\n`);
 
     try {
         const detectedPlatforms = Object.entries(platforms)

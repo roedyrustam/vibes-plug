@@ -1,14 +1,14 @@
 # VibesPlug Pro: VSCode & Cursor Companion Extension
 
-Turn Visual Studio Code, Cursor IDE, or Windsurf into an autonomous 178-agent software development studio.
+Turn Visual Studio Code, Cursor IDE, or Windsurf into an autonomous 183-agent software development studio.
 
-*Mengubah VSCode, Cursor IDE, atau Windsurf menjadi studio pengembangan perangkat lunak 178-agen otonom.*
+*Mengubah VSCode, Cursor IDE, atau Windsurf menjadi studio pengembangan perangkat lunak 183-agen otonom.*
 
 ---
 
 ## ⚡ Features / Fitur Utama
 
-- **Status Bar Indicator**: Live status displaying `$(zap) VibesPlug: 178 Skills Active`.
+- **Status Bar Indicator**: Live status displaying `$(zap) VibesPlug: 183 Skills Active`.
 - **1-Click Studio Cockpit**: Open the visual web dashboard and Visual DAG Canvas directly from your status bar or Command Palette.
 - **Project Scaffolding Wizard**: Launch `vibes wizard` in the integrated terminal to scaffold projects and select custom AI skill bundles.
 - **Sovereign Anti-Slop Guard**: Run the complete 294-file Anti-Slop audit and test suite with one keystroke.
@@ -31,9 +31,9 @@ cd extensions/vscode
 vsce package
 
 # 3. Install in VSCode / Cursor
-code --install-extension vibes-plug-companion-4.3.0.vsix
+code --install-extension vibes-plug-companion-5.1.0.vsix
 # or in Cursor:
-cursor --install-extension vibes-plug-companion-4.3.0.vsix
+cursor --install-extension vibes-plug-companion-5.1.0.vsix
 ```
 
 ### Option B: Local Development / Debugging

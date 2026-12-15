@@ -114,7 +114,7 @@ function tokenizeText(text = '') {
 
 /**
  * Builds and caches an in-memory inverted index over all skills in CATALOG.json
- * for fast (<15ms) prompt-to-skill matching across the full 179-skill registry.
+ * for fast (<15ms) prompt-to-skill matching across the full skill registry.
  */
 export function buildSkillCatalogIndex(forceRefresh = false) {
   if (cachedCatalogIndex && !forceRefresh) return cachedCatalogIndex;

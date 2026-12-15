@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-dispatcher.mjs
- * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine (v4.8.0)
+ * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine (v5.1.0)
  *
- * Bridges all 178 declarative skills in `skills/` with deterministic runtime execution
+ * Bridges all 183 declarative skills in `skills/` with deterministic runtime execution
  * across 8 specialized domain adapters (database, frontend, api, security, tdd, ai-mcp,
  * cloud-devops, mobile-spatial), Autonomous Skill Composition Chains, and live FinOps telemetry.
  */
@@ -27,6 +27,7 @@ import { mobileSpatialAdapter } from './adapters/mobile-spatial.mjs';
 import { auditSkill } from './skill-drift-monitor.mjs';
 import { optimizeThinkingBudget } from './token-budget-optimizer.mjs';
 import { recordFinOpsUsage, calculateSavings } from './finops-tracker.mjs';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 import {
   extractDeclarativeRulesFromSkill,
   evaluateContextualSkillGuards,
@@ -178,7 +179,7 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
 });
 
 /**
- * Resolves the best domain adapter for any of the 178 skills
+ * Resolves the best domain adapter for any registered skill
  * @param {string} skillName
  * @returns {Object}
  */
@@ -335,7 +336,7 @@ export async function inspectSkillCapabilities(skillName) {
 
   return {
     skill: skillName,
-    version: versionMatch ? versionMatch[1] : '4.8.0',
+    version: versionMatch ? versionMatch[1] : ECOSYSTEM_META.version,
     description: descMatch ? descMatch[1].trim() : '',
     domain: adapter.domain,
     supportedActions: [...new Set([...adapter.supportedActions, 'blueprint', 'slice', 'extract-code', 'rules', 'read', 'health', 'budget'])],
@@ -350,7 +351,7 @@ export async function inspectSkillCapabilities(skillName) {
 }
 
 /**
- * Compiles all 178 skills into `.skill-slices.json` for O(1) sub-millisecond tool lookup
+ * Compiles all skills into `.skill-slices.json` for O(1) sub-millisecond tool lookup
  * @returns {Promise<Object>}
  */
 export async function compileAllSkillSlices() {
@@ -373,7 +374,7 @@ export async function compileAllSkillSlices() {
 }
 
 /**
- * Executes a deterministic skill action across any of the 178 skills with FinOps auto-telemetry
+ * Executes a deterministic skill action across any registered skill with FinOps auto-telemetry
  * @param {Object} request
  * @param {string} request.skill
  * @param {string} request.action
@@ -420,7 +421,7 @@ export async function dispatchSkillAction(request = {}) {
       durationMs: 0,
       error: {
         code: 'MISSING_SKILL_NAME',
-        message: 'A valid skill name from the 178-skill registry is required.'
+        message: `A valid skill name from the ${ECOSYSTEM_META.skillCount}-skill registry is required.`
       }
     };
   }

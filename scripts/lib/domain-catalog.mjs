@@ -100,7 +100,7 @@ export const SKILL_DOMAIN_MAP = {
   'reverse-engineer-anything': 'security', 'rea-tool-design': 'security', 'rea-analysis-optimization': 'security', 'rea-ci-tests-audit': 'security', 'rea-changelog-update': 'security',
 
   // Data & Orchestration
-  'agy-customizations': 'data', 'brainstorming': 'data', 'browser-automation-expert': 'data',
+  'brainstorming': 'data', 'browser-automation-expert': 'data',
   'ci-cd-devops-architect': 'data', 'github-actions-expert': 'data', 'docker-container-expert': 'data', 'cloud-hosting-expert': 'data', 'data-pipeline-etl-expert': 'data',
   'data-visualization-expert': 'data', 'database-orm-expert': 'data', 'dependency-upgrade-migrator': 'data',
   'documentation-site-expert': 'data', 'file-upload-media-expert': 'data', 'geospatial-maps-expert': 'data',

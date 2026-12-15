@@ -2,7 +2,7 @@
  * VibesPlug Pro VSCode & Cursor Extension Companion (2026 Edition)
  * 
  * Provides native IDE command integration for Vibes-Plug:
- * - Status bar indicator for 160 active skills
+ * - Status bar indicator for 183 active skills
  * - 1-Click Studio Cockpit launch
  * - Integrated terminal runner for Scaffolding Wizard, Sovereign Guard, and FinOps Tracker
  * - Active file Critic-in-the-Loop validation
@@ -46,14 +46,14 @@ export function activate(context) {
 
   // 2. Skills & Cockpit Status Bar Item
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-  statusBar.text = '$(zap) Vibes: 178 Skills';
-  statusBar.tooltip = 'Vibes-Plug Pro: 178-Skill AI Swarm Orchestrator. Click to open Swarm Cockpit.';
+  statusBar.text = '$(zap) Vibes: 183 Skills';
+  statusBar.tooltip = 'Vibes-Plug Pro: 183-Skill AI Swarm Orchestrator. Click to open Swarm Cockpit.';
   statusBar.command = 'vibes.openStudio';
   statusBar.show();
   context.subscriptions.push(statusBar);
 
   // 3. Auto-Activation Notification
-  vscode.window.showInformationMessage('⚡ Vibes-Plug Pro: Autonomous Multi-Agent Swarm Mode is AUTO-ACTIVE (178 Skills, 9 Specialist Subagents).');
+  vscode.window.showInformationMessage('⚡ Vibes-Plug Pro: Autonomous Multi-Agent Swarm Mode is AUTO-ACTIVE (183 Skills, 9 Specialist Subagents).');
 
   // 4. Open Studio / Swarm Cockpit
   const openStudioCmd = vscode.commands.registerCommand('vibes.openStudio', () => {
@@ -72,7 +72,7 @@ export function activate(context) {
 
   // 5. Swarm Status Check
   const swarmStatusCmd = vscode.commands.registerCommand('vibes.swarmStatus', () => {
-    vscode.window.showInformationMessage('⚡ Vibes-Plug Swarm Mode: AUTO-ACTIVE\n• 9 Specialist Subagents: Ready\n• 178 Skills: Synchronized\n• Execution Topology: Parallel Fan-Out / Fan-In\n• Quality Gate: Critic-in-the-Loop & Anti-Slop');
+    vscode.window.showInformationMessage('⚡ Vibes-Plug Swarm Mode: AUTO-ACTIVE\n• 9 Specialist Subagents: Ready\n• 183 Skills: Synchronized\n• Execution Topology: Parallel Fan-Out / Fan-In\n• Quality Gate: Critic-in-the-Loop & Anti-Slop');
   });
   context.subscriptions.push(swarmStatusCmd);
 

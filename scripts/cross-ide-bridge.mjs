@@ -19,7 +19,7 @@
  *   vibes bridge [status|sync|bundle]
  * 
  * @author Roedy Rustam
- * @version 4.7.0
+ * @version 5.1.0
  */
 
 import fs from 'node:fs/promises';
@@ -127,6 +127,7 @@ export async function checkBridgeStatus(targetDir = process.cwd()) {
       configured: false,
       filesPresent: [],
       filesMissing: [],
+      hasCurrentSkills: false,
       has178Skills: false,
       has176Skills: false,
       has160Skills: false,
@@ -139,7 +140,8 @@ export async function checkBridgeStatus(targetDir = process.cwd()) {
       try {
         const content = await fs.readFile(fPath, 'utf8');
         pInfo.filesPresent.push(f);
-        if (content.includes('178') || /178[- ]Skill/i.test(content) || content.includes('176') || content.includes('171') || content.includes('160') || content.includes('155') || /17\d-Skill/i.test(content) || /skills/i.test(content)) {
+        if (content.includes(String(ECOSYSTEM_META.skillCount)) || /\b1[5-9]\d[- ]?Skill/i.test(content) || /skills/i.test(content)) {
+          pInfo.hasCurrentSkills = true;
           pInfo.has178Skills = true;
           pInfo.has176Skills = true;
           pInfo.has160Skills = true;
@@ -158,7 +160,8 @@ export async function checkBridgeStatus(targetDir = process.cwd()) {
       try {
         const content = await fs.readFile(rfPath, 'utf8');
         pInfo.filesPresent.push(platform.ruleFile);
-        if (content.includes('178') || /178[- ]Skill/i.test(content) || content.includes('176') || content.includes('171') || content.includes('160') || content.includes('155') || /17\d-Skill/i.test(content) || /skills/i.test(content)) {
+        if (content.includes(String(ECOSYSTEM_META.skillCount)) || /\b1[5-9]\d[- ]?Skill/i.test(content) || /skills/i.test(content)) {
+          pInfo.hasCurrentSkills = true;
           pInfo.has178Skills = true;
           pInfo.has176Skills = true;
           pInfo.has160Skills = true;
@@ -450,7 +453,7 @@ async function main() {
     for (const [key, p] of Object.entries(report.platforms)) {
       const icon = p.configured ? '✅' : '⚪';
       const slopIcon = p.hasAntiSlop ? '🛡️' : '⚠️';
-      const skillIcon = (p.has178Skills || p.has176Skills || p.has160Skills || p.has155Skills) ? '178' : '???';
+      const skillIcon = (p.hasCurrentSkills || p.has178Skills || p.has176Skills || p.has160Skills || p.has155Skills) ? String(ECOSYSTEM_META.skillCount) : '???';
       console.log(`  ${icon} [${p.name.padEnd(28)}] Present: ${p.filesPresent.join(', ') || 'None'}`);
       console.log(`     Metrics: Anti-Slop: ${slopIcon} | Skills: ${skillIcon} Skills\n`);
     }

@@ -54,14 +54,17 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 ## Extended Domain Skill Registry
 Also orchestrates and enforces domain contracts for:
 - `a2a-agent-protocol-expert`
+- `agent-evals-benchmark-expert`
 - `agentic-coding-workflow-expert`
 - `agentic-memory-architect`
+- `ai-cloud-sandbox-expert`
 - `ai-prompt-engineering-expert`
 - `computer-use-os-agent-expert`
 - `durable-agent-execution-expert`
 - `llm-finops-router`
 - `llm-observability-expert`
 - `local-slm-edge-ai-expert`
+- `mcp-apps-ui-expert`
 - `mcp-sampling-critic`
 - `neurosymbolic-genetic-synthesizer`
 - `prompt-injection-firewall`

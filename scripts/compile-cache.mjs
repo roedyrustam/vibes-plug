@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Vibes-Plug KV-Cache Prefix Compiler (2026 Edition - v4.8.0)
+ * Vibes-Plug KV-Cache Prefix Compiler (2026 Edition - v5.1.0)
  *
  * Enforces byte-deterministic instruction prefixes across all frontier models:
  * - Google Gemini (Context Caching & TTFT reduction)
@@ -15,6 +15,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -59,13 +60,13 @@ async function loadSkillsMetadataFast(skillDirs, force = false) {
           return {
             name: skillName,
             description: descMatch ? descMatch[1].trim() : '',
-            version: versionMatch ? versionMatch[1].trim() : '4.8.0'
+            version: versionMatch ? versionMatch[1].trim() : ECOSYSTEM_META.version
           };
         } finally {
           await handle.close();
         }
       } catch {
-        return { name: skillName, description: '', version: '4.8.0' };
+        return { name: skillName, description: '', version: ECOSYSTEM_META.version };
       }
     })
   );
@@ -212,7 +213,7 @@ export async function compileCache(options = {}) {
   }
 
   const canonicalPayload = {
-    version: '4.8.0',
+    version: ECOSYSTEM_META.version,
     timestamp: '2026-10-06T00:00:00.000Z', // STATIC to ensure 100% byte-identical KV-cache hits
     architecture: `Vibes-Plug Swarm Architecture (${skillsData.length} Skills)`,
     orchestrator: 'Primary Trigger (Pemicu Utama)',
@@ -334,8 +335,8 @@ export async function getCacheStatus() {
     byteSize,
     mtime,
     estimatedTokens,
-    totalSkills: data?.totalSkills || 178,
-    version: data?.version || '4.8.0',
+    totalSkills: data?.totalSkills || ECOSYSTEM_META.skillCount,
+    version: data?.version || ECOSYSTEM_META.version,
     platforms: {
       claude: { eligible: eligibleClaude, threshold: 1024, discountPct: 90, savingsPer1k: Number(claudeSavingsPer1k.toFixed(3)) },
       gemini: { eligible: eligibleGemini, threshold: 1024, discountPct: 75, savingsPer1k: Number(geminiSavingsPer1k.toFixed(3)) },
