@@ -6,115 +6,188 @@ globs: "**/*"
 
 # Vibes-Plug 160-Skill Domain Registry
 
-When addressing specific technical domains in Cursor, look up and read the corresponding skill instruction file in `skills/<skill-name>/SKILL.md` (or `.cursor/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md`).
+When addressing specific technical domains in Cursor, look up and read the corresponding skill instruction file in `skills/<skill-name>/SKILL.md` (or `.cursor/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md`), or fetch `<350`-token micro-slices via `vibes_get_skill` (`mode: "compact"`).
 
-## 1. AI, LLM, MCP & Multi-Agent Systems
+## 1. Frontend & Mobile UI/UX (37)
 | Skill Name | Purpose |
 |---|---|
-| `ai-llm-integration-expert` | LLM integration, MCP v1.x, hybrid reasoning, pgvector RAG |
-| `frontier-ai-models-expert` | Gemini 4 Pro, Claude 5.1 (Fable/Mythos), EFS safeguards |
-| `multi-agent-orchestration` | Agent swarms, LangGraph, graph workflows, Human-in-the-Loop |
-| `mcp-server-architect` | Model Context Protocol v1.x server design (TypeScript & Python) |
-| `mcp-sampling-critic` | MCP client sampling (`sampling/createMessage`) quality gates |
-| `xerj-search-expert` | XERJ AI search engine, vector DB, auto-indexer, 13-tool MCP server |
-| `pydantic-ai-expert` | Type-safe Python agent development with Pydantic AI |
-| `vector-db-rag-expert` | High-performance vector databases, pgvector 0.8+ HNSW, RRF re-ranking |
-| `agentic-memory-architect` | Long-term episodic memory (Mem0, Letta, Zep), pgvector HNSW tier |
-| `agentic-micro-economy-architect` | M2M micro-economies, autonomous agent wallets, swarm budgets |
-| `agentic-m2m-settlement` | Dual-rail fiat & stablecoin micro-clearing for AI agents |
-| `test-time-compute-optimizer` | Scaling test-time compute, MCTS, Process Reward Models (PRM) |
-| `kv-cache-prefix-optimizer` | Deterministic prompt prefix engineering (90%+ prompt cache hit rate) |
-| `parallel-tool-orchestrator` | Concurrent parallel MCP batching & Promise.allSettled pipelines |
-| `speculative-multi-draft-synthesizer` | Parallel hypothesis drafting and AST code reconciliation |
-| `llm-finops-router` | Dynamic model routing, semantic caching, budget enforcement |
-| `llm-observability-expert` | AI tracing, hallucination rate monitoring, Langfuse/Helicone |
-| `voice-ai-realtime-agent` | Ultra-low latency conversational voice AI (<300ms WebRTC) |
-| `local-slm-edge-ai-expert` | In-browser small language models (WebLLM, ONNX Runtime Web, WebGPU) |
-| `synthetic-data-finetuning-expert` | Synthetic dataset generation, QLoRA (Unsloth), DPO alignment |
-| `ai-prompt-engineering-expert` | Prompt engineering, chain-of-thought, automated AI evals (DeepEval) |
-| `ai-safety-governance-expert` | Constitutional AI, runtime guardrails (NeMo, Llama Guard), bias audit |
-| `gemini-agent-booster` | Gemini 4 Pro agent optimization, multimodal reasoning, tool calling |
-| `vercel-ai-sdk-expert` | Vercel AI SDK Core/UI streaming, React 19 RSC AI engineering |
+| `angular-expert` | Angular 22+ (latest) enterprise apps: Zoneless Signals, Standalone, Vitest, and NgRx SignalStore |
+| `apple-ecosystem-expert` | Apple ecosystem development: iOS support, Safari WebKit, and HIG |
+| `astro-framework-expert` | Astro 7+ (latest) framework: Live Content Collections, Islands, Fonts API, and View Transitions |
+| `blockchain-web3-expert` | Web3 and dApp integration: viem, wagmi v2, ethers.js, and contracts |
+| `browser-extension-mv3-pro` | Manifest V3 browser extensions, SidePanel API, and service workers |
+| `cdp-browser-debugging-expert` | Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals |
+| `design-system-architect` | UI design systems, design tokens, headless primitives, and WCAG 2.2 |
+| `desktop-electron-expert` | Electron 33+ desktop apps, IPC security, multi-window, and packaging |
+| `ephemeral-generative-ui-architect` | Ephemeral generative UI streaming with React 19 RSC & Vercel AI SDK |
+| `flutter-dart-expert` | Flutter 3.27+ and Dart 3.7+ cross-platform apps and Riverpod 3 |
+| `form-validation-expert` | Form validation with React Hook Form, Zod, and server actions |
+| `global-a11y-i18n-expert` | Web accessibility (WCAG 2.2), automated axe-core & Playwright a11y testing, and internationalization (i18n/RTL) |
+| `glsl-shader-expert` | Web shaders: TSL, WebGPU WGSL, and WebGL GLSL in Three.js |
+| `hig` | Human Interface Guidelines (HIG): Hierarchy, Harmony, Consistency, Apple HIG 2026 & Material 3 |
+| `htmx-hypermedia-expert` | HTMX 2.0+ hypermedia-driven apps and modern HTML-over-the-wire |
+| `micro-frontend-architect` | Micro-frontends with Webpack & Vite Module Federation |
+| `mobile-expo-expert` | React Native & Expo SDK 53+ cross-platform mobile app development |
+| `modern-css-native-expert` | Native CSS 2026: Anchor Positioning, View Transitions 2, @starting-style |
+| `nextjs-app-router-expert` | Next.js 16+ (latest) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, and React Compiler |
+| `performance-web-vitals` | Web performance optimization: Core Web Vitals (LCP, INP, CLS) |
+| `pwa-offline-first-expert` | Offline-first PWA architecture, OPFS SQLite, and local sync |
+| `reactive-sync-engine-expert` | Reactive sync engines (Zero, ElectricSQL) and instant mutations |
+| `rich-text-editor-expert` | Rich text editors integration (Tiptap, Lexical) & collaboration |
+| `senior-frontend` | Senior frontend: React 19, Next.js 16+ (latest), TypeScript, and Tailwind v4 |
+| `solidjs-expert` | SolidJS 2+ and SolidStart (latest) fine-grained reactivity and server rendering |
+| `spa-orchestrator` | Single-Page (SPA) & Multi-Page (MPA) client architecture, TanStack Router, multi-entry asset bundling, and Hono RPC |
+| `state-management-expert` | Modern client state management: Zustand, Jotai, and TanStack Store |
+| `svelte-sveltekit-expert` | Svelte 5 Runes and SvelteKit 3+ (latest) server-first application architecture |
+| `svg-animation-motion-expert` | Web animations: Framer Motion 12+, GSAP 3, and CSS scroll animations |
+| `tailwind-expert` | Tailwind CSS v4, CSS-first @theme configuration, and modern styling |
+| `tanstack-query-expert` | TanStack Query v5, useSuspenseQuery, SSR hydration, and cache invalidation |
+| `tauri-expert` | Tauri 2.x cross-platform desktop & mobile apps with Rust 1.90+ |
+| `ui-ux-pro-max` | Comprehensive UI/UX design guide and BM25 search engine for 11 stacks |
+| `visual-ui-auditor` | Multimodal vision UI audit against crisp borders, accessibility, and 40 anti-slop rules |
+| `vue-frontend-expert` | Vue 3.5+ Composition API, Nuxt 4+ (latest), Pinia, and reactive architecture |
+| `web-3d-graphics-expert` | WebGPU & WebGL 3D graphics in browser with Three.js, Babylon, and R3F |
+| `webxr-ar-vr-expert` | WebXR spatial computing, WebVR, AR, and Mixed Reality in Babylon.js |
 
-## 2. Frontend & Modern Web
+## 2. Backend & System Design (24)
 | Skill Name | Purpose |
 |---|---|
-| `senior-frontend` | React 19.2+, Next.js 16+ (`next@latest`), TypeScript 5.8+, modern web standards |
-| `tailwind-expert` | Tailwind CSS v4, CSS-first `@theme` configuration |
-| `modern-css-native-expert` | Native CSS 2026: CSS Anchor Positioning, `@starting-style`, View Transitions L2 |
-| `design-system-architect` | UI design systems, design tokens (OKLCH), headless primitives |
-| `ui-ux-pro-max` | Comprehensive UI/UX design guide across 11 tech stacks |
-| `visual-ui-auditor` | Multimodal visual UI compliance audit (Pillar 7, 1px crisp borders, 5-state) |
-| `nextjs-app-router-expert` | Next.js 16+ (`next@latest`) App Router: Turbopack, Cache Components, `proxy.ts`, Server Actions, Parallel Routes |
-| `tanstack-query-expert` | TanStack Query v5, optimistic updates, SSR hydration |
-| `state-management-expert` | Zustand, Jotai, Valtio, TanStack Store |
-| `form-validation-expert` | React Hook Form, server-side validation (`useActionState` + Zod) |
-| `astro-framework-expert` | Astro 7+ (`astro@latest`) Islands, Live Content Collections, Fonts API, View Transitions |
-| `svelte-sveltekit-expert` | Svelte 5 (Runes) and SvelteKit 3+ (`@sveltejs/kit@latest`) |
-| `solidjs-expert` | SolidJS 2+ and SolidStart (`solid-js@latest`) fine-grained reactivity |
-| `angular-expert` | Angular 22+ (`@angular/core@latest`) Zoneless Signals, Standalone, Vitest, NgRx SignalStore |
-| `vue-frontend-expert` | Vue 3.5+ Composition API, Nuxt 4+ (`nuxt@latest`), Pinia |
-| `pwa-offline-first-expert` | Local-First & Offline-First PWA, OPFS SQLite, CRDT sync |
-| `micro-frontend-architect` | Webpack / Vite Module Federation, Single-SPA |
-| `svg-animation-motion-expert` | Framer Motion 12+, GSAP 3, Scroll-Driven Animations |
-| `web-3d-graphics-expert` | Three.js WebGPU / TSL, Babylon.js, PlayCanvas, R3F, 3Dviz |
-| `webxr-ar-vr-expert` | WebXR spatial computing, Vision Pro & Meta Quest 3 WebVR |
-| `web-game-engine-expert` | Web game engines, Havok / Rapier WASM physics, Fixed-Timestep ECS |
-| `glsl-shader-expert` | Three Shading Language (TSL), WebGPU WGSL, Compute Shaders |
+| `ai-cloud-sandbox-expert` | Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls |
+| `api-design-expert` | API design best practices: REST, GraphQL, gRPC, tRPC, OpenAPI 3.1 |
+| `api-gateway-proxy-expert` | API gateways, reverse proxies, and service mesh (Kong, Traefik, NGINX) |
+| `async-queue-temporal-expert` | Async queues, distributed cron scheduling, durable sagas: BullMQ v5, Inngest, Trigger.dev, and Temporal.io |
+| `autonomous-api-drift-healer` | Autonomous API schema drift detection and breaking change healing |
+| `bun-runtime-expert` | Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test |
+| `cloudflare-workers-expert` | Cloudflare Workers ecosystem: D1, KV, R2, Queues, Durable Objects |
+| `composable-mach-architect` | Composable MACH architecture: microservices, API mesh, and headless |
+| `domain-driven-design-expert` | Domain-Driven Design (DDD), aggregates, bounded contexts, and CQRS |
+| `event-driven-architect` | Event-driven microservices, message queues, and event sourcing |
+| `fullstack-expert` | Polyglot fullstack development: TypeScript, Python, Go, and Rust |
+| `go-programming-expert` | Go 1.24+ microservices, sqlc, net/http, and concurrency patterns |
+| `graphql-apollo-expert` | GraphQL APIs with Apollo Server/Client, NestJS, and query caching |
+| `js-backend-expert` | Node.js 24+, Bun, and Deno backend development (Hono, Fastify, Express) |
+| `legacy-code-translator` | Safely modernize legacy codebases (PHP, old React, MVC refactoring) into modern clean architectures |
+| `living-codebase-ast-graph` | In-memory AST code knowledge graphs and refactoring blast radius |
+| `monorepo-architect` | Scalable monorepo architecture with Turborepo and pnpm workspaces |
+| `python-programming-expert` | Python 3.13/3.14+ type safety, FastAPI, Pydantic v2, uv, and pytest |
+| `rust-programming-expert` | Rust 2024 |
+| `scalability-clean-code` | Clean code architecture, SOLID principles, and system scalability |
+| `spec-driven-development-expert` | Spec-Driven Development: TypeSpec, OpenAPI 3.1, Swagger UI, Orval/openapi-fetch typed codegen, and contract testing |
+| `typescript-expert` | TypeScript 5.8+ type system, strict types, generics, and branded types |
+| `wasm-edge-computing-expert` | WebAssembly (WASM), WASI Preview 2, Cloudflare edge computing, and ephemeral WASM sandboxes for untrusted code |
+| `web-game-engine-expert` | Modern web game development: Three.js, Babylon.js, ECS, and physics |
 
-## 3. Backend, Languages & Microservices
+## 3. Frontier AI, LLM & MCP (33)
 | Skill Name | Purpose |
 |---|---|
-| `js-backend-expert` | Node.js 24 LTS, Bun 1.2+, Hono v4, Fastify 5, Express 5, Prisma 6, Drizzle |
-| `python-programming-expert` | Python 3.14+, FastAPI 0.115+, Pydantic v2, TaskGroups, uv |
-| `go-programming-expert` | Go 1.25+ microservices, concurrency patterns, sqlc, gRPC |
-| `rust-programming-expert` | Rust 2024 / v1.85+, Axum, SQLx, memory safety |
-| `typescript-expert` | TypeScript 5.8+ type system, branded types, inferred predicates |
-| `api-design-expert` | REST, GraphQL, gRPC, tRPC, OpenAPI, rate limiting |
-| `spec-driven-development-expert` | TypeSpec, OpenAPI 3.1, BDD Gherkin, Pact contract testing |
-| `autonomous-api-drift-healer` | API schema drift detection, breaking change monitoring, self-healing SDKs |
-| `database-orm-expert` | Prisma 6, Drizzle ORM, zero-downtime migrations, PostgreSQL |
-| `supabase-security-expert` | Supabase RLS, tenant isolation, security policies |
-| `data-pipeline-etl-expert` | ETL/ELT pipelines, dbt, DuckDB, ClickHouse, Dagster |
-| `async-queue-temporal-expert` | BullMQ v5, Trigger.dev v3, Temporal.io distributed sagas |
-| `event-driven-architect` | Event Sourcing, microservices, message queues |
-| `api-gateway-proxy-expert` | Kong, Traefik, NGINX, Cloudflare Gateway |
-| `cloudflare-workers-expert` | Cloudflare Workers, D1, KV, R2, Queues, Hyperdrive, Workers AI |
-| `wasm-edge-computing-expert` | WebAssembly edge computing, WASI preview 2, Spin/Fermyon |
-| `living-codebase-ast-graph` | In-memory AST symbol knowledge graphs, blast-radius calculation |
+| `a2a-agent-protocol-expert` | A2A agent protocol interoperability, Agent Cards, and MCP bridging |
+| `affective-computing-emotion-ai` | Affective computing, emotion AI, and multimodal sentiment analysis |
+| `agent-evals-benchmark-expert` | Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites |
+| `agentic-coding-workflow-expert` | AI coding workflows, multi-agent code swarms, and CI/CD self-healing |
+| `agentic-memory-architect` | Long-term episodic memory (Mem0, Letta) and pgvector HNSW storage |
+| `agentic-micro-economy-architect` | M2M micro-economies, agent wallets, swarm budgets, and HTTP 402 |
+| `ai-llm-integration-expert` | LLM integration, MCP v1.x protocols, hybrid reasoning, and RAG |
+| `ai-media-generation-expert` | AI media generation: Flux, Sora, Runway, ElevenLabs TTS, and Whisper |
+| `ai-prompt-engineering-expert` | Prompt engineering, strict JSON Schema |
+| `ai-safety-governance-expert` | AI safety, guardrails (NeMo, Llama Guard), bias audit, EU AI Act |
+| `computer-use-os-agent-expert` | Computer-using agents (CUA), desktop GUI automation, and VM sandbox |
+| `deep-research-analyst` | Autonomous deep research, evidence graph synthesis, citation checks |
+| `durable-agent-execution-expert` | Durable agent execution, Temporal AI workflows, and state replay |
+| `frontier-ai-models-expert` | Frontier AI models orchestration (Grok 4.7, Gemini 4, Claude 5.5) |
+| `gemini-agent-booster` | Master optimization protocol for Gemini Agent, 2M+ context & tools |
+| `graph-rag-knowledge-expert` | Knowledge Graphs, GraphRAG, Neo4j, and multi-hop relational search |
+| `kv-cache-prefix-optimizer` | Deterministic prompt prefix engineering, 2M+ context window budget slicing, and KV-cache hit optimization |
+| `llm-finops-router` | AI FinOps, adaptive complexity-scored model cascading (Grok, Gemini, Claude), LiteLLM routing, and token cost control |
+| `llm-observability-expert` | Production LLM observability, token cost tracking, and GenAI tracing |
+| `local-slm-edge-ai-expert` | Local SLMs & edge AI: WebLLM, Transformers.js v3, and WebGPU |
+| `mcp-apps-ui-expert` | Interactive MCP Apps & ui:// resources: sandboxed HTML/iframe UIs, host theming, and postMessage bridges |
+| `mcp-server-architect` | Model Context Protocol (MCP v1.x) server design in TS and Python |
+| `multi-agent-orchestration` | Multi-agent systems, swarm patterns, and agentic memory coordination |
+| `neurosymbolic-genetic-synthesizer` | Neurosymbolic genetic code synthesis, Quality-Diversity MAP-Elites, and FunSearch optimization |
+| `parallel-tool-orchestrator` | Parallel tool calling, MCP batching, and async subagent fan-out |
+| `pydantic-ai-expert` | Type-safe Python AI agents with Pydantic AI and structured outputs |
+| `speculative-multi-draft-synthesizer` | Speculative multi-agent drafting and AST-aware code consensus |
+| `synthetic-data-finetuning-expert` | Synthetic dataset generation, QLoRA fine-tuning, and local SLM export |
+| `test-time-compute-optimizer` | Dynamic test-time compute allocation, thinking budget orchestration, and reasoning token optimization across Gemini 4, Claude 5.5, Grok 4.7 & o3 |
+| `vector-db-rag-expert` | High-performance Vector DBs, Deep RAG, pgvector HNSW, and re-ranking |
+| `vercel-ai-sdk-expert` | Vercel AI SDK Core/UI, streaming structured data, and tool calling |
+| `voice-ai-realtime-agent` | Ultra-low latency conversational voice AI (<300ms) with WebRTC |
+| `xerj-search-expert` | XERJ search engine: vector DB, memory store, and 13 embedded MCP tools |
 
-## 4. SaaS, FinTech & Cloud
+## 4. SaaS, FinTech & Growth (16)
 | Skill Name | Purpose |
 |---|---|
-| `saas-architect` | Master SaaS lifecycle: MVP launch (0 to 1) & SaaS transformation (1 to N) |
-| `saas-billing` | Subscription state machines, webhooks, reconciliation |
-| `saas-multi-tenant` | Multi-tenant SaaS with RLS and tenant data isolation |
-| `doku-payment-gateway`  & DOKU MCP Server | DOKU Checkout, SNAP BI (VA, QRIS, Direct Debit), idempotency |
-| `payment-gateway-expert` | Stripe, PayPal, Midtrans, Xendit payment gateways |
-| `docker-container-expert` | Production Docker multi-stage builds, distroless, rootless, Compose v2 |
-| `ci-cd-devops-architect` | CI/CD pipelines, Docker, Kubernetes, Terraform IaC |
-| `cloud-hosting-expert` | Edge and serverless deployment (Vercel, Cloudflare, AWS) |
-| `self-healing-cloud-orchestrator` | Real-time crash detection and automated hotfixing |
+| `agentic-m2m-settlement` | Autonomous M2M agent settlement, SNAP BI, and stablecoin clearing |
+| `app-promo-media-expert` | App store screenshots, promo graphics, and programmatic video teasers |
+| `chatbot-messaging-expert` | Chatbots & messaging APIs: WhatsApp Business, Telegram, Discord, Slack |
+| `data-telemetry-expert` | Observability, OpenTelemetry, metrics, and analytics (PostHog, Mixpanel) |
+| `doku-payment-gateway` | DOKU payment gateway & MCP server: Checkout, SNAP BI (VA, QRIS), webhooks, and AI agentic commerce tools |
+| `double-entry-ledger-fintech-expert` | Immutable double-entry ledgers, TigerBeetle, and balance reconciliation |
+| `ecommerce-expert` | E-commerce architecture, product catalogs, cart, and checkout UX |
+| `email-notification-expert` | Transactional email (Resend), React Email, and notification pipelines |
+| `feature-flag-analytics-expert` | Feature flags, progressive rollouts (PostHog), and A/B testing |
+| `headless-cms-expert` | Headless CMS integration: Sanity, Payload CMS, Strapi, Contentful, and Headless WordPress (WPGraphQL, ACF) |
+| `n8n-automation-expert` | Workflow automation with n8n, custom nodes, and webhook triggers |
+| `payment-gateway-expert` | Payment gateways integration (Stripe, Midtrans) and secure webhooks |
+| `saas-architect` | Master SaaS orchestrator: MVP launches (0 to 1) and transformation |
+| `saas-billing` | SaaS billing state machines, subscription lifecycle, and webhooks |
+| `saas-multi-tenant` | Multi-tenant SaaS architecture with PostgreSQL RLS isolation |
+| `seo` | Comprehensive SEO audits: technical, schema, and AI search readiness |
 
-## 5. Testing, Security & Quality Gate
+## 5. Testing, Security & Anti-Slop (26)
 | Skill Name | Purpose |
 |---|---|
-| `anti-slop` | Sovereign Anti-AI Slop Directive (Pillars 1–8 enforcement) |
-| `production-ready-hardener` | Ultimate production readiness hardening before release |
-| `autonomous-tdd-debugger` | Autonomous test runner, stack trace diagnosis, and self-healing |
-| `e2e-testing-expert` | Playwright E2E suites, Vitest unit & integration testing |
-| `autonomous-red-teamer` | Dynamic security fuzzing, exploit simulation, automated remediation |
-| `formal-spec-z3-verifier` | Mathematical formal verification, Z3 SMT solver, invariant proving |
-| `zero-tech-debt-auditor` | Dead code eradication (Knip), DRY enforcement, zero debt codebase |
-| `zero-trust-secret-vault` | Zero-Trust secret management (Infisical, Vault, Doppler), key rotation |
-| `authentication-identity-expert` | OAuth2, RBAC/ABAC, Clerk, Auth.js, Supabase Auth |
+| `ai-code-review-autonomous` | Autonomous AI code self-review, CodeRabbit 2.x PR summarization, security/perf static gates, and developer feedback |
+| `anti-slop` | Zero-tolerance Anti-AI Slop engine: crisp UI, clean code, no slop |
+| `app-analyzer-optimizer` | Deep application architecture audit, bottleneck detection, and perf |
+| `authentication-identity-expert` | Authentication, authorization (RBAC/ABAC), OAuth2, Clerk, and Auth.js |
+| `autonomous-red-teamer` | Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches |
+| `autonomous-tdd-debugger` | Autonomous TDD test runner, stack trace analysis, and code self-heal |
+| `biome-linter-formatter-expert` | Biome Rust linter & formatter, ESLint/Prettier migration, and tooling |
+| `compliance-gdpr-privacy-expert` | Data privacy compliance: GDPR, CCPA, PDPA, and privacy-by-design |
+| `e2e-testing-expert` | End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+ |
+| `error-resilience-expert` | Error resilience, circuit breakers, retries, and graceful degradation |
+| `fga-rebac-authorization-expert` | Fine-grained ReBAC authorization (OpenFGA, SpiceDB) and permissions |
+| `firebase-security-expert` | Firebase security rules, authentication audit, and App Check |
+| `formal-spec-z3-verifier` | Formal verification with Z3 SMT, Lean 4 theorem proving, TLA+, and Dafny mathematical invariant gating |
+| `logging-error-tracking-expert` | Structured logging (Pino) and error tracking (Sentry, Axiom) |
+| `mcp-sampling-critic` | MCP client sampling and critic-in-the-loop multi-model consensus |
+| `passkeys-webauthn-identity-expert` | FIDO2 |
+| `post-quantum-crypto-migrator` | NIST post-quantum cryptography migration (ML-KEM, ML-DSA) |
+| `prompt-injection-firewall` | Runtime defenses against prompt injection, jailbreaks, and SSRF |
+| `property-mutation-testing-expert` | Property-based testing (fast-check) and mutation testing (Stryker) |
+| `rate-limit-abuse-prevention` | API rate limiting, bot protection, DDoS mitigation, and abuse defense |
+| `reverse-engineer-anything` | Reverse-engineer binaries, firmware, web apps, and REA tools/CI/changelogs with Ghidra, LLDB & Evidence |
+| `sbom-supply-chain-security-expert` | Supply chain security, CycloneDX SBOM, Cosign signing, SLSA Level 3 |
+| `sovereign-id-compliance-expert` | Indonesian & SEA digital compliance: UU PDP No. 27/2022, PSE Komdigi, BI SNAP, consent ledgers, and data residency |
+| `supabase-security-expert` | Supabase security audit: RLS policies, RBAC, and data leak prevention |
+| `zero-tech-debt-auditor` | Autonomous scanner and refactorer to eliminate technical debt |
+| `zero-trust-secret-vault` | Zero-trust secret management (Infisical, Vault) and key rotation |
 
-## 6. Orchestration & Utilities
+## 6. Data, Media & Orchestration (24)
 | Skill Name | Purpose |
 |---|---|
-| `brainstorming` | Master ideation protocol & architectural matrix before coding |
-| `prd-architect` | Continuous PRD.md, ERD.md, DOCUMENTATION.md generation |
-| `zero-to-prod-orchestrator` | 8-phase master roadmap from discovery to production release |
-| `session-memory-manager` | Cross-session episodic memory & ultra-compact checkpoints (<300 tokens) |
-| `deep-research-analyst` | Autonomous deep research, web search triangulation, citation graph |
-| `website-design-cloner` | Reverse-engineer website designs from live URLs into clean code |
+| `brainstorming` | Master ideation protocol & architectural matrix before coding begins |
+| `browser-automation-expert` | Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion |
+| `ci-cd-devops-architect` | CI/CD deployment pipelines, GitHub Actions reusable workflows, keyless OIDC auth, Docker, Kubernetes, and IaC |
+| `cloud-hosting-expert` | Multi-tenant SaaS deployment on modern edge (Vercel, Cloudflare) |
+| `data-pipeline-etl-expert` | Data pipelines, ETL/ELT, dbt, Airflow, ClickHouse, and DuckDB |
+| `data-visualization-expert` | Data visualization dashboards using D3.js, Recharts, and Tremor |
+| `database-orm-expert` | Unified database ORM, schema migrations, edge DBs, and Supabase CLI |
+| `dependency-upgrade-migrator` | Dependency upgrades, breaking change migrations, and codemod tooling |
+| `docker-container-expert` | Production Docker containerization, BuildKit, distroless, and Compose |
+| `documentation-site-expert` | Technical documentation sites: Mintlify, Docusaurus, and Storybook |
+| `file-upload-media-expert` | File uploads (S3, R2, Supabase), presigned URLs, and media pipelines |
+| `geospatial-maps-expert` | Maps and geospatial data: Mapbox GL JS, Leaflet, and PostGIS |
+| `kubernetes-gitops-platform-expert` | Kubernetes & GitOps platform engineering: ArgoCD, Cilium, and KEDA |
+| `olap-columnar-analytics-expert` | Real-time OLAP & columnar analytics: ClickHouse, DuckDB, Iceberg |
+| `pdf-document-generation-expert` | PDF generation and document processing (React PDF, Puppeteer) |
+| `prd-architect` | Continuous PRD, ERD, and architectural documentation generation |
+| `production-ready-hardener` | Pre-deployment application hardening across security, perf, and tests |
+| `realtime-collaboration-expert` | Real-time collaboration: WebSockets, WebRTC, and CRDTs (Yjs) |
+| `search-engine-expert` | Full-text search engines: Typesense, Meilisearch, and Elasticsearch |
+| `self-healing-cloud-orchestrator` | Real-time log monitoring, proactive background health probes/watchers, crash detection, and auto-hotfixing |
+| `session-memory-manager` | Session memory lifecycle, context handoffs, and compact checkpoints |
+| `sse-websocket-streaming-expert` | Real-time Server-Sent Events (SSE), WebSockets, and data streaming |
+| `website-design-cloner` | Reverse-engineer live websites, UI screenshots/Figma mockups, and spatial motion videos into clean production code & design tokens |
+| `zero-to-prod-orchestrator` | Master orchestrator to build apps from zero to production readiness |

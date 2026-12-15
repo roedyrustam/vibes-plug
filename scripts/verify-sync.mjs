@@ -100,6 +100,19 @@ export function runVerifySync() {
     }
   }
 
+  const cursorSkillsRulePath = path.join(PLUGIN_ROOT, '.cursor', 'rules', 'vibes-plug-skills.mdc');
+  if (fs.existsSync(cursorSkillsRulePath)) {
+    const cursorRuleRaw = fs.readFileSync(cursorSkillsRulePath, 'utf8');
+    const missingCursorSkills = actualSkills.filter((s) => !cursorRuleRaw.includes(`\`${s}\``));
+    if (missingCursorSkills.length > 0) {
+      violations.push(`.cursor/rules/vibes-plug-skills.mdc missing ${missingCursorSkills.length} skill(s): ${missingCursorSkills.slice(0, 5).join(', ')}`);
+    }
+    const staleCursorAliases = Object.keys(SKILL_ALIASES).filter((a) => cursorRuleRaw.includes(`\`${a}\``));
+    if (staleCursorAliases.length > 0) {
+      violations.push(`.cursor/rules/vibes-plug-skills.mdc contains merged alias keys: ${staleCursorAliases.join(', ')}`);
+    }
+  }
+
   const guardedFiles = [
     'bin/mcp-server.mjs',
     'scripts/hook-handler.mjs',
@@ -135,7 +148,11 @@ export function runVerifySync() {
     'PRODUCT_HUNT.md',
     'ERD.md',
     'docs/SKILL_STANDARD.md',
-    'showcase/app.js'
+    'showcase/app.js',
+    '.claude/rules/vibes-plug-core.md',
+    '.codex/rules/vibes-plug-core.md',
+    '.cursor/rules/vibes-plug-core.mdc',
+    '.cursor/rules/vibes-plug-skills.mdc'
   ];
 
   const staleVersions = ['4.8.0', '4.9.0', '5.0.0', '5.1.0', '5.1.1'].filter((v) => v !== meta.version);

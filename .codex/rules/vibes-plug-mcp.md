@@ -8,5 +8,6 @@ Codex connects to the MCP servers configured in `.codex/mcp.json`.
 - `vibes_ast_query`: Query symbol definitions, call graphs, and blast-radius across TypeScript and JavaScript.
 - `vibes_verify_invariants`: Verify state machine invariants (e.g. billing statuses, order transitions).
 - `vibes_visual_audit`: Audit rendered UI elements against Pillar 7 rules (borders, padding, contrast, 5-state contract).
-- `vibes_get_skill` / `vibes_list_skills`: Fetch full skill instructions dynamically during active coding.
-- `vibes_tool_profile`: Dynamically mask and select tool profiles (core, frontend, backend, security, ai-mcp, full) to slash context tokens.
+- `vibes_get_skill` / `vibes_list_skills`: Fetch skill micro-slices (`mode: "compact"`, `<350t/slice`) or full instructions with automatic `SKILL_ALIASES` resolution.
+- `vibes_skill_dispatch`: Execute deterministic Skill-as-a-Tool (SaaT) actions (`audit`, `eval`, `verify`, `generate`, `blueprint`, `chain`) across all 160 skills.
+- `vibes_tool_profile`: Dynamically mask and select tool profiles (`core` default, `frontend`, `backend`, `security`, `ai-mcp`, `full`) to slash context tokens.

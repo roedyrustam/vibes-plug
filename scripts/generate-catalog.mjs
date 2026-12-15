@@ -88,3 +88,42 @@ const showcaseData = skills.map((s) => {
 const showcaseFile = `/**\n * Vibes-Plug ${skills.length} Verified Skills Registry\n * Auto-synchronized dataset for Public Web Showcase & Interactive Explorer\n */\n\nexport const SKILLS_DATA = ${JSON.stringify(showcaseData, null, 2)};\n`;
 fs.writeFileSync(path.join(PLUGIN_ROOT, 'showcase', 'skills-data.js'), showcaseFile, 'utf8');
 console.log('✅ Updated showcase/skills-data.js');
+
+// Auto-generate .cursor/rules/vibes-plug-skills.mdc with 100% coverage of all active skills
+const domainOrder = Object.keys(DOMAIN_CATEGORIES);
+const skillsByDomain = Object.fromEntries(domainOrder.map((d) => [d, []]));
+for (const entry of showcaseData) {
+  if (!skillsByDomain[entry.domain]) skillsByDomain[entry.domain] = [];
+  skillsByDomain[entry.domain].push(entry);
+}
+
+const cursorLines = [
+  '---',
+  'alwaysApply: false',
+  `description: "Vibes-Plug ${skills.length}-Skill Domain Registry — Use this rule whenever identifying specialized domain guidance, design patterns, or technical skills in Cursor"`,
+  'globs: "**/*"',
+  '---',
+  '',
+  `# Vibes-Plug ${skills.length}-Skill Domain Registry`,
+  '',
+  'When addressing specific technical domains in Cursor, look up and read the corresponding skill instruction file in `skills/<skill-name>/SKILL.md` (or `.cursor/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md`), or fetch `<350`-token micro-slices via `vibes_get_skill` (`mode: "compact"`).',
+  ''
+];
+
+domainOrder.forEach((domId, idx) => {
+  const cat = DOMAIN_CATEGORIES[domId];
+  const list = skillsByDomain[domId] || [];
+  cursorLines.push(`## ${idx + 1}. ${cat.label} (${list.length})`);
+  cursorLines.push('| Skill Name | Purpose |');
+  cursorLines.push('|---|---|');
+  for (const item of list) {
+    const safeSummary = item.summaryEn.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+    cursorLines.push(`| \`${item.name}\` | ${safeSummary} |`);
+  }
+  cursorLines.push('');
+});
+
+const cursorRulesDir = path.join(PLUGIN_ROOT, '.cursor', 'rules');
+fs.mkdirSync(cursorRulesDir, { recursive: true });
+fs.writeFileSync(path.join(cursorRulesDir, 'vibes-plug-skills.mdc'), cursorLines.join('\n'), 'utf8');
+console.log('✅ Updated .cursor/rules/vibes-plug-skills.mdc');
