@@ -12,6 +12,11 @@ import {
   listLocalGuardRules,
   validateLocalRuleInput
 } from '../scripts/lib/local-guardrails.mjs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { getTelemetryConfig, setTelemetryEnabled } from '../scripts/telemetry.mjs';
+
+const execFileAsync = promisify(execFile);
 import {
   generateWorkspaceProfile,
   writeWorkspaceProfile,
@@ -313,5 +318,63 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     const removed = await removeLocalGuardRule('NO_RAW_CONSOLE_DEBUG', tmpDir);
     assert.equal(removed.removed, true);
     assert.equal(removed.totalLocalRules, 0);
+  });
+
+  it('Trust & Security Hardening: Opt-in telemetry, safe installers, defensive skill scope & anti-hype verification', async () => {
+    const tmpDir = await makeTempDir('vibes-trust-');
+    const savedEnv = {
+      DO_NOT_TRACK: process.env.DO_NOT_TRACK,
+      VIBES_TELEMETRY_DISABLED: process.env.VIBES_TELEMETRY_DISABLED,
+      CI: process.env.CI,
+      NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT,
+      NODE_ENV: process.env.NODE_ENV
+    };
+
+    try {
+      delete process.env.DO_NOT_TRACK;
+      delete process.env.VIBES_TELEMETRY_DISABLED;
+      delete process.env.CI;
+      delete process.env.NODE_TEST_CONTEXT;
+      delete process.env.NODE_ENV;
+
+      const defaultCfg = getTelemetryConfig({ configDir: tmpDir });
+      assert.equal(defaultCfg.enabled, false);
+      assert.equal(defaultCfg.anonymousId, 'not_enabled_opt_in');
+      const dirEntries = await fs.readdir(tmpDir);
+      assert.equal(dirEntries.length, 0, 'getTelemetryConfig must not silently write files when telemetry is off by default');
+
+      const enabledCfg = setTelemetryEnabled(true, { configDir: tmpDir });
+      assert.equal(enabledCfg.enabled, true);
+      assert.ok(enabledCfg.anonymousId.startsWith('anon_'));
+    } finally {
+      for (const [k, v] of Object.entries(savedEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+
+    const [installPs1, browserSkill, redTeamSkill, securityMd] = await Promise.all([
+      fs.readFile('install.ps1', 'utf8'),
+      fs.readFile(path.join('skills', 'browser-automation-expert', 'SKILL.md'), 'utf8'),
+      fs.readFile(path.join('skills', 'autonomous-red-teamer', 'SKILL.md'), 'utf8'),
+      fs.readFile('SECURITY.md', 'utf8')
+    ]);
+
+    assert.equal(/WindowsApps/i.test(installPs1), false);
+    assert.ok(installPs1.includes('.local\\bin'));
+
+    assert.equal(/Cloudflare Turnstile|Anti-Bot Bypassing|Fingerprint Masking/i.test(browserSkill), false);
+    assert.equal(/AI Hacker|exploit generation/i.test(redTeamSkill), false);
+    assert.ok(securityMd.includes('5.2.x'));
+
+    const { stdout: dryRunOut } = await execFileAsync(process.execPath, [
+      path.join('scripts', 'install.js'),
+      '--dry-run',
+      '--claude',
+      '--project',
+      tmpDir
+    ]);
+    assert.match(dryRunOut, /Dry-run preview/);
+    assert.match(dryRunOut, /Claude Code/);
   });
 });

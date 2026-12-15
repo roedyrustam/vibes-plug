@@ -3,7 +3,7 @@
   "name": "vibes-plug",
   "displayName": "Vibes-Plug: Autonomous AI Swarm",
   "version": "5.2.0",
-  "description": "Universal AI Agent Swarm & MCP plugin with 160 specialized skills, 9 autonomous subagents, and auto-activating Swarm Director for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex.",
+  "description": "Cross-IDE engineering skills, deterministic guardrails, executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex.",
   "logo": "assets/logo.svg",
   "icon": "assets/logo.svg",
   "suggestedPrompts": [

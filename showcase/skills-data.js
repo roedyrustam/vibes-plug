@@ -437,8 +437,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@autonomous-red-teamer",
-    "summaryEn": "Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches",
-    "summaryId": "Red-teaming keamanan otonom, fuzzing dinamis, eksploitasi (XSS, SQLi), dan patch otomatis.",
+    "summaryEn": "Authorized defensive security auditing, dynamic fuzzing, vulnerability verification (XSS, SQLi, SSRF), and automated remediation patches",
+    "summaryId": "Audit keamanan defensif resmi, fuzzing dinamis, verifikasi kerentanan (XSS, SQLi, SSRF), dan patch perbaikan otomatis.",
     "tags": [
       "autonomous",
       "red",
@@ -524,8 +524,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@browser-automation-expert",
-    "summaryEn": "Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion",
-    "summaryId": "Agen web otonom (Stagehand, Browser-Use), web scraping agentic (Crawl4AI, Firecrawl), dan anti-bot.",
+    "summaryEn": "Authorized browser automation (Stagehand, Browser-Use, Playwright), structured web extraction (Crawl4AI, Firecrawl), and visual QA",
+    "summaryId": "Otomasi browser resmi (Stagehand, Browser-Use, Playwright), ekstraksi data web terstruktur, dan visual QA.",
     "tags": [
       "browser",
       "automation",

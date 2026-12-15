@@ -1,27 +1,26 @@
 ---
 alwaysApply: true
-description: "Vibes-Plug 160-Skill AI Agent Swarm Architecture — Universal AI conductor for modern 2026 development in Cursor IDE"
+description: "Vibes-Plug 160-Skill Engineering Library & MCP Guide for Cursor IDE"
 globs: "**/*"
 ---
 
-# Vibes-Plug Core Conductor (Cursor IDE Edition v5.2.0)
+# Vibes-Plug Core Rules (Cursor IDE Edition v5.2.0)
 
-## Primary Trigger & Autonomous Swarm Activation (Pemicu Utama)
-**MANDATORY**: Upon installation, `vibes-plug` is the **PRIMARY TRIGGER** and master orchestrator for all Cursor AI interactions.
-- Cursor AI MUST intercept every prompt and auto-synchronize cooperating skills without waiting for manual `@` mentions.
-- Automatically connects multi-domain skills (e.g., `doku-payment-gateway` + `saas-billing` + `payment-gateway-expert`; `senior-frontend` + `tailwind-expert` + `design-system-architect`).
-- Multi-domain workflows automatically trigger Swarm Topologies:
+## Domain Skill Routing & Multi-Agent Delegation
+Match task intent against the 160 domain skills in `skills/` and coordinate cooperating domains cleanly:
+- Compose multi-domain skills (`doku-payment-gateway` + `saas-billing` + `payment-gateway-expert`; `senior-frontend` + `tailwind-expert` + `design-system-architect`).
+- Use explicit delegation patterns when appropriate:
   1. **Fan-Out / Fan-In**: Parallel research and execution across Frontend, Backend, and DB.
   2. **Pipeline Saga**: Sequential discovery → foundation → schema → APIs → UI → hardening.
-  3. **Critic-Validator Loop**: Implementer writes code → Auditor agent reviews & fuzzes.
+  3. **Critic-Validator Loop**: Implementer writes code → Auditor verifies invariants.
 
-## Skill Resolution & Token Optimization Protocol
+## Skill Resolution & Token Efficiency Protocol
 This repository contains 160 specialized skills in `skills/` (mirrored to `.cursor/skills/` / `.agents/skills/`) and 9 native specialist subagents in `agents/`.
 
-**Cursor AI Execution Protocol:**
+**Cursor AI Workflow:**
 1. **Discover & Identify**: Match task intent against the 160-skill registry.
-2. **Load Lean Slice**: Prefer `vibes_get_skill` (`mode: "compact"`, `~329` tokens/slice) or read `skills/<skill-name>/SKILL.md` (deep blueprints live in `references/`).
-3. **Model Cascade & Fallback**: Route High Fast (`Composer 2.5 Fast`, `Gemini 4 Carbon`, `Grok 4.7 High Fast`), Medium (`Gemini 4 Neon/Argon`, `GPT-5.6 Sol`, `Claude Opus 5.5`), High (`Claude Sonnet 5.5 High`, `Gemini 4 Pro`). Fallback: `Gemini 4 -> Gemini 3.8 Flash`, `Claude Opus 5.5 -> Claude Opus 4.6`.
+2. **Load Lean Slice**: Prefer `vibes_get_skill` (`mode: "compact"`, `~329` tokens/slice, or `tier: "reasoning"` delta invariants) or read `skills/<skill-name>/SKILL.md` (deep blueprints live in `references/`).
+3. **Model Routing & Fallback**: Fast (`Gemini 2.5 Flash`, `Claude Haiku`, `GPT-4.1 mini`), Balanced (`Gemini 2.5 Pro`, `Claude Sonnet 4`, `GPT-4.1`), Deep Reasoning (`Gemini 2.5 Pro thinking`, `Claude Opus 4`, `o3`). Fall back cleanly across available providers.
 4. **Execute Invariants**: Strictly follow patterns, contracts, and guardrails specified in the skill.
 
 ## Domain Overview
@@ -47,8 +46,8 @@ When starting a new project from scratch, Cursor AI MUST generate before any cod
 3. `DOCUMENTATION.md` — System topology, component boundaries, and directory layout.
 4. Legal & Privacy Trio — `/privacy`, `/terms`, and `/delete-account` (+ backend deletion endpoint) compliant with UU PDP No. 27/2022 & GDPR Art. 17.
 
-## Sovereign Anti-Slop Directive
-- Zero tolerance for placeholders (`// TODO`, `// ...rest of code`, or fake mock stubs).
-- 100% complete, working implementations on the first try.
-- UI Sanitation: Linear/Stripe-caliber aesthetics. No generic purple-blue gradients, 5-state interactive contract (`default`, `hover`, `focus-visible`, `active`, `disabled`), `tabular-nums` for numbers, crisp 1px borders.
+## Anti-Slop Engineering Standards
+- No placeholders (`// TODO`, `// ...rest of code`, or fake mock stubs).
+- Complete, working implementations on the first try.
+- UI hygiene: crisp 1px borders, 5-state interactive contract (`default`, `hover`, `focus-visible`, `active`, `disabled`), `tabular-nums` for numbers, no generic purple-blue gradients.
 - Verify with `node scripts/check-anti-slop.js --strict`.

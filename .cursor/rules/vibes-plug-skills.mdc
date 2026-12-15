@@ -141,7 +141,7 @@ When addressing specific technical domains in Cursor, look up and read the corre
 | `anti-slop` | Zero-tolerance Anti-AI Slop engine: crisp UI, clean code, no slop |
 | `app-analyzer-optimizer` | Deep application architecture audit, bottleneck detection, and perf |
 | `authentication-identity-expert` | Authentication, authorization (RBAC/ABAC), OAuth2, Clerk, and Auth.js |
-| `autonomous-red-teamer` | Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches |
+| `autonomous-red-teamer` | Authorized defensive security auditing, dynamic fuzzing, vulnerability verification (XSS, SQLi, SSRF), and automated remediation patches |
 | `autonomous-tdd-debugger` | Autonomous TDD test runner, stack trace analysis, and code self-heal |
 | `biome-linter-formatter-expert` | Biome Rust linter & formatter, ESLint/Prettier migration, and tooling |
 | `compliance-gdpr-privacy-expert` | Data privacy compliance: GDPR, CCPA, PDPA, and privacy-by-design |
@@ -168,7 +168,7 @@ When addressing specific technical domains in Cursor, look up and read the corre
 | Skill Name | Purpose |
 |---|---|
 | `brainstorming` | Master ideation protocol & architectural matrix before coding begins |
-| `browser-automation-expert` | Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion |
+| `browser-automation-expert` | Authorized browser automation (Stagehand, Browser-Use, Playwright), structured web extraction (Crawl4AI, Firecrawl), and visual QA |
 | `ci-cd-devops-architect` | CI/CD deployment pipelines, GitHub Actions reusable workflows, keyless OIDC auth, Docker, Kubernetes, and IaC |
 | `cloud-hosting-expert` | Multi-tenant SaaS deployment on modern edge (Vercel, Cloudflare) |
 | `data-pipeline-etl-expert` | Data pipelines, ETL/ELT, dbt, Airflow, ClickHouse, and DuckDB |

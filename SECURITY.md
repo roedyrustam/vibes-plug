@@ -6,11 +6,17 @@ Only the latest minor release series of **Vibes-Plug** receives active security 
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 4.9.x   | :white_check_mark: |
-| 4.8.x   | :white_check_mark: |
-| < 4.8.0 | :x:                |
+| 5.2.x   | :white_check_mark: |
+| < 5.2.0 | :x:                |
 
-## Supply-Chain Security & Advisory Notice (`GHSA-xfv7-hqg2-67x3` / `MAL-2026-18524`)
+## Trust & Supply-Chain Hardening (`v5.2.0`)
+- **Zero Lifecycle Install Hooks**: No `preinstall`, `install`, or `postinstall` scripts in `package.json` (verified in CI by `npm run audit:tarball`).
+- **Installer Minimal Footprint**: `install.sh` and `install.ps1` are excluded from the npm package tarball (`"files"` whitelist), `install.ps1` writes CLI wrappers only to `%USERPROFILE%\.local\bin` (never `Microsoft\WindowsApps`), and `scripts/install.js` supports `--dry-run` preview with zero network telemetry.
+- **Strictly Opt-In Telemetry**: `scripts/telemetry.mjs` defaults to `enabled: false`, performs zero filesystem writes unless explicitly enabled (`vibes telemetry enable`), and transmits zero network events unless both opted in AND `VIBES_TELEMETRY_KEY` is provided.
+- **Defensive-Only Security Scope**: Security and browser skills (`autonomous-red-teamer`, `browser-automation-expert`, `reverse-engineer-anything`) are scoped strictly to authorized staging/local testing, vulnerability remediation, and read-only binary verification.
+- **Declarative Local Guardrails**: Project-local rules in `.vibes/local-rules.json` use validated regex JSON schemas with zero dynamic code evaluation (`eval`/`new Function`).
+
+## Supply-Chain Advisory Notice (`GHSA-xfv7-hqg2-67x3` / `MAL-2026-18524`)
 - **Affected legacy version**: `4.5.0` (removed from npm; not present in the npm registry).
 - **Hardening in `4.9.0+`**:
   - Zero `preinstall`/`postinstall` lifecycle scripts in `package.json`.

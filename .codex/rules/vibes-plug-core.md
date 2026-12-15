@@ -1,9 +1,8 @@
 # Vibes-Plug Core Rules (OpenAI Codex • v5.2.0 • 160 Skills • 9 Subagents)
 
-## Primary Trigger & Skill Auto-Synchronization (Pemicu Utama)
-**MANDATORY**: Upon installation, `vibes-plug` acts as the PRIMARY TRIGGER and master conductor for OpenAI Codex.
-- Codex automatically intercepts every request, evaluates user intent against the 160 skills, and activates cooperating skills without waiting for manual invocation.
-- Multiple domains automatically synchronize: Frontend (`senior-frontend`), Backend (`js-backend-expert`), Database (`database-orm-expert`), Payments (`doku-payment-gateway`, `saas-billing`), QA (`autonomous-tdd-debugger`), Hardening (`production-ready-hardener`, `anti-slop`).
+## Skill Routing & Domain Synchronization
+Evaluate user intent against the 160 skills in `skills/` and coordinate cooperating domains cleanly:
+- Multiple domains synchronize across specialized skills: Frontend (`senior-frontend`), Backend (`js-backend-expert`), Database (`database-orm-expert`), Payments (`doku-payment-gateway`, `saas-billing`), QA (`autonomous-tdd-debugger`), Hardening (`production-ready-hardener`, `anti-slop`).
 
 ## Skill Resolution Protocol
 1. Before any task, identify relevant skills from `skills/` directory (or call `vibes_get_skill` with `mode: "compact"` for `<350t` micro-slices).
@@ -17,20 +16,20 @@ Before writing code or making architectural decisions:
 3. Validate against project NFRs and best practices.
 4. Only then execute.
 
-## Code Quality Standards & Sovereign Anti-Slop Directive
-- Use modern 2026 tech stack versions: React 19.2+, Next.js 16+ (`next@latest` / `create-next-app@latest`) App Router, Tailwind CSS v4 (@theme), TypeScript 5.8+, Node.js 24 LTS, Bun 1.2+, Python 3.14, Go 1.25+, Rust 2024 / v1.88+.
+## Code Quality & Anti-Slop Standards
+- Use modern tech stack versions: React 19.2+, Next.js 16+ (`next@latest` / `create-next-app@latest`) App Router, Tailwind CSS v4 (@theme), TypeScript 5.8+, Node.js 24 LTS, Bun 1.2+, Python 3.13+, Go 1.24+, Rust 2024 / v1.88+.
 - Follow Clean Code, SOLID, DRY principles (see `scalability-clean-code` skill).
-- **Sovereign Anti-Slop Standard (`anti-slop` skill)**:
-  * Zero-tolerance for lazy stubs (`// TODO`, `// ...`), mock data left in prod, and syntax narration comments.
-  * Output 100% complete, fully working implementations on first attempt.
+- **Anti-Slop Standard (`anti-slop` skill)**:
+  * No lazy stubs (`// TODO`, `// ...`), mock data left in prod, or syntax narration comments.
+  * Output complete, working implementations on first attempt.
   * No swallowed errors (`catch (e) {}` prohibited).
-  * UI & Visual Sanitation: Enforce Linear/Stripe caliber design. Tabular numerals (`tabular-nums`), crisp 1px borders, mandatory 5-state interaction contracts.
-  * Run `node scripts/check-anti-slop.js --strict` to ensure clean code.
+  * UI & Visual Sanitation: tabular numerals (`tabular-nums`), crisp 1px borders, 5-state interaction contracts.
+  * Run `node scripts/check-anti-slop.js --strict` to verify clean code.
 
-## Sovereign Token Optimization Protocol (Hemat Token)
-- Enforce deterministic KV-cache prefixing via `kv-cache-prefix-optimizer` (75-90% prompt cache hit rates).
-- Prune subagent context payloads: pass only targeted `CONTEXT_MAP.md` slices, compact skill slices (`~329` tokens/slice), and relevant file interfaces, not global chat history.
-- Use dynamic model cascading (`llm-finops-router`): High Fast (`Gemini 4 Carbon`, `Grok 4.7 High Fast`, `Composer 2.5 Fast`) for AST scans and lint checks; Medium (`GPT-5.6 Sol Medium`, `Gemini 4 Neon/Argon`, `Claude Opus 5.5`) for feature builds; High (`Claude Sonnet 5.5 High`, `Gemini 4 Pro`, `o3`) for architecture and security audits. Automatic fallback: `Gemini 4 -> Gemini 3.8 Flash`, `Claude Opus 5.5 -> Claude Opus 4.6`.
+## Token & Context Efficiency Protocol (Hemat Token)
+- Enforce deterministic KV-cache prefixing via `kv-cache-prefix-optimizer`.
+- Prune subagent context payloads: pass only targeted `CONTEXT_MAP.md` slices, compact skill slices (`~329` tokens/slice, or `tier: "reasoning"` delta invariants), and relevant file interfaces.
+- Route models pragmatically: Fast (`Gemini 2.5 Flash`, `Claude Haiku`, `GPT-4.1 mini`) for AST scans and lint; Balanced (`Gemini 2.5 Pro`, `Claude Sonnet 4`, `GPT-4.1`) for feature builds; Deep Reasoning (`Gemini 2.5 Pro thinking`, `Claude Opus 4`, `o3`) for architecture and security audits.
 - Ultra-compact session checkpoints (<300 tokens) via `session-memory-manager`.
 - Non-Degradation Invariant: Never truncate code with placeholders or stubs to save tokens. Code must be 100% complete.
 

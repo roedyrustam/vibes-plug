@@ -1,12 +1,12 @@
 <div align="center">
   <img src="./logo.jpg" alt="VibesPlug Logo" width="220" style="border-radius: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
 
-# ⚡ VibesPlug Pro v5.2.0: 160-Skill AI Agent Swarm & SaaT Architecture
+# ⚡ VibesPlug v5.2.0 — 160-Skill Engineering Library, Guardrails & MCP Server
 
-**Turn any IDE into an autonomous 160-agent software development studio.**  
-*Zero AI Slop • Sovereign Anti-Slop Directive • Zero Tech Debt • Pure Production Velocity*
+**Deterministic guardrails, 30 executable domain verifiers, and lazy-loaded MCP tools across major AI IDEs.**  
+*160 Domain Skills • 385 Guardrails • 95.8% Per-Task Token Savings (`--profile core`)*
 
-<sub>💠 **3D Emblem Philosophy**: **Titanium Neural Plug** (Universal 6-IDE & MCP Connector) • **Obsidian Crystalline Brain** (Deterministic P1–P7 Reasoning) • **9 Orbital Spheres** (9 Specialist Subagents & 160 Domain Skills)</sub>
+<sub>Cross-IDE Rules (`AGENTS.md` / `.claude/rules/` / `.cursor/rules/` / `.codex/rules/`) • 9 Specialist Subagents • Stdio & Loopback SSE MCP Server</sub>
 
 <p align="center">
   <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Web_Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
@@ -37,23 +37,35 @@
 
 <br />
 
-### ⚡ Universal 1-Line Installers (Zero-Config Global Setup)
+### ⚡ Recommended Installation (Dry-Run & Package Install)
 
 ```bash
-# 🐧 Linux / 🍏 macOS / 🪟 WSL (Bash / Zsh):
-curl -fsSL https://raw.githubusercontent.com/roedyrustam/vibes-plug/main/install.sh | bash
+# Recommended: Preview targets without writing to disk first
+npx vibes-plug --all --dry-run
 
-# 🪟 Windows (PowerShell):
-irm https://raw.githubusercontent.com/roedyrustam/vibes-plug/main/install.ps1 | iex
-
-# 📦 Or via NPX / GitHub:
+# Apply configuration for your IDE / project
 npx vibes-plug init
-npx github:roedyrustam/vibes-plug --all
+npx vibes-plug --claude --project .
+
+# Or install directly via GitHub:
+npx github:roedyrustam/vibes-plug --all --dry-run
 ```
+
+> **Optional Local Shell Installers** *(inspect source before running; excluded from the npm tarball)*:
+> - Linux / macOS / WSL: [`install.sh`](install.sh)
+> - Windows PowerShell (`%USERPROFILE%\.local\bin`): [`install.ps1`](install.ps1)
 
 ---
 
-## 💥 Why VibesPlug? (The Paradigm Shift)
+### 🔒 Security & Transparency
+
+- **Strictly Opt-In Telemetry**: Disabled by default (`enabled: false`), performs zero silent writes, and sends zero events unless explicitly enabled via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
+- **Zero npm Lifecycle Scripts**: No `preinstall` / `postinstall` scripts; continuously audited by `npm run audit:tarball`.
+- **Least-Privilege Local Services**: MCP SSE and Studio Cockpit bind strictly to loopback (`127.0.0.1`) with Origin/Host checks. Full policy in [`SECURITY.md`](SECURITY.md).
+
+---
+
+## 📊 Why VibesPlug?
 
 | Metric / Capability | Vanilla Vibe Coding (Prompts) | Static IDE Rules (.cursorrules) | ⚡ VibesPlug Pro (Swarm) |
 | :--- | :--- | :--- | :--- |
@@ -62,8 +74,8 @@ npx github:roedyrustam/vibes-plug --all
 | **Self-Evolving Skills** | ❌ Stale knowledge | ❌ Manual rule authoring | 🧬 **`vibes evolve` & Multi-Platform Codex Generator** |
 | **CI Resilience** | ❌ Breaks on node version mismatches | ❌ No auto-remediation | 🩺 **Autonomous CI Auto-Healer (`vibes ci:heal`)** |
 | **Tech Stack** | ⚠️ Often outputs legacy 2022 patterns | ⚠️ Stale prompts | ⚡ **React 19, Next.js 16+, Tailwind v4, Bun 1.2+** |
-| **Code Gardening & QA** | ❌ Hallucinated dead code & slop | ❌ No automated debt check | 🧹 **Zero-Tech-Debt Auditor & Red Teaming** |
-| **Sovereign Anti-Slop** | ❌ Lazy stubs, placeholder stubs, & fluff | ⚠️ Untested static prompts | 🛡️ **Zero-Tolerance Anti-Slop Engine & Scanner** |
+| **Code Gardening & QA** | ❌ Hallucinated dead code & slop | ❌ No automated debt check | 🧹 **Tech-Debt Auditor & Defensive Verification** |
+| **Anti-Slop Gate** | ❌ Lazy stubs, placeholder stubs, & fluff | ⚠️ Untested static prompts | 🛡️ **Anti-Slop AST Scanner & Pre-Disk Gate** |
 | **Payment & Micro-Economy** | ❌ Incomplete integrations | ⚠️ Basic docs | 💳 **DOKU Checkout, SNAP BI, Stripe, M2M Agent Wallets** |
 | **Visual Studio Cockpit** | ❌ None | ❌ None | 🎨 **Interactive 2D Graph (2,424 edges) & Swarm Blackboard** |
 | **Native MCP Server** | ❌ None | ❌ None | 🔌 **Stdio & SSE MCP v1.x Server with 51 Frontier Tools & Profile Masking** |
@@ -101,7 +113,7 @@ VibesPlug bundles 9 dedicated specialist subagents residing in `agents/`, ready 
 | :--- | :--- | :--- |
 | **`swarm-architect`** | [`agents/swarm-architect.md`](agents/swarm-architect.md) | **Discovery, PRD & ERD**: High-level system architecture, PostgreSQL DDL schemas, and DDD bounded contexts. |
 | **`fullstack-craftsman`** | [`agents/fullstack-craftsman.md`](agents/fullstack-craftsman.md) | **Production Fullstack**: React 19, Next.js 16, Tailwind v4, Hono/Bun/Node backend, and Prisma/Drizzle ORM. |
-| **`quality-guardian`** | [`agents/quality-guardian.md`](agents/quality-guardian.md) | **Zero-Tolerance Quality Gate**: TDD self-healing, Playwright E2E, adversarial security fuzzing, and Anti-Slop audit. |
+| **`quality-guardian`** | [`agents/quality-guardian.md`](agents/quality-guardian.md) | **Quality & Security Gate**: TDD self-healing, Playwright E2E, defensive security checks, and Anti-Slop audit. |
 | **`fintech-payment-sentinel`** | [`agents/fintech-payment-sentinel.md`](agents/fintech-payment-sentinel.md) | **FinTech & Payments**: DOKU Checkout, SNAP BI Direct API, HMAC-SHA512 webhook security, and atomic idempotency. |
 | **`ai-mcp-engineer`** | [`agents/ai-mcp-engineer.md`](agents/ai-mcp-engineer.md) | **AI & MCP Protocols**: Model Context Protocol (MCP v1.x) servers, A2A agent interoperability, durable workflows, and Gemini booster. |
 | **`cloud-devops-sre`** | [`agents/cloud-devops-sre.md`](agents/cloud-devops-sre.md) | **Cloud, DevOps & SRE**: Kubernetes GitOps (ArgoCD/Cilium), Docker hardening, CycloneDX SBOM supply chain security, and Zero-Trust secrets. |
@@ -113,9 +125,9 @@ VibesPlug bundles 9 dedicated specialist subagents residing in `agents/`, ready 
 
 ---
 
-## 🧠 Superintelligence Engineering Substrate (P1 – P7 Engines)
+## 🧠 Core Verification & Engineering Engines (P1 – P8)
 
-VibesPlug Pro embeds 7 foundational engineering engines that give AI models sub-millisecond AST precision, deterministic caching, in-memory sandboxing, and mathematical theorem proving:
+VibesPlug embeds 8 local CLI/MCP verification and context-compression engines alongside 30 standalone domain verifier scripts:
 
 | Engine | Command | Description |
 | :--- | :--- | :--- |
@@ -275,7 +287,7 @@ Vibes-Plug includes a native extension package in [`extensions/vscode/`](extensi
 <a name="english"></a>
 ## 🇬🇧 English Version
 
-Welcome to **VibesPlug Pro**. Unlike generic prompt libraries, VibesPlug acts as a **Swarm Director**, orchestrating 160 specialized AI subagents. It is strictly engineered to extract maximum reasoning capabilities from ALL Late-2026 Frontier Models across all IDE tiers (xAI Grok 4.7 High Fast / Grok 4.6, Cursor Composer 2.5 Fast, Google Gemini 4 Carbon / Neon / Hydrogen / Argon / Pro / Project Astra, OpenAI GPT-5.6 Sol Medium / GPT-5 / o3, Anthropic Claude Opus 5.5 Medium / Claude Sonnet 5.5 High / Claude Fable 5.1, Muse Wonder High, and DeepSeek-R1 / Pro / V3) with an automated **Availability Fallback Invariant** (gracefully routing unprovisioned Gemini 4 tasks to Gemini 3.8 Flash, and Claude Opus 5.5 to Claude Opus 4.6 without workflow interruption).
+Welcome to **VibesPlug**. Built as a structured engineering plugin rather than loose prompt files, VibesPlug pairs 160 specialized skills and 9 subagents with deterministic guardrails and an MCP server. It adapts payload depth across frontier model tiers (`Gemini 2.5 Pro/Flash`, `Claude Opus 4 / Sonnet 4`, `OpenAI GPT-4.1 / o3`, `DeepSeek-R1/V3`, and local SLMs) with `reasoning`, `balanced`, and `fast` skill shaping and graceful availability fallbacks.
 
 ### 🚀 Universal Installation Guide (All IDEs & LLMs)
 *Supported Platforms: Google Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline / Roo Code), Kimi, and Kiro.*
@@ -342,7 +354,7 @@ cp .clinerules /path/to/my-project/
 ```
 
 **Option E: Staying Updated via GitHub**
-To pull the latest skills and superintelligence engine updates:
+To pull the latest skills and engine updates:
 ```bash
 cd ~/.gemini/config/plugins/vibes-plug  # (or your cloned repository folder)
 git pull origin main
@@ -396,7 +408,7 @@ vibes create-skill <name>        # Scaffolds a new skill following the standard 
 vibes create-agent --name <n>    # Generates a custom subagent across Antigravity, Cursor, and Claude
 vibes create-mcp <server-name>   # Scaffolds a new Model Context Protocol server
 
-# Superintelligence Engines & Verification
+# Verification & MCP Engines
 vibes guard                      # Runs full Sovereign Guard CI pipeline (P1–P5 + Anti-Slop + Swarm + Memory)
 vibes compile-cache              # Compiles deterministic KV-Cache prefix (>1024 tokens) for 75-90% token savings
 vibes db:eval [file|--sql]       # Simulates & audits SQL DDL migrations in-memory for RLS and schema safety
@@ -439,7 +451,7 @@ jobs:
 <a name="bahasa-indonesia"></a>
 ## 🇮🇩 Versi Bahasa Indonesia
 
-Selamat datang di **VibesPlug Pro**. Berbeda dengan kumpulan prompt biasa, VibesPlug bertindak sebagai **Swarm Director (Sutradara Utama)** yang mengorkestrasi 160 sub-agen AI spesialis. Sistem ini direkayasa secara ketat untuk mengekstrak penalaran maksimum dari SEMUA Model Frontier Terkini Akhir-2026 di seluruh tier IDE (xAI Grok 4.7 High Fast / Grok 4.6, Cursor Composer 2.5 Fast, Google Gemini 4 Carbon / Neon / Hydrogen / Argon / Pro / Project Astra, OpenAI GPT-5.6 Sol Medium / GPT-5 / o3, Anthropic Claude Opus 5.5 Medium / Claude Sonnet 5.5 High / Claude Fable 5.1, Muse Wonder High, dan DeepSeek-R1 / Pro / V3) dengan **Invarian Fallback Ketersediaan** otomatis (mengalihkan tugas Gemini 4 yang belum tersedia/mengalami batas kuota ke Gemini 3.8 Flash, dan Claude Opus 5.5 ke Claude Opus 4.6 tanpa menghentikan alur kerja).
+Selamat datang di **VibesPlug**. Berbeda dengan kumpulan prompt biasa, VibesPlug memadukan 160 skill domain terstruktur, 9 sub-agen spesialis, 385 guardrail deterministik, dan MCP server. Payload konteks disesuaikan secara adaptif untuk berbagai model frontier (`Gemini 2.5 Pro/Flash`, `Claude Opus 4 / Sonnet 4`, `OpenAI GPT-4.1 / o3`, `DeepSeek-R1/V3`, serta SLM lokal) dengan mode `reasoning`, `balanced`, dan `fast` serta fallback penyedia otomatis.
 
 ### 🚀 Panduan Instalasi Universal (Semua IDE & LLM)
 *Platform Didukung: Google Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline / Roo Code), Kimi, dan Kiro.*
@@ -559,7 +571,7 @@ vibes create-skill <name>        # Membuat boilerplate skill baru sesuai standar
 vibes create-agent --name <n>    # Menghasilkan custom subagent lintas Antigravity, Cursor, dan Claude
 vibes create-mcp <server-name>   # Men-scaffold server Model Context Protocol baru
 
-# Engine Superintelligence & Verifikasi Formal
+# Engine Verifikasi & MCP Formal
 vibes guard                      # Menjalankan seluruh pipeline CI Sovereign Guard (P1–P5 + Anti-Slop + Swarm)
 vibes compile-cache              # Mengompilasi prefix KV-Cache deterministik (>1024 token) hemat biaya 75-90%
 vibes db:eval [file|--sql]       # Simulasi & audit migrasi SQL DDL di memori untuk proteksi RLS
@@ -591,7 +603,7 @@ Setiap skill dari 160 skill dilengkapi dengan eksekusi deterministik dan guardra
 <a name="mandarin"></a>
 ## 🇨🇳 中文版 (Mandarin)
 
-欢迎来到 **VibesPlug Pro**。VibesPlug 充当 **集群指挥官 (Swarm Director)**，编排 160 个专业的 AI 子代理。它经过严格工程化设计，旨在从所有前沿模型 (Gemini 4 Pro、Claude 5、GPT-5.6/O3、OpenAI Codex 和 DeepSeek) 中提取最大的推理能力。
+欢迎使用 **VibesPlug**。本插件将 160 项领域工程技能、9 个专业子代理、385 条确定性规则与原生 MCP 服务器结合，并针对主流模型（Gemini 2.5 Pro/Flash、Claude Opus 4 / Sonnet 4、GPT-4.1 / o3、DeepSeek-R1/V3 及本地 SLM）提供按层级裁剪的上下文输出。
 
 ### 🚀 通用安装指南 (所有 IDE 和 LLM)
 *支持的平台: Google Antigravity, Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline), Kimi, Kiro。*
@@ -680,7 +692,7 @@ npm test
 <a name="german"></a>
 ## 🇩🇪 Deutsche Version (German)
 
-Willkommen bei **VibesPlug Pro**. VibesPlug fungiert als **Swarm Director** und orchestriert 160 spezialisierte KI-Subagenten. Es wurde streng dafür entwickelt, maximale Schlussfolgerungsfähigkeiten aus ALLEN Frontier-Modellen (Gemini 4 Pro, Claude 5, GPT-5.6/O3, OpenAI Codex und DeepSeek) zu extrahieren.
+Willkommen bei **VibesPlug**. Dieses Plugin kombiniert 160 spezialisierte Engineering-Skills, 9 Subagenten, 385 deterministische Prüfregeln und einen nativen MCP-Server mit adaptiver Kontext-Kompaktierung für aktuelle KI-Modelle (Gemini 2.5 Pro/Flash, Claude Opus 4 / Sonnet 4, GPT-4.1 / o3, DeepSeek-R1/V3).
 
 ### 🚀 Universelle Installationsanleitung (Alle IDEs & LLMs)
 *Unterstützte Plattformen: Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, Trae, VSCode (Cline), Kimi, Kiro.*
@@ -769,7 +781,7 @@ npm test
 <a name="japanese"></a>
 ## 🇯🇵 日本語版 (Japanese)
 
-**VibesPlug Pro** へようこそ。VibesPlug は **スウォームディレクター (Swarm Director)** として機能し、160 の専門的な AI サブエージェントをオーケストレーションします。すべての最先端モデル (Gemini 4 Pro、Claude 5、GPT-5.6/O3、OpenAI Codex、DeepSeek) から最大の推論能力を引き出すように厳密に設計されています。
+**VibesPlug** へようこそ。160 の専門エンジニアリングスキル、9 つのサブエージェント、385 の決定論的ガードレール、およびネイティブ MCP サーバーを統合し、主要な LLM（Gemini 2.5 Pro/Flash、Claude Opus 4 / Sonnet 4、GPT-4.1 / o3、DeepSeek-R1/V3）向けにコンテキストを適応的に最適化します。
 
 ### 🚀 ユニバーサルインストールガイド (すべての IDE と LLM)
 *サポートされているプラットフォーム: Google Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, Trae, VSCode (Cline), Kimi, Kiro。*

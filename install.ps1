@@ -8,8 +8,8 @@ $ErrorActionPreference = 'Stop'
 
 Write-Host ""
 Write-Host "╔══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║    🚀 Vibes-Plug Universal Installer (2026 Edition)      ║" -ForegroundColor Cyan
-Write-Host "║    160 Specialized Skills & Sovereign Multi-Agent Swarm  ║" -ForegroundColor Cyan
+Write-Host "║    Vibes-Plug Local Installer                            ║" -ForegroundColor Cyan
+Write-Host "║    160 Domain Skills & Native MCP Server                 ║" -ForegroundColor Cyan
 Write-Host "╚══════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 
@@ -60,8 +60,9 @@ try {
     Pop-Location
 }
 
-# 5. Setup Windows vibes.cmd wrapper in User AppData or local bin
-$binDir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+# 5. Setup local CLI wrapper in %USERPROFILE%\.local\bin (avoids writing to WindowsApps)
+$binDir = Join-Path $env:USERPROFILE ".local\bin"
+if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force | Out-Null }
 $cmdWrapper = Join-Path $binDir "vibes.cmd"
 $cliTarget = Join-Path $targetDir "bin\vibes.mjs"
 
@@ -69,12 +70,15 @@ $cmdContent = "@echo off`r`nnode `"$cliTarget`" %*`r`n"
 try {
     [System.IO.File]::WriteAllText($cmdWrapper, $cmdContent)
     Write-Host "✓ Created CLI wrapper at $cmdWrapper" -ForegroundColor Green
+    if ($env:PATH -notlike "*$binDir*") {
+        Write-Host "! Tip: Add '$binDir' to your User PATH to invoke 'vibes' directly." -ForegroundColor Yellow
+    }
 } catch {
-    Write-Host "! Could not write to WindowsApps; adding direct path recommendation." -ForegroundColor Yellow
+    Write-Host "! Could not write CLI wrapper; invoke directly via: node `"$cliTarget`"" -ForegroundColor Yellow
 }
 
 Write-Host ""
 Write-Host "✨ Vibes-Plug successfully installed!" -ForegroundColor Green
-Write-Host "⚡ Run 'vibes help' or 'vibes studio' to launch the Studio Cockpit." -ForegroundColor White
-Write-Host "🌐 Primary Trigger active across Antigravity, Claude Code, Cursor, Codex, Windsurf, Cline, Trae, Kimi, and Kiro." -ForegroundColor Cyan
+Write-Host "⚡ Run 'vibes help' or 'vibes studio' to inspect skills and configuration." -ForegroundColor White
+Write-Host "🌐 Configured for Antigravity, Claude Code, Cursor, Codex, Windsurf, Cline, Trae, Kimi, and Kiro." -ForegroundColor Cyan
 Write-Host ""

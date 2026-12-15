@@ -2219,6 +2219,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
     const { stdout: enableOut } = await execFileAsync(process.execPath, [CLI_PATH, 'telemetry', 'enable']);
     assert.match(enableOut, /ENABLED/);
+    await execFileAsync(process.execPath, [CLI_PATH, 'telemetry', 'disable']);
   });
 
   await t.test('Executable Skill Engine Upgrades: Per-Skill Guardrails, Language-Segmented Loading, Smart Slicing, and Auto-Routing', async () => {

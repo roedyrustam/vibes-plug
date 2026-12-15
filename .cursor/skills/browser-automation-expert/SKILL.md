@@ -1,6 +1,6 @@
 ---
 name: browser-automation-expert
-description: "Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion / Agen web otonom (Stagehand, Browser-Use), web scraping agentic (Crawl4AI, Firecrawl), dan anti-bot."
+description: "Authorized browser automation (Stagehand, Browser-Use, Playwright), structured web extraction (Crawl4AI, Firecrawl), and visual QA / Otomasi browser resmi (Stagehand, Browser-Use, Playwright), ekstraksi data web terstruktur, dan visual QA."
 author: "Roedy Rustam"
 version: "5.2.0"
 
@@ -24,35 +24,35 @@ version: "5.2.0"
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `browser-extension-mv3-pro`, `computer-use-os-agent-expert`
 
 ### Purpose & Overview
-Deploy ultra-powerful autonomous web agents that perceive, navigate, and execute complex workflows without human intervention. Combine modern agentic web automation frameworks (**Browser-Use**, **Stagehand v0.4+**) with hardcore anti-detection evasion techniques (Playwright Stealth, fingerprint spoofing, residential proxy rotation) and frontier Vision LLMs (**Gemini 4 Argon / Gemini 4 Pro**, **Project Astra**, **Claude Sonnet 5.5 / Fable 5.1 Computer Use**, **OpenAI GPT-5.6 Sol / o3**, **Grok 4.7 High Fast**) for pixel-accurate visual QA.
+Deploy authorized browser automation workflows that navigate, verify, and extract structured data from first-party apps and permitted endpoints. Combine browser automation frameworks (**Browser-Use**, **Stagehand v0.4+**, **Playwright**) with session-authenticated test contexts, rate-limited structured extraction, and Vision LLMs (**Gemini 2.5 Pro/Flash Vision**, **Claude Sonnet 4 Vision**, **GPT-4.1 Vision**) for pixel-accurate visual QA.
 
 ### Core Capabilities
 
-1. **Autonomous Execution Frameworks (2026 Standard)**
-   - **Stagehand v0.4+**: Natural language DOM perception with semantic actions (`page.act()`, `page.extract()`, `page.observe()`). Avoid fragile CSS/XPath selectors.
-   - **Browser-Use**: Autonomous multi-turn web browsing driven by LLMs with accessibility-tree parsing, visual bounding boxes, and goal-oriented execution loops.
+1. **Structured Execution Frameworks**
+   - **Stagehand v0.4+**: Natural language DOM perception with typed schema actions (`page.act()`, `page.extract()`, `page.observe()`).
+   - **Browser-Use**: Multi-turn browser workflows using accessibility-tree parsing, bounding boxes, and bounded goal execution.
 
-2. **Hardcore Evasion & Anti-Bot Bypassing**
-   - **Playwright Stealth**: Mask `navigator.webdriver`, automate runtime evasion plugins, and neutralize detection scripts (Datadome, Cloudflare Turnstile, Kasada).
-   - **Fingerprint Masking**: Spoof Canvas, WebGL, AudioContext, hardware concurrency, and WebRTC leak vectors.
-   - **Human Behavior Mimicry**: Inject natural Bezier-curve mouse movements, randomized typing cadences, and realistic scroll viewport dynamics.
+2. **Authorized Session Management & Compliance-First Automation**
+   - **Explicit Permission & Robots Compliance**: Respect `robots.txt`, rate limits, official APIs, and isolated staging fixtures; never automate CAPTCHA solving or unauthorized bot evasion.
+   - **Authenticated Context Reuse**: Use persisted Playwright `storageState` profiles and deterministic mock fixtures for E2E flows.
+   - **Resilient Timing & Retries**: Apply deterministic waits (`waitForResponse`, locator stability) and bounded step caps rather than hardcoded sleeps.
 
 3. **Visual QA & Layout Diffing via Vision LLMs**
-   - Feed high-resolution viewport screenshots into **Gemini 4 Argon/Pro Vision** (fallback: **Gemini 3.8 Flash Vision**) or **Claude Sonnet 5.5 Vision**.
+   - Feed high-resolution viewport screenshots into **Gemini 2.5 Pro/Flash Vision** or **Claude Sonnet 4 Vision**.
    - Perform automatic visual regression audits, layout drift detection, contrast validation, and modal overlay checks.
 
 ---
 
 ### Production Implementation Recipes
 
-#### Recipe 1: Stagehand v0.4+ with Playwright Stealth (TypeScript)
+#### Recipe 1: Stagehand v0.4+ with Authorized Playwright Session (TypeScript)
 > **Code Blueprint #1** (`typescript`, 41 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
-#### Recipe 2: Browser-Use with Anti-Bot Evasion (Python)
+#### Recipe 2: Browser-Use Structured Extraction (Python)
 > **Code Blueprint #2** (`python`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Execution Protocol & Guardrails
-- **Pre-flight**: Always inject evasion headers and randomize screen dimensions before navigating.
+- **Pre-flight**: Verify authorization scope, `robots.txt` policies, and official API availability before browser navigation.
 - **Fail-safe**: Set maximum navigation step thresholds (`max_steps <= 30`) to prevent infinite looping.
 - **Visual Validation**: Capture viewport screenshots at critical check-in steps and pass to Vision LLMs to verify state transitions.
 
@@ -82,8 +82,8 @@ Activate this skill when the user says:
 ### Hard Guardrails (Declarative Invariants)
 1. **Mandatory Visual Verification Loop (Zero Blind CSS Guessing)**:
    - UI styling modifications MUST capture viewport screenshots at standard breakpoints (375px mobile, 1280px desktop) and visually verify layout, alignment, and contrast before completing tasks.
-2. **Stealth Fingerprint Masking on External Automation**:
-   - Automation runners interacting with external domains MUST mask `navigator.webdriver`, configure realistic viewport dimensions, and inject organic Bezier cursor trajectories to prevent anti-bot IP blocks.
+2. **Authorized Scope & Rate-Limited Requests**:
+   - External automation MUST target first-party apps, authorized staging environments, or public endpoints within documented `robots.txt` and rate-limit policies — never bypass CAPTCHAs or access controls.
 3. **Structured Zod Schema Parsing on Extracted Data**:
    - Web extraction routines using Stagehand or Playwright MUST validate scraped payloads against strict Zod schemas (`page.extract({ schema })`) rather than returning unvalidated raw strings.
 4. **Deterministic Browser Context Lifecycle & Cleanup**:

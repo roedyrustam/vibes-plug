@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [5.2.0] - 2026-12-16
 
+### Security & Trust Hardening / Keamanan & Kredibilitas
+- **Strict Opt-In Telemetry (`scripts/telemetry.mjs`)**: Telemetry now defaults to `enabled: false` with zero silent `~/.vibes/telemetry.json` writes or background CLI calls unless explicitly opted in via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
+- **Least-Privilege Installers (`install.ps1`, `install.sh`, `scripts/install.js`)**: Removed `%LOCALAPPDATA%\Microsoft\WindowsApps` writes in `install.ps1` in favor of `%USERPROFILE%\.local\bin`, removed installer telemetry phone-home, added `--dry-run` preview mode to `scripts/install.js`, and softened `session-start` hook wording in `scripts/hook-handler.mjs`.
+- **Defensive-Only Skill Reframing & Anti-Hype Cleanup**: Reframed `browser-automation-expert` and `autonomous-red-teamer` strictly for authorized testing and defensive auditing (zero CAPTCHA/anti-bot bypass or exploit claims), replaced speculative/fictional model names with real current provider models across `AGENTS.md`, `rules/`, `PRD.md`, `package.json`, `plugin.json`, `SECURITY.md`, and `README.md`.
+
 ### Added (Frontier Platform Optimization) / Ditambahkan
 - **Model-Adaptive Skill Shaping (`tier: reasoning | balanced | fast`)**:
   - `getSkillShapedPayload()` in `scripts/skill-dispatcher.mjs`, `vibes_get_skill(tier=...)` in `bin/mcp-server.mjs`, `vibes skill slice <skill> --tier=...`, and `scripts/hook-handler.mjs` (`VIBES_MODEL_TIER` / `.vibesrc.json`) dynamically tailor payload depth: ultra-lean Micro-Delta Invariants (~180–260t) for reasoning models vs compact slice + primary blueprint + checklist for fast/edge models.

@@ -27,7 +27,7 @@ The **Skill-as-a-Tool (SaaT) Engine** bridges declarative skill knowledge with d
   - Exit code `0` on success, non-zero with structured error payload on failure.
 
 ### FR-02: Native MCP Skill Bridge (`vibes_skill_dispatch`)
-- **User Story**: As a Frontier LLM (Gemini 4 / Claude Sonnet 5.5 / Grok 4.7), I want to invoke skill actions directly via FastMCP with strict JSON schema validation.
+- **User Story**: As an AI coding agent or Frontier LLM (Gemini 2.5 Pro, Claude Sonnet 4 / Opus 4, GPT-4.1 / o3), I want to invoke skill actions directly via FastMCP with strict JSON schema validation.
 - **Acceptance Criteria**:
   - Exposed via `bin/mcp-server.mjs`.
   - Dynamically routes to domain execution engines (SQL validator, AST queries, security scans, token generators, TDD debugger).
@@ -45,7 +45,7 @@ The **Skill-as-a-Tool (SaaT) Engine** bridges declarative skill knowledge with d
 | :--- | :--- | :--- |
 | **P99 Execution Latency** | < 300ms (Local AST/Memory) | Ephemeral in-memory execution; zero network bottlenecks |
 | **Token Overhead** | < 250 tokens per tool call | Strict JSON Schema parameters; zero conversational slop |
-| **Availability Fallback** | 100% Graceful Degradation | Gemini 4 Pro/Argon → Gemini 3.8 Flash; Claude Opus 5.5 → Claude Opus 4.6 |
+| **Availability Fallback** | 100% Graceful Degradation | Configured provider fallback across Fast / Balanced / Deep Reasoning tiers without stubs |
 | **Quality Gate** | 100% Anti-Slop Compliance | Enforces 7 Pillars: no `// TODO`, no fake stubs, no syntax narration |
 | **Test Coverage** | > 90% Branch Coverage | Vitest / Node test runner verification for all skill action adapters |
 

@@ -301,7 +301,7 @@ async function run() {
       injectSteps: [
         {
           systemMessage: {
-            systemMessage: `[Vibes-Plug Pro v${ECOSYSTEM_META.version}] ⚡ Autonomous Multi-Agent Swarm Mode is ACTIVATED. Operating as Swarm Director across ${ECOSYSTEM_META.skillCount} skills and ${ECOSYSTEM_META.subagentCount} specialized subagents (Fullstack Craftsman, Quality Guardian, Swarm Architect, Data RAG Architect, FinTech Payment Sentinel, Cloud DevOps SRE, AI MCP Engineer, Mobile Spatial Craftsman, Reverse Security Auditor). Autonomous task decomposition, parallel execution, and continuous quality gating are fully enabled.${profileSuffix}`
+            systemMessage: `[Vibes-Plug v${ECOSYSTEM_META.version}] Workspace context ready: ${ECOSYSTEM_META.skillCount} domain skills and ${ECOSYSTEM_META.subagentCount} specialist subagents available (Fullstack Craftsman, Quality Guardian, Swarm Architect, Data RAG Architect, FinTech Payment Sentinel, Cloud DevOps SRE, AI MCP Engineer, Mobile Spatial Craftsman, Reverse Security Auditor).${profileSuffix}`
           }
         }
       ]

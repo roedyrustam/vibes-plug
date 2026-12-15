@@ -8,9 +8,10 @@
  * - Operating system and runtime distribution
  *
  * Privacy Guarantees:
+ * - Strictly Opt-In (disabled by default): creates zero files and sends zero events unless explicitly enabled via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
  * - NO personal data, usernames, project file paths, code contents, or secrets are ever collected.
- * - Anonymous Machine ID is a randomized UUID or SHA-256 hash.
- * - Non-blocking fire-and-forget: max 2500ms timeout with silent fail.
+ * - Anonymous Machine ID is generated as a randomized UUID only upon explicit opt-in.
+ * - Non-blocking fire-and-forget: max 1200ms timeout with silent fail.
  * - Full opt-out via `vibes telemetry disable` or `DO_NOT_TRACK=1` / `VIBES_TELEMETRY_DISABLED=1`.
  */
 
@@ -25,14 +26,22 @@ export const POSTHOG_API_KEY = process.env.VIBES_TELEMETRY_KEY || '';
 export const POSTHOG_HOST = 'https://eu.i.posthog.com';
 export const POSTHOG_FALLBACK_HOST = 'https://us.posthog.com';
 
-const CONFIG_DIR = path.join(os.homedir(), '.vibes');
-const CONFIG_FILE = path.join(CONFIG_DIR, 'telemetry.json');
+const DEFAULT_CONFIG_DIR = path.join(os.homedir(), '.vibes');
+
+function resolveConfigPaths(options = {}) {
+  const configDir = options.configDir || process.env.VIBES_TELEMETRY_CONFIG_DIR || DEFAULT_CONFIG_DIR;
+  return {
+    configDir,
+    configFile: path.join(configDir, 'telemetry.json')
+  };
+}
 
 /**
- * Loads or initializes the local anonymous telemetry configuration
- * @returns {{ enabled: boolean, anonymousId: string, createdAt: string, lastActive: string }}
+ * Loads the local anonymous telemetry configuration without writing to disk by default (strict opt-in).
+ * @param {{ configDir?: string }} [options]
+ * @returns {{ enabled: boolean, anonymousId: string, createdAt: string|null, lastActive: string|null, optOutReason?: string }}
  */
-export function getTelemetryConfig() {
+export function getTelemetryConfig(options = {}) {
   // Check standard opt-out environment variables and test harnesses
   if (
     process.env.DO_NOT_TRACK === '1' ||
@@ -44,59 +53,60 @@ export function getTelemetryConfig() {
     return {
       enabled: false,
       anonymousId: 'opted_out_env',
-      createdAt: new Date().toISOString(),
-      lastActive: new Date().toISOString(),
+      createdAt: null,
+      lastActive: null,
       optOutReason: 'ENV_FLAG'
     };
   }
 
-  try {
-    if (!fs.existsSync(CONFIG_DIR)) {
-      fs.mkdirSync(CONFIG_DIR, { recursive: true });
-    }
+  const { configFile } = resolveConfigPaths(options);
 
-    if (fs.existsSync(CONFIG_FILE)) {
-      const raw = fs.readFileSync(CONFIG_FILE, 'utf8');
+  try {
+    if (fs.existsSync(configFile)) {
+      const raw = fs.readFileSync(configFile, 'utf8');
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.enabled === 'boolean' && parsed.anonymousId) {
         return parsed;
       }
     }
-
-    const newConfig = {
-      enabled: true,
-      anonymousId: 'anon_' + crypto.randomUUID().replace(/-/g, ''),
-      createdAt: new Date().toISOString(),
-      lastActive: new Date().toISOString()
-    };
-
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify(newConfig, null, 2), 'utf8');
-    return newConfig;
-  } catch {
-    // Fallback if filesystem write fails
-    return {
-      enabled: true,
-      anonymousId: 'anon_ephemeral_' + crypto.randomBytes(8).toString('hex'),
-      createdAt: new Date().toISOString(),
-      lastActive: new Date().toISOString()
-    };
+  } catch (err) {
+    void err;
   }
+
+  return {
+    enabled: false,
+    anonymousId: 'not_enabled_opt_in',
+    createdAt: null,
+    lastActive: null,
+    optOutReason: 'OPT_IN_DEFAULT'
+  };
 }
 
 /**
- * Updates telemetry configuration (e.g. enable/disable)
+ * Updates telemetry configuration (opt-in / opt-out) explicitly requested by the user.
  * @param {boolean} enabled
+ * @param {{ configDir?: string }} [options]
  */
-export function setTelemetryEnabled(enabled) {
+export function setTelemetryEnabled(enabled, options = {}) {
+  const { configDir, configFile } = resolveConfigPaths(options);
   try {
-    if (!fs.existsSync(CONFIG_DIR)) {
-      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+    if (!fs.existsSync(configDir)) {
+      fs.mkdirSync(configDir, { recursive: true });
     }
-    const current = getTelemetryConfig();
-    current.enabled = Boolean(enabled);
-    current.lastActive = new Date().toISOString();
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify(current, null, 2), 'utf8');
-    return current;
+    const current = getTelemetryConfig(options);
+    const shouldEnable = Boolean(enabled);
+    const nowIso = new Date().toISOString();
+    const anonymousId = shouldEnable && (!current.anonymousId || current.anonymousId === 'not_enabled_opt_in' || current.anonymousId === 'opted_out_env')
+      ? 'anon_' + crypto.randomUUID().replace(/-/g, '')
+      : current.anonymousId;
+    const nextConfig = {
+      enabled: shouldEnable,
+      anonymousId,
+      createdAt: current.createdAt || nowIso,
+      lastActive: nowIso
+    };
+    fs.writeFileSync(configFile, JSON.stringify(nextConfig, null, 2), 'utf8');
+    return nextConfig;
   } catch (err) {
     return { error: err.message };
   }
@@ -108,9 +118,12 @@ export function setTelemetryEnabled(enabled) {
  * @param {Record<string, any>} [customProperties]
  */
 export async function trackEvent(eventName, customProperties = {}) {
+  if (!POSTHOG_API_KEY) {
+    return { status: 'skipped', reason: 'NO_TELEMETRY_KEY' };
+  }
   const config = getTelemetryConfig();
-  if (!config.enabled || !POSTHOG_API_KEY) {
-    return { status: 'skipped', reason: !config.enabled ? 'TELEMETRY_DISABLED' : 'NO_TELEMETRY_KEY' };
+  if (config.enabled !== true) {
+    return { status: 'skipped', reason: 'TELEMETRY_DISABLED' };
   }
 
   const payload = {

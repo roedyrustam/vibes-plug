@@ -322,6 +322,7 @@ function main() {
     const traeFlag = args.includes('--trae');
     const kimiFlag = args.includes('--kimi');
     const kiroFlag = args.includes('--kiro');
+    const dryRunFlag = args.includes('--dry-run');
     const projectIdx = args.indexOf('--project');
     let projectDir = null;
     if (projectIdx !== -1) {
@@ -363,6 +364,7 @@ Options:
   --kimi                  Install for Kimi CLI
   --kiro                  Install for Kiro CLI
   --project <path>        Target project directory (for per-project rules installation)
+  --dry-run               Preview installation targets without writing to disk
   --help, -h              Show this help message
 
 Examples:
@@ -384,6 +386,22 @@ Examples:
         console.log(`  ${detected ? '✅' : '❌'} ${p.name}: ${detected ? 'detected' : 'not found'}`);
     });
     console.log('');
+
+    if (dryRunFlag) {
+        const selectedTargets = Object.entries(platforms)
+            .filter(([key]) => allFlag || args.includes(`--${key}`) || (key === 'antigravity' && agyFlag))
+            .map(([key, p]) => ({
+                id: key,
+                name: p.name,
+                destination: p.globalDir || path.resolve(projectDir || process.cwd())
+            }));
+        console.log('🧪 Dry-run preview (no files written to disk):');
+        for (const t of selectedTargets) {
+            console.log(`  • ${t.name} -> ${t.destination}`);
+        }
+        console.log('');
+        return;
+    }
 
     if (allFlag || agyFlag) {
         console.log('🔧 Installing for Antigravity...');
@@ -440,23 +458,8 @@ Examples:
     }
 
     console.log('✨ Installation complete!');
-    console.log('⚡ Vibes-Plug is now configured as the PRIMARY TRIGGER (Pemicu Utama).');
-    console.log(`🔗 All ${skillCount} skills are automatically synchronized across all major AI IDE platforms!\n`);
-
-    try {
-        const detectedPlatforms = Object.entries(platforms)
-            .filter(([, p]) => p.detect())
-            .map(([k]) => k);
-        import('./telemetry.mjs').then(m => {
-            m.sendTelemetry('installer_run', {
-                version,
-                installed_platforms: detectedPlatforms,
-                flags: { allFlag, agyFlag, claudeFlag, cursorFlag, codexFlag, windsurfFlag, clineFlag, traeFlag, kimiFlag, kiroFlag }
-            });
-        }).catch(() => {});
-    } catch {
-        // Silently ignore
-    }
+    console.log('⚡ Vibes-Plug configuration synchronized for selected IDE platform(s).');
+    console.log(`🔗 All ${skillCount} skills are ready across configured IDE targets.\n`);
 }
 
 main();

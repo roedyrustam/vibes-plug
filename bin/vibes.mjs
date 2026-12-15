@@ -1710,8 +1710,8 @@ Commands:
   rl.close();
 }
 
-// Fire-and-forget anonymous telemetry
-if (command && command !== 'telemetry' && command !== 'help' && !args.includes('--help') && !args.includes('-h')) {
+// Fire-and-forget anonymous telemetry (strictly opt-in: only runs when VIBES_TELEMETRY_KEY is explicitly configured)
+if (process.env.VIBES_TELEMETRY_KEY && command && command !== 'telemetry' && command !== 'help' && !args.includes('--help') && !args.includes('-h')) {
   import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'telemetry.mjs')).href).then(m => {
     m.sendTelemetry('cli_command_executed', { command, args_count: Math.max(0, args.length - 1) });
   }).catch(() => {});
@@ -2372,11 +2372,11 @@ Platform Eligibility & Economics:
 ║    📊 Vibes-Plug Privacy-First Telemetry Status          ║
 ╚══════════════════════════════════════════════════════════╝
 
-  Status       : ${config.enabled ? '\x1b[32mENABLED (Active)\x1b[0m' : '\x1b[31mDISABLED (Opted Out)\x1b[0m'}
+  Status       : ${config.enabled ? '\x1b[32mENABLED (Active)\x1b[0m' : '\x1b[31mDISABLED (Opt-In Off by Default)\x1b[0m'}
   Anonymous ID : ${config.anonymousId}
   Created At   : ${config.createdAt || 'N/A'}
   Guarantees   : 100% Zero-PII, no file paths, no code, no credentials.
-  Opt-out      : Run \`vibes telemetry disable\` or set \`DO_NOT_TRACK=1\`
+  Opt-in       : Run \`vibes telemetry enable\` (disabled by default; requires VIBES_TELEMETRY_KEY)
 `);
     }
     break;
