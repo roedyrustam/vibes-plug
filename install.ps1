@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # Vibes-Plug Universal One-Line Installer (Windows PowerShell)
 # Usage:
 #   irm https://raw.githubusercontent.com/roedyrustam/vibes-plug/main/install.ps1 | iex
@@ -60,7 +60,7 @@ try {
     Pop-Location
 }
 
-# 5. Setup local CLI wrapper in %USERPROFILE%\.local\bin (avoids writing to WindowsApps)
+# 5. Setup local CLI wrapper in %USERPROFILE%\.local\bin
 $binDir = Join-Path $env:USERPROFILE ".local\bin"
 if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force | Out-Null }
 $cmdWrapper = Join-Path $binDir "vibes.cmd"

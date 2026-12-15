@@ -1952,11 +1952,11 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.strictEqual(ps1Exists, true);
 
     const shContent = await fs.readFile(shPath, 'utf8');
-    assert.ok(shContent.includes('Vibes-Plug Universal Installer'));
+    assert.ok(shContent.includes('Vibes-Plug Local Installer'));
     assert.ok(shContent.includes('scripts/install.js --all'));
 
     const ps1Content = await fs.readFile(ps1Path, 'utf8');
-    assert.ok(ps1Content.includes('Vibes-Plug Universal Installer'));
+    assert.ok(ps1Content.includes('Vibes-Plug Local Installer'));
     assert.ok(ps1Content.includes('scripts/install.js --all'));
 
     // 2. Programmatic Binary Compilation (Dry Run)

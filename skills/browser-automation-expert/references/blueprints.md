@@ -3,7 +3,7 @@
 Production code templates offloaded via Progressive Disclosure from `SKILL.md`.
 
 <a name="blueprint-1"></a>
-## Blueprint 1: Recipe 1: Stagehand v0.4+ with Playwright Stealth (TypeScript)
+## Blueprint 1: Recipe 1: Stagehand v0.4+ with Authorized Playwright Session (TypeScript)
 
 ```typescript
 import { Stagehand } from '@browserbase/stagehand';
@@ -12,7 +12,7 @@ import { z } from 'zod';
 export async function runAutonomousShoppingAgent(targetProduct: string) {
   const stagehand = new Stagehand({
     env: 'LOCAL',
-    modelName: 'claude-sonnet-5.5-20261022',
+    modelName: 'claude-sonnet-4-20250514',
     browserbaseSessionCreateParams: {
       projectId: process.env.BROWSERBASE_PROJECT_ID,
     },
@@ -50,7 +50,7 @@ export async function runAutonomousShoppingAgent(targetProduct: string) {
 ```
 
 <a name="blueprint-2"></a>
-## Blueprint 2: Recipe 2: Browser-Use with Anti-Bot Evasion (Python)
+## Blueprint 2: Recipe 2: Browser-Use Structured Extraction (Python)
 
 ```python
 import asyncio
@@ -60,7 +60,7 @@ from playwright.async_api import async_playwright
 
 async def run_autonomous_browser_agent(goal: str):
     llm = ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
+        model="gemini-2.5-flash",
         temperature=0.1
     )
 

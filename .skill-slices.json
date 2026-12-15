@@ -1,8 +1,8 @@
 {
   "schema": "vibes-skill-slices/v5.2.0",
   "version": "5.2.0",
-  "compiledAt": "2026-12-15T19:22:55.400Z",
-  "contentDigest": "4d620fd9f60cab1a958126c8f970c359ec2a57d22ec428ec452589755c669db3",
+  "compiledAt": "2026-12-15T19:26:44.207Z",
+  "contentDigest": "e830fe7133ff8d810cb174e4d6f7a5ba8e1b6350d4ec7eab2369599cba49d604",
   "totalSkills": 160,
   "totalCodeBlueprints": 890,
   "domains": {
@@ -210,8 +210,8 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 267443,
-    "compiledSlicesTokensApprox": 52680,
+    "fullRegistryTokensApprox": 267431,
+    "compiledSlicesTokensApprox": 52698,
     "avgTokensPerSlice": 329,
     "tokenReductionPercent": "80%"
   },
@@ -1772,7 +1772,7 @@
       "skill": "autonomous-red-teamer",
       "version": "5.2.0",
       "domain": "testing-security",
-      "description": "Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches",
+      "description": "Authorized defensive security auditing, dynamic fuzzing, vulnerability verification (XSS, SQLi, SSRF), and automated remediation patches",
       "supportedActions": [
         "fuzz",
         "audit",
@@ -2075,7 +2075,7 @@
       "skill": "browser-automation-expert",
       "version": "5.2.0",
       "domain": "ai-llm",
-      "description": "Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion",
+      "description": "Authorized browser automation (Stagehand, Browser-Use, Playwright), structured web extraction (Crawl4AI, Firecrawl), and visual QA",
       "supportedActions": [
         "audit",
         "verify",
@@ -2099,12 +2099,12 @@
       ],
       "codeBlueprints": [
         {
-          "title": "Blueprint 1: Recipe 1: Stagehand v0.4+ with Playwright Stealth (TypeScript)",
+          "title": "Blueprint 1: Recipe 1: Stagehand v0.4+ with Authorized Playwright Session (TypeScript)",
           "language": "typescript",
           "lines": 41
         },
         {
-          "title": "Blueprint 2: Recipe 2: Browser-Use with Anti-Bot Evasion (Python)",
+          "title": "Blueprint 2: Recipe 2: Browser-Use Structured Extraction (Python)",
           "language": "python",
           "lines": 25
         }
