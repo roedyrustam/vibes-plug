@@ -53,7 +53,7 @@ export const DOMAIN_TAXONOMY = {
   fintech: {
     name: 'FinTech, Payments & Billing',
     keywords: ['payment', 'billing', 'checkout', 'doku', 'stripe', 'qris', 'virtual account', 'subscription', 'snap bi', 'invoice', 'settlement', 'pricing', 'webhook'],
-    skills: ['doku-payment-gateway', 'payment-gateway-expert', 'saas-billing', 'doku-mcp-server']
+    skills: ['doku-payment-gateway', 'payment-gateway-expert', 'saas-billing', 'agentic-m2m-settlement']
   },
   ai_mcp: {
     name: 'Frontier AI, MCP & RAG',

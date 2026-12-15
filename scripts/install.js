@@ -334,12 +334,12 @@ function main() {
     }
 
     const pkg = require('../package.json');
-    const version = pkg.version || '5.1.1';
-    let skillCount = 183;
+    const version = pkg.version || '5.2.0';
+    let skillCount = 160;
     try {
-        skillCount = fs.readdirSync(path.join(PLUGIN_ROOT, 'skills'), { withFileTypes: true }).filter(e => e.isDirectory()).length || 183;
+        skillCount = fs.readdirSync(path.join(PLUGIN_ROOT, 'skills'), { withFileTypes: true }).filter(e => e.isDirectory()).length || 160;
     } catch {
-        skillCount = 183;
+        skillCount = 160;
     }
 
     if (helpFlag || args.length === 0) {

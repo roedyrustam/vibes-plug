@@ -30,7 +30,7 @@ Before writing code or making architectural decisions:
 ## Sovereign Token Optimization Protocol (Hemat Token)
 - Enforce deterministic KV-cache prefixing via `kv-cache-prefix-optimizer` (75-90% prompt cache hit rates).
 - Prune subagent context payloads: pass only targeted `CONTEXT_MAP.md` slices and relevant file interfaces, not global chat history.
-- Use dynamic model cascading (`adaptive-model-cascade`): fast models (`gpt-4o-mini`, `o3-mini`) for searches and lint checks, frontier reasoning models (`o3`, `gpt-4.5`, `gpt-5`) for architecture and security audits.
+- Use dynamic model cascading (`llm-finops-router`): fast models (`gpt-4o-mini`, `o3-mini`) for searches and lint checks, frontier reasoning models (`o3`, `gpt-4.5`, `gpt-5`) for architecture and security audits.
 - Ultra-compact session checkpoints (<300 tokens) via `session-memory-manager`.
 - Non-Degradation Invariant: Never truncate code with placeholders or stubs to save tokens. Code must be 100% complete.
 

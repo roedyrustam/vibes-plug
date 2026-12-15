@@ -158,5 +158,9 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
 
     const caps = await inspectSkillCapabilities('senior-frontend');
     assert.ok(caps.codeBlueprintsCount >= 10);
+
+    const slicesRaw = await fs.readFile(path.join(process.cwd(), '.skill-slices.json'), 'utf8');
+    const slicesJson = JSON.parse(slicesRaw);
+    assert.ok(slicesJson.metrics.avgTokensPerSlice < 350, `Expected avgTokensPerSlice < 350, got ${slicesJson.metrics.avgTokensPerSlice}`);
   });
 });

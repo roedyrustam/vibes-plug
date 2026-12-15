@@ -2287,7 +2287,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
     for (const skill of [...Object.keys(SKILL_DOMAIN_MAP), ...Object.keys(SKILL_ALIASES)]) {
       const canonical = resolveSkillAlias(skill).canonical;
-      assert.ok((SKILL_GUARD_RULES[canonical] || []).length >= 1, `${skill} (canonical: ${canonical}) should expose >= 1 deterministic guard rule`);
+      assert.ok((SKILL_GUARD_RULES[canonical] || []).length >= 2, `${skill} (canonical: ${canonical}) should expose >= 2 deterministic guard rules`);
     }
 
     assert.equal(Object.keys(SKILL_GUARD_RULES).length, ECOSYSTEM_META.skillCount, `All ${ECOSYSTEM_META.skillCount} canonical skills in the ecosystem must be guarded`);
@@ -2323,6 +2323,10 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     await expectClean({ filePath: 'k8s/es.yaml', code: 'apiVersion: external-secrets.io/v1beta1\nkind: ExternalSecret\nspec:\n  data:\n    - secretKey: password\n' }, 'K8S_PLAINTEXT_SECRET_MANIFEST');
 
     await expectViolation({ filePath: 'src/authz.ts', code: "import { OpenFgaClient } from '@openfga/sdk';\nfor (const doc of docs) { await fga.check({ user, relation: 'viewer', object: doc.id }); }" }, 'FGA_CHECK_IN_LOOP');
+    await expectViolation({ skill: 'micro-frontend-architect', code: 'window.__sharedAuth = token;' }, 'MFE_GLOBAL_WINDOW_STATE_POLLUTION');
+    await expectViolation({ skill: 'mcp-server-architect', code: 'server.tool("run_query", async (args) => ({ content: [] }));' }, 'MCP_TOOL_MISSING_INPUT_SCHEMA');
+    await expectViolation({ skill: 'double-entry-ledger-fintech-expert', code: 'UPDATE ledger_entries SET amount = 0 WHERE id = 1;' }, 'LEDGER_MUTABLE_UPDATE_OR_DELETE');
+    await expectViolation({ skill: 'feature-flag-analytics-expert', code: 'const enabled = isFeatureEnabled("new-checkout");' }, 'FLAG_EVALUATION_MISSING_FALLBACK');
     await expectViolation({ filePath: 'src/authz.ts', code: "import { OpenFgaClient } from '@openfga/sdk';\nconst fga = new OpenFgaClient({ apiUrl, storeId });" }, 'FGA_UNPINNED_MODEL_ID');
 
     await expectViolation({ filePath: 'src/passkey.ts', code: "import { verifyAuthenticationResponse } from '@simplewebauthn/server';\nawait verifyAuthenticationResponse({ response, expectedChallenge, expectedRPID: 'acme.id', credential });" }, 'WEBAUTHN_MISSING_EXPECTED_ORIGIN');

@@ -123,7 +123,19 @@ export function runVerifySync() {
     'DOCUMENTATION.md',
     'install.sh',
     'install.ps1',
-    'index.js'
+    'index.js',
+    'scripts/install.js',
+    'scripts/studio-server.mjs',
+    'scripts/cross-ide-bridge.mjs',
+    'scripts/agent-card-generator.mjs',
+    'scripts/bundle-binary.mjs',
+    'BENCHMARK_REPORT.md',
+    'COMPARISON.md',
+    'CONTRIBUTING.md',
+    'PRODUCT_HUNT.md',
+    'ERD.md',
+    'docs/SKILL_STANDARD.md',
+    'showcase/app.js'
   ];
 
   const staleVersions = ['4.8.0', '4.9.0', '5.0.0', '5.1.0', '5.1.1'].filter((v) => v !== meta.version);

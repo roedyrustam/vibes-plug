@@ -8,7 +8,7 @@
  * architecture for instant one-click distribution on Linux, macOS, and Windows.
  * 
  * @author Roedy Rustam
- * @version 5.1.1
+ * @version 5.2.0
  */
 
 import fs from 'node:fs/promises';

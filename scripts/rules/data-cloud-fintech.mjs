@@ -56,6 +56,13 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Floating-Point Type Used for Monetary Balance/Amount',
       regex: /\b(?:amount|balance|price|credit|debit)\s*:\s*float\b|\b(?:amount|balance)\s+(?:FLOAT|DOUBLE\s+PRECISION|REAL)\b/i,
       remediation: 'Represent all monetary values as integer minor units (BIGINT cents/sen) or exact NUMERIC(19, 4). Never use IEEE 754 floats for currency.'
+    },
+    {
+      id: 'LEDGER_MUTABLE_UPDATE_OR_DELETE',
+      severity: 'ERROR',
+      name: 'Mutable UPDATE or DELETE Executed on Append-Only Double-Entry Ledger Table',
+      regex: /\b(?:UPDATE|DELETE\s+FROM)\s+(?:ledger_entries|journal_entries|account_postings)\b/i,
+      remediation: 'Double-entry ledger tables are strictly append-only; never UPDATE or DELETE posted entries—append a compensating reversal entry instead.'
     }
   ],
   'docker-container-expert': [
@@ -272,6 +279,13 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Non-Deterministic Math.random() Used for Feature Flag Rollout Bucketing',
       regex: /Math\.random\s*\(\s*\)\s*<\s*(?:rollout|percentage|flag)/i,
       remediation: 'Bucket users deterministically by hashing (flagKey + ":" + distinctId) with SHA-256 or Murmur3 so users never flip variants on refresh.'
+    },
+    {
+      id: 'FLAG_EVALUATION_MISSING_FALLBACK',
+      severity: 'WARN',
+      name: 'Feature Flag Evaluation Without Explicit Default Fallback Value',
+      regex: /\b(?:getFeatureFlag|isFeatureEnabled|evaluateFlag)\s*\(\s*['"][^'"]+['"]\s*\)/,
+      remediation: 'Always pass an explicit safe fallback/default value and distinct user/tenant context when evaluating feature flags to prevent outage cascades.'
     }
   ],
   'data-telemetry-expert': [

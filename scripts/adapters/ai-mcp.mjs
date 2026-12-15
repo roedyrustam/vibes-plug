@@ -8,13 +8,12 @@ export const aiMcpAdapter = {
   supportedSkills: [
     'ai-llm-integration-expert',
     'frontier-ai-models-expert',
-    'adaptive-model-cascade',
+    'llm-finops-router',
     'kv-cache-prefix-optimizer',
-    'thinking-budget-orchestrator',
     'test-time-compute-optimizer',
     'mcp-server-architect',
     'mcp-sampling-critic',
-    'doku-mcp-server',
+    'doku-payment-gateway',
     'a2a-agent-protocol-expert',
     'durable-agent-execution-expert',
     'multi-agent-orchestration',
@@ -23,8 +22,6 @@ export const aiMcpAdapter = {
     'vercel-ai-sdk-expert',
     'pydantic-ai-expert',
     'ai-prompt-engineering-expert',
-    'structured-output-contracts',
-    'llm-finops-router',
     'llm-observability-expert',
     'local-slm-edge-ai-expert',
     'voice-ai-realtime-agent',
@@ -32,7 +29,6 @@ export const aiMcpAdapter = {
     'ai-media-generation-expert',
     'synthetic-data-finetuning-expert',
     'gemini-agent-booster',
-    'context-window-engineer',
     'speculative-multi-draft-synthesizer',
     'agentic-coding-workflow-expert',
     'browser-automation-expert',
@@ -40,8 +36,7 @@ export const aiMcpAdapter = {
     'deep-research-analyst',
     'neurosymbolic-genetic-synthesizer',
     'parallel-tool-orchestrator',
-    'session-memory-manager',
-    'web-scraper'
+    'session-memory-manager'
   ],
   supportedActions: ['audit', 'verify', 'eval', 'generate', 'optimize'],
 

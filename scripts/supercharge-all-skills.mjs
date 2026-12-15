@@ -77,29 +77,12 @@ const DOMAIN_EXECUTION_PROFILES = {
 };
 
 const RED_OCEAN_SKILLS = new Set([
-  'senior-frontend', 'nextjs-app-router-expert', 'tailwind-expert', 'modern-css-native-expert',
-  'vue-frontend-expert', 'angular-expert', 'svelte-sveltekit-expert', 'astro-framework-expert',
-  'solidjs-expert', 'htmx-hypermedia-expert', 'state-management-expert', 'tanstack-query-expert',
-  'form-validation-expert', 'rich-text-editor-expert', 'data-visualization-expert',
-  'svg-animation-motion-expert', 'design-system-architect', 'ui-ux-pro-max',
-  'fullstack-expert', 'js-backend-expert', 'bun-runtime-expert', 'python-programming-expert',
-  'go-programming-expert', 'rust-programming-expert', 'api-design-expert', 'graphql-apollo-expert',
-  'openapi-swagger-codegen-expert', 'database-orm-expert', 'authentication-identity-expert',
-  'email-notification-expert', 'file-upload-media-expert', 'pdf-document-generation-expert',
-  'search-engine-expert', 'geospatial-maps-expert', 'docker-container-expert', 'github-actions-expert',
-  'ci-cd-devops-architect', 'cloud-hosting-expert', 'cloudflare-workers-expert', 'monorepo-architect',
-  'logging-error-tracking-expert', 'data-telemetry-expert', 'rate-limit-abuse-prevention',
-  'error-resilience-expert', 'e2e-testing-expert', 'accessibility-testing-expert',
-  'global-a11y-i18n-expert', 'biome-linter-formatter-expert', 'performance-web-vitals', 'seo',
-  'ecommerce-expert', 'payment-gateway-expert', 'saas-architect', 'saas-billing', 'saas-multi-tenant',
-  'headless-cms-expert', 'wordpress-headless-expert', 'documentation-site-expert',
-  'chatbot-messaging-expert', 'n8n-automation-expert', 'mobile-expo-expert', 'flutter-dart-expert',
-  'desktop-electron-expert', 'tauri-expert', 'pwa-offline-first-expert'
+  'senior-frontend', 'nextjs-app-router-expert', 'tailwind-expert', 'modern-css-native-expert', 'vue-frontend-expert', 'angular-expert', 'svelte-sveltekit-expert', 'astro-framework-expert', 'solidjs-expert', 'htmx-hypermedia-expert', 'state-management-expert', 'tanstack-query-expert', 'form-validation-expert', 'rich-text-editor-expert', 'data-visualization-expert', 'svg-animation-motion-expert', 'design-system-architect', 'ui-ux-pro-max', 'fullstack-expert', 'js-backend-expert', 'bun-runtime-expert', 'python-programming-expert', 'go-programming-expert', 'rust-programming-expert', 'api-design-expert', 'graphql-apollo-expert', 'spec-driven-development-expert', 'database-orm-expert', 'authentication-identity-expert', 'email-notification-expert', 'file-upload-media-expert', 'pdf-document-generation-expert', 'search-engine-expert', 'geospatial-maps-expert', 'docker-container-expert', 'ci-cd-devops-architect', 'cloud-hosting-expert', 'cloudflare-workers-expert', 'monorepo-architect', 'logging-error-tracking-expert', 'data-telemetry-expert', 'rate-limit-abuse-prevention', 'error-resilience-expert', 'e2e-testing-expert', 'global-a11y-i18n-expert', 'biome-linter-formatter-expert', 'performance-web-vitals', 'seo', 'ecommerce-expert', 'payment-gateway-expert', 'saas-architect', 'saas-billing', 'saas-multi-tenant', 'headless-cms-expert', 'documentation-site-expert', 'chatbot-messaging-expert', 'n8n-automation-expert', 'mobile-expo-expert', 'flutter-dart-expert', 'desktop-electron-expert', 'tauri-expert', 'pwa-offline-first-expert'
 ]);
 
 const BLUE_OCEAN_SYNERGIES = {
   'frontend': {
-    pairings: '`ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop`',
+    pairings: '`ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop`',
     mandateEn: 'Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.',
     mandateId: 'Tolak UI generik: wajibkan kontrak interaktif 5-state, `tabular-nums`, border tegas 1px, serta verifikasi multimodal `vibes visual-audit` sebelum menulis ke disk.'
   },
@@ -109,17 +92,17 @@ const BLUE_OCEAN_SYNERGIES = {
     mandateId: 'Dilarang membuat tabel CRUD polos: wajibkan PostgreSQL RLS, indeks B-Tree eksplisit pada foreign key, simulasi DDL `vibes db:eval`, dan otorisasi ReBAC.'
   },
   'testing-security': {
-    pairings: '`autonomous-tdd-debugger`, `autonomous-red-teamer`, `ephemeral-wasm-sandbox-executor`, `prompt-injection-firewall`, `anti-slop`',
+    pairings: '`autonomous-tdd-debugger`, `autonomous-red-teamer`, `wasm-edge-computing-expert`, `prompt-injection-firewall`, `anti-slop`',
     mandateEn: 'Elevate routine tests into continuous self-healing: validate candidate patches in `vibes sandbox --verify`, fuzz OWASP/injection vectors, and gate commits via `vibes skill auto-diff`.',
     mandateId: 'Tingkatkan tes standar menjadi self-healing kontinu: validasi patch di `vibes sandbox --verify`, fuzzing vektor OWASP/injeksi, dan gerbang commit via `vibes skill auto-diff`.'
   },
   'api-contracts': {
-    pairings: '`autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator`',
+    pairings: '`autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-payment-gateway`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator`',
     mandateEn: 'Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.',
     mandateId: 'Hapus boilerplate REST rapuh: wajibkan deteksi drift OpenAPI/TypeSpec, idempotency key, error RFC 9457 Problem Details, dan verifikasi invarian state Z3.'
   },
   'devops-cicd': {
-    pairings: '`sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade`',
+    pairings: '`sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router`',
     mandateEn: 'Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.',
     mandateId: 'Lampaui YAML Docker/CI standar: wajibkan build distroless non-root, atestasi CycloneDX SBOM, rotasi secret zero-trust, dan loop telemetri self-healing.'
   },
@@ -407,7 +390,7 @@ export function auditGitDiffHunk(filePath: string, addedLines: readonly string[]
 }
 \`\`\`
 `,
-  'screenshot-to-code-expert': `
+  'website-design-cloner': `
 #### Layout Grid & Spacing Token Quantizer (TypeScript)
 \`\`\`typescript
 export function quantizePixelToTailwindSpacing(px: number): string {
@@ -432,7 +415,7 @@ export function quantizePixelToTailwindSpacing(px: number): string {
 }
 \`\`\`
 `,
-  'mpa-orchestrator': `
+  'spa-orchestrator': `
 #### Progressive Enhancement View-Transition Header Helper (TypeScript)
 \`\`\`typescript
 export function buildMpaDocumentHeaders(cacheMaxAgeSeconds = 60): Record<string, string> {

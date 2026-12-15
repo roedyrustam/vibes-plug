@@ -135,14 +135,9 @@ Every skill in VibesPlug is backed by deterministic execution and active guardra
 - **Language-Segmented Skill Loading (`--lang=en|id`)**: Loads only the English or Bahasa Indonesia section of any `SKILL.md` (with optional boilerplate stripping), cutting context window consumption by **45–55%** with zero loss of technical blueprints.
 - **Smart AST-Aware Blueprint Slicing**: Extracts complete function/component signatures and indexes all 1,004 code blocks by Markdown section headings (`--query=<keyword>`).
 
-### 🔬 Reverse Engineering & Binary Analysis (REA Suite)
-VibesPlug integrates the 5-skill **REA (Reverse Engineer Anything)** ecosystem for evidence-backed binary, firmware, managed/Electron, and runtime inspection:
-- `reverse-engineer-anything` — Decompile & analyze native binaries (Ghidra/LLDB), Electron/JS bundles, APK/firmware images, and capture live web `AgentEnv` bundles.
-- `rea-tool-design` — Contract-first CLI/MCP tool boundary & `Evidence` span design.
-- `rea-analysis-optimization` — Bounded cache keys, latency/CPU/memory profiling, and agent context optimization for binary analysis.
-- `rea-ci-tests-audit` — Evidence-backed CI/test-suite drift, fixture, and false-pass auditing.
-- `rea-changelog-update` — Pinned Git history contributor attribution & Release Please synchronization.
-
+### 🔬 Reverse Engineering & Binary Analysis (REA Unified Skill)
+VibesPlug integrates the unified **REA (`reverse-engineer-anything`)** suite for evidence-backed binary, firmware, managed/Electron, and runtime inspection:
+- `reverse-engineer-anything` — Decompile & analyze native binaries (Ghidra/LLDB), Electron/JS bundles, APK/firmware images, capture live web `AgentEnv` bundles, and enforce REA tool contracts, analysis optimization, CI/test fixture audits, and release provenance (`references/rea-maintainers.md`).
 ---
 
 ## 🔌 Native Model Context Protocol (MCP v1.x) Server

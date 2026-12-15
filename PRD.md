@@ -38,7 +38,7 @@ The **Skill-as-a-Tool (SaaT) Engine** bridges declarative skill knowledge with d
 - **FR-03.2 (API & Spec)**: `api-design-expert` & `spec-driven-development-expert` gain OpenAPI 3.1 & TypeSpec linter and contract compliance checker.
 - **FR-03.3 (UI & Frontend)**: `tailwind-expert` & `visual-ui-auditor` gain OKLCH palette generator, CSS token extractor, and Anti-Slop Pillar 7 visual auditor.
 - **FR-03.4 (Testing & QA)**: `autonomous-tdd-debugger` & `autonomous-red-teamer` gain automated test execution, stack trace analyzer, and OWASP security fuzzer.
-- **FR-03.5 (AI & FinOps)**: `adaptive-model-cascade` & `kv-cache-prefix-optimizer` gain token budget calculator and prompt prefix compiler.
+- **FR-03.5 (AI & FinOps)**: `llm-finops-router` & `kv-cache-prefix-optimizer` gain token budget calculator and prompt prefix compiler.
 
 ### FR-04: Non-Functional Requirements (NFR Budgets)
 | Metric | Budget | Invariant Enforcement |

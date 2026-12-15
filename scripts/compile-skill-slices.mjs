@@ -66,8 +66,7 @@ export async function compileSkillSlices() {
         codeBlocks.push({
           title,
           language: (match[1] || 'text').trim(),
-          lines: match[2].trim().split(/\r?\n/).length,
-          preview: extractSmartCodeSnippet(match[2], 6)
+          lines: match[2].trim().split(/\r?\n/).length
         });
       }
 
@@ -75,13 +74,13 @@ export async function compileSkillSlices() {
       const allConnectedSkills = orchMatch
         ? [...new Set(Array.from(orchMatch[0].matchAll(/`([a-z0-9-]+)`/g)).map((m) => m[1]).filter((s) => s !== skillName))].sort((a, b) => a.localeCompare(b))
         : [];
-      const connectedSkills = allConnectedSkills.slice(0, 12);
+      const connectedSkills = allConnectedSkills.slice(0, 8);
 
       const firstCodeMatch = blueprintContent.match(/```([a-zA-Z0-9_-]+)\r?\n([\s\S]*?)```/);
       const primarySnippet = firstCodeMatch
         ? {
             lang: firstCodeMatch[1].trim(),
-            code: extractSmartCodeSnippet(firstCodeMatch[2], 18)
+            code: extractSmartCodeSnippet(firstCodeMatch[2], 5)
           }
         : null;
 
@@ -94,16 +93,14 @@ export async function compileSkillSlices() {
         version,
         domain: adapter.domain,
         description: description.split(' / ')[0],
-        actions: adapter.supportedActions,
         supportedActions,
         guardRulesCount: rulesProfile.astGuardRulesCount + rulesProfile.declarativeMandatesCount,
         nfrContract: rulesProfile.nfrContract,
         codeBlueprintsCount: codeBlocks.length,
         languagesAvailable: [...new Set(codeBlocks.map((b) => b.language))].sort((a, b) => a.localeCompare(b)),
-        codeBlueprints: codeBlocks.slice(0, 5),
+        codeBlueprints: codeBlocks.slice(0, 4),
         connectedSkillsCount: allConnectedSkills.length,
         connectedSkills,
-        fallback: 'Gemini 4 -> Gemini 3.8 Flash | Claude Opus 5.5 -> Claude Opus 4.6',
         cli: `vibes skill exec ${skillName} verify`,
         snippet: primarySnippet
       };

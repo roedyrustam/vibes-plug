@@ -106,6 +106,13 @@ export const FRONTEND_GUARD_RULES = Object.freeze({
       name: 'Module Federation Shared React Without singleton: true',
       regex: /shared\s*:\s*\{[\s\S]{0,200}?['"]?react['"]?\s*:\s*\{(?![^}]*\bsingleton\s*:\s*true)/,
       remediation: 'Configure shared: { react: { singleton: true }, "react-dom": { singleton: true } } in Module Federation to prevent multiple React instances.'
+    },
+    {
+      id: 'MFE_GLOBAL_WINDOW_STATE_POLLUTION',
+      severity: 'WARN',
+      name: 'Mutable Global window State Sharing Across Micro-Frontends',
+      regex: /window\.[a-zA-Z0-9_$]+\s*=\s*(?:store|state|auth|user|token)\b/,
+      remediation: 'Avoid mutating global window properties for cross-micro-frontend state; use typed CustomEvents, BroadcastChannel, or versioned shared contract stores.'
     }
   ],
   'spa-orchestrator': [

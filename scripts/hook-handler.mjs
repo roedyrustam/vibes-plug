@@ -101,7 +101,7 @@ const FAST_INTENT_RULES = [
   { pattern: /\b(mcp|model\s*context\s*protocol|a2a|subagent|swarm)\b/i, skills: ['mcp-server-architect', 'multi-agent-orchestration'] },
   { pattern: /\b(next\.?js|react\s*19|tailwind|shadcn|frontend|component|ui\/ux)\b/i, skills: ['senior-frontend', 'tailwind-expert', 'anti-slop'] },
   { pattern: /\b(docker|kubernetes|k8s|argocd|ci\/cd|github\s*actions|sbom)\b/i, skills: ['kubernetes-gitops-platform-expert', 'docker-container-expert'] },
-  { pattern: /\b(ghidra|reverse\s*engineer|decompile|binary|firmware|elf|apk)\b/i, skills: ['reverse-engineer-anything', 'rea-tool-design'] },
+  { pattern: /\b(ghidra|reverse\s*engineer|decompile|binary|firmware|elf|apk)\b/i, skills: ['reverse-engineer-anything', 'formal-spec-z3-verifier'] },
   { pattern: /\b(playwright|e2e|vitest|tdd|fuzz|red\s*team|security\s*audit)\b/i, skills: ['e2e-testing-expert', 'autonomous-tdd-debugger'] }
 ];
 

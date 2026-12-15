@@ -10,6 +10,13 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'stdout Pollution via console.log in MCP Stdio Transport',
       regex: /StdioServerTransport[\s\S]{0,400}?console\.log\s*\(/m,
       remediation: 'Never write diagnostic logs to stdout (console.log) in MCP stdio servers as it corrupts JSON-RPC frames; use console.error or process.stderr.write.'
+    },
+    {
+      id: 'MCP_TOOL_MISSING_INPUT_SCHEMA',
+      severity: 'ERROR',
+      name: 'MCP Tool Registration Missing Explicit Input Schema',
+      regex: /server\.tool\s*\(\s*['"][^'"]+['"]\s*,\s*(?:async\s*)?\(/,
+      remediation: 'Always declare an explicit Zod or JSON Schema inputSchema parameter on every MCP tool definition before the handler callback.'
     }
   ],
   'durable-agent-execution-expert': [

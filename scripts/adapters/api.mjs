@@ -10,7 +10,6 @@ export const apiAdapter = {
   supportedSkills: [
     'api-design-expert',
     'spec-driven-development-expert',
-    'openapi-swagger-codegen-expert',
     'autonomous-api-drift-healer',
     'graphql-apollo-expert',
     'api-gateway-proxy-expert',
@@ -31,13 +30,12 @@ export const apiAdapter = {
     'file-upload-media-expert',
     'fullstack-expert',
     'headless-cms-expert',
-    'mvc-expert',
+    'legacy-code-translator',
     'n8n-automation-expert',
     'pdf-document-generation-expert',
     'prd-architect',
     'realtime-collaboration-expert',
     'saas-architect',
-    'wordpress-headless-expert',
     'zero-to-prod-orchestrator'
   ],
   supportedActions: ['audit', 'verify', 'eval', 'generate', 'optimize', 'heal'],

@@ -40,17 +40,17 @@ const RECIPES = {
   'spec-driven-api': {
     title: 'Spec-Driven API',
     description: 'Contract-first API architecture with TypeSpec, OpenAPI 3.1, BDD Gherkin, and Pact contract testing',
-    skills: ['spec-driven-development-expert', 'openapi-swagger-codegen-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'formal-spec-z3-verifier', 'e2e-testing-expert']
+    skills: ['spec-driven-development-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'formal-spec-z3-verifier', 'e2e-testing-expert']
   },
   'agentic-commerce': {
     title: 'Agentic Commerce',
     description: 'Autonomous M2M commerce: micro-economies, DOKU Checkout & SNAP BI, dual-rail settlement, and billing state machines',
-    skills: ['agentic-micro-economy-architect', 'agentic-m2m-settlement', 'doku-payment-gateway', 'doku-mcp-server', 'saas-billing', 'payment-gateway-expert', 'formal-spec-z3-verifier']
+    skills: ['agentic-micro-economy-architect', 'agentic-m2m-settlement', 'doku-payment-gateway', 'saas-billing', 'payment-gateway-expert', 'formal-spec-z3-verifier']
   },
   'frontier-ai': {
     title: 'Frontier AI & MCP',
-    description: 'Frontier AI models (Gemini 4 Pro / Claude 5.1), KV-cache prefixing, model cascading, test-time compute, and MCP servers',
-    skills: ['frontier-ai-models-expert', 'gemini-agent-booster', 'mcp-server-architect', 'kv-cache-prefix-optimizer', 'adaptive-model-cascade', 'test-time-compute-optimizer']
+    description: 'Frontier AI models (Gemini 4 Pro / Claude 5.5), KV-cache prefixing, model cascading, test-time compute, and MCP servers',
+    skills: ['frontier-ai-models-expert', 'gemini-agent-booster', 'mcp-server-architect', 'kv-cache-prefix-optimizer', 'llm-finops-router', 'test-time-compute-optimizer']
   },
   'ai-stack': {
     title: 'AI Fullstack',
@@ -99,17 +99,17 @@ const SUBAGENTS = [
     topology: 'Atomic Idempotency Sentinel'
   },
   {
-    id: 'cloud-devops-sre', name: 'Cloud, DevOps & SRE', role: 'Kubernetes GitOps, Docker Hardening, CI/CD, SBOM & Zero-Trust Secrets', skills: ['kubernetes-gitops-platform-expert', 'docker-container-expert', 'ci-cd-devops-architect', 'github-actions-expert', 'sbom-supply-chain-security-expert', 'zero-trust-secret-vault'], topology: 'Platform & Supply Chain Guardian' }, { id: 'data-rag-architect', name: 'Data, Storage & RAG Architect', role: 'Database ORM, ClickHouse/DuckDB OLAP, Hybrid Vector/Graph RAG & ReBAC', skills: ['database-orm-expert', 'olap-columnar-analytics-expert', 'reactive-sync-engine-expert', 'vector-db-rag-expert', 'graph-rag-knowledge-expert', 'fga-rebac-authorization-expert'], topology: 'Polyglot Persistence Architect' }, { id: 'mobile-spatial-craftsman', name: 'Mobile, Desktop & Spatial Craftsman', role: 'React Native/Expo, Flutter, Tauri v2, WebGPU 3D/Shaders & WebXR', skills: ['mobile-expo-expert', 'flutter-dart-expert', 'tauri-expert', 'web-3d-graphics-expert', 'glsl-shader-expert', 'webxr-ar-vr-expert'], topology: 'Native & Spatial UI Specialist' }, { id: 'ai-mcp-engineer',
+    id: 'cloud-devops-sre', name: 'Cloud, DevOps & SRE', role: 'Kubernetes GitOps, Docker Hardening, CI/CD, SBOM & Zero-Trust Secrets', skills: ['kubernetes-gitops-platform-expert', 'docker-container-expert', 'ci-cd-devops-architect', 'sbom-supply-chain-security-expert', 'zero-trust-secret-vault'], topology: 'Platform & Supply Chain Guardian' }, { id: 'data-rag-architect', name: 'Data, Storage & RAG Architect', role: 'Database ORM, ClickHouse/DuckDB OLAP, Hybrid Vector/Graph RAG & ReBAC', skills: ['database-orm-expert', 'olap-columnar-analytics-expert', 'reactive-sync-engine-expert', 'vector-db-rag-expert', 'graph-rag-knowledge-expert', 'fga-rebac-authorization-expert'], topology: 'Polyglot Persistence Architect' }, { id: 'mobile-spatial-craftsman', name: 'Mobile, Desktop & Spatial Craftsman', role: 'React Native/Expo, Flutter, Tauri v2, WebGPU 3D/Shaders & WebXR', skills: ['mobile-expo-expert', 'flutter-dart-expert', 'tauri-expert', 'web-3d-graphics-expert', 'glsl-shader-expert', 'webxr-ar-vr-expert'], topology: 'Native & Spatial UI Specialist' }, { id: 'ai-mcp-engineer',
     name: 'AI & MCP Engineer',
     role: 'Model Context Protocol, Frontier LLMs & Prompt Prefixing',
-    skills: ['mcp-server-architect', 'ai-llm-integration-expert', 'gemini-agent-booster', 'frontier-ai-models-expert', 'kv-cache-prefix-optimizer', 'adaptive-model-cascade'],
+    skills: ['mcp-server-architect', 'ai-llm-integration-expert', 'gemini-agent-booster', 'frontier-ai-models-expert', 'kv-cache-prefix-optimizer', 'llm-finops-router'],
     topology: 'Agentic Tool Router'
   },
   {
     id: 'reverse-security-auditor',
     name: 'Reverse & Security Auditor',
     role: 'Binary Triage, REA Decompilation, SBOM Attestation & Formal Z3 Auditing',
-    skills: ['reverse-engineer-anything', 'rea-tool-design', 'rea-analysis-optimization', 'rea-ci-tests-audit', 'sbom-supply-chain-security-expert', 'formal-spec-z3-verifier'],
+    skills: ['reverse-engineer-anything', 'sbom-supply-chain-security-expert', 'formal-spec-z3-verifier'],
     topology: 'Evidence-Backed Formal Auditor'
   }
 ];
@@ -163,7 +163,7 @@ export const DAG_PRESETS = {
     name: 'Agentic M2M & FinTech Settlement Flow',
     description: 'Dual-Rail commerce flow: DOKU SNAP BI QRIS/VA + M2M Agent Wallets & cryptographic invoicing.',
     nodes: [
-      { id: 'order', label: 'Agent Cart & Intent', skill: 'doku-mcp-server', domain: 'ai', budget: '8K' },
+      { id: 'order', label: 'Agent Cart & Intent', skill: 'doku-payment-gateway', domain: 'saas', budget: '8K' },
       { id: 'settle', label: 'M2M Settlement Clearning', skill: 'agentic-m2m-settlement', domain: 'saas', budget: '32K' },
       { id: 'doku', label: 'DOKU SNAP BI Gateway', skill: 'doku-payment-gateway', domain: 'saas', budget: '16K' },
       { id: 'idem', label: 'Atomic Lock & Idempotency', skill: 'database-orm-expert', domain: 'backend', budget: '16K' },

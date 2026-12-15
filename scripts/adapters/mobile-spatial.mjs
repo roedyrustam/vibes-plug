@@ -18,7 +18,7 @@ export const mobileSpatialAdapter = {
     'webxr-ar-vr-expert',
     'web-game-engine-expert',
     'cinematic-motion-engine',
-    'multimodal-spatial-video-cloner',
+    'website-design-cloner',
     'wasm-edge-computing-expert',
     'app-promo-media-expert'
   ],
