@@ -2,7 +2,7 @@
 name: bun-runtime-expert
 description: "Bun 1.2+ runtime: native Bun.sql, Bun.s3, multi-core HTTP, bun:test / Runtime Bun 1.2+: native Bun.sql, Bun.s3, HTTP multi-core, bun:test."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -40,129 +40,15 @@ Expert-level guidance for engineering ultra-low-latency backend microservices wi
 
 #### 1. Native PostgreSQL Client (`import { SQL } from 'bun'`)
 Bun 1.2 includes a built-in, high-speed PostgreSQL driver that communicates directly via binary wire protocol without `pg` or `postgres.js`:
-```typescript
-// src/lib/db.ts
-import { SQL } from 'bun';
-
-// Instantiate pooled database client
-export const sql = new SQL({
-  url: process.env.DATABASE_URL || 'postgres://user:password@localhost:5432/production_db',
-  max: 20, // Connection pool size
-  idleTimeout: 30, // Max idle time in seconds
-});
-
-export interface UserAccount {
-  id: string;
-  email: string;
-  balance: number;
-}
-
-// 1. Tagged template query with automatic parameterized SQL injection defense
-export async function getActiveUser(email: string): Promise<UserAccount | null> {
-  const users = await sql<UserAccount[]>`
-    SELECT id, email, balance 
-    FROM users 
-    WHERE email = ${email} AND active = true 
-    LIMIT 1
-  `;
-  return users[0] ?? null;
-}
-
-// 2. Atomic Database Transaction
-export async function transferFunds(fromUserId: string, toUserId: string, amount: number) {
-  return await sql.begin(async (tx) => {
-    const debit = await tx`
-      UPDATE users 
-      SET balance = balance - ${amount} 
-      WHERE id = ${fromUserId} AND balance >= ${amount} 
-      RETURNING id, balance
-    `;
-
-    if (debit.length === 0) {
-      throw new Error('Insufficient funds or sender not found');
-    }
-
-    await tx`
-      UPDATE users 
-      SET balance = balance + ${amount} 
-      WHERE id = ${toUserId}
-    `;
-
-    return { success: true };
-  });
-}
-```
+> **Code Blueprint #1** (`typescript`, 50 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Native Object Storage (`Bun.s3`)
 Interact with AWS S3, Cloudflare R2, or MinIO with zero external SDK dependencies:
-```typescript
-// src/lib/storage.ts
-import { s3 } from 'bun';
-
-// Configure credentials once or let Bun auto-detect AWS_* environment variables
-s3.credentials({
-  accessKeyId: process.env.S3_ACCESS_KEY_ID!,
-  secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
-  bucket: process.env.S3_BUCKET_NAME!,
-  region: process.env.S3_REGION || 'auto',
-  endpoint: process.env.S3_ENDPOINT, // e.g. https://{account_id}.r2.cloudflarestorage.com
-});
-
-// Upload file directly from memory buffer
-export async function uploadInvoicePdf(invoiceId: string, pdfBuffer: Buffer): Promise<string> {
-  const fileKey = `invoices/${invoiceId}.pdf`;
-  await s3.write(fileKey, pdfBuffer, {
-    type: 'application/pdf',
-  });
-  return fileKey;
-}
-
-// Generate presigned upload URL for direct browser uploads
-export function getDirectUploadUrl(fileName: string): string {
-  return s3.presign(`uploads/${fileName}`, {
-    method: 'PUT',
-    expiresIn: 300, // 5 minutes
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. Multi-Core HTTP Clustering with `Bun.serve()`
 Scale HTTP throughput across all CPU cores on a single host with `reusePort: true`:
-```typescript
-// src/server.ts
-import { serve } from 'bun';
-
-const server = serve({
-  port: Number(process.env.PORT) || 3000,
-  reusePort: true, // Enables SO_REUSEPORT: spawn multiple instances to scale across cores
-  async fetch(req) {
-    const url = new URL(req.url);
-
-    if (url.pathname === '/health') {
-      return Response.json({
-        status: 'healthy',
-        pid: process.pid,
-        timestamp: new Date().toISOString(),
-      });
-    }
-
-    return new Response('Not Found', { status: 404 });
-  },
-  error(error) {
-    console.error('[BunServerError]', error);
-    return Response.json(
-      {
-        type: 'https://httpstatuses.com/500',
-        title: 'Internal Server Error',
-        status: 500,
-      },
-      { status: 500, headers: { 'Content-Type': 'application/problem+json' } }
-    );
-  },
-});
-
-console.log(`Worker process ${process.pid} listening on port ${server.port}`);
-```
+> **Code Blueprint #3** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 4. Human-Readable Text Lockfile (`bun.lock`)
 In Bun 1.2+, the default lockfile format is a plain text `bun.lock` file (replacing binary `bun.lockb`):
@@ -172,30 +58,7 @@ In Bun 1.2+, the default lockfile format is a plain text `bun.lock` file (replac
 
 #### 5. Fast Testing with `bun:test`
 Jest/Vitest compatible test suite running natively on JavaScriptCore:
-```typescript
-// test/user.test.ts
-import { describe, expect, it, beforeEach } from 'bun:test';
-import { getActiveUser, sql } from '../src/lib/db';
-
-describe('User Database Service', () => {
-  beforeEach(async () => {
-    await sql`TRUNCATE TABLE users CASCADE`;
-    await sql`INSERT INTO users (id, email, balance, active) VALUES ('usr-1', 'test@example.com', 100.0, true)`;
-  });
-
-  it('retrieves active user by email', async () => {
-    const user = await getActiveUser('test@example.com');
-    expect(user).not.toBeNull();
-    expect(user?.email).toBe('test@example.com');
-    expect(user?.balance).toBe(100.0);
-  });
-
-  it('returns null for inactive or missing user', async () => {
-    const missing = await getActiveUser('missing@example.com');
-    expect(missing).toBeNull();
-  });
-});
-```
+> **Code Blueprint #4** (`typescript`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 6. Native Argon2id Password Hashing (`Bun.password`) & Safe Subprocess Spawning (`Bun.spawn`)
 Use Bun's built-in C-accelerated `Bun.password` (Argon2id by default) and array-argument `Bun.spawn` (never shell-interpolated strings) for zero-dependency security:
@@ -222,24 +85,12 @@ export async function verifyUserPassword(plainPassword: string, storedHash: stri
 - **Text Lockfile (`bun.lock`) Pinning**: MUST commit the text-based `bun.lock` and run `bun install --frozen-lockfile` in CI pipelines.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `bun-runtime-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `bun-runtime-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-payment-gateway`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec bun-runtime-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

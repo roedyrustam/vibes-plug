@@ -1,8 +1,8 @@
 ---
 name: headless-cms-expert
-description: "Headless CMS integration: Sanity, Payload CMS, Strapi, Contentful / Integrasi Headless CMS: Sanity, Payload CMS, Strapi, Contentful."
+description: "Headless CMS integration: Sanity, Payload CMS, Strapi, Contentful, and Headless WordPress (WPGraphQL, ACF) / Integrasi Headless CMS: Sanity, Payload CMS, Strapi, Contentful, dan Headless WordPress (WPGraphQL, ACF)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -20,7 +20,7 @@ Connects and orchestrates with domain skills:
 - **Frontend & Design System**: `senior-frontend`, `design-system-architect`, `ui-ux-pro-max`, `modern-web-guidance`, and `anti-slop` for rendering structured CMS blocks (Portable Text, Lexical, Blocks), typography hierarchies, and component layouts.
 - **Visual Auditing & Previews**: `visual-ui-auditor` for validating real-time visual draft mode, iframe preview boundaries, and responsive layout fidelity.
 - **Frameworks**: `nextjs-app-router-expert` (SSR/ISR on-demand tag revalidation) and `astro-framework-expert` (Content Collections and static site generation).
-- **Editor & SEO**: `rich-text-editor-expert` (custom authoring tools), `wordpress-headless-expert` (WPGraphQL & ACF Pro migrations), `documentation-site-expert` (MDX/Mintlify knowledge bases), and `seo` (schema markup, dynamic sitemaps, Open Graph images).
+- **Editor & SEO**: `rich-text-editor-expert` (custom authoring tools),  (WPGraphQL & ACF Pro migrations), `documentation-site-expert` (MDX/Mintlify knowledge bases), and `seo` (schema markup, dynamic sitemaps, Open Graph images).
 - **Orchestration**: `brainstorming` and `zero-to-prod-orchestrator` for structured content architecture.
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `composable-mach-architect`
 
@@ -59,69 +59,13 @@ Expert guide for selecting, integrating, and optimizing Headless CMS platforms i
 
 #### 1. Sanity v3 Integration
 
-```typescript
-// sanity.config.ts — Schema-as-code
-import { defineConfig, defineField, defineType } from 'sanity';
+> **Code Blueprint #1** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
-export const postSchema = defineType({
-  name: 'post',
-  title: 'Blog Post',
-  type: 'document',
-  fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'slug', type: 'slug', options: { source: 'title' } }),
-    defineField({ name: 'body', type: 'array', of: [{ type: 'block' }] }),
-    defineField({ name: 'publishedAt', type: 'datetime' }),
-  ],
-});
-```
-
-```typescript
-// Fetching with GROQ in Next.js App Router
-import { createClient } from 'next-sanity';
-
-const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID!,
-  dataset: 'production',
-  apiVersion: '2026-08-01',
-  useCdn: true,
-});
-
-// Server Component
-async function BlogPage() {
-  const posts = await client.fetch(
-    `*[_type == "post"] | order(publishedAt desc) {
-      title, slug, publishedAt,
-      "excerpt": array::join(string::split(pt::text(body), "")[0..200], "")
-    }`
-  );
-  return <PostList posts={posts} />;
-}
-```
+> **Code Blueprint #2** (`typescript`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 2. Payload CMS 3.x Integration
 
-```typescript
-// payload.config.ts
-import { buildConfig } from 'payload';
-import { postgresAdapter } from '@payloadcms/db-postgres';
-import { lexicalEditor } from '@payloadcms/richtext-lexical';
-
-export default buildConfig({
-  db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL! } }),
-  editor: lexicalEditor(),
-  collections: [
-    {
-      slug: 'posts',
-      fields: [
-        { name: 'title', type: 'text', required: true },
-        { name: 'content', type: 'richText' },
-        { name: 'status', type: 'select', options: ['draft', 'published'] },
-      ],
-    },
-  ],
-});
-```
+> **Code Blueprint #3** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 3. Webhook Revalidation (Next.js)
 
@@ -143,22 +87,7 @@ export async function POST(req: NextRequest) {
 
 #### 4. Preview Mode Pattern
 
-```typescript
-// app/api/draft/route.ts — Sanity preview
-import { draftMode } from 'next/headers';
-import { redirect } from 'next/navigation';
-
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const secret = searchParams.get('secret');
-  const slug = searchParams.get('slug');
-  if (secret !== process.env.SANITY_PREVIEW_SECRET) {
-    return new Response('Invalid token', { status: 401 });
-  }
-  (await draftMode()).enable();
-  redirect(`/posts/${slug}`);
-}
-```
+> **Code Blueprint #4** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Production Checklist
 - [ ] Webhook-based ISR revalidation configured.
@@ -183,6 +112,9 @@ export async function GET(req: NextRequest) {
 - **Payload CMS 3.x Local API**: Prefer direct server-side `getPayload({ config })` queries in React Server Components over HTTP loopback; enforce collection-level `access` predicates per tenant.
 - **Strapi 5 Document Service**: Query via Document IDs (`documentId`) with explicit `status: 'published' | 'draft'` and strict `populate` projections to avoid over-fetching.
 - **Verification**: `vibes skill exec headless-cms-expert audit` and `node scripts/check-anti-slop.js --strict`.
+
+### Consolidated Headless WordPress (WPGraphQL & ACF)
+Includes WPGraphQL typed queries, webhook-authenticated Next.js 16 ISR revalidation, and secret hygiene — see [references/wordpress-headless-expert.md](references/wordpress-headless-expert.md).
 
 ---
 

@@ -2,7 +2,7 @@
 name: zero-tech-debt-auditor
 description: "Autonomous scanner and refactorer to eliminate technical debt / Scanner otonom dan refaktor kode untuk menghapus utang teknis."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Zero Tech Debt Auditor / Auditor Nol Utang Teknis
@@ -15,10 +15,10 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Code Quality & Anti-Slop**: `anti-slop`, `ai-code-review-autonomous`, `coderabbit`, `biome-linter-formatter-expert`
+- **Code Quality & Anti-Slop**: `anti-slop`, `ai-code-review-autonomous`, `biome-linter-formatter-expert`
 - **Testing & Self-Healing CI**: `autonomous-tdd-debugger`, `e2e-testing-expert`, `property-mutation-testing-expert`
 - **Architecture & Refactoring**: `scalability-clean-code`, `legacy-code-translator`, `app-analyzer-optimizer`, `living-codebase-ast-graph`
-- **Production Hardening**: `production-ready-hardener`, `ci-cd-devops-architect`, `github-actions-expert`, `sbom-supply-chain-security-expert`
+- **Production Hardening**: `production-ready-hardener`, `ci-cd-devops-architect`, `sbom-supply-chain-security-expert`
 - **Lifecycle & Governance**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`
 
 ### Description
@@ -64,112 +64,13 @@ Autonomous orchestrator that scans, refactors, and eradicates technical debt at 
 ```
 
 #### 2. Automated Zero-Debt Pre-Release Gate (`scripts/verify-zero-debt.sh`)
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-echo "🧹 [1/4] Detecting unused files, exports, and dependencies via Knip..."
-npx knip --production
-
-echo "🔒 [2/4] Enforcing strict TypeScript compilation..."
-npx tsc --noEmit --strict
-
-echo "⚡ [3/4] Running Biome linter & formatting verification..."
-npx @biomejs/biome ci ./src
-
-echo "🛡️ [4/4] Running Sovereign Anti-Slop Strict Scanner..."
-node scripts/check-anti-slop.js --strict
-
-echo "✅ Zero Technical Debt Audit Passed: Codebase is 100% production-ready."
-```
+> **Code Blueprint #3** (`bash`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 3. Cyclomatic Complexity & Type-Erosion Static Analyzer (TypeScript)
-```typescript
-export interface TechDebtViolation {
-  readonly filePath: string;
-  readonly line: number;
-  readonly category: 'EXPLICIT_ANY' | 'HIGH_COMPLEXITY' | 'MAGIC_TIMEOUT';
-  readonly detail: string;
-}
-
-export function analyzeSourceTechDebt(
-  filePath: string,
-  sourceText: string,
-  maxBranchesPerFile: number = 24
-): TechDebtViolation[] {
-  const violations: TechDebtViolation[] = [];
-  const lines = sourceText.split(/\r?\n/);
-  let branchCount = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (/:\s*any\b|<any>|as\s+any\b/.test(line)) {
-      violations.push({
-        filePath,
-        line: i + 1,
-        category: 'EXPLICIT_ANY',
-        detail: 'Explicit "any" type erodes static type safety; use unknown + Zod or generic constraint.'
-      });
-    }
-    const branches = line.match(/\b(if|else\s+if|case|for|while|catch)\b|\?\s*[^:?]+\s*:|&&|\|\|/g);
-    if (branches) {
-      branchCount += branches.length;
-    }
-  }
-
-  if (branchCount > maxBranchesPerFile) {
-    violations.push({
-      filePath,
-      line: 1,
-      category: 'HIGH_COMPLEXITY',
-      detail: `Branch count (${branchCount}) exceeds threshold (${maxBranchesPerFile}); decompose into pure functions.`
-    });
-  }
-
-  return violations;
-}
-```
+> **Code Blueprint #1** (`typescript`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 4. Tarjan/DFS Circular Module Dependency Detector (TypeScript)
-```typescript
-export function detectImportCycles(
-  adjacencyGraph: Readonly<Record<string, readonly string[]>>
-): string[][] {
-  const visited = new Set<string>();
-  const activeStack = new Set<string>();
-  const pathStack: string[] = [];
-  const cycles: string[][] = [];
-
-  function dfs(node: string): void {
-    visited.add(node);
-    activeStack.add(node);
-    pathStack.push(node);
-
-    const neighbors = adjacencyGraph[node] ?? [];
-    for (const next of neighbors) {
-      if (!visited.has(next)) {
-        dfs(next);
-      } else if (activeStack.has(next)) {
-        const cycleStartIdx = pathStack.indexOf(next);
-        if (cycleStartIdx !== -1) {
-          cycles.push([...pathStack.slice(cycleStartIdx), next]);
-        }
-      }
-    }
-
-    pathStack.pop();
-    activeStack.delete(node);
-  }
-
-  for (const moduleName of Object.keys(adjacencyGraph)) {
-    if (!visited.has(moduleName)) {
-      dfs(moduleName);
-    }
-  }
-
-  return cycles;
-}
-```
+> **Code Blueprint #2** (`typescript`, 37 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### 3. Production Verification Checklist
 - [ ] `npx knip --production` reports `0` unused files, unused exports, or phantom/unlisted dependencies.
@@ -178,19 +79,8 @@ export function detectImportCycles(
 - [ ] Hardcoded magic numbers and URLs are extracted into typed configuration schemas (`constants.ts` / validated `env.ts`).
 - [ ] `node scripts/check-anti-slop.js --strict` passes with `0` errors and `0` warnings.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec zero-tech-debt-auditor <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

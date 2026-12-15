@@ -2,7 +2,7 @@
 name: reactive-sync-engine-expert
 description: "Reactive sync engines (Zero, ElectricSQL) and instant mutations / Mesin sinkronisasi reaktif (Zero, ElectricSQL) dan mutasi instan."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Reactive Sync Engine Expert / Ahli Mesin Sinkronisasi Reaktif
@@ -35,370 +35,29 @@ Every mutation executes twice:
 1. **Client-Side Optimistic Execution (`T + 0ms`)**: Runs immediately against the local replica inside a transaction, updating reactive UI queries in `< 1ms`.
 2. **Server-Side Authoritative Execution (`T + RTT`)**: The mutation name and arguments are sent to the server, executed inside a PostgreSQL `SERIALIZABLE` or `READ COMMITTED` transaction, and re-broadcast via the WAL stream. If the server rejects or alters the mutation, the local optimistic state rolls back automatically.
 
-```typescript
-// src/sync/zero-schema-mutators.ts
-import { createSchema, table, string, number, boolean, defineMutators } from '@rocicorp/zero';
-import { z } from 'zod';
-
-const issueTable = table('issues')
-  .columns({
-    id: string(),
-    tenantId: string(),
-    title: string(),
-    status: string(),
-    priority: number(),
-    updatedAt: number(),
-    archived: boolean(),
-  })
-  .primaryKey('id');
-
-export const schema = createSchema({
-  tables: [issueTable],
-});
-
-export type Schema = typeof schema;
-
-export const UpdateIssueStatusArgs = z.object({
-  id: z.string().uuid(),
-  tenantId: z.string().uuid(),
-  status: z.enum(['backlog', 'in_progress', 'in_review', 'done']),
-  priority: z.number().int().min(0).max(4),
-});
-
-export const mutators = defineMutators(schema, {
-  updateIssueStatus: async (tx, rawArgs: z.infer<typeof UpdateIssueStatusArgs>) => {
-    const args = UpdateIssueStatusArgs.parse(rawArgs);
-    const existing = await tx.query.issues
-      .where('id', '=', args.id)
-      .where('tenantId', '=', args.tenantId)
-      .one();
-
-    if (!existing) {
-      throw new Error(`ISSUE_NOT_FOUND: ${args.id}`);
-    }
-
-    await tx.mutate.issues.update({
-      id: args.id,
-      status: args.status,
-      priority: args.priority,
-      updatedAt: Date.now(),
-    });
-  },
-});
-```
+> **Code Blueprint #1** (`typescript`, 49 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### 3. Partial Replication & Server-Authorized Tenant Sync Proxy
 Never expose the raw ElectricSQL replication port to the public internet or let clients specify arbitrary `where` clauses. Terminate shape requests in a server proxy that verifies the session JWT and injects `tenant_id` server-side:
 
-```typescript
-// src/sync/electric-shape-proxy.ts
-import { ShapeStream, Shape } from '@electric-sql/client';
-
-export interface IssueRow {
-  id: string;
-  tenant_id: string;
-  title: string;
-  status: string;
-  priority: number;
-  updated_at: string;
-}
-
-// 1. Server-Side Proxy Route (Hono / Next.js Route Handler) Injecting Tenant Boundary
-export async function proxyTenantShapeRequest(
-  incomingReq: Request,
-  electricInternalOrigin: string,
-  verifiedTenantId: string
-): Promise<Response> {
-  const clientUrl = new URL(incomingReq.url);
-  const upstreamUrl = new URL('/v1/shape', electricInternalOrigin);
-
-  // Forward safe Electric protocol cursor parameters only
-  for (const key of ['offset', 'handle', 'live', 'cursor']) {
-    const val = clientUrl.searchParams.get(key);
-    if (val !== null) upstreamUrl.searchParams.set(key, val);
-  }
-
-  // Enforce table and tenant row filter on the server
-  upstreamUrl.searchParams.set('table', 'issues');
-  upstreamUrl.searchParams.set('where', 'tenant_id = $1 AND archived = false');
-  upstreamUrl.searchParams.set('params[1]', verifiedTenantId);
-
-  return fetch(upstreamUrl.toString(), {
-    headers: { Accept: incomingReq.headers.get('Accept') ?? 'application/json' },
-  });
-}
-
-// 2. Browser Client Subscribing to the Authorized Proxy Endpoint
-export function subscribeToAuthorizedIssueShape(params: {
-  proxyEndpointUrl: string;
-  authToken: string;
-  signal?: AbortSignal;
-}): Shape<IssueRow> {
-  const stream = new ShapeStream<IssueRow>({
-    url: params.proxyEndpointUrl,
-    headers: {
-      Authorization: `Bearer ${params.authToken}`,
-    },
-    signal: params.signal,
-  });
-
-  return new Shape(stream);
-}
-```
+> **Code Blueprint #2** (`typescript`, 53 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### 4. Linear-Style Optimistic Mutation Queue with Server Reconciliation & Rollback (TypeScript)
 Keep client state perfectly in sync even across multi-minute offline gaps with an in-memory optimistic rollback log:
 
-```typescript
-// src/sync/optimistic-mutation-queue.ts
-export interface OptimisticMutation<TRecord> {
-  mutationId: string;
-  entityId: string;
-  timestamp: number;
-  optimisticState: Partial<TRecord>;
-  previousState: Partial<TRecord>;
-  status: 'PENDING' | 'IN_FLIGHT' | 'COMMITTED' | 'ROLLED_BACK';
-}
-
-export class OptimisticSyncEngine<TRecord extends { id: string }> {
-  private readonly store: Map<string, TRecord> = new Map();
-  private readonly queue: OptimisticMutation<TRecord>[] = [];
-  private readonly subscribers: Set<() => void> = new Set();
-
-  public subscribe(listener: () => void): () => void {
-    this.subscribers.add(listener);
-    return () => this.subscribers.delete(listener);
-  }
-
-  private notify(): void {
-    for (const sub of this.subscribers) {
-      sub();
-    }
-  }
-
-  public get(id: string): TRecord | undefined {
-    return this.store.get(id);
-  }
-
-  public setInitialRecords(records: readonly TRecord[]): void {
-    for (const record of records) {
-      this.store.set(record.id, record);
-    }
-    this.notify();
-  }
-
-  public applyOptimisticMutation(
-    entityId: string,
-    updates: Partial<TRecord>
-  ): string {
-    const current = this.store.get(entityId);
-    if (!current) {
-      throw new Error(`[SyncEngine] Target entity ${entityId} not found in local store`);
-    }
-
-    const mutationId = `mut_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-    const previousState: Partial<TRecord> = {};
-    for (const key of Object.keys(updates) as (keyof TRecord)[]) {
-      previousState[key] = current[key];
-    }
-
-    const mutation: OptimisticMutation<TRecord> = {
-      mutationId,
-      entityId,
-      timestamp: Date.now(),
-      optimisticState: updates,
-      previousState,
-      status: 'PENDING',
-    };
-
-    this.queue.push(mutation);
-    this.store.set(entityId, { ...current, ...updates });
-    this.notify();
-    return mutationId;
-  }
-
-  public async commitServerMutation(
-    mutationId: string,
-    serverWorker: () => Promise<TRecord>
-  ): Promise<TRecord> {
-    const mutation = this.queue.find((m) => m.mutationId === mutationId);
-    if (!mutation) {
-      throw new Error(`[SyncEngine] Mutation ${mutationId} not found in active queue`);
-    }
-
-    mutation.status = 'IN_FLIGHT';
-
-    try {
-      const serverResult = await serverWorker();
-      mutation.status = 'COMMITTED';
-      this.store.set(serverResult.id, serverResult);
-      // Prune resolved mutations
-      const idx = this.queue.indexOf(mutation);
-      if (idx !== -1) {
-        this.queue.splice(idx, 1);
-      }
-      this.notify();
-      return serverResult;
-    } catch (error) {
-      // Automatic rollback on server rejection
-      mutation.status = 'ROLLED_BACK';
-      const existing = this.store.get(mutation.entityId);
-      if (existing) {
-        this.store.set(mutation.entityId, { ...existing, ...mutation.previousState });
-      }
-      const idx = this.queue.indexOf(mutation);
-      if (idx !== -1) {
-        this.queue.splice(idx, 1);
-      }
-      this.notify();
-      throw error;
-    }
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 105 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### 5. PostgreSQL Logical Replication Setup & `txid` Mutation Endpoint (SQL + TypeScript)
 Configure PostgreSQL `REPLICA IDENTITY FULL` for logical shape streaming and return `pg_current_xact_id()::text` from write transactions so the client knows the exact WAL transaction to await before clearing its optimistic state:
 
-```sql
--- migrations/001_enable_logical_sync.sql
-ALTER TABLE public.issues REPLICA IDENTITY FULL;
+> **Code Blueprint #6** (`sql`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
-CREATE TABLE IF NOT EXISTS public.client_mutation_dedup (
-    idempotency_key UUID PRIMARY KEY,
-    tenant_id UUID NOT NULL,
-    txid BIGINT NOT NULL DEFAULT pg_current_xact_id()::text::bigint,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE public.client_mutation_dedup ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY tenant_isolation_mutation_dedup ON public.client_mutation_dedup
-    FOR ALL
-    USING (tenant_id = current_setting('app.current_tenant_id', true)::uuid);
-
-CREATE INDEX idx_mutation_dedup_tenant_created
-    ON public.client_mutation_dedup (tenant_id, created_at);
-
-CREATE PUBLICATION vibes_reactive_sync_pub FOR TABLE public.issues;
-```
-
-```typescript
-// src/sync/server-txid-mutator.ts
-export interface SqlExecutor {
-  query<T>(sql: string, values: unknown[]): Promise<{ rows: T[] }>;
-}
-
-export interface MutationCommitResponse {
-  txid: string;
-  deduplicated: boolean;
-}
-
-export async function applyAuthoritativeIssueMutation(
-  db: SqlExecutor,
-  params: {
-    idempotencyKey: string;
-    tenantId: string;
-    issueId: string;
-    status: 'backlog' | 'in_progress' | 'in_review' | 'done';
-    priority: number;
-  }
-): Promise<MutationCommitResponse> {
-  const existing = await db.query<{ txid: string }>(
-    `SELECT txid::text AS txid FROM public.client_mutation_dedup WHERE idempotency_key = $1 AND tenant_id = $2`,
-    [params.idempotencyKey, params.tenantId]
-  );
-
-  if (existing.rows.length > 0) {
-    return { txid: existing.rows[0].txid, deduplicated: true };
-  }
-
-  const inserted = await db.query<{ txid: string }>(
-    `INSERT INTO public.client_mutation_dedup (idempotency_key, tenant_id)
-     VALUES ($1, $2)
-     RETURNING pg_current_xact_id()::text AS txid`,
-    [params.idempotencyKey, params.tenantId]
-  );
-
-  await db.query(
-    `UPDATE public.issues
-     SET status = $1, priority = $2, updated_at = NOW()
-     WHERE id = $3 AND tenant_id = $4`,
-    [params.status, params.priority, params.issueId, params.tenantId]
-  );
-
-  return { txid: inserted.rows[0].txid, deduplicated: false };
-}
-```
+> **Code Blueprint #4** (`typescript`, 45 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### 6. Embedded PGlite (`@electric-sql/pglite`) Local OPFS Replica Store
 Persist reactive tables inside the browser's Origin Private File System (OPFS) using `@electric-sql/pglite` for instant offline SQL queries and sub-millisecond reactive live views:
 
-```typescript
-// src/sync/pglite-opfs-replica.ts
-import { PGlite } from '@electric-sql/pglite';
-
-export interface LocalIssueRecord {
-  id: string;
-  title: string;
-  status: string;
-  priority: number;
-}
-
-export class LocalOpfsReplica {
-  private db: PGlite | null = null;
-
-  public async initialize(schemaVersion = 1): Promise<void> {
-    this.db = await PGlite.create(`opfs-ahp://vibes-replica-v${schemaVersion}`);
-    await this.db.exec(`
-      CREATE TABLE IF NOT EXISTS local_issues (
-        id TEXT PRIMARY KEY,
-        tenant_id TEXT NOT NULL,
-        title TEXT NOT NULL,
-        status TEXT NOT NULL,
-        priority INTEGER NOT NULL,
-        updated_at TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS idx_local_issues_status ON local_issues (tenant_id, status);
-    `);
-  }
-
-  public async upsertBatch(rows: readonly {
-    id: string;
-    tenant_id: string;
-    title: string;
-    status: string;
-    priority: number;
-    updated_at: string;
-  }[]): Promise<void> {
-    if (!this.db || rows.length === 0) return;
-    for (const row of rows) {
-      await this.db.query(
-        `INSERT INTO local_issues (id, tenant_id, title, status, priority, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (id) DO UPDATE SET
-           title = EXCLUDED.title,
-           status = EXCLUDED.status,
-           priority = EXCLUDED.priority,
-           updated_at = EXCLUDED.updated_at`,
-        [row.id, row.tenant_id, row.title, row.status, row.priority, row.updated_at]
-      );
-    }
-  }
-
-  public async queryByStatus(tenantId: string, status: string): Promise<LocalIssueRecord[]> {
-    if (!this.db) throw new Error('LocalOpfsReplica not initialized');
-    const res = await this.db.query<LocalIssueRecord>(
-      `SELECT id, title, status, priority
-       FROM local_issues
-       WHERE tenant_id = $1 AND status = $2
-       ORDER BY priority DESC`,
-      [tenantId, status]
-    );
-    return res.rows;
-  }
-}
-```
+> **Code Blueprint #5** (`typescript`, 63 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### 7. Production Verification Checklist
 - [ ] PostgreSQL is configured with `wal_level = logical` and `REPLICA IDENTITY FULL` on synced tables.
@@ -414,20 +73,8 @@ export class LocalOpfsReplica {
 - Connects to `olap-columnar-analytics-expert` for offloading heavy analytical aggregations from client replicas.
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `realtime-collaboration-expert`
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec reactive-sync-engine-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

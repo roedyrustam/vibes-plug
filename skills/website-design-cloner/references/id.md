@@ -118,3 +118,118 @@ Ketika merekayasa balik landing page modern berbasis tren hero section Dribbble:
 | **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec website-design-cloner <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
 | **Invarian NFR & Anti-Slop** | LCP < 1.8s, INP < 100ms, CLS < 0.05, border tegas 1px, radius 3-tier (6px/8px/12px), `tabular-nums`, kontrak interaktif 5-state; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |
 
+---
+
+## Referensi Gabungan: `screenshot-to-code-expert`
+
+# screenshot-to-code-expert — Referensi Bahasa Indonesia
+
+<a name="bahasa-indonesia"></a>
+## Bahasa Indonesia
+
+### Integrasi Orkestrasi
+Terhubung dan mengorkestrasi dengan `modern-web-guidance`, `visual-ui-auditor`, `senior-frontend`, `design-system-architect`, `tailwind-expert`, `ui-ux-pro-max`, `modern-css-native-expert`, `multimodal-spatial-video-cloner`, `website-design-cloner`, `hig`, `svg-animation-motion-expert`, `frontier-ai-models-expert`, dan `anti-slop` untuk menghasilkan kode presisi-piksel, aksesibel, dan siap produksi dari input visual.
+
+### Deskripsi
+Alur kerja produksi untuk mentransformasi artefak desain visual (screenshot, ekspor Figma, foto whiteboard, mockup PDF) menjadi kode frontend yang bersih, semantik, dan responsif. Memanfaatkan kemampuan vision native model frontier untuk mengekstrak struktur layout, palet warna, tipografi, jarak, dan pola interaksi — kemudian memetakannya ke design system dan library komponen proyek yang sudah ada.
+
+### Kondisi Pemicu
+Aktifkan skill ini ketika:
+- Pengguna memberikan screenshot, mockup, atau gambar desain dan meminta "buatkan ini" atau "konversi ke kode."
+- Menerjemahkan frame Figma atau aset desain yang diekspor menjadi komponen React, Vue, Svelte, atau HTML/CSS.
+- Memprototipi UI dengan cepat dari sketsa tangan atau foto whiteboard.
+
+---
+
+### Konsep Inti & Pola Praktik
+
+#### 1. Pipeline Ekstraksi Multi-Pass
+Lima tahap terstruktur: Analisis Struktural, Ekstraksi Design Token, Dekomposisi Komponen, Inferensi Perilaku Responsif, dan Generasi Kode & Penyempurnaan.
+
+#### 2. Strategi Pemetaan Design Token
+Jangan pernah menghasilkan nilai warna hex atau piksel ad-hoc. Selalu periksa terhadap design token proyek yang sudah ada. Gunakan `colorDistance()` untuk menemukan kecocokan terdekat.
+
+#### 3. Loop QA Visual
+Setelah menghasilkan kode, render dan bandingkan screenshot hasil dengan screenshot asli. Iterasi sampai model melaporkan nol perbedaan material.
+
+### Hard Guardrails (Invarian Deklaratif - Bahasa Indonesia)
+1. **Kontrak Visual Anti-Slop Presisi-Piksel**: UI yang dihasilkan DILARANG KERAS menggunakan teks placeholder ("Lorem ipsum", "Title here") atau komponen dummy palsu. Wajib mereproduksi teks asli, hierarki, angka tabular (`tabular-nums`), border 1px yang tajam, dan palet warna OKLCH sesuai mockup.
+2. **Kelengkapan 5-Status Elemen Interaktif**: Setiap komponen interaktif (tombol, input formulir, link, dropdown) yang diekstrak dari mockup visual WAJIB menerapkan kontrak 5-status: default, hover, focus-visible, active/pressed, dan disabled.
+3. **HTML Semantik & Batas Bawah Aksesibilitas WCAG 2.2 AA**: Hindari susunan `<div>` bertingkat tanpa makna. Gunakan tag semantik (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), pembedaan tegas `<button>` vs `<a>`, target sentuh minimal $\ge 44 \times 44\text{ px}$, dan rasio kontras warna $\ge 4.5:1$.
+4. **Fluiditas Responsif & Invarian Container Query**: Tata letak dilarang bergantung pada lebar piksel statis yang kaku (`width: 1440px`). Komponen wajib beradaptasi secara fleksibel di seluruh breakpoint (`sm`, `md`, `lg`, `xl`) dan konteks container (`@container`) dengan nol scrollbar overflow horizontal.
+
+#### Non-Functional Requirements (NFR) Khusus Domain
+- **Fidelitas Kemiripan Visual**: Skor pencocokan tata letak dan tipografi $\ge 95\%$ terhadap screenshot target.
+- **First Contentful Paint (FCP)**: Dampak ukuran bundle komponen $< 100\text{ ms}$ pada FCP awal.
+- **Kepatuhan Aksesibilitas AA**: 100% kepatuhan standar rasio kontras dan navigasi keyboard WCAG 2.2 AA.
+
+---
+
+### Praktik Terbaik
+
+1. **Selalu Gunakan Multi-Pass**: Generasi single-pass menghasilkan kode berkualitas rendah.
+2. **Petakan ke Design System yang Ada**: Jangan pernah gunakan hex atau piksel hardcode.
+3. **Validasi dengan Loop QA Visual**: Render kode dan bandingkan screenshot.
+4. **Spesifikasikan Stack Target**: Selalu beritahu model framework, sistem styling, dan library komponen target.
+5. **Invarian Pengalihan Ketersediaan (Availability Fallback Invariant)**:
+   - Analisis vision primer: Tetapkan **`Gemini 4 Argon/Pro Vision`** dengan pengalihan otomatis (*fallback*) ke **`Gemini 3.8 Flash Vision`** jika Gemini 4 belum aktif atau terkena pembatasan kuota.
+   - Penalaran arsitektur/tata letak: Jika menggunakan **`Claude Opus 5.5`**, alihkan secara otomatis ke **`Claude Opus 4.6`**.
+   - Tanpa interupsi: Pipeline ekstraksi visual harus segera dieksekusi melalui jalur fallback tanpa galat model tidak ditemukan.
+
+### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian
+| Dimensi | Mandat Berdaulat & Kontrak Deterministik |
+| :--- | :--- |
+| **Kaskade Model Frontier** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
+| **Invarian Fallback Ketersediaan** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Bebas gagal saat model belum tersedia/kuota penuh) |
+| **Protokol Hemat Token & KV-Cache** | Kunci instruksi & skema statis di prefix awal (`kv-cache-prefix-optimizer`); kirim potongan `CONTEXT_MAP.md` (<250 token/panggilan) saat Fan-Out |
+| **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec screenshot-to-code-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
+| **Invarian NFR & Anti-Slop** | Latensi P99 API < 85ms, paritas skema ketat OpenAPI 3.1 / TypeSpec, kontrak error RFC 9457 Problem Details, penegakan Idempotency-Key; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |
+
+---
+
+## Referensi Gabungan: `multimodal-spatial-video-cloner`
+
+# multimodal-spatial-video-cloner — Referensi Bahasa Indonesia
+
+<a name="bahasa-indonesia"></a>
+## Bahasa Indonesia
+
+### Direktif Eksekutif & Paradigma Kloning Gerak (Pergeseran 2026)
+Mockup desain statis atau tangkapan layar hanya menampilkan antarmuka saat diam ($t = 0$). Mereka sama sekali tidak merekam **kurva akselerasi, fisika pegas, resistensi sentuhan, transisi ekspansi, dan pergeseran tata letak**. Ketika pengembang membuat animasi berdasarkan perkiraan kasar (`ease-in-out`), antarmuka yang dihasilkan terasa kaku dan tidak alami.
+
+**Multimodal Spatial Video Cloner** merekayasa balik antarmuka web langsung dari **rekaman layar MP4/WebM dan video spasial**. Dengan memotong frame video pada 60fps, menghitung vektor aliran optik, mengekstrak parameter fisika pegas (*stiffness, damping, mass*), serta memetakan tata letak ke Tailwind CSS v4 dan Framer Motion 12+, sistem ini menghasilkan kode yang presisi 1:1 terhadap rekaman aslinya.
+
+---
+
+### Integrasi Orkestrasi
+- **Orkestrator Hulu**: Beroperasi di bawah arahan `brainstorming` dan `zero-to-prod-orchestrator` (Fase 4/5 - Desain & Sintesis Frontend).
+- **Mesin Desain & Animasi**: `svg-animation-motion-expert`, `tailwind-expert`, `senior-frontend`, `design-system-architect`, `modern-css-native-expert`.
+- **Kualitas & Kebersihan Visual**: `visual-ui-auditor`, `anti-slop` (Pilar 7), `ui-ux-pro-max`.
+
+---
+- **Sinergi Lintas Domain & Integrasi Swarm Subagent**: `screenshot-to-code-expert`, `website-design-cloner`
+
+### 3 Hukum Utama Rekayasa Balik Video
+1. **Analisis Frame 60fps**: Video wajib dibedah pada frekuensi tinggi untuk menangkap titik belok akselerasi yang akurat.
+2. **Kepatuhan Angka Tabular (`tabular-nums`)**: Setiap angka yang berputar atau bergerak dalam rekaman wajib dikonversi dengan kelas `tabular-nums`.
+3. **Sanitasi Pilar 7**: Jika rekaman sumber menggunakan desain klise (seperti tombol pil berlebih), sistem kloning otomatis menormalkannya ke wadah `rounded-xl` dengan border 1px yang tegas.
+
+### Hard Guardrails (Invarian Deklaratif)
+- **Invarian Pemotongan & Sampling Keyframe 60fps**: Rekayasa balik video WAJIB membedah rekaman masukan minimal pada 60fps guna menangkap titik infleksi kurva akselerasi dan deselerasi secara presisi.
+- **Pencocokan Parameter Fisika Pegas Harmonik**: Animasi pegas hasil kloning wajib menghitung parameter fisik (kekakuan/stiffness $k \in [180, 500]$, rasio redaman $\zeta \in [0.7, 1.0]$, massa $m$) daripada kurva waktu generik `ease-in-out`.
+- **Preservasi Angka Tabular pada Animasi**: Angka rolling counter, saldo finansial, atau statistik animasi dalam video wajib dipetakan dengan gaya eksplisit `tabular-nums` guna mencegah jitter horizontal.
+- **Akomodasi Aksesibilitas Reduced-Motion Wajib**: Seluruh komponen animasi hasil kloning wajib dibungkus dengan hook `useReducedMotion()` dari Framer Motion dengan transisi fallback crossfade instan.
+
+### Non-Functional Requirements (NFR)
+- **Akurasi Ekstraksi Parameter Pegas**: Presisi fitting estimasi stiffness dan damping $\ge 95\%$.
+- **Fluiditas Frame Rate Runtime**: Animasi 60fps/120fps terakselerasi GPU tanpa frame drop.
+- **Kepatuhan Aksesibilitas Gerak**: 100% kepatuhan terhadap pedoman sensitivitas gerak WCAG 2.2 AA.
+
+### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian
+| Dimensi | Mandat Berdaulat & Kontrak Deterministik |
+| :--- | :--- |
+| **Kaskade Model Frontier** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
+| **Invarian Fallback Ketersediaan** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Bebas gagal saat model belum tersedia/kuota penuh) |
+| **Protokol Hemat Token & KV-Cache** | Kunci instruksi & skema statis di prefix awal (`kv-cache-prefix-optimizer`); kirim potongan `CONTEXT_MAP.md` (<250 token/panggilan) saat Fan-Out |
+| **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec multimodal-spatial-video-cloner <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
+| **Invarian NFR & Anti-Slop** | Latensi P99 API < 85ms, paritas skema ketat OpenAPI 3.1 / TypeSpec, kontrak error RFC 9457 Problem Details, penegakan Idempotency-Key; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |

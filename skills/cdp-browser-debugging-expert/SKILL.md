@@ -2,7 +2,7 @@
 name: cdp-browser-debugging-expert
 description: "Live Chrome DevTools Protocol (CDP) & Playwright MCP debugging: DOM inspection, network traces, hydration errors, and Web Vitals / Debugging live Chrome DevTools Protocol (CDP) & Playwright MCP: inspeksi DOM, trace jaringan, error hidrasi, dan Web Vitals."
 author: "Roedy Rustam"
-version: "5.0.0"
+version: "5.2.0"
 ---
 
 # CDP Live Browser Debugging Expert (2026 Edition)
@@ -30,30 +30,7 @@ version: "5.0.0"
 - **Zero Blind Retries**: If a selector or route fails twice, inspect the live DOM snapshot and network log rather than retrying unchanged clicks.
 
 ### Core Blueprint: Playwright CDP Console, Network & Layout-Shift Probe
-```typescript
-import type { Page } from '@playwright/test';
-
-export async function captureLiveDiagnostics(page: Page, url: string) {
-  const consoleErrors: string[] = [];
-  const failedRequests: Array<{ url: string; status: number }> = [];
-
-  page.on('console', msg => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
-  });
-  page.on('response', res => {
-    if (res.status() >= 400) failedRequests.push({ url: res.url(), status: res.status() });
-  });
-
-  await page.goto(url, { waitUntil: 'networkidle' });
-
-  const layoutMetrics = await page.evaluate(() => ({
-    horizontalOverflowPx: document.documentElement.scrollWidth - window.innerWidth,
-    brokenImages: Array.from(document.images).filter(img => img.complete && img.naturalWidth === 0).length
-  }));
-
-  return { url, consoleErrors, failedRequests, layoutMetrics };
-}
-```
+> **Code Blueprint #1** (`typescript`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ## Orchestration & Integration
 - **`visual-ui-auditor`**: Pairs CDP computed-style/overflow telemetry with multimodal screenshot audits.

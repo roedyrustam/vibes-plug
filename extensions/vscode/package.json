@@ -1,8 +1,8 @@
 {
   "name": "vibes-plug-companion",
-  "displayName": "VibesPlug Pro: 183-Skill AI Swarm Companion",
-  "description": "Turn VSCode and Cursor into an autonomous 183-agent AI software studio. Zero AI Slop, Sovereign Anti-Slop Directive, Studio Cockpit, and MCP v1.x integration.",
-  "version": "5.1.1",
+  "displayName": "VibesPlug Pro: 160-Skill AI Swarm Companion",
+  "description": "Turn VSCode and Cursor into an autonomous 160-agent AI software studio. Zero AI Slop, Sovereign Anti-Slop Directive, Studio Cockpit, and MCP v1.x integration.",
+  "version": "5.2.0",
   "icon": "icon.png",
   "publisher": "roedyrustam",
   "author": {
@@ -82,7 +82,7 @@
       },
       {
         "command": "vibes.sync",
-        "title": "VibesPlug: Synchronize Primary Trigger & 183 Skills",
+        "title": "VibesPlug: Synchronize Primary Trigger & 160 Skills",
         "category": "VibesPlug"
       },
       {

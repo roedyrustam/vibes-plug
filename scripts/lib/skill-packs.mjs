@@ -11,10 +11,10 @@ import { PLUGIN_ROOT } from './metadata.mjs';
 export const SKILL_PACKS = Object.freeze({
   core: {
     name: 'core',
-    description: 'Essential Swarm Director, Anti-Slop, PRD, and Token Optimization baseline (8 skills)',
+    description: 'Essential Swarm Director, Anti-Slop, PRD, and Token Optimization baseline (7 skills)',
     skills: [
       'brainstorming', 'zero-to-prod-orchestrator', 'anti-slop', 'session-memory-manager',
-      'prd-architect', 'kv-cache-prefix-optimizer', 'adaptive-model-cascade', 'zero-tech-debt-auditor'
+      'prd-architect', 'kv-cache-prefix-optimizer', 'llm-finops-router', 'zero-tech-debt-auditor'
     ]
   },
   fullstack: {
@@ -29,40 +29,39 @@ export const SKILL_PACKS = Object.freeze({
   },
   'fintech-id': {
     name: 'fintech-id',
-    description: 'Indonesia & SEA FinTech + Sovereign Compliance (DOKU, SNAP BI, UU PDP, Ledger, RLS) (11 skills)',
+    description: 'Indonesia & SEA FinTech + Sovereign Compliance (DOKU, SNAP BI, UU PDP, Ledger, RLS) (10 skills)',
     skills: [
-      'brainstorming', 'anti-slop', 'doku-payment-gateway', 'doku-mcp-server', 'agentic-m2m-settlement',
+      'brainstorming', 'anti-slop', 'doku-payment-gateway', 'agentic-m2m-settlement',
       'double-entry-ledger-fintech-expert', 'saas-billing', 'saas-multi-tenant', 'sovereign-id-compliance-expert',
       'database-orm-expert', 'supabase-security-expert'
     ]
   },
   'ai-mcp': {
     name: 'ai-mcp',
-    description: 'Frontier AI, MCP v1.x, MCP Apps UI, A2A, Agent Evals, Sandboxes & Hybrid RAG (16 skills)',
+    description: 'Frontier AI, MCP v1.x, MCP Apps UI, A2A, Agent Evals, Sandboxes & Hybrid RAG (15 skills)',
     skills: [
       'brainstorming', 'anti-slop', 'mcp-server-architect', 'mcp-apps-ui-expert',
       'agent-evals-benchmark-expert', 'ai-cloud-sandbox-expert', 'a2a-agent-protocol-expert',
       'multi-agent-orchestration', 'ai-llm-integration-expert', 'frontier-ai-models-expert',
       'vercel-ai-sdk-expert', 'vector-db-rag-expert', 'graph-rag-knowledge-expert',
-      'prompt-injection-firewall', 'llm-finops-router', 'structured-output-contracts'
+      'prompt-injection-firewall', 'llm-finops-router', 'ai-prompt-engineering-expert'
     ]
   },
   'devops-sre': {
     name: 'devops-sre',
-    description: 'Cloud-Native DevOps, Docker, Kubernetes GitOps, SBOM & Zero-Trust Secrets (11 skills)',
+    description: 'Cloud-Native DevOps, Docker, Kubernetes GitOps, SBOM & Zero-Trust Secrets (10 skills)',
     skills: [
       'brainstorming', 'anti-slop', 'docker-container-expert', 'kubernetes-gitops-platform-expert',
-      'ci-cd-devops-architect', 'github-actions-expert', 'sbom-supply-chain-security-expert',
+      'ci-cd-devops-architect', 'sbom-supply-chain-security-expert',
       'zero-trust-secret-vault', 'self-healing-cloud-orchestrator', 'data-telemetry-expert',
       'production-ready-hardener'
     ]
   },
   'security-rea': {
     name: 'security-rea',
-    description: 'Reverse Engineering (REA/Ghidra), Formal Z3 Verification & Red-Teaming (11 skills)',
+    description: 'Reverse Engineering (REA/Ghidra), Formal Z3 Verification & Red-Teaming (8 skills)',
     skills: [
-      'brainstorming', 'anti-slop', 'reverse-engineer-anything', 'rea-tool-design',
-      'rea-analysis-optimization', 'rea-ci-tests-audit', 'formal-spec-z3-verifier',
+      'brainstorming', 'anti-slop', 'reverse-engineer-anything', 'formal-spec-z3-verifier',
       'autonomous-red-teamer', 'sbom-supply-chain-security-expert', 'prompt-injection-firewall',
       'post-quantum-crypto-migrator'
     ]

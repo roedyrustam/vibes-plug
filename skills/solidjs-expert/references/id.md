@@ -55,3 +55,20 @@ export function UserCard(rawProps: CardProps) {
 - **Overhead Nol VDOM**: Latensi pembaruan DOM langsung $< 2\text{ ms}$ begitu nilai signal berubah.
 - **Ukuran Bundle Mikro**: Ukuran bundle klien $< 15\text{ KB}$ gzipped untuk runtime reaktivitas inti.
 - **Frame Rate Rendering**: 60fps locked stabil selama streaming perubahan sinyal frekuensi tinggi secara real-time.
+
+## Integrasi Orkestrasi
+- **`modern-web-guidance`**: Standar HTML5/CSS, API browser modern, dan pedoman aksesibilitas.
+- **`modern-css-native-expert`**: CSS anchor positioning native, View Transitions, container queries, dan `@starting-style`.
+- **`tailwind-expert`**: Menata gaya komponen Solid dengan utilitas Tailwind CSS v4.
+- **`ui-ux-pro-max`**: Kecerdasan desain UI/UX, pola tata letak, dan estetika komponen reaktif fine-grained.
+- **`visual-ui-auditor`**: Audit visual multimodal untuk tampilan SolidJS yang dirender.
+- **`anti-slop`**: Penegakan komponen SolidJS lengkap tanpa stub dengan getter reaktif terjaga.
+- **`performance-web-vitals`**: Memaksimalkan manipulasi DOM langsung untuk mencapai responsivitas instan (<10ms).
+- **`state-management-expert`**: Menjelaskan perbandingan arsitektur signal vs selector Zustand.
+- **`typescript-expert`**: Menjaga keamanan tipe pada Store dan Server Actions.
+- **Sinergi Lintas Domain & Integrasi Swarm Subagent**: `senior-frontend`, `design-system-architect`, `tanstack-query-expert`, `pwa-offline-first-expert`
+
+### Sinergi Blue-Ocean & Protokol Anti-Komoditas
+- **Pasangan Wajib Blue-Ocean**: Selalu komposisikan `solidjs-expert` bersama `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` agar boilerplate standar naik kelas menjadi arsitektur produksi terverifikasi dan *self-healing*.
+- **Mandat Anti-Komoditas**: Tolak UI generik: wajibkan kontrak interaktif 5-state, `tabular-nums`, border tegas 1px, serta verifikasi multimodal `vibes visual-audit` sebelum menulis ke disk.
+- **Gerbang Pra-Disk**: Jalankan `vibes verify-gate` dan `vibes skill auto-diff --json` untuk menyuntikkan slice <350 token serta mencegah placeholder slop.

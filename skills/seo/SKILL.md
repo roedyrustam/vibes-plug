@@ -2,7 +2,7 @@
 name: seo
 description: "Comprehensive SEO audits: technical, schema, and AI search readiness / Audit SEO menyeluruh: teknis, schema markup, dan pencarian AI."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -23,7 +23,7 @@ version: "4.8.0"
   - `nextjs-app-router-expert` — Generate dynamic `sitemap.ts`, `robots.ts`, and Open Graph tags.
   - `app-promo-media-expert` — Generate high-converting `og:image` social preview banners.
   - `session-memory-manager` — Store target keyword maps, SEO audit findings, and `/llms.txt` configurations.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `wordpress-headless-expert`, `astro-framework-expert`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `headless-cms-expert`, `astro-framework-expert`
 
 ### Description
 Comprehensive SEO audit covering technical SEO, on-page optimization, structured data, sitemaps, Core Web Vitals, E-E-A-T signals, and **Generative Engine Optimization (GEO)** for AI-powered search (Google AI Mode, ChatGPT Search, Perplexity).
@@ -57,112 +57,15 @@ TTFB (Time to First Byte)      < 600ms
 ```
 
 **INP Optimization** (the new critical metric):
-```typescript
-// INP is degraded by long tasks blocking the main thread
-// Solution: Use React's useTransition to defer non-critical updates
-import { useTransition } from 'react';
-
-function SearchInput() {
-  const [isPending, startTransition] = useTransition();
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    startTransition(() => {
-      // Defer the expensive filtering to not block INP
-      setFilteredResults(filterData(e.target.value));
-    });
-  };
-  return <input onChange={handleChange} />;
-}
-```
+> **Code Blueprint #2** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Crawlability & Indexing
-```typescript
-// Next.js 16 — metadata API for complete SEO
-// app/layout.tsx
-export const metadata: Metadata = {
-  metadataBase: new URL('https://myapp.com'),
-  title: {
-    default: 'My SaaS — One-line value proposition',
-    template: '%s | My SaaS',
-  },
-  description: '150 characters max. Include primary keyword naturally.',
-  openGraph: {
-    type: 'website',
-    url: 'https://myapp.com',
-    siteName: 'My SaaS',
-    images: [{ url: '/og.png', width: 1200, height: 630 }],
-  },
-  twitter: { card: 'summary_large_image', creator: '@handle' },
-  robots: { index: true, follow: true },
-  alternates: { canonical: 'https://myapp.com' },
-};
-```
+> **Code Blueprint #3** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
-```typescript
-// Dynamic sitemap.ts (Next.js App Router)
-// app/sitemap.ts
-import { MetadataRoute } from 'next';
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getBlogPosts();
-  
-  return [
-    { url: 'https://myapp.com', lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: 'https://myapp.com/features', lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    ...posts.map(p => ({
-      url: `https://myapp.com/blog/${p.slug}`,
-      lastModified: new Date(p.updatedAt),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    })),
-  ];
-}
-```
+> **Code Blueprint #4** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Structured Data (JSON-LD) for AI Citation
-```html
-<!-- Organization schema — establishes brand entity -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "My SaaS",
-  "url": "https://myapp.com",
-  "logo": "https://myapp.com/logo.png",
-  "sameAs": [
-    "https://twitter.com/myapp",
-    "https://linkedin.com/company/myapp"
-  ],
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "contactType": "customer support",
-    "email": "support@myapp.com"
-  }
-}
-</script>
-
-<!-- SoftwareApplication schema for SaaS products -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "My SaaS",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "description": "Free tier available"
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "247"
-  }
-}
-</script>
-```
+> **Code Blueprint #1** (`html`, 41 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### GEO — Google AI Mode Optimization
 Google AI Mode (formerly AI Overviews) now powers the top of search results:
@@ -223,24 +126,12 @@ Internal links: 3-5 per long-form page to related content
    - Key value propositions and core product claims MUST reside in server-rendered HTML for bot crawlers and LLM search agents; trapping core copy inside client-only JavaScript chunks is prohibited. All internal site links MUST localize to the target canonical origin, preventing redirects or bounces to legacy external domains.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `seo` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `seo` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec seo <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 100% single-H1 compliance on indexable pages, valid JSON-LD on all product/article pages, dynamic sitemap.xml & robots.txt active; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

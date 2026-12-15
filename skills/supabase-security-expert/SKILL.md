@@ -2,7 +2,7 @@
 name: supabase-security-expert
 description: "Supabase security audit: RLS policies, RBAC, and data leak prevention / Audit keamanan Supabase: aturan RLS, RBAC, dan pencegahan bocor."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -37,47 +37,9 @@ Expert guide for auditing and hardening Supabase applications. Covers Row Level 
 
 Supabase Auth v3 now uses **PKCE (Proof Key for Code Exchange)** as the default flow for all OAuth and magic link authentication — replacing the older implicit flow:
 
-```typescript
-// supabase/client.ts — v3 client setup
-import { createBrowserClient } from '@supabase/ssr';
+> **Code Blueprint #2** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
-export const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  {
-    auth: {
-      flowType: 'pkce', // Default in Auth v3
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true,
-    }
-  }
-);
-```
-
-```typescript
-// Server-side session handling (Next.js App Router)
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
-
-export async function createSupabaseServerClient() {
-  const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
-}
-```
+> **Code Blueprint #3** (`typescript`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### API Key Security
 
@@ -105,53 +67,10 @@ const publicClient = createBrowserClient(url, process.env.SUPABASE_SERVICE_ROLE_
 ### RLS Policy Audit Checklist
 
 #### Common RLS Mistakes
-```sql
--- 🔴 INSECURE: auth.uid() is not validated — returns null if not authenticated
-CREATE POLICY "users can see own data" ON profiles
-FOR SELECT USING (user_id = auth.uid());
--- If user is unauthenticated, auth.uid() returns null, which means 
--- NULL = NULL is NULL (falsy in SQL) — so this IS secure... but next one isn't:
-
--- 🔴 DANGEROUS: Using 'true' without auth check
-CREATE POLICY "all can read" ON public_posts
-FOR SELECT USING (true);  -- Anyone, including anonymous, can read
-
--- ✅ SECURE: Explicit authentication requirement
-CREATE POLICY "only authenticated users can read" ON sensitive_data
-FOR SELECT USING (auth.role() = 'authenticated');
-
--- ✅ SECURE: Workspace isolation with auth check
-CREATE POLICY "workspace isolation" ON projects
-FOR ALL USING (
-  workspace_id IN (
-    SELECT workspace_id FROM workspace_members
-    WHERE user_id = auth.uid()
-  )
-);
-```
+> **Code Blueprint #4** (`sql`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### RLS Audit SQL Queries
-```sql
--- Find tables WITHOUT RLS enabled
-SELECT schemaname, tablename
-FROM pg_tables
-WHERE schemaname = 'public'
-  AND tablename NOT IN (
-    SELECT tablename FROM pg_policies WHERE schemaname = 'public'
-  );
-
--- Find tables with RLS enabled but NO policies (effectively blocks all access)
-SELECT c.relname AS table_name, c.relrowsecurity AS rls_enabled
-FROM pg_class c
-JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public'
-  AND c.relkind = 'r'
-  AND c.relrowsecurity = true
-  AND NOT EXISTS (
-    SELECT 1 FROM pg_policies p
-    WHERE p.tablename = c.relname AND p.schemaname = n.nspname
-  );
-```
+> **Code Blueprint #5** (`sql`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### Supabase Linter
 Run automated security checks:
@@ -192,66 +111,7 @@ USING (bucket_id = 'user-uploads' AND auth.uid()::text = (storage.foldername(nam
 ```
 
 ### Defense-in-Depth RLS Migration Blueprint (`supabase/migrations/20261111_rls_hardening.sql`)
-```sql
--- 1. Enable & Force Row Level Security on multi-tenant table
-ALTER TABLE public.workspaces ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.workspaces FORCE ROW LEVEL SECURITY;
-
-ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.documents FORCE ROW LEVEL SECURITY;
-
--- 2. Secure helper function for tenant membership check (Hardened with search_path)
-CREATE OR REPLACE FUNCTION public.is_workspace_member(target_workspace_id UUID)
-RETURNS BOOLEAN
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path = ''
-STABLE
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.workspace_members
-    WHERE workspace_id = target_workspace_id
-      AND user_id = (SELECT auth.uid())
-  );
-$$;
-
--- 3. Granular RLS Policies on Documents
--- SELECT: Only workspace members can view documents
-CREATE POLICY "workspace_members_can_read_docs"
-ON public.documents
-FOR SELECT
-USING (public.is_workspace_member(workspace_id));
-
--- INSERT: User must be a member and assign their own user_id
-CREATE POLICY "workspace_members_can_insert_docs"
-ON public.documents
-FOR INSERT
-WITH CHECK (
-  public.is_workspace_member(workspace_id)
-  AND (created_by = (SELECT auth.uid()))
-);
-
--- UPDATE: Only creator or workspace admin can update
-CREATE POLICY "creators_or_admins_can_update_docs"
-ON public.documents
-FOR UPDATE
-USING (
-  created_by = (SELECT auth.uid())
-  OR EXISTS (
-    SELECT 1 FROM public.workspace_members
-    WHERE workspace_id = documents.workspace_id
-      AND user_id = (SELECT auth.uid())
-      AND role = 'admin'
-  )
-)
-WITH CHECK (public.is_workspace_member(workspace_id));
-
--- 4. Mandatory Foreign Key Indexes for optimal RLS query performance
-CREATE INDEX IF NOT EXISTS idx_documents_workspace_id ON public.documents(workspace_id);
-CREATE INDEX IF NOT EXISTS idx_documents_created_by ON public.documents(created_by);
-CREATE INDEX IF NOT EXISTS idx_workspace_members_lookup ON public.workspace_members(workspace_id, user_id);
-```
+> **Code Blueprint #1** (`sql`, 58 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Zero Client-Side Exposure of `service_role` Key**:
@@ -273,20 +133,8 @@ CREATE INDEX IF NOT EXISTS idx_workspace_members_lookup ON public.workspace_memb
 - [ ] Realtime subscriptions restricted — filter by authenticated user.
 - [ ] Custom `auth.uid()` policies tested with anonymous/different user sessions.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec supabase-security-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 ### Executable Verification Script

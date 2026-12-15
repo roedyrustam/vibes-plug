@@ -3,7 +3,7 @@ name: angular-expert
 description: "Angular 22+ (latest) enterprise apps: Zoneless Signals, Standalone, Vitest, and NgRx SignalStore / Aplikasi enterprise Angular 22+ (terbaru): Zoneless Signals, Standalone, Vitest, dan NgRx SignalStore."
 author: "Roedy Rustam"
 
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -51,88 +51,10 @@ npx @angular/cli@latest update @angular/core @angular/cli
 ### Core Architecture & Modern Patterns
 
 #### 1. Standalone Component with Signals & Signal Inputs
-```typescript
-import { Component, signal, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-
-export interface UserItem {
-  id: string;
-  name: string;
-  role: 'admin' | 'member';
-}
-
-@Component({
-  selector: 'app-user-card',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="user-card" [class.admin]="isAdmin()">
-      <h3>{{ user().name }}</h3>
-      <p>Role: {{ user().role }}</p>
-      <button (click)="onRoleChange()">Promote</button>
-    </div>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class UserCardComponent {
-  // Signal inputs & outputs (Angular 22+)
-  user = input.required<UserItem>();
-  roleUpdated = output<string>();
-
-  isAdmin = computed(() => this.user().role === 'admin');
-
-  onRoleChange() {
-    this.roleUpdated.emit(this.user().id);
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. NgRx SignalStore
-```typescript
-import { signalStore, withState, withComputed, withMethods, patchState } from '@ngrx/signals';
-import { computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, switchMap, tap } from 'rxjs';
-
-interface ProductsState {
-  products: Array<{ id: string; title: string; price: number }>;
-  isLoading: boolean;
-  filter: string;
-}
-
-const initialState: ProductsState = {
-  products: [],
-  isLoading: false,
-  filter: '',
-};
-
-export const ProductsStore = signalStore(
-  { providedIn: 'root' },
-  withState(initialState),
-  withComputed(({ products, filter }) => ({
-    filteredProducts: computed(() =>
-      products().filter((p) => p.title.toLowerCase().includes(filter().toLowerCase()))
-    ),
-    totalCount: computed(() => products().length),
-  })),
-  withMethods((store, http = inject(HttpClient)) => ({
-    updateFilter(filter: string) {
-      patchState(store, { filter });
-    },
-    loadProducts: rxMethod<void>(
-      pipe(
-        tap(() => patchState(store, { isLoading: true })),
-        switchMap(() =>
-          http.get<Array<{ id: string; title: string; price: number }>>('/api/products').pipe(
-            tap((products) => patchState(store, { products, isLoading: false }))
-          )
-        )
-      )
-    ),
-  }))
-);
-```
+> **Code Blueprint #2** (`typescript`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. Deferrable Views (`@defer`)
 ```html
@@ -150,107 +72,10 @@ export const ProductsStore = signalStore(
 Angular Material 18/19+ natively adheres to Material Design 3 via `mat.define-theme()`, outputting semantic CSS tokens (`--mat-sys-*`):
 
 **Theme Configuration (`src/styles.scss`):**
-```scss
-@use '@angular/material' as mat;
-
-// Define M3 Theme with Color, Typography, and Density
-$app-theme: mat.define-theme((
-  color: (
-    theme-type: light,
-    primary: mat.$violet-palette,
-    tertiary: mat.$teal-palette,
-    use-system-variables: true,
-  ),
-  typography: (
-    brand-family: 'Google Sans, Roboto, sans-serif',
-    plain-family: 'Roboto, sans-serif',
-    bold-weight: 700,
-    medium-weight: 500,
-    regular-weight: 400,
-  ),
-  density: (
-    scale: 0,
-  ),
-));
-
-// Apply M3 theme globally
-html {
-  @include mat.all-component-themes($app-theme);
-  color-scheme: light;
-}
-
-// Scoped M3 Dark Theme
-html.dark-theme {
-  $dark-theme: mat.define-theme((
-    color: (
-      theme-type: dark,
-      primary: mat.$violet-palette,
-      tertiary: mat.$teal-palette,
-    ),
-  ));
-  @include mat.all-component-colors($dark-theme);
-  color-scheme: dark;
-}
-```
+> **Code Blueprint #3** (`scss`, 40 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 **M3 Standalone Component with Signals & Angular Material:**
-```typescript
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatIconModule } from '@angular/material/icon';
-
-@Component({
-  selector: 'app-product-m3-card',
-  standalone: true,
-  imports: [CommonModule, MatButtonModule, MatCardModule, MatChipsModule, MatIconModule],
-  template: `
-    <mat-card appearance="outlined" class="m3-product-card">
-      <mat-card-header>
-        <mat-card-title>{{ title() }}</mat-card-title>
-        <mat-card-subtitle>{{ category() }}</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <p>{{ description() }}</p>
-        <mat-chip-set aria-label="Product tags">
-          @for (tag of tags(); track tag) {
-            <mat-chip>{{ tag }}</mat-chip>
-          }
-        </mat-chip-set>
-      </mat-card-content>
-      <mat-card-actions align="end">
-        <button mat-button (click)="onBookmark()">Bookmark</button>
-        <button mat-flat-button color="primary" (click)="onBuy()">Buy Now</button>
-      </mat-card-actions>
-    </mat-card>
-  `,
-  styles: [`
-    .m3-product-card {
-      max-width: 380px;
-      border-radius: var(--mat-sys-corner-medium, 12px);
-      background-color: var(--mat-sys-surface-container-low);
-      padding: 16px;
-    }
-  `],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class ProductM3CardComponent {
-  title = signal('Material 3 Enterprise Suite');
-  category = signal('Design Engineering');
-  description = signal('Production ready Angular 22+ component leveraging M3 tokens and signals.');
-  tags = signal(['Angular 22+', 'M3', 'Signals']);
-
-  onBookmark() {
-    // Action handled via Signals / Services
-  }
-
-  onBuy() {
-    // Primary purchase flow trigger
-  }
-}
-```
+> **Code Blueprint #4** (`typescript`, 55 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Strict Standalone Components Enforcement (NgModule-Free)**:
@@ -263,24 +88,12 @@ export class ProductM3CardComponent {
    - Angular `effect()` MUST NOT be used for bidirectional state syncing or writing to other signals (which introduces cyclic expression changes). Use `computed()` for all derived state representations.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `angular-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `angular-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec angular-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

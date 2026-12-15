@@ -366,3 +366,23 @@ export function MultiWidgetGrid({
   );
 }
 ```
+
+<a name="blueprint-5"></a>
+## Blueprint 5: Core Architectural Topologies (The 5 Pillars)
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   TOPOLOGY FLOW: EPHEMERAL GENERATIVE UI              │
+├────────────────────────────────────────────────────────────────────────┤
+│ 1. LLM Tool Call ──► 2. Optimistic Skeleton (<WidgetSkeleton />)       │
+│                      │                                                 │
+│                      ▼                                                 │
+│ 3. Progressive StreamableValue ──► 4. Fully Hydrated Interactive RSC   │
+│                                    │                                   │
+│                                    ▼                                   │
+│ 5. User Interaction (Click/Slider) ──► 6. Typed Server Action Feedback │
+│                                    │                                   │
+│                                    ▼                                   │
+│                                7. Next LLM Reasoning Turn (No Reload)  │
+└────────────────────────────────────────────────────────────────────────┘
+```

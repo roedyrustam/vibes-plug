@@ -2,7 +2,7 @@
 name: saas-architect
 description: "Master SaaS orchestrator: MVP launches (0 to 1) and transformation / Master orkestrator SaaS: peluncuran MVP (0 ke 1) dan transformasi."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -75,20 +75,7 @@ Apply the multiple-entry-points architecture (guided by `cloud-hosting-expert`) 
 
 For existing codebases, execute the structured 9-phase transformation pipeline:
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                   SAAS TRANSFORMATION PIPELINE                   │
-│  Phase 1: Discovery & Architecture Audit (Scanner script)        │
-│  Phase 2: Multi-Tenancy & Data Isolation (saas-multi-tenant)    │
-│  Phase 3: Identity & RBAC Management (authentication-identity)  │
-│  Phase 4: Billing, Subscriptions & Webhooks (saas-billing)      │
-│  Phase 5: Workspace & Team Collaboration (Invites, Roles)        │
-│  Phase 6: Frontend App Shell & Multi-Entry Points               │
-│  Phase 7: Feature Gating, Limits & Metering                     │
-│  Phase 8: Production Hardening, Testing & Security Audit        │
-│  Phase 9: Deployment, Multi-Tenant Monitoring & Launch          │
-└──────────────────────────────────────────────────────────────────┘
-```
+> **Code Blueprint #3** (`text`, 12 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Transformation Scanner
 Run `python scripts/saas_transformation_scanner.py` to inspect the legacy codebase. It scores readiness across:
@@ -121,56 +108,10 @@ Every SaaS application must scaffold complete, functional implementations for:
 ---
 
 #### Multi-Tenant Subdomain & Entry-Point Isolation Middleware (Next.js 16 / Edge)
-```typescript
-import { NextRequest, NextResponse } from 'next/server';
-
-export interface TenantRoutingConfig {
-  rootDomain: string;
-  adminSubdomain: string;
-}
-
-export function routeMultiEntrySaaS(req: NextRequest, config: TenantRoutingConfig): NextResponse {
-  const host = req.headers.get('host') ?? config.rootDomain;
-  const hostname = host.split(':')[0];
-  const url = req.nextUrl.clone();
-
-  if (hostname === `${config.adminSubdomain}.${config.rootDomain}`) {
-    url.pathname = `/super-admin${url.pathname === '/' ? '' : url.pathname}`;
-    return NextResponse.rewrite(url);
-  }
-
-  if (hostname !== config.rootDomain && hostname.endsWith(`.${config.rootDomain}`)) {
-    const tenantSlug = hostname.replace(`.${config.rootDomain}`, '');
-    url.pathname = `/tenant/${tenantSlug}${url.pathname}`;
-    const res = NextResponse.rewrite(url);
-    res.headers.set('x-tenant-slug', tenantSlug);
-    return res;
-  }
-
-  return NextResponse.next();
-}
-```
+> **Code Blueprint #1** (`typescript`, 27 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Hierarchical Feature Gating Evaluator
-```typescript
-export interface EntitlementContext {
-  systemFlags: Record<string, boolean>;
-  planFeatures: ReadonlySet<string>;
-  tenantAddons: ReadonlySet<string>;
-  userRolePermissions: ReadonlySet<string>;
-}
-
-export function evaluateFeatureAccess(featureKey: string, ctx: EntitlementContext): boolean {
-  if (ctx.systemFlags[featureKey] === false) {
-    return false;
-  }
-  const hasTenantEntitlement = ctx.planFeatures.has(featureKey) || ctx.tenantAddons.has(featureKey);
-  if (!hasTenantEntitlement) {
-    return false;
-  }
-  return ctx.userRolePermissions.has(featureKey);
-}
-```
+> **Code Blueprint #2** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Mandatory Legal & Privacy Trio Implementation**:
@@ -183,24 +124,12 @@ export function evaluateFeatureAccess(featureKey: string, ctx: EntitlementContex
    - Never use placeholder initials or dummy SVG squares for SaaS branding; generate a high-fidelity SVG icon and brand identity before production scaffolding.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `saas-architect` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `saas-architect` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-payment-gateway`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec saas-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

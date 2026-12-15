@@ -3,7 +3,7 @@ name: mobile-expo-expert
 description: "React Native & Expo SDK 53+ cross-platform mobile app development / Pengembangan aplikasi mobile React Native & Expo SDK 53+."
 author: "Roedy Rustam"
 
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -142,33 +142,7 @@ Use **channels** to target specific user groups (production, staging, beta).
 
 #### 9. Material Design 3 (M3 / Material You) Cross-Platform Theming
 Adhere to M3 specifications (https://m3.material.io/) for dynamic theming across Android and iOS:
-```typescript
-import { MD3LightTheme, MD3DarkTheme, PaperProvider } from 'react-native-paper';
-import { themeFromSourceColor, argbFromHex } from '@material/material-color-utilities';
-import { useColorScheme } from 'react-native';
-
-// Generate dynamic M3 color scheme from brand seed
-const seedColor = '#6750A4';
-const m3Theme = themeFromSourceColor(argbFromHex(seedColor));
-
-export function AppThemeProvider({ children }: { children: React.ReactNode }) {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-
-  const theme = {
-    ...(isDark ? MD3DarkTheme : MD3LightTheme),
-    colors: {
-      ...(isDark ? MD3DarkTheme.colors : MD3LightTheme.colors),
-      primary: isDark ? '#D0BCFF' : '#6750A4',
-      primaryContainer: isDark ? '#4F378B' : '#EADDFF',
-      surface: isDark ? '#1C1B1F' : '#FFFBFE',
-      surfaceVariant: isDark ? '#49454F' : '#E7E0EC',
-    },
-  };
-
-  return <PaperProvider theme={theme}>{children}</PaperProvider>;
-}
-```
+> **Code Blueprint #1** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 10. Mandatory Store Compliance: Legal & Privacy Trio
 Apple App Store Guideline 5.1.1(v) and Google Play Data Safety mandate that any app supporting user registration MUST provide:
@@ -179,42 +153,7 @@ Apple App Store Guideline 5.1.1(v) and Google Play Data Safety mandate that any 
 #### 11. Hardware-Backed Biometric Token Vault (`expo-secure-store` + `expo-local-authentication`)
 Never store session JWTs or refresh tokens in unencrypted `AsyncStorage`. Store sensitive credentials inside Keychain / Keystore via `expo-secure-store` gated by hardware biometrics:
 
-```typescript
-import * as SecureStore from 'expo-secure-store';
-import * as LocalAuthentication from 'expo-local-authentication';
-
-const REFRESH_TOKEN_KEY = 'vibes.auth.refresh_token';
-
-export async function saveHardwareProtectedToken(token: string): Promise<void> {
-  await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, {
-    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    requireAuthentication: true,
-    authenticationPrompt: 'Authenticate to secure your session',
-  });
-}
-
-export async function readBiometricProtectedToken(): Promise<string | null> {
-  const hasHardware = await LocalAuthentication.hasHardwareAsync();
-  const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-
-  if (hasHardware && isEnrolled) {
-    const authResult = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'Verify your identity',
-      fallbackLabel: 'Use Passcode',
-      cancelLabel: 'Cancel',
-    });
-    if (!authResult.success) {
-      return null;
-    }
-  }
-
-  return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-}
-
-export async function wipeSessionVault(): Promise<void> {
-  await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
-}
-```
+> **Code Blueprint #2** (`typescript`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero Unencrypted `AsyncStorage` for Secrets/Tokens**: MUST store session tokens, OAuth refresh tokens, and cryptographic keys in `expo-secure-store` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), never in plaintext `AsyncStorage`.
@@ -228,20 +167,8 @@ export async function wipeSessionVault(): Promise<void> {
 - **Anti-Commodity Mandate**: Upgrade standard app scaffolds with offline-first OPFS/SQLite sync, WebAuthn Passkeys, on-device SLM inference readiness, and strict 60/120fps Zero-GC budgets.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec mobile-expo-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

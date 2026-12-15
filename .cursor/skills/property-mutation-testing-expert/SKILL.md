@@ -2,7 +2,7 @@
 name: property-mutation-testing-expert
 description: "Property-based testing (fast-check) and mutation testing (Stryker) / Pengujian berbasis properti (fast-check) dan mutasi (Stryker)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -41,61 +41,7 @@ Activate this skill when:
 
 Instead of writing example-based tests (`expect(add(2, 3)).toBe(5)`), define universal properties that must hold for ALL inputs:
 
-```typescript
-import fc from 'fast-check';
-import { describe, it, expect } from 'vitest';
-
-describe('Array sorting properties', () => {
-  it('output has the same length as input', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer()), (arr) => {
-        const sorted = [...arr].sort((a, b) => a - b);
-        expect(sorted.length).toBe(arr.length);
-      })
-    );
-  });
-
-  it('output is ordered (monotonically non-decreasing)', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer()), (arr) => {
-        const sorted = [...arr].sort((a, b) => a - b);
-        for (let i = 1; i < sorted.length; i++) {
-          expect(sorted[i]).toBeGreaterThanOrEqual(sorted[i - 1]);
-        }
-      })
-    );
-  });
-
-  it('output is a permutation of input (same elements)', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer()), (arr) => {
-        const sorted = [...arr].sort((a, b) => a - b);
-        const inputCounts = countElements(arr);
-        const outputCounts = countElements(sorted);
-        expect(outputCounts).toEqual(inputCounts);
-      })
-    );
-  });
-
-  it('sorting is idempotent (sorting twice = sorting once)', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer()), (arr) => {
-        const sortOnce = [...arr].sort((a, b) => a - b);
-        const sortTwice = [...sortOnce].sort((a, b) => a - b);
-        expect(sortTwice).toEqual(sortOnce);
-      })
-    );
-  });
-});
-
-function countElements(arr: number[]): Map<number, number> {
-  const counts = new Map<number, number>();
-  for (const item of arr) {
-    counts.set(item, (counts.get(item) ?? 0) + 1);
-  }
-  return counts;
-}
-```
+> **Code Blueprint #1** (`typescript`, 53 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Common Property Patterns
 
@@ -109,22 +55,7 @@ function countElements(arr: number[]): Map<number, number> {
 
 #### 3. Mutation Testing with Stryker (TypeScript/JavaScript)
 
-```json
-// stryker.config.json
-{
-  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.schema.json",
-  "mutate": ["src/**/*.ts", "!src/**/*.test.ts", "!src/**/*.spec.ts"],
-  "testRunner": "vitest",
-  "reporters": ["html", "progress", "dashboard"],
-  "thresholds": {
-    "high": 90,
-    "low": 70,
-    "break": 60
-  },
-  "concurrency": 4,
-  "timeoutMS": 10000
-}
-```
+> **Code Blueprint #3** (`json`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 **What mutation testing does:**
 
@@ -149,81 +80,7 @@ If your test suite **still passes** after a mutation, that mutant "survived" —
 
 Verify stateful systems (financial ledgers, shopping carts, rate limiters) against a simplified reference model across arbitrary sequences of operations:
 
-```typescript
-import { describe, it, expect } from 'vitest';
-import * as fc from 'fast-check';
-
-class ProductionWallet {
-  private balanceCents = 0;
-  deposit(amountCents: number): void {
-    if (amountCents <= 0) throw new Error('Deposit must be positive');
-    this.balanceCents += amountCents;
-  }
-  withdraw(amountCents: number): boolean {
-    if (amountCents <= 0 || amountCents > this.balanceCents) return false;
-    this.balanceCents -= amountCents;
-    return true;
-  }
-  getBalanceCents(): number {
-    return this.balanceCents;
-  }
-}
-
-interface WalletModel {
-  expectedBalanceCents: number;
-}
-
-class DepositCommand implements fc.Command<WalletModel, ProductionWallet> {
-  constructor(readonly amountCents: number) {}
-  check = () => this.amountCents > 0;
-  run(model: WalletModel, real: ProductionWallet): void {
-    real.deposit(this.amountCents);
-    model.expectedBalanceCents += this.amountCents;
-    expect(real.getBalanceCents()).toBe(model.expectedBalanceCents);
-  }
-  toString = () => `Deposit(${this.amountCents})`;
-}
-
-class WithdrawCommand implements fc.Command<WalletModel, ProductionWallet> {
-  constructor(readonly amountCents: number) {}
-  check = () => this.amountCents > 0;
-  run(model: WalletModel, real: ProductionWallet): void {
-    const succeeded = real.withdraw(this.amountCents);
-    if (this.amountCents <= model.expectedBalanceCents) {
-      expect(succeeded).toBe(true);
-      model.expectedBalanceCents -= this.amountCents;
-    } else {
-      expect(succeeded).toBe(false);
-    }
-    expect(real.getBalanceCents()).toBe(model.expectedBalanceCents);
-    expect(real.getBalanceCents()).toBeGreaterThanOrEqual(0);
-  }
-  toString = () => `Withdraw(${this.amountCents})`;
-}
-
-describe('Stateful Wallet Conservation Property', () => {
-  it('preserves non-negative integer balance across arbitrary command sequences', () => {
-    const commandArb = fc.commands(
-      [
-        fc.integer({ min: 1, max: 500_000 }).map((n) => new DepositCommand(n)),
-        fc.integer({ min: 1, max: 500_000 }).map((n) => new WithdrawCommand(n)),
-      ],
-      { maxCommands: 50 }
-    );
-
-    fc.assert(
-      fc.property(commandArb, (cmds) => {
-        const setup = () => ({
-          model: { expectedBalanceCents: 0 },
-          real: new ProductionWallet(),
-        });
-        fc.modelRun(setup, cmds);
-      }),
-      { numRuns: 250 }
-    );
-  });
-});
-```
+> **Code Blueprint #2** (`typescript`, 73 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 5. Mutation Score Targets
 
@@ -263,20 +120,8 @@ describe('Stateful Wallet Conservation Property', () => {
 - **Stateful Command-Sequence Verification**: MUST test stateful domain aggregates using `fc.commands` and `fc.modelRun` against a reference model to catch multi-step race or state-corruption bugs.
 - **Minimal Counterexample Shrinking**: MUST preserve and log the minimal shrunk counterexample emitted by `fast-check` or Hypothesis as a permanent regression test.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec property-mutation-testing-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

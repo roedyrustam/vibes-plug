@@ -2,7 +2,7 @@
 name: api-gateway-proxy-expert
 description: "API gateways, reverse proxies, and service mesh (Kong, Traefik, NGINX) / API gateway, reverse proxy, dan service mesh (Kong, Traefik, NGINX)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,7 +16,7 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Upstream Specs & Routing**: `api-design-expert`, `openapi-swagger-codegen-expert`, `spec-driven-development-expert`
+- **Upstream Specs & Routing**: `api-design-expert`, `spec-driven-development-expert`
 - **Backend Upstreams**: `js-backend-expert`, `python-programming-expert`, `go-programming-expert`, `rust-programming-expert`
 - **Streaming & Realtime**: `sse-websocket-streaming-expert`, `voice-ai-realtime-agent`
 - **Security & Perimeter**: `rate-limit-abuse-prevention`, `zero-trust-secret-vault`, `autonomous-red-teamer`
@@ -33,175 +33,21 @@ Production architectural guide for API Gateways, Edge Proxies, and perimeter tra
 
 ### Level 1: Production Caddyfile (Automatic TLS + WebSocket/SSE Proxying)
 
-```caddyfile
-# /etc/caddy/Caddyfile
-api.vibesplug.internal {
-    # Modern TLS 1.3 enforcement
-    tls admin@vibesplug.internal
-
-    # Global compression
-    encode zstd gzip
-
-    # Security Headers
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-    }
-
-    # Route 1: Auth Service (Rate limited)
-    handle /v1/auth/* {
-        reverse_proxy localhost:4001 {
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-        }
-    }
-
-    # Route 2: Streaming Real-time SSE / WebSockets (Buffer disabled)
-    handle /v1/ai/stream* {
-        reverse_proxy localhost:4002 {
-            flush_interval -1
-            header_up Connection "upgrade"
-            header_up Upgrade {http.request.header.Upgrade}
-        }
-    }
-
-    # Route 3: Default Core Microservice Pool (Round-Robin Load Balanced)
-    handle /v1/* {
-        reverse_proxy localhost:5001 localhost:5002 {
-            lb_policy round_robin
-            lb_try_duration 2s
-            fail_duration 10s
-            max_fails 3
-        }
-    }
-}
-```
+> **Code Blueprint #1** (`caddyfile`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Level 2: High-Performance NGINX Reverse Proxy for AI Streaming & SSE
 
-```nginx
-# /etc/nginx/conf.d/api_gateway.conf
-upstream backend_nodes {
-    server 127.0.0.1:3001 max_fails=3 fail_timeout=10s;
-    server 127.0.0.1:3002 max_fails=3 fail_timeout=10s;
-    keepalive 64;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name api.vibesplug.internal;
-
-    ssl_certificate /etc/ssl/certs/bundle.crt;
-    ssl_certificate_key /etc/ssl/private/privkey.key;
-    ssl_protocols TLSv1.2 TLSv1.3;
-
-    # Crucial for SSE & LLM Streaming: disable proxy buffering and set long timeouts
-    location /v1/stream {
-        proxy_pass http://backend_nodes;
-        proxy_http_version 1.1;
-        proxy_set_header Connection "";
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        proxy_buffering off;
-        proxy_cache off;
-        chunked_transfer_encoding on;
-        proxy_read_timeout 600s;
-        proxy_send_timeout 600s;
-    }
-}
-```
+> **Code Blueprint #2** (`nginx`, 32 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Level 3: Trusted Proxy Hop Extractor & `X-Forwarded-For` Anti-Spoofing Guard (TypeScript)
 Never blindly read `req.headers.get('x-forwarded-for')?.split(',')[0]`, which an attacker can trivially spoof to bypass IP rate limits. Traverse right-to-left skipping only trusted proxy CIDR hops:
 
-```typescript
-// src/lib/gateway/trusted-client-ip.ts
-export function extractTrustedClientIp(
-  xForwardedForHeader: string | null | undefined,
-  directSocketIp: string,
-  trustedProxyIps: ReadonlySet<string>
-): string {
-  if (!trustedProxyIps.has(directSocketIp) || !xForwardedForHeader) {
-    return directSocketIp;
-  }
-
-  const hops = xForwardedForHeader
-    .split(',')
-    .map((ip) => ip.trim())
-    .filter((ip) => ip.length > 0);
-
-  for (let i = hops.length - 1; i >= 0; i--) {
-    const candidateIp = hops[i];
-    if (!trustedProxyIps.has(candidateIp)) {
-      return candidateIp;
-    }
-  }
-
-  return hops[0] || directSocketIp;
-}
-```
+> **Code Blueprint #4** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Level 4: Declarative Kong Gateway 3.8 L7 Canary & Circuit-Breaker Config (`kong.yaml`)
 Use db-less declarative configuration (`_format_version: "3.0"`) for GitOps-verified L7 rate limiting, canary traffic splitting, and upstream health checks:
 
-```yaml
-# kong.yaml
-_format_version: "3.0"
-_transform: true
-
-upstreams:
-  - name: core-api-upstream
-    algorithm: consistent-hashing
-    hash_on: header
-    hash_on_header: x-tenant-id
-    healthchecks:
-      active:
-        http_path: /healthz
-        healthy:
-          interval: 5
-          successes: 2
-        unhealthy:
-          interval: 5
-          http_failures: 3
-          timeouts: 2
-    targets:
-      - target: api-stable.internal:3000
-        weight: 90
-      - target: api-canary.internal:3000
-        weight: 10
-
-services:
-  - name: core-api-service
-    host: core-api-upstream
-    port: 3000
-    protocol: http
-    connect_timeout: 3000
-    read_timeout: 60000
-    write_timeout: 60000
-    routes:
-      - name: v1-api-route
-        paths:
-          - /v1
-        strip_path: false
-        protocols:
-          - https
-    plugins:
-      - name: rate-limiting
-        config:
-          minute: 300
-          policy: redis
-          hide_client_headers: false
-      - name: correlation-id
-        config:
-          header_name: x-request-id
-          generator: uuid#counter
-          echo_downstream: true
-```
+> **Code Blueprint #3** (`yaml`, 51 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Key Perimeter Architectural Rules
 1. **Always Set `proxy_buffering off` for Streaming**: If proxy buffering is enabled, LLM tokens and Server-Sent Events will be delayed and batched until the buffer fills (~4KB-16KB), destroying the perceived TTFT.
@@ -210,20 +56,8 @@ services:
 4. **Enforce Strict TLS 1.2/1.3 & HSTS**: Reject legacy TLS 1.0/1.1 handshakes at the edge and emit `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`.
 5. **Bounded Upstream Timeouts & Circuit Breaking**: Configure explicit `connect_timeout` (`<= 3s`) and `max_fails` circuit breakers on every upstream pool to prevent slowloris and thread-pool exhaustion.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec api-gateway-proxy-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

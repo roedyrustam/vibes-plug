@@ -2,7 +2,7 @@
 name: monorepo-architect
 description: "Scalable monorepo architecture with Turborepo and pnpm workspaces / Arsitektur monorepo skalabel dengan Turborepo dan pnpm workspaces."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Upstream & Project Topology**: `zero-to-prod-orchestrator` (Phase 2 project foundation), `brainstorming`, `session-memory-manager`.
 - **AST & Codebase Intelligence**: `living-codebase-ast-graph` (cross-package dependency topology & DAG sorting), `typescript-expert` (composite projects & isolated declarations).
-- **CI/CD & Deployment**: `ci-cd-devops-architect` (monorepo cache pipelines), `github-actions-expert` (matrix testing & sparse checkout), `cloud-hosting-expert` (multi-app deployments).
+- **CI/CD & Deployment**: `ci-cd-devops-architect` (monorepo cache pipelines) (matrix testing & sparse checkout), `cloud-hosting-expert` (multi-app deployments).
 - **Shared Design & Components**: `design-system-architect` (shared `packages/ui` tokens), `senior-frontend` / `js-backend-expert` (shared packages consumption), `micro-frontend-architect` (federated micro-apps), `composable-mach-architect` (composable multi-app packages), `dependency-upgrade-migrator` (monorepo-wide dependency upgrades).
 
 ### Description
@@ -43,54 +43,10 @@ Expert guide for designing and managing scalable monorepos. Covers **Turborepo 2
 ### Turborepo 2.x — Standard JS Monorepo
 
 #### Repository Structure
-```
-my-saas/
-├── apps/
-│   ├── web/          # Next.js 16 main app
-│   ├── admin/        # Next.js 16 super admin (subdomain)
-│   └── api/          # Hono/Fastify backend
-├── packages/
-│   ├── ui/           # Shared Tailwind v4 components
-│   ├── db/           # Drizzle ORM schema + queries
-│   ├── auth/         # Auth utilities (session, JWT)
-│   ├── email/        # Email templates (React Email)
-│   └── tsconfig/     # Shared TypeScript configs
-├── turbo.json
-├── pnpm-workspace.yaml
-└── package.json
-```
+> **Code Blueprint #2** (`text`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### turbo.json (v2 Syntax)
-```json
-{
-  "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
-  "tasks": {
-    "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "test": {
-      "dependsOn": ["^build"],
-      "inputs": ["src/**", "test/**", "vitest.config.*"]
-    },
-    "lint": {
-      "inputs": ["src/**", "*.config.*", ".eslintrc*"]
-    },
-    "typecheck": {
-      "dependsOn": ["^build"]
-    },
-    "db:generate": {
-      "cache": false
-    }
-  }
-}
-```
+> **Code Blueprint #1** (`json`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### pnpm-workspace.yaml
 ```yaml
@@ -110,47 +66,11 @@ TURBO_TEAM=my-team TURBO_TOKEN=xxx turbo build
 ```
 
 #### Shared UI Package (`packages/ui`)
-```json
-// packages/ui/package.json
-{
-  "name": "@myapp/ui",
-  "version": "0.0.0",
-  "private": true,
-  "exports": {
-    "./button": {
-      "import": "./src/button.tsx",
-      "types": "./src/button.tsx"
-    },
-    "./card": {
-      "import": "./src/card.tsx",
-      "types": "./src/card.tsx"
-    }
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  }
-}
-```
+> **Code Blueprint #3** (`json`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Internal Package Pattern (No Build Step)
 Use `"exports"` pointing to source files directly — Turborepo compiles them as part of the consuming app:
-```json
-// packages/db/package.json
-{
-  "name": "@myapp/db",
-  "exports": {
-    ".": {
-      "import": "./src/index.ts",
-      "types": "./src/index.ts"
-    }
-  },
-  "devDependencies": {
-    "drizzle-orm": "latest",
-    "drizzle-kit": "latest"
-  }
-}
-```
+> **Code Blueprint #4** (`json`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### moon — Polyglot Task Runner
 For teams mixing JavaScript, Go, Rust, and Python in one repo:
@@ -205,24 +125,12 @@ tasks:
 - **Hermetic CI Execution**: 100% reproducible builds with verified cache inputs/outputs.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `monorepo-architect` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `monorepo-architect` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec monorepo-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

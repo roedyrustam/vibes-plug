@@ -1,6 +1,6 @@
 /**
  * Backend, Systems & API Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (29 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (24 skills).
  */
 export const BACKEND_GUARD_RULES = Object.freeze({
   'rust-programming-expert': [
@@ -150,6 +150,20 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Non-Deterministic Date.now() or Math.random() Inside Temporal Workflow',
       regex: /from\s+['"]@temporalio\/workflow['"][\s\S]{0,600}?\b(?:Math\.random|process\.env)\b/,
       remediation: 'Never call Math.random() or read process.env directly inside a @temporalio/workflow file; move non-deterministic calls into Activities.'
+    },
+    {
+      id: 'CRON_SCHEDULE_WITHOUT_IDEMPOTENCY_KEY',
+      severity: 'WARN',
+      name: 'Repeatable / Cron Job Added Without Deterministic jobId Deduplication',
+      regex: /scheduledQueue\.add\s*\(\s*['"][^'"]+['"]\s*,\s*\{[^}]*\}\s*,\s*\{(?![\s\S]{0,150}?\bjobId\s*:)/,
+      remediation: 'Declare a deterministic jobId on repeatable BullMQ/cron jobs to prevent duplicate execution across service restarts.'
+    },
+    {
+      id: 'CRON_SCHEDULE_UNLOCKED_EXECUTION',
+      severity: 'WARN',
+      name: 'Cron Job Handler Mutating State Without Distributed Mutex Lock',
+      regex: /export\s+async\s+function\s+GET\s*\([^)]*\)[\s\S]{0,150}?performDailyCleanup\s*\((?![\s\S]{0,250}?\b(?:acquireCronLock|cron-lock|NX|pg_try_advisory_lock)\b)/,
+      remediation: 'Acquire a distributed lock (e.g. acquireCronLock or SET NX) before executing state mutations inside cron API endpoints.'
     }
   ],
   'bun-runtime-expert': [
@@ -198,6 +212,20 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Synchronous new WebAssembly.Instance / Module Compilation on Main Thread',
       regex: /\bnew\s+WebAssembly\.(?:Instance|Module)\s*\(/,
       remediation: 'Compile and instantiate WASM asynchronously via WebAssembly.instantiateStreaming() inside a dedicated Web Worker.'
+    },
+    {
+      id: 'WASM_SANDBOX_MISSING_FUEL_LIMIT',
+      severity: 'ERROR',
+      name: 'WASM Sandbox Invocation Missing Explicit Fuel Limit or Timeout',
+      regex: /(?:extism|wasmtime|wasmRunner)\.call\s*\([^)]*\)(?![\s\S]{0,200}?\b(?:fuel|maxFuel|fuelUnits|timeoutMs)\b)/,
+      remediation: 'Set an explicit fuel unit limit or strict timeout (<= 500ms) on WASM sandbox executions to prevent CPU exhaustion and infinite loops.'
+    },
+    {
+      id: 'WASM_SANDBOX_UNROLLBACKED_SQL_MUTATION',
+      severity: 'WARN',
+      name: 'PGlite WASM Dry-Run Query Executed Without Transaction Rollback',
+      regex: /await\s+db\.query\s*\(\s*['"](?:CREATE|ALTER|DROP|INSERT|UPDATE)\b[\s\S]{0,200}?(?!await\s+db\.query\s*\(\s*['"]ROLLBACK)/,
+      remediation: 'Wrap ephemeral database dry-runs in an explicit BEGIN ... ROLLBACK transaction block to guarantee zero persistent mutations.'
     }
   ],
   'api-design-expert': [
@@ -230,22 +258,20 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Contract Specification Bypassed With Force Type-Casting',
       regex: /\bas\s+unknown\s+as\s+[A-Z]\w*|\bas\s+any\b/,
       remediation: 'Do not bypass generated OpenAPI / TypeSpec type contracts with "as any" or "as unknown as T"; ensure data conform to schemas.'
-    }
-  ],
-  'cron-scheduler-expert': [
-    {
-      id: 'CRON_SCHEDULE_WITHOUT_IDEMPOTENCY_KEY',
-      severity: 'WARN',
-      name: 'Repeatable / Cron Job Added Without Deterministic jobId Deduplication',
-      regex: /scheduledQueue\.add\s*\(\s*['"][^'"]+['"]\s*,\s*\{[^}]*\}\s*,\s*\{(?![\s\S]{0,150}?\bjobId\s*:)/,
-      remediation: 'Declare a deterministic jobId on repeatable BullMQ/cron jobs to prevent duplicate execution across service restarts.'
     },
     {
-      id: 'CRON_SCHEDULE_UNLOCKED_EXECUTION',
+      id: 'OPENAPI_OPERATION_MISSING_OPERATION_ID',
       severity: 'WARN',
-      name: 'Cron Job Handler Mutating State Without Distributed Mutex Lock',
-      regex: /export\s+async\s+function\s+GET\s*\([^)]*\)[\s\S]{0,150}?performDailyCleanup\s*\((?![\s\S]{0,250}?\b(?:acquireCronLock|cron-lock|NX|pg_try_advisory_lock)\b)/,
-      remediation: 'Acquire a distributed lock (e.g. acquireCronLock or SET NX) before executing state mutations inside cron API endpoints.'
+      name: 'OpenAPI Endpoint Operation Missing Unique operationId',
+      regex: /(?:get|post|put|delete|patch)\s*:\s*\n(?![\s\S]{0,100}?\boperationId\s*:)/,
+      remediation: 'Every OpenAPI path operation must declare a unique operationId to ensure deterministic SDK codegen.'
+    },
+    {
+      id: 'OPENAPI_MANUAL_UNTYPED_FETCH_CALL',
+      severity: 'WARN',
+      name: 'Manual Untyped fetch() Call to OpenAPI Endpoint Without Generated SDK',
+      regex: /const\s+res\s*=\s*await\s+fetch\s*\(\s*['"]\/api\/[a-zA-Z0-9_-]+['"]\s*\);(?![\s\S]{0,100}?\b(?:as\s+ApiResponse|schema\.parse)\b)/,
+      remediation: 'Do not write raw untyped fetch() calls for OpenAPI endpoints; consume typed SDK clients generated via openapi-fetch or Orval.'
     }
   ],
   'autonomous-api-drift-healer': [
@@ -328,22 +354,6 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       remediation: 'Avoid unsafe type assertions (as any); use unknown with type guards or parse payloads with Zod schemas.'
     }
   ],
-  'openapi-swagger-codegen-expert': [
-    {
-      id: 'OPENAPI_OPERATION_MISSING_OPERATION_ID',
-      severity: 'WARN',
-      name: 'OpenAPI Endpoint Operation Missing Unique operationId',
-      regex: /(?:get|post|put|delete|patch)\s*:\s*\n(?![\s\S]{0,100}?\boperationId\s*:)/,
-      remediation: 'Every OpenAPI path operation must declare a unique operationId to ensure deterministic SDK codegen.'
-    },
-    {
-      id: 'OPENAPI_MANUAL_UNTYPED_FETCH_CALL',
-      severity: 'WARN',
-      name: 'Manual Untyped fetch() Call to OpenAPI Endpoint Without Generated SDK',
-      regex: /const\s+res\s*=\s*await\s+fetch\s*\(\s*['"]\/api\/[a-zA-Z0-9_-]+['"]\s*\);(?![\s\S]{0,100}?\b(?:as\s+ApiResponse|schema\.parse)\b)/,
-      remediation: 'Do not write raw untyped fetch() calls for OpenAPI endpoints; consume typed SDK clients generated via openapi-fetch or Orval.'
-    }
-  ],
   'scalability-clean-code': [
     {
       id: 'CLEAN_CODE_EXCESSIVE_METHOD_PARAMS',
@@ -360,22 +370,6 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       remediation: 'Purge commented-out zombie code permanently; rely on Git history for code retrieval instead of cluttering active files.'
     }
   ],
-  'ephemeral-wasm-sandbox-executor': [
-    {
-      id: 'WASM_SANDBOX_MISSING_FUEL_LIMIT',
-      severity: 'ERROR',
-      name: 'WASM Sandbox Invocation Missing Explicit Fuel Limit or Timeout',
-      regex: /(?:extism|wasmtime|wasmRunner)\.call\s*\([^)]*\)(?![\s\S]{0,200}?\b(?:fuel|maxFuel|fuelUnits|timeoutMs)\b)/,
-      remediation: 'Set an explicit fuel unit limit or strict timeout (<= 500ms) on WASM sandbox executions to prevent CPU exhaustion and infinite loops.'
-    },
-    {
-      id: 'WASM_SANDBOX_UNROLLBACKED_SQL_MUTATION',
-      severity: 'WARN',
-      name: 'PGlite WASM Dry-Run Query Executed Without Transaction Rollback',
-      regex: /await\s+db\.query\s*\(\s*['"](?:CREATE|ALTER|DROP|INSERT|UPDATE)\b[\s\S]{0,200}?(?!await\s+db\.query\s*\(\s*['"]ROLLBACK)/,
-      remediation: 'Wrap ephemeral database dry-runs in an explicit BEGIN ... ROLLBACK transaction block to guarantee zero persistent mutations.'
-    }
-  ],
   'legacy-code-translator': [
     {
       id: 'LEGACY_IN_PLACE_OVERWRITE_DESTRUCTION',
@@ -390,6 +384,20 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Shadow Testing Harness Lacks Discrepancy Logging Callback',
       regex: /executeWithShadowTesting\s*\([^)]*,\s*(?:\(\)\s*=>\s*\{\}|null|undefined)\s*\)/,
       remediation: 'Always provide an onDiscrepancy callback to shadow execution harnesses to log and alert on parity differences between legacy and modern code.'
+    },
+    {
+      id: 'MVC_CONTROLLER_DIRECT_ECHO_HTML',
+      severity: 'ERROR',
+      name: 'HTML Rendered Directly With echo in Controller Layer',
+      regex: /class\s+\w+Controller\b[\s\S]{0,350}?\b(?:echo\s+['"]<|print\s+['"]<)/,
+      remediation: 'Controllers must never echo HTML directly; delegate presentation rendering to View templates (e.g. render_view("users/index", $data)).'
+    },
+    {
+      id: 'MVC_RAW_MYSQLI_OR_UNPREPARED_QUERY',
+      severity: 'ERROR',
+      name: 'Raw mysqli_query or SQL Concatenation Detected in Model',
+      regex: /(?:mysqli_query\s*\(|mysql_query\s*\(|\$db->query\s*\(\s*['"]\s*SELECT[^\n'"]*\.\s*\$)/i,
+      remediation: 'Never use raw mysqli_query or string concatenation in queries; use PDO prepared statements with bound parameters to prevent SQL injection.'
     }
   ],
   'living-codebase-ast-graph': [
@@ -422,38 +430,6 @@ export const BACKEND_GUARD_RULES = Object.freeze({
       name: 'Turborepo Build Task Missing Topological ^build Dependency',
       regex: /"build"\s*:\s*\{(?![\s\S]{0,120}?"dependsOn"\s*:\s*\[[^\]]*"\^build"[^\]]*\])/,
       remediation: 'Monorepo build tasks in turbo.json must declare "dependsOn": ["^build"] to guarantee that dependent packages are compiled in topological order.'
-    }
-  ],
-  'mvc-expert': [
-    {
-      id: 'MVC_CONTROLLER_DIRECT_ECHO_HTML',
-      severity: 'ERROR',
-      name: 'HTML Rendered Directly With echo in Controller Layer',
-      regex: /class\s+\w+Controller\b[\s\S]{0,350}?\b(?:echo\s+['"]<|print\s+['"]<)/,
-      remediation: 'Controllers must never echo HTML directly; delegate presentation rendering to View templates (e.g. render_view("users/index", $data)).'
-    },
-    {
-      id: 'MVC_RAW_MYSQLI_OR_UNPREPARED_QUERY',
-      severity: 'ERROR',
-      name: 'Raw mysqli_query or SQL Concatenation Detected in Model',
-      regex: /(?:mysqli_query\s*\(|mysql_query\s*\(|\$db->query\s*\(\s*['"]\s*SELECT[^\n'"]*\.\s*\$)/i,
-      remediation: 'Never use raw mysqli_query or string concatenation in queries; use PDO prepared statements with bound parameters to prevent SQL injection.'
-    }
-  ],
-  'structured-output-contracts': [
-    {
-      id: 'STRUCTURED_OUTPUT_LOOSE_MARKDOWN_REGEX',
-      severity: 'ERROR',
-      name: 'Structured Data Extracted via Fragile Markdown Regex Instead of Schema Parser',
-      regex: /const\s+\w+\s*=\s*JSON\.parse\s*\(\s*rawText\.replace\s*\(\s*\/```(?:json)?\//,
-      remediation: 'Use native grammar-constrained decoding (response_format: { type: "json_schema", strict: true }) or Zod schema parsers instead of fragile markdown regex replacements.'
-    },
-    {
-      id: 'STRUCTURED_OUTPUT_SCHEMA_MISSING_ADDITIONAL_PROPERTIES_FALSE',
-      severity: 'WARN',
-      name: 'JSON Schema Contract Missing additionalProperties: false Guard',
-      regex: /\{\s*type\s*:\s*['"]object['"]\s*,\s*(?![\s\S]{0,120}?\badditionalProperties\s*:\s*false\b)properties\s*:/,
-      remediation: 'Always declare additionalProperties: false in structured output JSON Schema contracts to reject hallucinated or injected payload properties.'
     }
   ],
   'web-game-engine-expert': [

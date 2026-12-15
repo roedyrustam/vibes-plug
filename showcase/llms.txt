@@ -1,12 +1,12 @@
 # Vibes-Plug Pro
 
-> The Universal Sovereign AI Agent Swarm & 183 Skill Ecosystem for Antigravity, Claude Code, Cursor, Windsurf, Trae, and OpenAI Codex.
+> The Universal Sovereign AI Agent Swarm & 160 Skill Ecosystem for Antigravity, Claude Code, Cursor, Windsurf, Trae, and OpenAI Codex.
 
-Vibes-Plug is a production-grade, zero-slop developer plugin, CLI toolchain, and Model Context Protocol (MCP) server that equips frontier AI coding assistants with 183 specialized domain skills, deterministic KV-cache prompt prefix pinning, local sub-millisecond in-memory tools, and multi-agent swarm orchestration.
+Vibes-Plug is a production-grade, zero-slop developer plugin, CLI toolchain, and Model Context Protocol (MCP) server that equips frontier AI coding assistants with 160 specialized domain skills, deterministic KV-cache prompt prefix pinning, local sub-millisecond in-memory tools, and multi-agent swarm orchestration.
 
 ## Key Capabilities
 
-- **183 Verified Domain Skills**: Spanning Frontend (React 19, Next.js 16+, Tailwind v4), Backend (Axum 0.8, Hono, Bun), FinTech (SNAP BI, DOKU), AI & MCP, Security, DevOps, and Formal Verification.
+- **160 Verified Domain Skills**: Spanning Frontend (React 19, Next.js 16+, Tailwind v4), Backend (Axum 0.8, Hono, Bun), FinTech (SNAP BI, DOKU), AI & MCP, Security, DevOps, and Formal Verification.
 - **Universal 6-IDE Compatibility**: Single unified configuration synchronizing Antigravity (`AGENTS.md`), Claude Code (`CLAUDE.md`), Cursor (`.cursorrules`), Windsurf (`.windsurfrules`), Trae (`.traerules`), and OpenAI Codex (`CODEX.md`).
 - **Sovereign Anti-Slop Directive**: Strict zero-placeholder code enforcement, banning `// TODO` or fake mocks, verified via automated CI scanner (`vibes audit`).
 - **Deterministic KV-Cache Prefix Pinning**: Slashes LLM token consumption and latency by 75-90% through byte-identical static instruction headers.
@@ -28,7 +28,7 @@ npx vibes-plug doctor
 
 ## Documentation & Skill Index
 
-- [Full 183-Skill Catalog (llms-full.txt)](llms-full.txt): Complete machine-readable catalog of all 183 domain skills with trigger contracts and technical specifications.
+- [Full 160-Skill Catalog (llms-full.txt)](llms-full.txt): Complete machine-readable catalog of all 160 domain skills with trigger contracts and technical specifications.
 - [GitHub Repository](https://github.com/roedyrustam/vibes-plug): Source code, issue tracker, and releases.
 - [npm Package](https://www.npmjs.com/package/vibes-plug): Official npm package distribution.
 - [Web Showcase & Interactive Studio](https://vibes-plug.vercel.app/): Interactive skill explorer and terminal simulator.

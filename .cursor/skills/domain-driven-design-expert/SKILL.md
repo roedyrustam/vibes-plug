@@ -2,7 +2,7 @@
 name: domain-driven-design-expert
 description: "Domain-Driven Design (DDD), aggregates, bounded contexts, and CQRS / Desain Berbasis Domain (DDD), aggregate, bounded context, dan CQRS."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Domain-Driven Design (DDD) Expert (Strategic & Tactical 2026)
@@ -16,29 +16,7 @@ version: "4.8.0"
 
 #### 3. Transactional Outbox Relay & Aggregate Event Dispatcher / Relay Outbox Transaksional & Dispatcher Event
 
-```typescript
-export interface DomainEventPayload {
-  eventId: string;
-  aggregateId: string;
-  eventType: string;
-  occurredAt: string;
-  payload: Record<string, unknown>;
-}
-
-export class AggregateRootBase {
-  private readonly uncommittedEvents: DomainEventPayload[] = [];
-
-  protected recordEvent(event: DomainEventPayload): void {
-    this.uncommittedEvents.push(Object.freeze({ ...event }));
-  }
-
-  public pullDomainEvents(): ReadonlyArray<DomainEventPayload> {
-    const events = [...this.uncommittedEvents];
-    this.uncommittedEvents.length = 0;
-    return events;
-  }
-}
-```
+> **Code Blueprint #5** (`typescript`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ## Orchestration & Integration
 Connects and orchestrates with domain skills:
@@ -61,100 +39,7 @@ Comprehensive architectural guide for tackling core business complexity using Do
 
 ### 2. Tactical Pattern: Immutable Value Object & Aggregate Root (TypeScript)
 
-```typescript
-// src/domain/shared/value-objects/Money.ts
-export type CurrencyCode = 'USD' | 'IDR' | 'EUR';
-
-export class Money {
-  public readonly amountMinor: bigint;
-  public readonly currency: CurrencyCode;
-
-  private constructor(amountMinor: bigint, currency: CurrencyCode) {
-    if (amountMinor < 0n) {
-      throw new Error('DOMAIN_INVARIANT_VIOLATION: Money amount cannot be negative.');
-    }
-    this.amountMinor = amountMinor;
-    this.currency = currency;
-  }
-
-  public static fromMinorUnits(amountMinor: bigint | number, currency: CurrencyCode): Money {
-    const normalized = typeof amountMinor === 'number' ? BigInt(Math.round(amountMinor)) : amountMinor;
-    return new Money(normalized, currency);
-  }
-
-  public add(other: Money): Money {
-    if (this.currency !== other.currency) {
-      throw new Error(`CURRENCY_MISMATCH: Cannot add ${other.currency} to ${this.currency}.`);
-    }
-    return new Money(this.amountMinor + other.amountMinor, this.currency);
-  }
-
-  public equals(other: Money): boolean {
-    return this.amountMinor === other.amountMinor && this.currency === other.currency;
-  }
-}
-
-// src/domain/order/OrderAggregate.ts
-export interface DomainEvent {
-  readonly eventName: string;
-  readonly occurredAtIso: string;
-  readonly aggregateId: string;
-}
-
-export class OrderPaidEvent implements DomainEvent {
-  public readonly eventName = 'order.paid.v1';
-  public readonly occurredAtIso = new Date().toISOString();
-  constructor(
-    public readonly aggregateId: string,
-    public readonly paidAmountMinor: string,
-    public readonly currency: CurrencyCode
-  ) {}
-}
-
-export class OrderAggregate {
-  private readonly domainEvents: DomainEvent[] = [];
-
-  constructor(
-    public readonly id: string,
-    public readonly tenantId: string,
-    private total: Money,
-    private status: 'DRAFT' | 'PAID' | 'CANCELLED' = 'DRAFT',
-    private version: number = 1
-  ) {}
-
-  public getStatus(): 'DRAFT' | 'PAID' | 'CANCELLED' {
-    return this.status;
-  }
-
-  public getTotal(): Money {
-    return this.total;
-  }
-
-  public getVersion(): number {
-    return this.version;
-  }
-
-  public markAsPaid(paymentAmount: Money): void {
-    if (this.status !== 'DRAFT') {
-      throw new Error(`INVALID_STATE_TRANSITION: Cannot pay order in ${this.status} state.`);
-    }
-    if (!this.total.equals(paymentAmount)) {
-      throw new Error('PAYMENT_AMOUNT_MISMATCH: Paid amount does not match order total.');
-    }
-    this.status = 'PAID';
-    this.version += 1;
-    this.domainEvents.push(
-      new OrderPaidEvent(this.id, this.total.amountMinor.toString(), this.total.currency)
-    );
-  }
-
-  public pullDomainEvents(): DomainEvent[] {
-    const events = [...this.domainEvents];
-    this.domainEvents.length = 0;
-    return events;
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 92 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### 3. Production Verification Checklist
 - [ ] **Model Purity**: Domain Entities and Value Objects in `src/domain/` have zero imports from ORM (`drizzle-orm`, `@prisma/client`) or HTTP (`hono`, `next`, `express`) packages.
@@ -165,119 +50,17 @@ export class OrderAggregate {
 ---
 
 #### Transactional Outbox & Domain Event Dispatcher (TypeScript)
-```typescript
-export interface DomainEventPayload {
-  readonly eventId: string;
-  readonly aggregateId: string;
-  readonly eventType: string;
-  readonly occurredAt: string;
-  readonly payload: Record<string, unknown>;
-}
-
-export interface OutboxRepository {
-  insertOutboxEvents(events: readonly DomainEventPayload[]): Promise<void>;
-}
-
-export abstract class AggregateRoot<TId extends string> {
-  private readonly uncommittedEvents: DomainEventPayload[] = [];
-
-  constructor(public readonly id: TId) {}
-
-  protected recordDomainEvent(eventType: string, payload: Record<string, unknown>): void {
-    this.uncommittedEvents.push({
-      eventId: crypto.randomUUID(),
-      aggregateId: this.id,
-      eventType,
-      occurredAt: new Date().toISOString(),
-      payload
-    });
-  }
-
-  public pullDomainEvents(): readonly DomainEventPayload[] {
-    const events = [...this.uncommittedEvents];
-    this.uncommittedEvents.length = 0;
-    return events;
-  }
-}
-```
+> **Code Blueprint #2** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Composable Specification Pattern & Optimistic Concurrency Repository (TypeScript)
 Encapsulate complex domain business rules into reusable, unit-testable `Specification<T>` objects and enforce optimistic locking (`version`) on repository persistence:
 
-```typescript
-// src/domain/shared/specification/Specification.ts
-export interface ISpecification<T> {
-  isSatisfiedBy(candidate: T): boolean;
-  and(other: ISpecification<T>): ISpecification<T>;
-}
-
-export abstract class CompositeSpecification<T> implements ISpecification<T> {
-  public abstract isSatisfiedBy(candidate: T): boolean;
-
-  public and(other: ISpecification<T>): ISpecification<T> {
-    return new AndSpecification(this, other);
-  }
-}
-
-class AndSpecification<T> extends CompositeSpecification<T> {
-  constructor(
-    private readonly left: ISpecification<T>,
-    private readonly right: ISpecification<T>
-  ) {
-    super();
-  }
-
-  public isSatisfiedBy(candidate: T): boolean {
-    return this.left.isSatisfiedBy(candidate) && this.right.isSatisfiedBy(candidate);
-  }
-}
-
-export class OptimisticConcurrencyError extends Error {
-  constructor(aggregateName: string, aggregateId: string, expectedVersion: number) {
-    super(
-      `OPTIMISTIC_LOCK_CONFLICT: ${aggregateName}[${aggregateId}] at version ${expectedVersion} was modified concurrently.`
-    );
-    this.name = 'OptimisticConcurrencyError';
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 35 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Anti-Corruption Layer (ACL) External Webhook Translator (TypeScript)
 Never leak external payment gateway or legacy ERP JSON payloads into core Domain Entities. Translate and validate at the infrastructure boundary:
 
-```typescript
-// src/infrastructure/acl/PaymentGatewayAclTranslator.ts
-import { z } from 'zod';
-import { Money, type CurrencyCode } from '../../domain/shared/value-objects/Money';
-
-const ExternalWebhookPayloadSchema = z.object({
-  trx_id: z.string().min(1),
-  order_reference: z.string().uuid(),
-  gross_amount_minor: z.number().int().nonnegative(),
-  iso_currency: z.enum(['USD', 'IDR', 'EUR']),
-  settlement_state: z.enum(['SETTLED', 'EXPIRED', 'FAILED']),
-});
-
-export interface DomainSettlementCommand {
-  readonly externalTransactionId: string;
-  readonly orderId: string;
-  readonly settledMoney: Money;
-  readonly isSettled: boolean;
-}
-
-export class PaymentGatewayAclTranslator {
-  public static toDomainCommand(rawPayload: unknown): DomainSettlementCommand {
-    const parsed = ExternalWebhookPayloadSchema.parse(rawPayload);
-    const currency: CurrencyCode = parsed.iso_currency;
-    return {
-      externalTransactionId: parsed.trx_id,
-      orderId: parsed.order_reference,
-      settledMoney: Money.fromMinorUnits(parsed.gross_amount_minor, currency),
-      isSettled: parsed.settlement_state === 'SETTLED',
-    };
-  }
-}
-```
+> **Code Blueprint #4** (`typescript`, 31 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Strict Domain Layer Purity**: Files inside `src/domain/` must never import ORM packages (`drizzle-orm`, `@prisma/client`, `typeorm`), HTTP frameworks (`next`, `hono`, `express`), or cloud SDKs.
@@ -285,20 +68,8 @@ export class PaymentGatewayAclTranslator {
 - **Value Object Immutability**: Monetary amounts, percentages, and identifiers must be encapsulated in immutable Value Objects using `bigint` minor units—never raw IEEE-754 `number` floats.
 - **Mandatory Optimistic Concurrency Control**: Every Aggregate Root repository `save()` operation must assert `WHERE id = $1 AND version = $2` and increment `version` atomically.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec domain-driven-design-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

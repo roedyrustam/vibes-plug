@@ -82,3 +82,36 @@ Production code templates offloaded via Progressive Disclosure from `SKILL.md`.
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
 ```
+
+<a name="blueprint-2"></a>
+## Blueprint 2: Production Readiness Report Format
+
+```markdown
+# Production Readiness Report
+
+## Executive Summary
+Overall readiness score (0-100) with letter grade (A/B/C/D/F).
+
+## Phase Scores
+| Phase | Score | Critical Issues | Warnings |
+|-------|-------|-----------------|----------|
+| 1. Architecture & Code Quality | XX/100 | N | N |
+| 2. Frontend Hardening | XX/100 | N | N |
+| 3. Backend Hardening | XX/100 | N | N |
+| 4. Security Hardening | XX/100 | N | N |
+| 5. Testing & QA | XX/100 | N | N |
+| 6. Performance & SEO | XX/100 | N | N |
+| 7. DevOps & Deployment | XX/100 | N | N |
+
+## 🔴 Critical Issues (Must Fix Before Production)
+List of blockers that MUST be resolved.
+
+## 🟡 Warnings (Should Fix)
+List of important improvements.
+
+## 🔵 Recommendations (Nice to Have)
+List of enhancements for future iterations.
+
+## Remediation Plan
+Step-by-step action items ordered by priority.
+```

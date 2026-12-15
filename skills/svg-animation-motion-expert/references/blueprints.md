@@ -319,3 +319,46 @@ export function enter(opts: { transition: boolean; scrollTop: boolean } = { tran
   }
 }
 ```
+
+<a name="blueprint-3"></a>
+## Blueprint 3: Blueprint 3
+
+```tsx
+'use client'
+
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { useRef } from 'react'
+
+export function ScrollReveal({ children }: { children: React.ReactNode }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['0 1', '1 1'] })
+  const y = useTransform(scrollYProgress, [0, 1], [100, 0])
+  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1])
+
+  return (
+    <motion.div ref={ref} style={{ y, opacity }}>
+      {children}
+    </motion.div>
+  )
+}
+```
+
+<a name="blueprint-4"></a>
+## Blueprint 4: 5. Material Design 3 (M3) Motion Architecture (https://m3.material.io/styles/motion/overview)
+
+```css
+:root {
+  /* M3 Easing Curves */
+  --md-sys-motion-easing-emphasized:             cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-sys-motion-easing-emphasized-decelerate:  cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --md-sys-motion-easing-emphasized-accelerate:  cubic-bezier(0.3, 0.0, 0.8, 0.15);
+  --md-sys-motion-easing-standard:               cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-sys-motion-easing-standard-decelerate:     cubic-bezier(0, 0, 0.2, 1.0);
+
+  /* M3 Durations */
+  --md-sys-motion-duration-short-4:  200ms;
+  --md-sys-motion-duration-medium-2: 300ms;
+  --md-sys-motion-duration-medium-4: 400ms;
+  --md-sys-motion-duration-long-2:   600ms;
+}
+```

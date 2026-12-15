@@ -2,7 +2,7 @@
 name: feature-flag-analytics-expert
 description: "Feature flags, progressive rollouts (PostHog), and A/B testing / Feature flag, rollout bertahap (PostHog), dan pengujian A/B."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -37,141 +37,21 @@ Production-grade engineering guide for feature flag management, progressive roll
 
 ### Zero-Flicker Server Component Pattern (Next.js 16 / PostHog)
 
-```typescript
-// src/lib/posthog-server.ts
-import { PostHog } from 'posthog-node';
-
-let posthogClient: PostHog | null = null;
-
-export function getPostHogServer(): PostHog {
-  if (!posthogClient) {
-    posthogClient = new PostHog(process.env.POSTHOG_API_KEY!, {
-      host: process.env.POSTHOG_HOST || 'https://us.i.posthog.com',
-      flushAt: 1,
-      flushInterval: 0,
-    });
-  }
-  return posthogClient;
-}
-
-// src/app/dashboard/page.tsx (React Server Component)
-import { getPostHogServer } from '@/lib/posthog-server';
-import { getCurrentUser } from '@/lib/auth';
-import { ModernDashboard } from '@/components/dashboard/ModernDashboard';
-import { LegacyDashboard } from '@/components/dashboard/LegacyDashboard';
-
-export default async function DashboardPage() {
-  const user = await getCurrentUser();
-  const posthog = getPostHogServer();
-
-  // Evaluated on the server: zero layout shift, zero client-side flicker
-  const isV2Enabled = await posthog.isFeatureEnabled('modern-dashboard-v2', user.id, {
-    personProperties: { tier: user.subscriptionTier, region: user.region },
-  });
-
-  return isV2Enabled ? <ModernDashboard user={user} /> : <LegacyDashboard user={user} />;
-}
-```
+> **Code Blueprint #1** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Client-Side Integration & Tracking (React 19)
 
-```tsx
-// src/components/checkout/CheckoutCTA.tsx
-'use client';
-
-import { useFeatureFlagVariantKey } from 'posthog-js/react';
-import posthog from 'posthog-js';
-
-export function CheckoutCTA({ orderTotal }: { orderTotal: number }) {
-  const variant = useFeatureFlagVariantKey('checkout-cta-variant') || 'control';
-
-  const handleClick = () => {
-    posthog.capture('checkout_button_clicked', {
-      variant,
-      order_total: orderTotal,
-      currency: 'USD',
-    });
-  };
-
-  return (
-    <button
-      onClick={handleClick}
-      className={`rounded-lg px-6 py-3 font-semibold transition ${
-        variant === 'emerald-glow'
-          ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm'
-          : 'bg-slate-900 text-white hover:bg-slate-800'
-      }`}
-    >
-      {variant === 'emerald-glow' ? 'Complete Secure Checkout' : 'Pay Now'}
-    </button>
-  );
-}
-```
+> **Code Blueprint #2** (`tsx`, 30 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Deterministic Local SHA-256 Rollout Bucketing Engine with Timeout Fallback (TypeScript)
 Guarantee zero-latency, deterministic cohort assignment (`0–99` bucket) using SHA-256 hashing over `flagKey:distinctId` so flag evaluations never use `Math.random()` or block page rendering when an external provider is unreachable:
 
-```typescript
-// src/lib/flags/deterministic-bucketer.ts
-import crypto from 'node:crypto';
-
-export interface RolloutFlagConfig {
-  readonly key: string;
-  readonly enabled: boolean;
-  readonly rolloutPercentage: number; // 0 to 100
-  readonly allowlistUserIds?: ReadonlySet<string>;
-}
-
-export function computeDeterministicBucket(flagKey: string, distinctId: string): number {
-  const digest = crypto.createHash('sha256').update(`${flagKey}:${distinctId}`, 'utf8').digest();
-  const uint32 = digest.readUInt32BE(0);
-  return uint32 % 100;
-}
-
-export function evaluateRolloutFlag(config: RolloutFlagConfig, distinctId: string): boolean {
-  if (!config.enabled) return false;
-  if (config.allowlistUserIds?.has(distinctId)) return true;
-  if (config.rolloutPercentage >= 100) return true;
-  if (config.rolloutPercentage <= 0) return false;
-
-  const userBucket = computeDeterministicBucket(config.key, distinctId);
-  return userBucket < config.rolloutPercentage;
-}
-```
+> **Code Blueprint #3** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Stale Feature-Flag Expiration & Tech-Debt Gate Auditor (TypeScript)
 Prevent permanent flag debt by enforcing a strict `expiresAtIso` SLA on every temporary rollout flag in CI:
 
-```typescript
-// src/lib/flags/flag-debt-auditor.ts
-export interface RegisteredFeatureFlag {
-  readonly key: string;
-  readonly ownerTeam: string;
-  readonly createdAtIso: string;
-  readonly expiresAtIso: string;
-  readonly lifecycle: 'temporary-experiment' | 'canary-rollout' | 'permanent-killswitch';
-}
-
-export function auditStaleFeatureFlags(
-  registry: readonly RegisteredFeatureFlag[],
-  nowMs = Date.now()
-): { expiredFlags: string[]; healthyCount: number } {
-  const expiredFlags: string[] = [];
-
-  for (const flag of registry) {
-    if (flag.lifecycle === 'permanent-killswitch') continue;
-    const expiryTime = Date.parse(flag.expiresAtIso);
-    if (Number.isNaN(expiryTime) || expiryTime < nowMs) {
-      expiredFlags.push(`${flag.key} (owner: ${flag.ownerTeam}, expired: ${flag.expiresAtIso})`);
-    }
-  }
-
-  return {
-    expiredFlags,
-    healthyCount: registry.length - expiredFlags.length,
-  };
-}
-```
+> **Code Blueprint #4** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Never Use `Math.random()` for Flag Bucketing**: Cohort bucketing must be 100% deterministic over `(flagKey, distinctId)` using cryptographic or Murmur3 hashing so a user never flips variants across page reloads.
@@ -184,19 +64,8 @@ export function auditStaleFeatureFlags(
 - [ ] **Server-Side Fallbacks**: Always provide hardcoded safe fallbacks (`false` or `'control'`) if the flag provider times out (>100ms).
 - [ ] **Flag Cleanup Cadence**: Add calendar reminders or GitHub issues to remove flags that reach 100% rollout within 14 days.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec feature-flag-analytics-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

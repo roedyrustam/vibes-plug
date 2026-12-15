@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getEcosystemMetadata, PLUGIN_ROOT } from './lib/metadata.mjs';
 import { SKILL_GUARD_RULES } from './rules/index.mjs';
-import { SKILL_DOMAIN_MAP } from './lib/domain-catalog.mjs';
+import { SKILL_DOMAIN_MAP, SKILL_ALIASES } from './lib/domain-catalog.mjs';
 
 export function runVerifySync() {
   const meta = getEcosystemMetadata(true);
@@ -91,6 +91,15 @@ export function runVerifySync() {
     violations.push(`SKILL_DOMAIN_MAP missing skills from skills/: ${missingDomainKeys.join(', ')}`);
   }
 
+  for (const [aliasName, targetName] of Object.entries(SKILL_ALIASES)) {
+    if (actualSkills.includes(aliasName)) {
+      violations.push(`SKILL_ALIASES key '${aliasName}' collides with active directory in skills/`);
+    }
+    if (!actualSkills.includes(targetName)) {
+      violations.push(`SKILL_ALIASES target '${targetName}' (from '${aliasName}') does not exist in skills/`);
+    }
+  }
+
   const guardedFiles = [
     'bin/mcp-server.mjs',
     'scripts/hook-handler.mjs',
@@ -117,8 +126,8 @@ export function runVerifySync() {
     'index.js'
   ];
 
-  const staleVersions = ['4.8.0', '4.9.0', '5.0.0', '5.1.0'].filter((v) => v !== meta.version);
-  const staleCounts = [178, 179].filter((c) => c !== meta.skillCount);
+  const staleVersions = ['4.8.0', '4.9.0', '5.0.0', '5.1.0', '5.1.1'].filter((v) => v !== meta.version);
+  const staleCounts = [178, 179, 183].filter((c) => c !== meta.skillCount);
 
   for (const rel of guardedFiles) {
     const fullPath = path.join(PLUGIN_ROOT, rel);

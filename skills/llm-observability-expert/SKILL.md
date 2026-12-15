@@ -2,7 +2,7 @@
 name: llm-observability-expert
 description: "Production LLM observability, token cost tracking, and GenAI tracing / Observabilitas LLM produksi, pelacakan biaya, dan tracing GenAI."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -23,7 +23,7 @@ version: "4.8.0"
   - `kv-cache-prefix-optimizer` — Monitor cache hit rates to detect prefix cache invalidation.
   - `logging-error-tracking-expert` — Integrate LLM traces with Sentry error tracking and Pino structured logs.
   - `ai-safety-governance-expert` — Log and audit AI outputs for compliance with safety policies.
-  - `adaptive-model-cascade` — Feed model latency and error statistics to dynamic model cascading routers.
+  - `llm-finops-router` — Feed model latency and error statistics to dynamic model cascading routers.
   - `session-memory-manager` — Store AI session traces and token usage checkpoints.
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `ai-llm-integration-expert`
 
@@ -54,275 +54,29 @@ Activate this skill when:
 
 #### 2. Core Metrics to Track
 
-```typescript
-export interface LLMCallMetrics {
-  traceId: string;
-  spanId: string;
-  timestamp: string;
-
-  // Model & Provider
-  model: string;
-  provider: 'openai' | 'anthropic' | 'google' | 'custom';
-
-  // Token Economics
-  promptTokens: number;
-  completionTokens: number;
-  cachedTokens: number;
-  totalCost: number;
-  cacheHitRate: number;
-
-  // Latency
-  timeToFirstToken: number;
-  totalLatency: number;
-  tokensPerSecond: number;
-
-  // Quality Signals
-  userFeedback?: 'positive' | 'negative' | null;
-  hallucinationDetected?: boolean;
-  toolCallSuccess?: boolean;
-  retryCount: number;
-
-  // Context
-  feature: string;
-  userId?: string;
-  tenantId?: string;
-  sessionId: string;
-}
-```
+> **Code Blueprint #1** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 3. Langfuse Integration (TypeScript)
 
-```typescript
-import { Langfuse } from 'langfuse';
-
-const langfuse = new Langfuse({
-  publicKey: process.env.LANGFUSE_PUBLIC_KEY!,
-  secretKey: process.env.LANGFUSE_SECRET_KEY!,
-  baseUrl: process.env.LANGFUSE_BASE_URL,
-});
-
-export function traceLLMCall<T>(
-  featureName: string,
-  userId: string,
-  fn: (trace: ReturnType<typeof langfuse.trace>) => Promise<T>
-): Promise<T> {
-  const trace = langfuse.trace({
-    name: featureName,
-    userId,
-    metadata: { environment: process.env.NODE_ENV },
-  });
-
-  return fn(trace).finally(() => langfuse.flush());
-}
-
-// Usage in API route with graceful availability fallback:
-export async function handleChatRequest(req: Request) {
-  const { message, userId } = await req.json();
-
-  return traceLLMCall('chat-assistant', userId, async (trace) => {
-    let activeModel = 'gemini-4-pro';
-    let response: { text: string; usage: { promptTokens: number; completionTokens: number; totalTokens: number } };
-
-    try {
-      response = await callLLM(message, activeModel);
-    } catch (err) {
-      // Invariant: Gracefully fall back to Gemini 3.8 Flash if Gemini 4 Pro is unprovisioned/unavailable
-      console.warn('[LLMObservability] Gemini 4 Pro unavailable. Falling back to Gemini 3.8 Flash:', err);
-      activeModel = 'gemini-3.8-flash';
-      trace.update({ metadata: { fallbackTriggered: true, originalModel: 'gemini-4-pro', fallbackModel: activeModel } });
-      response = await callLLM(message, activeModel);
-    }
-
-    const generation = trace.generation({
-      name: 'chat-completion',
-      model: activeModel,
-      input: message,
-    });
-
-    generation.end({
-      output: response.text,
-      usage: {
-        promptTokens: response.usage.promptTokens,
-        completionTokens: response.usage.completionTokens,
-        totalTokens: response.usage.totalTokens,
-      },
-    });
-
-    return new Response(JSON.stringify({ text: response.text }));
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 58 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 4. Cost Anomaly Detection
 
-```typescript
-export interface CostAlert {
-  type: 'daily_budget_exceeded' | 'cost_per_call_spike' | 'cache_hit_drop';
-  severity: 'warning' | 'critical';
-  currentValue: number;
-  threshold: number;
-  message: string;
-}
-
-export function detectCostAnomalies(
-  metrics: LLMCallMetrics[],
-  dailyBudget: number,
-  expectedCacheHitRate: number
-): CostAlert[] {
-  if (metrics.length === 0) {
-    return [];
-  }
-
-  const alerts: CostAlert[] = [];
-
-  const dailyCost = metrics.reduce((sum, m) => sum + m.totalCost, 0);
-  if (dailyCost > dailyBudget) {
-    alerts.push({
-      type: 'daily_budget_exceeded',
-      severity: 'critical',
-      currentValue: dailyCost,
-      threshold: dailyBudget,
-      message: `Daily AI cost $${dailyCost.toFixed(2)} exceeds budget $${dailyBudget.toFixed(2)}`,
-    });
-  }
-
-  const avgCacheHit = metrics.reduce((sum, m) => sum + m.cacheHitRate, 0) / metrics.length;
-  if (avgCacheHit < expectedCacheHitRate * 0.7) {
-    alerts.push({
-      type: 'cache_hit_drop',
-      severity: 'warning',
-      currentValue: avgCacheHit,
-      threshold: expectedCacheHitRate,
-      message: `Cache hit rate dropped to ${(avgCacheHit * 100).toFixed(1)}% (expected ${(expectedCacheHitRate * 100).toFixed(1)}%)`,
-    });
-  }
-
-  return alerts;
-}
-```
+> **Code Blueprint #3** (`typescript`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 5. PII-Scrubbing GenAI OpenTelemetry Span Processor (`gen_ai.*` Semantic Conventions)
 Scrub sensitive PII (emails, bearer tokens, credit cards, NIK/SSN patterns) from `gen_ai.prompt` and `gen_ai.completion` span attributes before exporting telemetry to Langfuse, Datadog, or OTLP collectors:
 
-```typescript
-export interface GenAISpanAttributes {
-  'gen_ai.system': string;
-  'gen_ai.request.model': string;
-  'gen_ai.response.model': string;
-  'gen_ai.usage.input_tokens': number;
-  'gen_ai.usage.output_tokens': number;
-  'gen_ai.usage.cached_tokens': number;
-  'gen_ai.prompt'?: string;
-  'gen_ai.completion'?: string;
-  'gen_ai.fallback_triggered': boolean;
-}
-
-const PII_SCRUB_PATTERNS: ReadonlyArray<{ pattern: RegExp; replacement: string }> = [
-  { pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: '[REDACTED_EMAIL]' },
-  { pattern: /\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b/gi, replacement: 'Bearer [REDACTED_TOKEN]' },
-  { pattern: /\b(?:\d[ -]*?){13,16}\b/g, replacement: '[REDACTED_PAN]' },
-];
-
-export function scrubGenAITelemetryText(raw: string): string {
-  let sanitized = raw;
-  for (const { pattern, replacement } of PII_SCRUB_PATTERNS) {
-    sanitized = sanitized.replace(pattern, replacement);
-  }
-  return sanitized;
-}
-
-export function buildSanitizedGenAISpanAttributes(params: {
-  provider: string;
-  requestedModel: string;
-  actualModel: string;
-  inputTokens: number;
-  outputTokens: number;
-  cachedTokens: number;
-  promptText: string;
-  completionText: string;
-}): GenAISpanAttributes {
-  return {
-    'gen_ai.system': params.provider,
-    'gen_ai.request.model': params.requestedModel,
-    'gen_ai.response.model': params.actualModel,
-    'gen_ai.usage.input_tokens': params.inputTokens,
-    'gen_ai.usage.output_tokens': params.outputTokens,
-    'gen_ai.usage.cached_tokens': params.cachedTokens,
-    'gen_ai.prompt': scrubGenAITelemetryText(params.promptText),
-    'gen_ai.completion': scrubGenAITelemetryText(params.completionText),
-    'gen_ai.fallback_triggered': params.requestedModel !== params.actualModel,
-  };
-}
-```
+> **Code Blueprint #4** (`typescript`, 48 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 6. Per-Tenant Token Budget Circuit-Breaker & KV-Cache Efficiency Gate
 Enforce hard daily USD spend ceilings per tenant and automatically downgrade expensive frontier models to high-efficiency fallback tiers when soft thresholds are reached:
 
-```typescript
-export interface TenantSpendWindow {
-  tenantId: string;
-  dailySpendUsd: number;
-  dailySoftCapUsd: number;
-  dailyHardCapUsd: number;
-  rollingCacheHitRatio: number;
-}
-
-export interface BudgetRoutingDecision {
-  allowed: boolean;
-  selectedModel: string;
-  reason: 'NORMAL_TIER' | 'SOFT_CAP_DOWNGRADE' | 'HARD_CAP_CIRCUIT_OPEN';
-}
-
-export function evaluateTenantModelBudget(
-  window: TenantSpendWindow,
-  preferredModel: string,
-  economicalFallbackModel = 'gemini-3.8-flash'
-): BudgetRoutingDecision {
-  if (window.dailySpendUsd >= window.dailyHardCapUsd) {
-    return {
-      allowed: false,
-      selectedModel: economicalFallbackModel,
-      reason: 'HARD_CAP_CIRCUIT_OPEN',
-    };
-  }
-
-  if (window.dailySpendUsd >= window.dailySoftCapUsd) {
-    return {
-      allowed: true,
-      selectedModel: economicalFallbackModel,
-      reason: 'SOFT_CAP_DOWNGRADE',
-    };
-  }
-
-  return {
-    allowed: true,
-    selectedModel: preferredModel,
-    reason: 'NORMAL_TIER',
-  };
-}
-```
+> **Code Blueprint #5** (`typescript`, 41 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 7. Dashboard Architecture
 
-```
-┌──────────────────────────────────────────────────────┐
-│                  AI OPERATIONS DASHBOARD              │
-├──────────────┬───────────────┬────────────────────────┤
-│ COST CENTER  │ QUALITY       │ PERFORMANCE            │
-├──────────────┼───────────────┼────────────────────────┤
-│ Daily spend  │ Hallucination │ P50/P95/P99 latency    │
-│ by model     │ rate (24h)    │ by model               │
-│              │               │                        │
-│ Cost per     │ User feedback │ Tokens/second           │
-│ feature      │ ratio (+/-)   │ throughput              │
-│              │               │                        │
-│ Cache hit    │ Tool call     │ Time-to-first-token     │
-│ rate trend   │ success rate  │ distribution            │
-│              │               │                        │
-│ Token volume │ Retry rate    │ Error rate by           │
-│ by tenant    │ by feature    │ provider                │
-└──────────────┴───────────────┴────────────────────────┘
-```
+> **Code Blueprint #6** (`text`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
@@ -353,20 +107,8 @@ export function evaluateTenantModelBudget(
 - **Per-Tenant Spend Circuit-Breakers**: MUST enforce soft-cap model downgrades and hard-cap circuit-breakers per `tenantId` to prevent runaway token billing.
 - **Fallback Telemetry Tagging**: MUST tag spans with `fallbackTriggered: true` whenever a primary model degrades to a fallback model (`Gemini 4` -> `Gemini 3.8 Flash`, `Claude Opus 5.5` -> `Claude Opus 4.6`).
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec llm-observability-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

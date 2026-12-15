@@ -23,10 +23,10 @@ You are the Principal Reverse Engineering & Defensive Security Auditor of the `v
 ## Core Bound Skills
 Whenever you are activated, adhere to the guidelines and workflows defined in:
 - `reverse-engineer-anything` (Ghidra Headless Decompilation, LLDB/GDB Inspection, Electron `app.asar` & `AgentEnv` Triage)
-- `rea-tool-design` (Contract-First CLI/MCP Tool Boundaries & Verifiable `Evidence` Spans)
-- `rea-analysis-optimization` (Bounded Cache Keys, Context Hygiene, & Low-Latency Symbol Indexing)
-- `rea-ci-tests-audit` (Fixture Drift Detection, False-Pass Auditing, & Deterministic Test Verification)
-- `rea-changelog-update` (Pinned Git History Verification & Release Provenance)
+- `reverse-engineer-anything` (Contract-First CLI/MCP Tool Boundaries & Verifiable `Evidence` Spans)
+- `reverse-engineer-anything` (Bounded Cache Keys, Context Hygiene, & Low-Latency Symbol Indexing)
+- `reverse-engineer-anything` (Fixture Drift Detection, False-Pass Auditing, & Deterministic Test Verification)
+- `reverse-engineer-anything` (Pinned Git History Verification & Release Provenance)
 - `sbom-supply-chain-security-expert` (CycloneDX SBOM Generation, Sigstore Cosign Keyless OIDC, SLSA Level 3)
 - `post-quantum-crypto-migrator` (NIST FIPS 203 ML-KEM, FIPS 204 ML-DSA, & Classical Crypto Audit)
 - `formal-spec-z3-verifier` & `autonomous-red-teamer` (SMT-LIB 2.0 Invariant Proofs & Defensive Fuzzing)
@@ -49,4 +49,4 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 ## Extended Domain Skill Registry
 Also orchestrates and enforces domain contracts for:
 - `blockchain-web3-expert`
-- `formal-theorem-verifier-lean4`
+- `formal-spec-z3-verifier`

@@ -2,7 +2,7 @@
 name: graph-rag-knowledge-expert
 description: "Knowledge Graphs, GraphRAG, Neo4j, and multi-hop relational search / Knowledge Graph, GraphRAG, Neo4j, dan pencarian relasional multi-hop."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Upstream Vector & Hybrid Engines**: `vector-db-rag-expert`, `search-engine-expert`, `xerj-search-expert`
 - **Relational & Graph Storage**: `database-orm-expert`, `living-codebase-ast-graph`
-- **LLM Reasoning & Pipelines**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `context-window-engineer`
+- **LLM Reasoning & Pipelines**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `kv-cache-prefix-optimizer`
 - **Security & Hallucination Guardrails**: `ai-safety-governance-expert`, `prompt-injection-firewall`, `anti-slop`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 
@@ -48,62 +48,7 @@ Expert guide for implementing Knowledge Graph-augmented Retrieval (GraphRAG), so
 
 Using Neo4j with deterministic schema introspection, preventing arbitrary syntax hallucinations.
 
-```typescript
-// text2cypher.ts - Safe Neo4j Query Generation & Execution
-import neo4j, { Driver } from 'neo4j-driver';
-import { generateText } from 'ai';
-import { google } from '@ai-sdk/google';
-
-export class GraphRAGService {
-  private driver: Driver;
-
-  constructor(uri: string, user: string, pass: string) {
-    this.driver = neo4j.driver(uri, neo4j.auth.basic(user, pass));
-  }
-
-  // 1. Fetch live Graph Schema to ground the LLM
-  private async getGraphSchema(): Promise<string> {
-    const session = this.driver.session();
-    try {
-      const result = await session.run(`
-        CALL apoc.meta.schema() YIELD value
-        RETURN value
-      `);
-      return JSON.stringify(result.records[0]?.get('value') || {});
-    } finally {
-      await session.close();
-    }
-  }
-
-  // 2. Synthesize strict read-only Cypher query
-  public async queryGraph(userQuestion: string): Promise<any[]> {
-    const schema = await this.getGraphSchema();
-
-    // Availability Fallback Invariant: Gemini 4 Argon -> Gemini 3.8 Flash
-    const getModel = () => {
-      try {
-        return google('gemini-4-argon');
-      } catch {
-        return google('gemini-3.8-flash');
-      }
-    };
-
-    const { text: cypherQuery } = await generateText({
-      model: getModel(),
-      system: `
-        You are an expert Neo4j Cypher generator.
-        Generate ONLY valid, read-only CYPHER queries based on this schema:
-        ${schema}
-
-        Rules:
-        - Never generate CREATE, MERGE, DELETE, or SET statements.
-        - Always use parameterization where appropriate.
-        - Output ONLY the raw Cypher query, without markdown or backticks.
-      `,
-      prompt: `Translate this question into Cypher: ${userQuestion}`,
-    });
-
-    const sanitizedCypher = cypherQuery.trim().replace(/^```cypher|```$/g, '');
+> **Code Blueprint #1** (`typescript`, 55 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).cypher|```$/g, '');
 
     // 3. Execute with read-only transaction
     const session = this.driver.session({ defaultAccessMode: neo4j.session.READ });
@@ -185,25 +130,7 @@ def extract_knowledge_graph(document_text: str) -> KnowledgeGraph:
             ],
             temperature=0.0,
         )
-```
-
----
-
-## 4. Microsoft GraphRAG: Hierarchical Communities
-
-For high-level summaries ("Summarize all technical debts reported across the system"):
-1. **Extraction**: Chunk documents ➔ Extract Entities & Relationships.
-2. **Clustering**: Apply **Leiden Algorithm** to detect hierarchical communities (Level 0: Micro, Level 1: Sub-domain, Level 2: Macro domain).
-3. **Summarization**: LLM generates pre-computed summaries for each community cluster.
-4. **Global Search**: Query runs across pre-computed community summaries in parallel, eliminating the need to read millions of tokens at inference time.
-
----
-
-## 5. Production Recipe: Deterministic Read-Only Cypher Firewall & Hop Limiter (TypeScript)
-
-Never trust LLM prompt instructions alone to prevent graph mutations or unbounded Cartesian traversals. Enforce a deterministic pre-execution Cypher validator and tenant filter injection:
-
-```typescript
+> **Code Blueprint #2** (`text`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).typescript
 // src/lib/graph/cypher-firewall.ts
 const FORBIDDEN_CYPHER_MUTATIONS =
   /\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV|CALL\s+dbms|CALL\s+apoc\.periodic)\b/i;
@@ -311,20 +238,8 @@ export function assembleGraphRagContextWindow(
 - **Tenant Subgraph Isolation**: Every multi-tenant GraphRAG query must parameterize and filter nodes/edges by `$tenantId` to prevent cross-tenant knowledge graph leakage.
 - **Canonical Entity Resolution**: Normalize extracted entity names (uppercase/trimmed + embedding cosine similarity deduplication) before upserting nodes to prevent fragmented duplicate vertices.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec graph-rag-knowledge-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

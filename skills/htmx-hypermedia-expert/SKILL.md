@@ -2,7 +2,7 @@
 name: htmx-hypermedia-expert
 description: "HTMX 2.0+ hypermedia-driven apps and modern HTML-over-the-wire / Aplikasi berbasis hypermedia HTMX 2.0+ dan HTML-over-the-wire."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # HTMX & Hypermedia Expert (HTMX 2.0 / HDA Edition)
@@ -55,43 +55,10 @@ HTMX has become one of the most starred JavaScript libraries on GitHub, driving 
 ### Core Architecture Patterns
 
 #### 1. HTMX Setup
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTMX App</title>
-  <!-- HTMX 2.0 -->
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-  <!-- Alpine.js for client-side micro-interactions -->
-  <script defer src="https://unpkg.com/alpinejs@3.14.9/dist/cdn.min.js"></script>
-  <!-- Tailwind CSS -->
-  <link href="/styles.css" rel="stylesheet">
-</head>
-<body>
-  <!-- Application content -->
-</body>
-</html>
-```
+> **Code Blueprint #1** (`html`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Partial Page Updates (Core Pattern)
-```html
-<!-- Clicking this button fetches HTML from server and swaps into #results -->
-<button
-  hx-get="/api/search?q=flutter"
-  hx-target="#results"
-  hx-swap="innerHTML"
-  hx-indicator="#loading"
->
-  Search
-</button>
-
-<div id="loading" class="htmx-indicator">Loading...</div>
-<div id="results">
-  <!-- Server returns HTML fragment, not JSON -->
-</div>
-```
+> **Code Blueprint #2** (`html`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 Server response (returns HTML, not JSON):
 ```html
@@ -107,76 +74,16 @@ Server response (returns HTML, not JSON):
 ```
 
 #### 3. Live Search with Debounce
-```html
-<input
-  type="search"
-  name="q"
-  placeholder="Search products..."
-  hx-get="/api/products/search"
-  hx-trigger="input changed delay:300ms, search"
-  hx-target="#search-results"
-  hx-swap="innerHTML"
-  hx-indicator="#search-spinner"
-/>
-<span id="search-spinner" class="htmx-indicator">⏳</span>
-<div id="search-results"></div>
-```
+> **Code Blueprint #5** (`html`, 12 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 4. Inline Editing
-```html
-<!-- Display mode -->
-<div id="user-name-1" hx-get="/users/1/edit" hx-trigger="dblclick" hx-swap="outerHTML">
-  <span>John Doe</span>
-</div>
-
-<!-- Server returns edit form on double-click -->
-<form id="user-name-1" hx-put="/users/1/name" hx-swap="outerHTML">
-  <input type="text" name="name" value="John Doe" autofocus>
-  <button type="submit">Save</button>
-  <button hx-get="/users/1/display" hx-swap="outerHTML" hx-target="#user-name-1">Cancel</button>
-</form>
-```
+> **Code Blueprint #6** (`html`, 11 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 #### 5. Infinite Scroll
-```html
-<div id="product-list">
-  <!-- Products rendered server-side -->
-  <div class="product">Product 1</div>
-  <div class="product">Product 2</div>
-  <!-- Sentinel element — triggers load when visible -->
-  <div
-    hx-get="/api/products?page=2"
-    hx-trigger="revealed"
-    hx-swap="outerHTML"
-    hx-indicator="#load-more-spinner"
-  >
-    <span id="load-more-spinner" class="htmx-indicator">Loading more...</span>
-  </div>
-</div>
-```
+> **Code Blueprint #3** (`html`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 6. Form Validation (Server-Side)
-```html
-<form hx-post="/api/register" hx-target="#form-container" hx-swap="outerHTML">
-  <div>
-    <label for="email">Email</label>
-    <input
-      type="email"
-      name="email"
-      hx-post="/api/validate/email"
-      hx-trigger="blur changed"
-      hx-target="next .error"
-      hx-swap="innerHTML"
-    />
-    <span class="error"></span>
-  </div>
-  <div>
-    <label for="password">Password</label>
-    <input type="password" name="password" />
-  </div>
-  <button type="submit">Register</button>
-</form>
-```
+> **Code Blueprint #4** (`html`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 7. WebSocket Real-Time Updates
 ```html
@@ -197,50 +104,15 @@ Server response (returns HTML, not JSON):
 ```
 
 #### 9. Alpine.js + HTMX Companion Pattern
-```html
-<!-- Alpine.js handles client-side state, HTMX handles server communication -->
-<div x-data="{ open: false }">
-  <button @click="open = !open">Toggle Menu</button>
-  <nav x-show="open" x-transition>
-    <a hx-get="/dashboard" hx-target="#main" hx-push-url="true">Dashboard</a>
-    <a hx-get="/settings" hx-target="#main" hx-push-url="true">Settings</a>
-  </nav>
-</div>
-<main id="main">
-  <!-- Page content swapped by HTMX -->
-</main>
-```
+> **Code Blueprint #7** (`html`, 11 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-7).
 
 #### 10. Backend Integration (Multi-Language)
 
 **Express.js (Node.js):**
-```javascript
-app.get('/api/products/search', (req, res) => {
-  const { q } = req.query;
-  const products = searchProducts(q);
-  // Return HTML fragment — NOT JSON
-  res.send(products.map(p => `
-    <div class="product-card">
-      <h3>${p.name}</h3>
-      <p>$${p.price}</p>
-    </div>
-  `).join(''));
-});
-```
+> **Code Blueprint #8** (`javascript`, 11 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-8).
 
 **FastAPI (Python):**
-```python
-from fastapi.responses import HTMLResponse
-
-@app.get("/api/products/search", response_class=HTMLResponse)
-async def search_products(q: str):
-    products = await product_repo.search(q)
-    html = "".join(
-        f'<div class="product-card"><h3>{p.name}</h3><p>${p.price}</p></div>'
-        for p in products
-    )
-    return HTMLResponse(content=html)
-```
+> **Code Blueprint #9** (`python`, 10 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-9).
 
 **Go (net/http + html/template):**
 ```go
@@ -280,24 +152,12 @@ func searchHandler(w http.ResponseWriter, r *http.Request) {
    - Server-side template rendering of HTML fragments MUST escape user-generated inputs by default. Interpolating raw unsanitized user strings into server HTML responses (`f"<div>{user_input}</div>"`) without HTML entity encoding is strictly prohibited.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `htmx-hypermedia-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `htmx-hypermedia-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec htmx-hypermedia-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | Server-side HTML render time < 20ms, 100% CSRF token enforcement on POST/PUT/DELETE, zero raw unescaped HTML interpolation; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

@@ -2,7 +2,7 @@
 name: vue-frontend-expert
 description: "Vue 3.5+ Composition API, Nuxt 4+ (latest), Pinia, and reactive architecture / Pengembangan Vue 3.5+ Composition API, Nuxt 4+ (terbaru), Pinia, dan arsitektur SPA/SSR."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -54,26 +54,7 @@ npm create vue@latest my-vue-app
 #### 1. Vue 3.5+ Composition API & `<script setup>`
 Use the `<script setup>` syntax by default. It provides better type inference, less boilerplate, and superior performance compared to the Options API.
 
-```vue
-<script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-
-const count = ref(0)
-const doubleCount = computed(() => count.value * 2)
-
-function increment() {
-  count.value++
-}
-
-onMounted(() => {
-  console.log('Component is mounted!')
-})
-</script>
-
-<template>
-  <button @click="increment">Count is: {{ count }} (Double: {{ doubleCount }})</button>
-</template>
-```
+> **Code Blueprint #5** (`vue`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 2. Global State Management (Pinia)
 Pinia is the official state management library for Vue. Avoid Vuex in modern applications.
@@ -107,199 +88,15 @@ Always leverage [VueUse](https://vueuse.org/) for common composables (e.g., `use
 ### Production Blueprints (Vue 3.5+ & Nuxt 4+.15+)
 
 #### Blueprint 1: Vue 3.5+ Typed Component with Reactive Props Destructure & `defineModel<T>()` (`AdaptiveMetricCard.vue`)
-```vue
-<script setup lang="ts">
-import { computed, useTemplateRef, onMounted } from 'vue';
-
-interface MetricCardProps {
-  label: string;
-  value: number;
-  threshold?: number;
-  precision?: number;
-}
-
-// Vue 3.5+ Reactive Props Destructuring (no toRefs required)
-const { label, value, threshold = 100, precision = 2 } = defineProps<MetricCardProps>();
-
-// Vue 3.4+ Two-way Model Binding macro
-const isActive = defineModel<boolean>('active', { default: false });
-
-// Vue 3.5+ Type-safe template ref
-const containerRef = useTemplateRef<HTMLDivElement>('container');
-
-const isElevated = computed(() => value >= threshold);
-const formattedValue = computed(() => value.toFixed(precision));
-
-onMounted(() => {
-  if (containerRef.value) {
-    containerRef.value.setAttribute('data-hydrated', 'true');
-  }
-});
-</script>
-
-<template>
-  <div
-    ref="container"
-    class="rounded-xl border border-neutral-800 bg-neutral-900/90 p-4 transition-all duration-200"
-    :class="{ 'ring-1 ring-emerald-500/50 border-emerald-500/40': isElevated }"
-  >
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-medium text-neutral-400">{{ label }}</span>
-      <button
-        type="button"
-        @click="isActive = !isActive"
-        class="cursor-pointer text-[11px] font-semibold rounded px-2 py-0.5 border transition"
-        :class="isActive ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-neutral-800 text-neutral-500'"
-      >
-        {{ isActive ? 'Monitored' : 'Muted' }}
-      </button>
-    </div>
-    <div class="mt-2 flex items-baseline gap-2">
-      <span class="text-2xl font-bold text-white tabular-nums">{{ formattedValue }}</span>
-      <span v-if="isElevated" class="text-[10px] font-bold uppercase text-emerald-400">Optimal</span>
-    </div>
-  </div>
-</template>
-```
+> **Code Blueprint #1** (`vue`, 52 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Blueprint 2: Nuxt 4+ SSR Hydration-Safe `useAsyncData` & Nitro Server Route
-```typescript
-// server/api/metrics.get.ts — Typed Nitro Server Route
-import { defineEventHandler, getQuery, createError } from 'h3';
-import { z } from 'zod';
+> **Code Blueprint #2** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
-const querySchema = z.object({
-  clusterId: z.string().min(1),
-});
-
-export default defineEventHandler(async (event) => {
-  const queryResult = querySchema.safeParse(getQuery(event));
-  if (!queryResult.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Invalid clusterId parameter',
-    });
-  }
-
-  const { clusterId } = queryResult.data;
-
-  return {
-    clusterId,
-    timestamp: new Date().toISOString(),
-    metrics: {
-      p99LatencyMs: 14.2,
-      throughputReqSec: 38400,
-      healthyNodes: 12,
-    },
-  };
-});
-```
-
-```vue
-<!-- pages/dashboard.vue — Hydration-Safe Nuxt 4+ Page Component -->
-<script setup lang="ts">
-import { computed } from 'vue';
-import { useAsyncData, useRoute } from '#imports';
-
-interface ClusterMetricsResponse {
-  clusterId: string;
-  timestamp: string;
-  metrics: {
-    p99LatencyMs: number;
-    throughputReqSec: number;
-    healthyNodes: number;
-  };
-}
-
-const route = useRoute();
-const clusterId = computed(() => (route.query.cluster as string) || 'primary-prod');
-
-// Hydration-safe SSR fetch with deterministic key
-const { data, status, error, refresh } = await useAsyncData<ClusterMetricsResponse>(
-  `metrics-${clusterId.value}`,
-  () => $fetch('/api/metrics', { query: { clusterId: clusterId.value } }),
-  {
-    watch: [clusterId],
-    lazy: false,
-    transform: (res) => ({
-      ...res,
-      formattedThroughput: res.metrics.throughputReqSec.toLocaleString(),
-    }),
-  }
-);
-</script>
-
-<template>
-  <main class="max-w-4xl mx-auto p-6 space-y-4">
-    <header class="flex items-center justify-between border-b border-neutral-800 pb-4">
-      <h1 class="text-xl font-bold text-white">Cluster Telemetry</h1>
-      <button
-        type="button"
-        @click="() => refresh()"
-        class="cursor-pointer text-xs rounded-lg bg-neutral-800 px-3 py-1.5 text-neutral-200 hover:bg-neutral-700 transition"
-      >
-        Refresh
-      </button>
-    </header>
-
-    <div v-if="status === 'pending'" class="text-sm text-neutral-400 animate-pulse">
-      Loading telemetry data...
-    </div>
-
-    <div v-else-if="error" class="p-4 rounded-lg border border-red-500/30 bg-red-950/20 text-red-400 text-sm">
-      Failed to load telemetry: {{ error.message }}
-    </div>
-
-    <div v-else-if="data" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
-        <span class="text-xs text-neutral-400">P99 Latency</span>
-        <p class="text-2xl font-bold text-white tabular-nums mt-1">{{ data.metrics.p99LatencyMs }}ms</p>
-      </div>
-      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
-        <span class="text-xs text-neutral-400">Throughput</span>
-        <p class="text-2xl font-bold text-white tabular-nums mt-1">{{ data.formattedThroughput }} req/s</p>
-      </div>
-      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
-        <span class="text-xs text-neutral-400">Healthy Nodes</span>
-        <p class="text-2xl font-bold text-white tabular-nums mt-1">{{ data.metrics.healthyNodes }} / 12</p>
-      </div>
-    </div>
-  </main>
-</template>
-```
+> **Code Blueprint #3** (`vue`, 70 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Blueprint 3: Vue 3.5+ Composable with `onWatcherCleanup()` Resource Teardown
-```typescript
-// composables/useEventFeed.ts
-import { ref, watch, type Ref } from 'vue';
-import { onWatcherCleanup } from 'vue';
-
-export function useEventFeed(streamUrl: Ref<string>) {
-  const events = ref<string[]>([]);
-  const isConnected = ref(false);
-
-  watch(streamUrl, (newUrl) => {
-    const sse = new EventSource(newUrl);
-    isConnected.value = true;
-
-    sse.onmessage = (event) => {
-      events.value = [event.data, ...events.value.slice(0, 49)];
-    };
-
-    sse.onerror = () => {
-      isConnected.value = false;
-    };
-
-    // Vue 3.5+ onWatcherCleanup registers cleanup before next watch run or component unmount
-    onWatcherCleanup(() => {
-      sse.close();
-      isConnected.value = false;
-    });
-  }, { immediate: true });
-
-  return { events, isConnected };
-}
-```
+> **Code Blueprint #4** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Zero Direct Props Mutation**:
@@ -318,23 +115,12 @@ export function useEventFeed(streamUrl: Ref<string>) {
 ---
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `vue-frontend-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `vue-frontend-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec vue-frontend-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

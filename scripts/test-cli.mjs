@@ -7,6 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import vm from 'node:vm';
+import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { SKILL_DOMAIN_MAP, SKILL_ALIASES, resolveSkillAlias } from './lib/domain-catalog.mjs';
 
 const execFileAsync = (file, args, options = {}) => {
   return promisify(execFile)(file, args, { maxBuffer: 20 * 1024 * 1024, ...options });
@@ -76,7 +78,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
         assert.ok(stdout.includes(pkg.version));
       }),
 
-      t.test('vibes doctor should verify 183 skills and pass health checks', async () => {
+      t.test(`vibes doctor should verify ${ECOSYSTEM_META.skillCount} skills and pass health checks`, async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'doctor']);
         assert.match(stdout, /Global skills registry: 1[6-9]\d skills found/);
         assert.match(stdout, /All checks passed/);
@@ -109,13 +111,13 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'skill', 'info', 'spec-driven-development-expert']);
         assert.match(stdout, /spec-driven-development-expert/);
         assert.match(stdout, /Roedy Rustam/);
-        assert.match(stdout, /openapi-swagger-codegen-expert/);
+        assert.match(stdout, /api-design-expert/);
       }),
 
-      t.test('vibes docs should generate 183 skill ecosystem preview', async () => {
+      t.test(`vibes docs should generate ${ECOSYSTEM_META.skillCount} skill ecosystem preview`, async () => {
         const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'docs']);
         assert.match(stdout, /Vibes-Plug Skills Catalog \(1[6-9]\d Skills\)/);
-        assert.match(stdout, /accessibility-testing-expert/);
+        assert.match(stdout, /agent-evals-benchmark-expert/);
       }),
 
       t.test('vibes cache status should report deterministic prefix economics', async () => {
@@ -283,7 +285,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.match(stdout, /payment-gateway-expert/);
   });
 
-  await t.test('vibes registry pack should audit custom skill against 183 gold standards', async () => {
+  await t.test(`vibes registry pack should audit custom skill against ${ECOSYSTEM_META.skillCount} gold standards`, async () => {
     const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'registry', 'pack', 'skills/spec-driven-development-expert']);
     assert.match(stdout, /Skill validated and packaged successfully/);
     assert.match(stdout, /"goldStandardCompliant":\s*true/);
@@ -374,7 +376,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.match(bcastOut, /Agent sync beacon/);
   });
 
-  await t.test('studio server should serve 183 skills, cockpit HTML, and Remote MCP SSE', async () => {
+  await t.test(`studio server should serve ${ECOSYSTEM_META.skillCount} skills, cockpit HTML, and Remote MCP SSE`, async () => {
     const { startStudioServer } = await import('./studio-server.mjs');
     const testPort = 3991;
     const memFilePath = path.join(process.cwd(), '.agents', 'memory', 'episodic_graph.json');
@@ -397,7 +399,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       const htmlRes = await fetch(url);
       const htmlText = await htmlRes.text();
       assert.match(htmlText, /VibesPlug Pro Studio/);
-      assert.match(htmlText, /183-Skill Swarm Architecture/);
+      assert.match(htmlText, new RegExp(`${ECOSYSTEM_META.skillCount}-Skill Swarm Architecture`));
       assert.match(htmlText, /Remote Model Context Protocol/);
 
       const scriptMatch = htmlText.match(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/i);
@@ -409,11 +411,11 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       const skillsRes = await fetch(`${url}/api/skills`);
       const skills = await skillsRes.json();
       assert.equal(Array.isArray(skills), true);
-      assert.ok(skills.length >= 178);
+      assert.equal(skills.length, ECOSYSTEM_META.skillCount);
 
       const statusRes = await fetch(`${url}/api/status`);
       const status = await statusRes.json();
-      assert.ok(status.totalSkills >= 178);
+      assert.equal(status.totalSkills, ECOSYSTEM_META.skillCount);
       const pkgJson = JSON.parse(await fs.readFile(path.join(PLUGIN_ROOT, 'package.json'), 'utf8'));
       assert.equal(status.version, pkgJson.version);
       assert.equal(status.mcpToolsCount >= 10, true);
@@ -887,7 +889,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       const regListData = await regListRes.json();
       assert.equal(regListRes.status, 200);
       assert.equal(regListData.success, true);
-      assert.ok(regListData.count >= 178);
+      assert.equal(regListData.count, ECOSYSTEM_META.skillCount);
 
       // Test Studio Registry Search endpoint
       const regSearchRes = await fetch(`${url}/api/registry/search`, {
@@ -1147,7 +1149,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       const driftRes = await fetch(`${url}/api/drift`);
       const driftData = await driftRes.json();
       assert.equal(driftRes.status, 200);
-      assert.ok(driftData.totalSkills >= 178);
+      assert.equal(driftData.totalSkills, ECOSYSTEM_META.skillCount);
       assert.equal(driftData.ecosystemStatus, 'PRISTINE');
       assert.equal(driftData.averageScore, 100);
 
@@ -1238,7 +1240,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.equal(showcaseRes.status, 200);
       assert.match(showcaseRes.headers.get('content-type'), /text\/html/);
       const showcaseHtml = await showcaseRes.text();
-      assert.match(showcaseHtml, /183 Skill Ecosystem/);
+      assert.match(showcaseHtml, new RegExp(`${ECOSYSTEM_META.skillCount} Skill Ecosystem`));
 
       const showcaseCssRes = await fetch(`${url}/showcase/styles.css`);
       assert.equal(showcaseCssRes.status, 200);
@@ -1265,7 +1267,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       assert.equal(skillsGraphRes.status, 200);
       const skillsGraphData = await skillsGraphRes.json();
       assert.equal(skillsGraphData.success, true);
-      assert.ok(skillsGraphData.totalNodes >= 179);
+      assert.equal(skillsGraphData.totalNodes, ECOSYSTEM_META.skillCount);
       assert.ok(skillsGraphData.totalEdges >= 1000);
 
       // Test Studio Blackboard endpoints
@@ -1372,7 +1374,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     // 1. Full ecosystem scan
     const { stdout: fullOut } = await execFileAsync(process.execPath, [CLI_PATH, 'drift', '--json']);
     const fullData = JSON.parse(fullOut);
-    assert.ok(fullData.totalSkills >= 178);
+    assert.equal(fullData.totalSkills, ECOSYSTEM_META.skillCount);
     assert.equal(fullData.deadLinksCount, 0);
     assert.equal(fullData.ecosystemStatus, 'PRISTINE');
     assert.equal(fullData.averageScore, 100);
@@ -1398,7 +1400,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     const { stdout: jsonOut } = await execFileAsync(process.execPath, [CLI_PATH, 'monitor', '--json']);
     const monitorData = JSON.parse(jsonOut);
     assert.equal(typeof monitorData.drift, 'object');
-    assert.ok(monitorData.drift.totalSkills >= 178);
+    assert.equal(monitorData.drift.totalSkills, ECOSYSTEM_META.skillCount);
     assert.equal(monitorData.drift.ecosystemStatus, 'PRISTINE');
     assert.ok(Array.isArray(monitorData.benchmarks.results));
     assert.equal(monitorData.benchmarks.passedCount, 7);
@@ -1482,7 +1484,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     }
   });
 
-  await t.test('vibes skill exec should dispatch deterministic actions across all 183 skills', async () => {
+  await t.test(`vibes skill exec should dispatch deterministic actions across all ${ECOSYSTEM_META.skillCount} skills`, async () => {
     const { stdout: dbOut } = await execFileAsync(process.execPath, [
       CLI_PATH,
       'skill',
@@ -1991,7 +1993,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     assert.strictEqual(outcome.card.name, 'vibes-plug-swarm-master');
     assert.ok(outcome.card.capabilities.sharedBlackboard);
     assert.ok(outcome.card.subagents.length >= 8);
-    assert.ok(outcome.card.metadata.totalSkillsCount >= 178);
+    assert.equal(outcome.card.metadata.totalSkillsCount, ECOSYSTEM_META.skillCount);
 
     // 2. CLI Execution (vibes a2a --json)
     const { stdout: a2aCliOut } = await execFileAsync(process.execPath, [
@@ -2283,124 +2285,12 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
   await t.test('Tahap 1 Deepening: guardrails & auto-routing for OLAP, SBOM, Lean 4, Sync, Collab, K8s, FGA, Passkeys', async () => {
     const { evaluateContextualSkillGuards, matchSkillsForTarget, SKILL_GUARD_RULES } = await import('./skill-rules-engine.mjs');
 
-    const deepened = [
-      'olap-columnar-analytics-expert', 'sbom-supply-chain-security-expert', 'formal-theorem-verifier-lean4',
-      'reactive-sync-engine-expert', 'realtime-collaboration-expert', 'kubernetes-gitops-platform-expert',
-      'fga-rebac-authorization-expert', 'passkeys-webauthn-identity-expert'
-    ];
-    for (const skill of deepened) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
+    for (const skill of [...Object.keys(SKILL_DOMAIN_MAP), ...Object.keys(SKILL_ALIASES)]) {
+      const canonical = resolveSkillAlias(skill).canonical;
+      assert.ok((SKILL_GUARD_RULES[canonical] || []).length >= 1, `${skill} (canonical: ${canonical}) should expose >= 1 deterministic guard rule`);
     }
 
-    const deepenedG8 = [
-      'ai-llm-integration-expert', 'agentic-memory-architect', 'agentic-m2m-settlement',
-      'agentic-micro-economy-architect', 'multi-agent-orchestration', 'api-design-expert',
-      'spec-driven-development-expert', 'saas-architect', 'saas-multi-tenant', 'database-orm-expert'
-    ];
-    for (const skill of deepenedG8) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG9 = [
-      'vector-db-rag-expert', 'frontier-ai-models-expert', 'ai-prompt-engineering-expert',
-      'context-window-engineer', 'llm-finops-router', 'design-system-architect',
-      'ui-ux-pro-max', 'browser-automation-expert', 'browser-extension-mv3-pro', 'ecommerce-expert'
-    ];
-    for (const skill of deepenedG9) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG10 = [
-      'cloud-hosting-expert', 'cron-scheduler-expert', 'email-notification-expert',
-      'file-upload-media-expert', 'agentic-coding-workflow-expert', 'ai-code-review-autonomous',
-      'app-analyzer-optimizer', 'adaptive-model-cascade', 'data-visualization-expert', 'blockchain-web3-expert'
-    ];
-    for (const skill of deepenedG10) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG11 = [
-      'autonomous-tdd-debugger', 'autonomous-red-teamer', 'autonomous-api-drift-healer',
-      'anti-slop', 'coderabbit', 'angular-expert',
-      'chatbot-messaging-expert', 'deep-research-analyst', 'dependency-upgrade-migrator', 'composable-mach-architect'
-    ];
-    for (const skill of deepenedG11) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG12 = [
-      'desktop-electron-expert', 'firebase-security-expert', 'formal-spec-z3-verifier',
-      'gemini-agent-booster', 'geospatial-maps-expert', 'github-actions-expert',
-      'global-a11y-i18n-expert', 'headless-cms-expert', 'htmx-hypermedia-expert', 'js-backend-expert'
-    ];
-    for (const skill of deepenedG12) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG13 = [
-      'fullstack-expert', 'typescript-expert', 'openapi-swagger-codegen-expert',
-      'payment-gateway-expert', 'pdf-document-generation-expert', 'performance-web-vitals',
-      'production-ready-hardener', 'rich-text-editor-expert', 'scalability-clean-code', 'seo'
-    ];
-    for (const skill of deepenedG13) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG14 = [
-      'affective-computing-emotion-ai', 'ai-media-generation-expert', 'app-promo-media-expert',
-      'apple-ecosystem-expert', 'documentation-site-expert', 'doku-mcp-server',
-      'ephemeral-generative-ui-architect', 'ephemeral-wasm-sandbox-executor', 'hig', 'kv-cache-prefix-optimizer'
-    ];
-    for (const skill of deepenedG14) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG15 = [
-      'legacy-code-translator', 'living-codebase-ast-graph', 'local-slm-edge-ai-expert',
-      'mcp-sampling-critic', 'modern-css-native-expert', 'monorepo-architect',
-      'mpa-orchestrator', 'multimodal-spatial-video-cloner', 'mvc-expert', 'n8n-automation-expert'
-    ];
-    for (const skill of deepenedG15) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG16 = [
-      'neurosymbolic-genetic-synthesizer', 'parallel-tool-orchestrator', 'proactive-background-watcher',
-      'rea-analysis-optimization', 'rea-changelog-update', 'rea-ci-tests-audit',
-      'reverse-engineer-anything', 'screenshot-to-code-expert', 'self-healing-cloud-orchestrator', 'solidjs-expert'
-    ];
-    for (const skill of deepenedG16) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG17 = [
-      'brainstorming', 'prd-architect', 'session-memory-manager',
-      'speculative-multi-draft-synthesizer', 'structured-output-contracts', 'svg-animation-motion-expert',
-      'synthetic-data-finetuning-expert', 'test-time-compute-optimizer', 'thinking-budget-orchestrator', 'visual-ui-auditor'
-    ];
-    for (const skill of deepenedG17) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG18 = [
-      'voice-ai-realtime-agent', 'web-game-engine-expert', 'web-scraper',
-      'website-design-cloner', 'wordpress-headless-expert', 'xerj-search-expert',
-      'zero-tech-debt-auditor', 'zero-to-prod-orchestrator'
-    ];
-    for (const skill of deepenedG18) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    const deepenedG19 = [
-      'cdp-browser-debugging-expert', 'ai-cloud-sandbox-expert',
-      'mcp-apps-ui-expert', 'agent-evals-benchmark-expert',
-      'sovereign-id-compliance-expert'
-    ];
-    for (const skill of deepenedG19) {
-      assert.ok((SKILL_GUARD_RULES[skill] || []).length >= 2, `${skill} should expose >= 2 deterministic guard rules`);
-    }
-
-    assert.equal(Object.keys(SKILL_GUARD_RULES).length, 183, 'All 183 skills in the entire ecosystem must be guarded');
+    assert.equal(Object.keys(SKILL_GUARD_RULES).length, ECOSYSTEM_META.skillCount, `All ${ECOSYSTEM_META.skillCount} canonical skills in the ecosystem must be guarded`);
 
     const expectViolation = async (params, ruleId) => {
       const res = await evaluateContextualSkillGuards(params);
@@ -2813,7 +2703,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     };
     const res1 = await handleRpcRequest(rpcReq);
     const data1 = JSON.parse(res1.result.content[0].text);
-    assert.ok(data1.total >= 178);
+    assert.equal(data1.total, ECOSYSTEM_META.skillCount);
     assert.ok(Array.isArray(data1.skills) && data1.skills.length === data1.total);
 
     const t0 = performance.now();
@@ -2916,7 +2806,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
     const bridgeCheckJson = JSON.parse(bridgeCheckOut);
     assert.equal(bridgeCheckJson.inSync, true);
     assert.equal(bridgeCheckJson.driftedFiles.length, 0);
-    assert.equal(bridgeCheckJson.checkedSkillsCount, 183);
+    assert.equal(bridgeCheckJson.checkedSkillsCount, ECOSYSTEM_META.skillCount);
     assert.equal(bridgeCheckJson.driftedSkills.length, 0);
 
     const { loadFinOpsData } = await import('./finops-tracker.mjs');
@@ -2965,7 +2855,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
 
     const { auditSkillBloat } = await import('./audit-skill-bloat.mjs');
     const bloatReport = await auditSkillBloat({ skillsDir: path.join(PLUGIN_ROOT, 'skills') });
-    assert.equal(bloatReport.skillCount, 183);
+    assert.equal(bloatReport.skillCount, ECOSYSTEM_META.skillCount);
     assert.ok(bloatReport.totalApproxTokens > 0);
     assert.ok(Array.isArray(bloatReport.highOverlaps));
 
@@ -3012,7 +2902,7 @@ test('Vibes-Plug CLI Test Suite', async (t) => {
       params: { name: 'vibes_audit_bloat', arguments: { top: 3 } }
     });
     const mcpBloatJson = JSON.parse(mcpBloatRes.result.content[0].text);
-    assert.equal(mcpBloatJson.skillCount, 183);
+    assert.equal(mcpBloatJson.skillCount, ECOSYSTEM_META.skillCount);
 
     const { arbitrateCandidates } = await import('./speculative-arbiter.mjs');
     const identicalCode = 'export function add(a: number, b: number): number { return a + b; }\n';

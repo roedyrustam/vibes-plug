@@ -2,7 +2,7 @@
 name: ai-llm-integration-expert
 description: "LLM integration, MCP v1.x protocols, hybrid reasoning, and RAG / Integrasi LLM, protokol MCP v1.x, hybrid reasoning, dan RAG."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -15,18 +15,21 @@ version: "4.8.0"
 <a name="english"></a>
 ## English
 
+
 ### Orchestration & Integration
 - **Frontier Models & Providers**: `frontier-ai-models-expert`, `gemini-agent-booster`, `vercel-ai-sdk-expert`, `pydantic-ai-expert`
-- **MCP Ecosystem**: `mcp-server-architect`, `mcp-sampling-critic`, `doku-mcp-server`
+- **MCP Ecosystem**: `mcp-server-architect`, `mcp-sampling-critic`, `doku-payment-gateway`
 - **Multi-Agent & Tooling**: `multi-agent-orchestration`, `parallel-tool-orchestrator`, `speculative-multi-draft-synthesizer`, `synthetic-data-finetuning-expert` (QLoRA/DPO domain fine-tuning & distillation)
 - **Memory & Retrieval**: `agentic-memory-architect`, `vector-db-rag-expert`, `graph-rag-knowledge-expert`, `local-slm-edge-ai-expert`
-- **Optimization & FinOps**: `kv-cache-prefix-optimizer`, `thinking-budget-orchestrator`, `llm-finops-router`, `context-window-engineer`
+- **Optimization & FinOps**: `kv-cache-prefix-optimizer`, `test-time-compute-optimizer`, `llm-finops-router`
 - **Safety, Governance & Quality**: `ai-safety-governance-expert`, `prompt-injection-firewall`, `ai-prompt-engineering-expert`, `anti-slop`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `a2a-agent-protocol-expert`, `agentic-coding-workflow-expert`, `durable-agent-execution-expert`, `ai-media-generation-expert`, `llm-observability-expert`
 
+
 ### Description
 Production-grade guidelines for integrating AI, Model Context Protocol (MCP), hybrid reasoning models, and Large Language Models (LLMs) into modern software architectures. Covers hybrid reasoning token streaming, Streamable HTTP MCP transports, agentic memory architectures, native context caching, RAG pipelines, and multi-model orchestration.
+
 
 ### Trigger Conditions
 - Integrating frontier reasoning models: xAI Grok 4.7 High Fast / Grok 4.6, Cursor Composer 2.5 Fast, Anthropic Claude Opus 5.5 Medium / Claude Sonnet 5.5 High / Claude Fable 5.1, Google Gemini 4 Argon Medium / Gemini 4 Pro / Project Astra, OpenAI GPT-5.6 Sol Medium / GPT-5 / o3, Muse Wonder High, or DeepSeek-R1 / Pro / V3.
@@ -36,6 +39,7 @@ Production-grade guidelines for integrating AI, Model Context Protocol (MCP), hy
 - Implementing hybrid RAG with vector databases (Supabase pgvector HNSW, Qdrant, Pinecone) and cross-encoder rerankers.
 - Building agentic memory systems (short-term, long-term semantic, episodic) using Mem0 or vector stores.
 - Implementing cost optimization with provider-native Context Caching (Gemini `cachedContent`, Anthropic ephemeral prompt cache, OpenAI prefix cache).
+
 
 ### Model Capability Matrix (Late-2026 Frontier Edition)
 
@@ -55,154 +59,9 @@ Production-grade guidelines for integrating AI, Model Context Protocol (MCP), hy
 | Google | Gemini 4 Pro | High | 2M–10M | Monolithic Multimodal Live | Long-context deep research, spatial audio/video, massive repo audits |
 | DeepSeek | DeepSeek-R1 / Pro | High | 128K | Open Weights Reasoning | High-power mathematical algorithms, complex AST transformation |
 
-### Core Architecture Guidelines
 
-#### 1. Hybrid Reasoning & Streaming Token Handling
-Modern frontier models emit internal thinking/reasoning tokens during test-time compute:
-- **Thinking Token Separation**: Separate internal `<think>` or reasoning chunks from conversational output. Stream reasoning into collapsible UI accordion blocks while presenting clean output to the user.
-- **Vercel AI SDK 5.x/6.x Integration**:
-  ```typescript
-  import { streamText } from 'ai';
-  import { anthropic } from '@ai-sdk/anthropic';
-
-  // Availability Fallback Invariant: Claude Sonnet 5.5 / Opus 5.5 -> Claude Opus 4.6
-  const getThinkingModel = () => {
-    try {
-      return anthropic('claude-sonnet-5.5');
-    } catch {
-      return anthropic('claude-opus-4.6');
-    }
-  };
-
-  const result = streamText({
-    model: getThinkingModel(),
-    providerOptions: {
-      anthropic: {
-        thinking: { type: 'enabled', budgetTokens: 4096 },
-      },
-    },
-    prompt: 'Refactor this distributed consensus engine...',
-  });
-
-  // Access reasoning stream alongside main text
-  for await (const part of result.fullStream) {
-    if (part.type === 'reasoning') {
-      process.stdout.write(`[Thinking]: ${part.textDelta}`);
-    } else if (part.type === 'text-delta') {
-      process.stdout.write(part.textDelta);
-    }
-  }
-  ```
-- **Thinking Token Overflow Handling**: If `max_tokens` cuts off reasoning before output generation (e.g., `<think>` block doesn't close), detect missing closing tags and dynamically increase budget/retry or append a forceful closing prompt block.
-- **Multi-Provider Thinking Configuration**: Use Anthropic `thinking` parameter (`budgetTokens`), Google `thinkingConfig` (set to `true` with budget logic), and OpenAI reasoning tokens (via `reasoning_effort: "high"`).
-
-#### 2. Model Context Protocol (MCP) — Streamable HTTP & Sampling
-Standardize all agent-tool and agent-host communications using MCP specifications:
-- **Streamable HTTP Transport**: Modern cloud deployments use Streamable HTTP (bidirectional JSON-RPC streaming over HTTP POST/SSE hybrid) instead of fragile stdio connections.
-- **MCP Sampling**: Allow MCP servers to request LLM completions back from the host client, enabling nested agentic tools without distributing API keys to tool servers.
-- **Authorization & Security**: Enforce OAuth 2.1 scoped bearer tokens on remote MCP endpoints. Validate all incoming tool inputs using strict Zod schemas.
-
-#### 3. Agentic Memory Architecture
-Production AI agents require multi-layered memory:
-- **In-Context Working Memory**: Pass recent turn messages within the prompt window.
-- **Long-Term Semantic Memory**: Embed user preferences and facts using pgvector (HNSW index) or Qdrant; perform cosine similarity searches.
-- **Episodic Memory (Mem0 / Letta (formerly MemGPT))**: Automatically synthesize session checkpoints and index past user decisions for human-like recall.
-- **Knowledge Graph Memory**: Maintain structured entity-relationship triples (using Graph DB or relational junction tables) for multi-hop relationship retrieval.
-
-#### 4. Advanced RAG & Late Chunking Pipeline
-Build high-precision RAG pipelines:
-1. **Document Ingestion**: Chunk semantically (500–1000 tokens) with 10% overlap, or apply *Late Chunking* (chunking after full document contextual embedding).
-2. **Embeddings**: Utilize `text-embedding-3-large`, `gemini-embedding-004`, or local `bge-large-en-v1.5`.
-3. **Hybrid Search**: Combine dense vector cosine similarity with sparse BM25 / PostgreSQL `tsvector` queries.
-4. **Cross-Encoder Reranking**: Reorder top-K candidates using Cohere Rerank 3 or FlashRank before feeding into the prompt.
-5. **Context Window vs RAG Decision**: If document sets fit comfortably under 200k tokens and are queried repeatedly, prefer **Native Context Caching** over RAG chunking to eliminate retrieval boundary errors.
-
-#### 5. Continuous Multimodal Streaming (Astra Paradigm)
-- **Real-Time Bidirectional Streaming**: Use WebSocket or WebRTC to stream audio and video frames continuously.
-- **Gemini Multimodal Live API**: Implement bidirectional audio streams utilizing `BidiGenerateContent` with `setup`, `clientContent`, and `serverContent` events.
-- **OpenAI Realtime API**: Connect to `wss://api.openai.com/v1/realtime`, manage session configuration, and process audio delta events.
-- **Low Latency Target**: Optimize network and processing paths to maintain sub-200ms response latency.
-- **Live Perception Loop Architecture**: Continuously ingest frames, perform reasoning, execute actions, and loop back.
-  ```typescript
-  // Basic Gemini Multimodal Live streaming setup
-  const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent');
-  ws.onopen = () => {
-    // Availability Fallback Invariant: Gemini 4 Argon -> Gemini 3.8 Flash
-    const liveModel = process.env.GEMINI_FALLBACK === 'true' ? 'models/gemini-3.8-flash' : 'models/gemini-4-argon';
-    ws.send(JSON.stringify({ setup: { model: liveModel } }));
-  };
-  ws.onmessage = (event) => {
-    const response = JSON.parse(event.data);
-    if (response.serverContent) {
-      console.log('Received audio/text delta:', response.serverContent);
-    }
-  };
-  ```
-
-#### 6. Computer-Using Agents (CUA)
-- **CUA Architectural Pattern**: Screen capture → Vision model analysis → Action execution (mouse/keyboard) → Verification loop.
-- **GUI Automation (OpenAI Operator style)**: Use vision-language models to drive complete OS or browser sessions autonomously.
-- **Screen Grounding**: Output exact coordinates (`click at x,y`) based on visual element detection instead of DOM parsing.
-- **Multi-Hour Execution**: Ensure robust checkpoint and resume states for tasks spanning hours.
-- **Safety Guardrails**: Implement confirmation gates for destructive actions, run in sandboxed execution environments, and build rollback capabilities.
-  ```typescript
-  // CUA action loop with Playwright + Vision model
-  const screenshot = await page.screenshot();
-  const action = await getVisionModelAction(screenshot); // Returns { action: 'click', x: 100, y: 200 }
-  if (action.action === 'click') {
-    await page.mouse.click(action.x, action.y);
-  }
-  ```
-
-#### 7. Episodic & Spatio-Temporal Memory
-- **Memory Hierarchy**: Working memory (context window) → Semantic memory (vector DB) → Episodic memory (temporal event store) → Knowledge graph memory.
-- **Spatio-Temporal Awareness**: Track object locations across video frames and sequence temporal events accurately.
-- **Persistent Episodic Memory**: Integrate with Letta (formerly MemGPT) to simulate infinite context through paging episodic records.
-- **Mem0 Integration**: Automatically extract memory snippets and retrieve relevant past context based on user queries.
-- **Memory Consolidation**: Periodically compress short-term observations into long-term summary memories.
-  ```typescript
-  // Episodic memory storage using Mem0
-  import { Mem0 } from 'mem0';
-  const mem0 = new Mem0({ apiKey: process.env.MEM0_API_KEY });
-  await mem0.add("User prefers dark mode and uses VSCode.", { user_id: "u123" });
-  const context = await mem0.search("IDE preferences", { user_id: "u123" });
-  ```
-
-#### 8. Narrative Simulation & Character AI (Fable Paradigm)
-- **Multi-Agent Narrative Simulation**: Build architectures inspired by Fable Studio's Showrunner/SHOW-1 for emergent storylines.
-- **Character Personality Encoding**: Encode Big Five personality traits and emotional valence vectors into the system prompt.
-- **State Management**: Persist character states across sessions to maintain long-term memory and relationship development.
-- **World-State Consistency**: Enforce consistency using a shared state graph that all agents read and write to.
-- **Episodic Generation**: Utilize an autonomous pipeline to generate coherent narrative episodes.
-- **Dialogue Coherence**: Constrain inter-agent dialogue to align with narrative constraints and personality logic.
-  ```typescript
-  // Character agent with personality state
-  const characterState = {
-    name: 'Elara',
-    traits: { openness: 0.8, conscientiousness: 0.9, extraversion: 0.3, agreeableness: 0.7, neuroticism: 0.2 },
-    mood: 'contemplative'
-  };
-  const prompt = `You are ${characterState.name}. Traits: ${JSON.stringify(characterState.traits)}. Current mood: ${characterState.mood}. Respond to the user.`;
-  ```
-
-#### 9. FinOps, Context Caching & Dynamic Model Routing
-- **Native Context Caching**: Store static system prompts or large codebases in cache (>32k tokens) to reduce costs by up to 90% (Anthropic ephemeral cache, OpenAI prefix cache, Gemini `cachedContent`).
-- **Dynamic Model Router**: Route queries based on complexity scoring (prompt length, required schema, reasoning requirements):
-  ```typescript
-  export function selectOptimalModel(promptLength: number, taskType: 'classification' | 'reasoning' | 'summary') {
-    if (taskType === 'classification' || promptLength < 500) {
-      return 'gemini-3.8-flash'; // High speed, minimal cost
-    }
-    return 'gemini-3.1-pro'; // Deep reasoning
-  }
-  ```
-- **Semantic Caching**: Hash query vector embeddings into Redis / vector DB to return cached completions for semantically identical questions before calling LLM APIs.
-- **Tenant Token Quotas**: Implement per-tenant token budgeting and alert thresholds to prevent cost overruns.
-
-#### 10. Structured Output & Guardrails
-- Utilize native Structured Outputs (`response_format: { type: "json_schema" }`) guaranteed by model token-level grammar masks.
-- Use Zod schemas to define tool parameters and final structured entities.
-- Implement rate limiting, circuit breakers, and semantic caching (Redis / Upstash vector cache) to prevent runaway recursive tool loops.
+### Deep Patterns, Recipes & Checklists (Progressive Disclosure)
+Complete multi-section architecture guides, extended tables, and verification checklists live in [references/deep-guide.md](references/deep-guide.md) (and runnable templates in [references/blueprints.md](references/blueprints.md)).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Separation of Reasoning Stream from User-Visible Output**:
@@ -215,20 +74,8 @@ Build high-precision RAG pipelines:
 4. **Zero Unsanitized Prompt Interpolation**:
    - User inputs MUST be passed as discrete message items with `{ role: 'user', content: ... }` or sanitized through input schema boundaries; never directly concatenate untrusted raw request strings into system instructions.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ai-llm-integration-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | TTFT < 800ms, P99 Stream Token Latency < 25ms, 100% structured schema compliance via grammar masks; zero unhandled model quota fallbacks; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

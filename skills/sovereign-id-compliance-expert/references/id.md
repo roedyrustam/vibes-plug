@@ -16,3 +16,12 @@ Blueprint kepatuhan teknis **Blue-Ocean** khusus sistem digital Indonesia dan As
 1. **Consent Ledger Bersifat Append-Only**: Jangan menimpa status persetujuan lama; catat setiap perubahan (`GRANTED` / `WITHDRAWN`) sebagai baris baru lengkap dengan hash bukti SHA-256 dan versi kebijakan.
 2. **SLA Kebocoran Data 3x24 Jam**: Gunakan kolom `GENERATED ALWAYS AS (discovered_at + INTERVAL '72 hours')` di database agar tenggat pelaporan ke otoritas dan subjek data selalu terukur otomatis.
 3. **Pemisahan Penghapusan PII vs Retensi Pajak/FinTech**: Saat pengguna meminta penghapusan akun (`/delete-account`), anonimkan PII non-finansial dalam 72 jam sambil mempertahankan catatan transaksi yang diwajibkan hukum perpajakan/perbankan.
+
+## Integrasi Orkestrasi
+- **`compliance-gdpr-privacy-expert`**: Menjembatani UU PDP No. 27/2022 dengan GDPR Pasal 17, Apple App Store 5.1.1(v), dan Google Play Data Safety.
+- **`doku-payment-gateway`**: Menyelaraskan retensi transaksi finansial dan standar keamanan BI SNAP.
+- **`database-orm-expert`**: Menegakkan Row Level Security (RLS), indeks audit, dan migrasi deterministik.
+- **`fga-rebac-authorization-expert`**: Mengontrol akses granular DPO (*Data Protection Officer*) terhadap data PII.
+- **`zero-trust-secret-vault`**: Mengelola kunci enkripsi PII-at-rest dan rotasi kunci otomatis.
+- **`anti-slop`**: Memastikan halaman hukum dan endpoint hapus data 100% fungsional tanpa placeholder.
+- **Hub Orkestrasi**: `zero-to-prod-orchestrator`, `brainstorming`, `session-memory-manager`.

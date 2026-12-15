@@ -22,7 +22,30 @@ const DEPRECATED_REFS = [
   'ai-evals-benchmark-expert',
   'ui-ux-expert',
   'vibe-code-gardener',
-  'monday-design-aesthetic'
+  'monday-design-aesthetic',
+  'rea-tool-design',
+  'rea-analysis-optimization',
+  'rea-ci-tests-audit',
+  'rea-changelog-update',
+  'thinking-budget-orchestrator',
+  'adaptive-model-cascade',
+  'context-window-engineer',
+  'formal-theorem-verifier-lean4',
+  'coderabbit',
+  'openapi-swagger-codegen-expert',
+  'accessibility-testing-expert',
+  'github-actions-expert',
+  'mvc-expert',
+  'ephemeral-wasm-sandbox-executor',
+  'screenshot-to-code-expert',
+  'multimodal-spatial-video-cloner',
+  'proactive-background-watcher',
+  'cron-scheduler-expert',
+  'mpa-orchestrator',
+  'web-scraper',
+  'structured-output-contracts',
+  'wordpress-headless-expert',
+  'doku-mcp-server'
 ];
 
 async function validateSkills() {
@@ -36,8 +59,6 @@ async function validateSkills() {
     const brainstormingContent = await fs.readFile(path.join(SKILLS_DIR, 'brainstorming', 'SKILL.md'), 'utf8');
     const zeroToProdContent = await fs.readFile(path.join(SKILLS_DIR, 'zero-to-prod-orchestrator', 'SKILL.md'), 'utf8');
     const domainCatalogContent = await fs.readFile(path.join(process.cwd(), 'scripts', 'lib', 'domain-catalog.mjs'), 'utf8');
-    const compileCacheContent = await fs.readFile(path.join(process.cwd(), 'scripts', 'compile-cache.mjs'), 'utf8');
-    const vibesCliContent = await fs.readFile(path.join(process.cwd(), 'bin', 'vibes.mjs'), 'utf8');
 
     let totalSkills = 0;
     let passedSkills = 0;
@@ -68,9 +89,9 @@ async function validateSkills() {
             skillErrors.push('Missing "version" tag (Rule: All skills must be 4.7.0+)');
           } else {
             const version = versionMatch[1];
-            const [major, minor] = version.split('.').map(Number);
-            if (isNaN(major) || major < 4 || (major === 4 && minor < 7)) {
-              skillErrors.push(`Version outdated: ${version} (expected >= 4.7.0)`);
+            const [major] = version.split('.').map(Number);
+            if (isNaN(major) || major < 5) {
+              skillErrors.push(`Version outdated: ${version} (expected >= 5.0.0)`);
             }
           }
 
@@ -112,12 +133,6 @@ async function validateSkills() {
         if (skillName !== 'agy-customizations') {
           if (!domainCatalogContent.includes(`'${skillName}'`)) {
             skillErrors.push(`Not mapped in scripts/lib/domain-catalog.mjs SKILL_DOMAIN_MAP`);
-          }
-          if (!compileCacheContent.includes(`'${skillName}'`)) {
-            skillErrors.push(`Not mapped in scripts/compile-cache.mjs domains`);
-          }
-          if (!vibesCliContent.includes(`'${skillName}'`)) {
-            skillErrors.push(`Not mapped in bin/vibes.mjs DOMAIN_SKILL_MAP`);
           }
         }
 

@@ -2,7 +2,7 @@
 name: data-telemetry-expert
 description: "Observability, OpenTelemetry, metrics, and analytics (PostHog, Mixpanel) / Observabilitas, OpenTelemetry, metrik, dan analitik data."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -23,7 +23,7 @@ version: "4.8.0"
   - `error-resilience-expert` — Feed real-time telemetry metrics into circuit breaker thresholds and automated failovers.
   - `feature-flag-analytics-expert` & `geospatial-maps-expert` — Correlate PostHog feature flag experiments, funnel analytics, and geospatial PostGIS/Mapbox user distribution telemetry.
   - `session-memory-manager` — Persist telemetry pipeline configurations and observability checkpoints.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `olap-columnar-analytics-expert`, `proactive-background-watcher`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `olap-columnar-analytics-expert`, `self-healing-cloud-orchestrator`
 
 ### Description
 Expert guide for production observability, product analytics, and data pipelines. Covers **OpenTelemetry 1.x** (stable, vendor-neutral traces/metrics/logs), **PostHog** (open-source product analytics), **ClickHouse** (OLAP analytics database), Grafana stack, and AI agent observability patterns.
@@ -48,134 +48,20 @@ OpenTelemetry (OTel) is the CNCF standard for generating traces, metrics, and lo
 | **Logs** | Structured event records | `{"level":"error","msg":"DB timeout"}` |
 
 #### Next.js 16 + OTel Instrumentation
-```typescript
-// instrumentation.ts (Next.js built-in OTel support)
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { NodeSDK } = await import('@opentelemetry/sdk-node');
-    const { OTLPTraceExporter } = await import('@opentelemetry/exporter-trace-otlp-http');
-    const { OTLPMetricExporter } = await import('@opentelemetry/exporter-metrics-otlp-http');
-    const { PeriodicExportingMetricReader } = await import('@opentelemetry/sdk-metrics');
-    const { Resource } = await import('@opentelemetry/resources');
-    const { SEMRESATTRS_SERVICE_NAME } = await import('@opentelemetry/semantic-conventions');
-
-    const sdk = new NodeSDK({
-      resource: new Resource({
-        [SEMRESATTRS_SERVICE_NAME]: 'my-saas-app',
-      }),
-      traceExporter: new OTLPTraceExporter({
-        url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
-      }),
-      metricReader: new PeriodicExportingMetricReader({
-        exporter: new OTLPMetricExporter(),
-        exportIntervalMillis: 30_000,
-      }),
-    });
-
-    sdk.start();
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Custom Spans for Business Logic
-```typescript
-import { trace, SpanStatusCode } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('my-service', '1.0.0');
-
-async function processOrder(orderId: string) {
-  return tracer.startActiveSpan('processOrder', async (span) => {
-    span.setAttribute('order.id', orderId);
-    span.setAttribute('order.source', 'api');
-    
-    try {
-      const order = await db.order.findUnique({ where: { id: orderId } });
-      span.setAttribute('order.amount', order.amount);
-      
-      const result = await chargeCustomer(order);
-      span.setStatus({ code: SpanStatusCode.OK });
-      return result;
-    } catch (error) {
-      span.recordException(error as Error);
-      span.setStatus({ code: SpanStatusCode.ERROR, message: String(error) });
-      throw error;
-    } finally {
-      span.end();
-    }
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### ClickHouse — High-Performance Analytics Database
 ClickHouse is the 2026 standard for analytical workloads — ingests billions of events and queries them in milliseconds:
 
-```sql
--- Create an events table optimized for time-series analytics
-CREATE TABLE events (
-    event_id     UUID DEFAULT generateUUIDv4(),
-    workspace_id String,
-    user_id      String,
-    event_name   LowCardinality(String),
-    properties   JSON,
-    timestamp    DateTime64(3, 'UTC'),
-    date         Date DEFAULT toDate(timestamp)
-)
-ENGINE = MergeTree()
-PARTITION BY toYYYYMM(date)
-ORDER BY (workspace_id, event_name, timestamp)
-TTL date + INTERVAL 1 YEAR;
+> **Code Blueprint #4** (`sql`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
--- Query: Funnel analysis — users who signed up then upgraded
-SELECT
-    countIf(event_name = 'signup') AS signups,
-    countIf(event_name = 'plan_upgraded') AS upgrades,
-    round(countIf(event_name = 'plan_upgraded') / countIf(event_name = 'signup') * 100, 2) AS conversion_rate
-FROM events
-WHERE workspace_id = 'ws_abc'
-  AND timestamp >= now() - INTERVAL 30 DAY;
-```
-
-```typescript
-// Node.js ClickHouse client
-import { createClient } from '@clickhouse/client';
-
-const client = createClient({ url: process.env.CLICKHOUSE_URL });
-
-await client.insert({
-  table: 'events',
-  values: [{
-    workspace_id: 'ws_abc',
-    user_id: 'user_123',
-    event_name: 'page_view',
-    properties: { path: '/dashboard', referrer: 'google.com' },
-    timestamp: new Date().toISOString(),
-  }],
-  format: 'JSONEachRow',
-});
-```
+> **Code Blueprint #5** (`typescript`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### PostHog — Open-Source Product Analytics
-```typescript
-// Next.js + PostHog (client-side)
-import posthog from 'posthog-js';
-
-posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-  api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://app.posthog.com',
-  capture_pageview: false, // Manual with App Router
-});
-
-// Track custom events
-posthog.capture('feature_used', {
-  feature: 'ai_assistant',
-  plan: user.plan,
-  workspace_id: workspace.id,
-});
-
-// Feature flags
-if (posthog.isFeatureEnabled('new-dashboard')) {
-  return <NewDashboard />;
-}
-```
+> **Code Blueprint #6** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ### AI Agent Observability
 Track LLM costs, latency, and quality for production AI applications:
@@ -194,47 +80,7 @@ Backend tracing tools for LLM: **LangSmith** (LangChain/LangGraph), **OpenAI Tra
 ### W3C `traceparent` Context Propagation & Metric Cardinality Guard (TypeScript)
 Never attach unbounded high-cardinality identifiers (`user_id`, `email`, `request_id`, `session_id`) as Prometheus/OTel **Metric** attributes (which causes time-series memory explosion). Keep high-cardinality IDs on **Trace Spans** and **Logs**, and enforce an explicit allowlist on metric labels:
 
-```typescript
-// src/lib/telemetry/cardinality-guard.ts
-import { context, propagation, trace, type Span } from '@opentelemetry/api';
-
-const ALLOWED_METRIC_DIMENSION_KEYS = new Set([
-  'http.method',
-  'http.route',
-  'http.status_code',
-  'service.tier',
-  'region',
-  'llm.model',
-  'payment.provider',
-]);
-
-export function sanitizeMetricAttributes(
-  rawAttrs: Record<string, string | number | boolean>
-): Record<string, string | number | boolean> {
-  const safeAttrs: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(rawAttrs)) {
-    if (!ALLOWED_METRIC_DIMENSION_KEYS.has(key)) {
-      continue;
-    }
-    const strVal = String(value);
-    safeAttrs[key] = strVal.length > 64 ? strVal.slice(0, 64) : value;
-  }
-  return safeAttrs;
-}
-
-export function injectW3CTraceHeaders(baseHeaders: Record<string, string> = {}): Record<string, string> {
-  const carrier: Record<string, string> = { ...baseHeaders };
-  propagation.inject(context.active(), carrier);
-  return carrier;
-}
-
-export function getActiveTraceCorrelation(): { traceId: string; spanId: string } | null {
-  const activeSpan: Span | undefined = trace.getActiveSpan();
-  if (!activeSpan) return null;
-  const spanCtx = activeSpan.spanContext();
-  return { traceId: spanCtx.traceId, spanId: spanCtx.spanId };
-}
-```
+> **Code Blueprint #3** (`typescript`, 39 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero High-Cardinality Metric Labels**: Never pass `userId`, `tenantId`, `email`, `orderId`, or raw URL paths with dynamic IDs (`/users/123`) as OpenTelemetry Metric attributes; use parameterized route templates (`/users/:id`) and place entity IDs on Trace Spans instead.
@@ -243,24 +89,12 @@ export function getActiveTraceCorrelation(): { traceId: string; spanId: string }
 - **W3C `traceparent` Propagation**: Propagate W3C TraceContext headers (`propagation.inject`) across outbound `fetch()` and async queue payloads so distributed traces remain unbroken.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `data-telemetry-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `data-telemetry-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec data-telemetry-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

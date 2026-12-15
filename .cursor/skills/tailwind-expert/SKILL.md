@@ -2,7 +2,7 @@
 name: tailwind-expert
 description: "Tailwind CSS v4, CSS-first @theme configuration, and modern styling / Panduan Tailwind CSS v4, konfigurasi @theme, dan styling modern."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Tailwind CSS Expert (v4 Edition)
@@ -38,44 +38,14 @@ Integrates tightly with the following skills:
 #### 1. CSS-First Architecture
 Do NOT create `tailwind.config.js`. Define all configuration inside CSS using the `@theme` directive.
 
-```css
-/* app/globals.css */
-@import "tailwindcss";
-
-@theme {
-  /* OKLCH Colors for wide-gamut displays */
-  --color-brand-50: oklch(97% 0.02 250);
-  --color-brand-500: oklch(55% 0.2 250);
-
-  /* Typography */
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-
-  /* Custom breakpoints */
-  --breakpoint-3xl: 112rem;
-}
-
-/* Register plugins */
-@plugin "@tailwindcss/typography";
-```
+> **Code Blueprint #3** (`css`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 2. Advanced v4 Utilities, Migration & Blueprints
 Full v3->v4 migration guide, 3D transforms, container queries (`@container`), OKLCH palettes, dynamic spacing, and component blueprints live in [references/v4-recipes.md](references/v4-recipes.md) and [references/blueprints.md](references/blueprints.md).
 - **Hard Guardrails**: Never create `tailwind.config.js` in Tailwind v4; define all tokens inside `@theme` in CSS; ban arbitrary-value hacks when semantic tokens exist; enforce accessible `focus-visible` rings and 5-state interactive contracts.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec tailwind-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

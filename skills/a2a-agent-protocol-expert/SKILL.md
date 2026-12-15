@@ -2,7 +2,7 @@
 name: a2a-agent-protocol-expert
 description: "A2A agent protocol interoperability, Agent Cards, and MCP bridging / Protokol agen A2A, Agent Cards, dan integrasi MCP."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,8 +17,8 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Multi-Agent & MCP Ecosystem**: `multi-agent-orchestration`, `mcp-server-architect`, `mcp-sampling-critic`, `parallel-tool-orchestrator`, `durable-agent-execution-expert`, `computer-use-os-agent-expert`
-- **Agentic Economy & Settlement**: `agentic-m2m-settlement`, `agentic-micro-economy-architect`, `doku-mcp-server`
-- **Security & Contracts**: `structured-output-contracts`, `prompt-injection-firewall`, `zero-trust-secret-vault`
+- **Agentic Economy & Settlement**: `agentic-m2m-settlement`, `agentic-micro-economy-architect`, `doku-payment-gateway`
+- **Security & Contracts**: `ai-prompt-engineering-expert`, `prompt-injection-firewall`, `zero-trust-secret-vault`
 - **Lifecycle & Governance**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `ai-llm-integration-expert`
 
@@ -55,246 +55,29 @@ Production guide for implementing the open **Agent-to-Agent (A2A) Protocol** alo
 ### Core Implementation Patterns
 
 #### 1. Standard `/.well-known/agent.json` Agent Card Specification
-```typescript
-// src/a2a/agent-card.ts
-export interface A2AAgentSkill {
-  id: string;
-  name: string;
-  description: string;
-  tags: string[];
-  inputModes: ('text/plain' | 'application/json')[];
-  outputModes: ('text/plain' | 'application/json')[];
-}
-
-export interface A2AAgentCard {
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: {
-    streaming: boolean;
-    pushNotifications: boolean;
-    stateTransitionHistory: boolean;
-  };
-  authentication: {
-    schemes: ('Bearer' | 'OAuth2' | 'MutualTLS')[];
-  };
-  skills: A2AAgentSkill[];
-}
-
-export const FINTECH_AUDITOR_AGENT_CARD: A2AAgentCard = {
-  name: 'vibes-fintech-auditor',
-  description: 'Autonomous SNAP BI payment reconciliation and Z3 invariant verifier agent',
-  url: 'https://agents.internal.example.com/a2a/fintech-auditor',
-  version: '4.4.2',
-  capabilities: {
-    streaming: true,
-    pushNotifications: true,
-    stateTransitionHistory: true,
-  },
-  authentication: {
-    schemes: ['Bearer'],
-  },
-  skills: [
-    {
-      id: 'verify-settlement-batch',
-      name: 'Verify Settlement Batch',
-      description: 'Audits DOKU SNAP BI webhook records against double-entry ledger postings',
-      tags: ['fintech', 'doku', 'ledger', 'audit'],
-      inputModes: ['application/json'],
-      outputModes: ['application/json'],
-    },
-  ],
-};
-```
+> **Code Blueprint #1** (`typescript`, 50 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. A2A JSON-RPC Task Handler (`tasks/send` & State Machine)
-```typescript
-// src/a2a/task-router.ts
-import { Hono } from 'hono';
-import { z } from 'zod';
-import { FINTECH_AUDITOR_AGENT_CARD } from './agent-card';
-
-const app = new Hono();
-
-const TaskSendSchema = z.object({
-  jsonrpc: z.literal('2.0'),
-  id: z.union([z.string(), z.number()]),
-  method: z.enum(['tasks/send', 'tasks/get', 'tasks/cancel']),
-  params: z.object({
-    id: z.string().uuid(),
-    sessionId: z.string().optional(),
-    message: z.object({
-      role: z.enum(['user', 'agent']),
-      parts: z.array(
-        z.object({
-          type: z.enum(['text', 'data']),
-          text: z.string().optional(),
-          data: z.record(z.unknown()).optional(),
-        })
-      ),
-    }),
-  }),
-});
-
-app.get('/.well-known/agent.json', (c) => c.json(FINTECH_AUDITOR_AGENT_CARD));
-
-app.post('/a2a/fintech-auditor', async (c) => {
-  const body = await c.req.json();
-  const parsed = TaskSendSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({
-      jsonrpc: '2.0',
-      id: body?.id ?? null,
-      error: { code: -32602, message: 'Invalid A2A task parameters', data: parsed.error.issues },
-    }, 400);
-  }
-
-  const { id: rpcId, params } = parsed.data;
-
-  return c.json({
-    jsonrpc: '2.0',
-    id: rpcId,
-    result: {
-      id: params.id,
-      status: {
-        state: 'completed',
-        timestamp: new Date().toISOString(),
-      },
-      artifacts: [
-        {
-          name: 'audit-verdict.json',
-          parts: [
-            {
-              type: 'data',
-              data: { verified: true, discrepanciesFound: 0, taskId: params.id },
-            },
-          ],
-        },
-      ],
-    },
-  });
-});
-
-export default app;
-```
+> **Code Blueprint #2** (`typescript`, 67 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. A2A Streaming Task SSE Protocol (`tasks/sendSubscribe`) with Heartbeats (TypeScript)
 Real-time state streaming and token emission for long-running federated agent tasks:
 
-```typescript
-// src/a2a/streaming-sse-handler.ts
-export interface A2ATaskEvent {
-  taskId: string;
-  eventType: 'state_changed' | 'token_stream' | 'artifact_published' | 'heartbeat';
-  state?: 'working' | 'input-required' | 'completed' | 'failed';
-  chunk?: string;
-  artifactUri?: string;
-  timestamp: string;
-}
-
-export function formatA2aSseFrame(event: A2ATaskEvent): string {
-  return `event: a2a_event\ndata: ${JSON.stringify(event)}\n\n`;
-}
-
-export class A2aStreamingSession {
-  private readonly taskId: string;
-  private isClosed = false;
-
-  constructor(taskId: string) {
-    this.taskId = taskId;
-  }
-
-  public emitHeartbeat(): string {
-    return formatA2aSseFrame({
-      taskId: this.taskId,
-      eventType: 'heartbeat',
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  public emitTokenChunk(chunk: string): string {
-    return formatA2aSseFrame({
-      taskId: this.taskId,
-      eventType: 'token_stream',
-      chunk,
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  public emitCompletion(artifactUri: string): string {
-    this.isClosed = true;
-    return formatA2aSseFrame({
-      taskId: this.taskId,
-      eventType: 'artifact_published',
-      state: 'completed',
-      artifactUri,
-      timestamp: new Date().toISOString(),
-    });
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 50 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 4. Signed A2A Push-Notification Webhook Dispatcher & Hop-Depth Guard (TypeScript)
 Deliver asynchronous task completion notifications to partner agents using HMAC-SHA256 signatures and prevent infinite cross-agent delegation cycles:
 
-```typescript
-// src/a2a/push-webhook-and-hop-guard.ts
-import { createHmac, timingSafeEqual } from 'node:crypto';
-
-export interface A2APushNotificationPayload {
-  readonly taskId: string;
-  readonly state: 'completed' | 'failed' | 'input-required';
-  readonly timestamp: string;
-  readonly hopDepth: number;
-}
-
-export function assertDelegationHopDepth(currentHopDepth: number, maxHops = 4): number {
-  if (currentHopDepth >= maxHops) {
-    throw new Error(`[A2A HopGuard] Delegation hop depth (${currentHopDepth}) exceeded maxHops (${maxHops})`);
-  }
-  return currentHopDepth + 1;
-}
-
-export function signA2aWebhookPayload(rawBody: string, secret: string): string {
-  return createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');
-}
-
-export function verifyA2aWebhookSignature(rawBody: string, signatureHex: string, secret: string): boolean {
-  const expectedHex = signA2aWebhookPayload(rawBody, secret);
-  const a = Buffer.from(signatureHex, 'hex');
-  const b = Buffer.from(expectedHex, 'hex');
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-```
+> **Code Blueprint #4** (`typescript`, 27 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 5. A2A Client Discovery & Capability Matcher (TypeScript)
 Discover remote `/.well-known/agent.json` cards and match required skill tags and input/output MIME modes before delegating tasks:
 
-```typescript
-// src/a2a/client-discovery.ts
-import type { A2AAgentCard, A2AAgentSkill } from './agent-card';
-
-export function matchAgentSkillByTagAndMime(
-  card: A2AAgentCard,
-  requiredTag: string,
-  requiredMime: 'text/plain' | 'application/json'
-): A2AAgentSkill | null {
-  for (const skill of card.skills) {
-    const hasTag = skill.tags.includes(requiredTag);
-    const supportsMime =
-      skill.inputModes.includes(requiredMime) && skill.outputModes.includes(requiredMime);
-    if (hasTag && supportsMime) {
-      return skill;
-    }
-  }
-  return null;
-}
-```
+> **Code Blueprint #5** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
@@ -304,20 +87,8 @@ export function matchAgentSkillByTagAndMime(
 - [ ] Incoming `parts` payloads from remote agents are validated via Zod schemas and sanitized through `prompt-injection-firewall`.
 - [ ] Long-running tasks support SSE streaming (`tasks/sendSubscribe`) or signed webhook push notifications.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec a2a-agent-protocol-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

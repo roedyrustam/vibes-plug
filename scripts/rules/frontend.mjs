@@ -1,6 +1,6 @@
 /**
  * Frontend & UI/UX Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (40 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (37 skills).
  */
 export const FRONTEND_GUARD_RULES = Object.freeze({
   'senior-frontend': [
@@ -115,6 +115,20 @@ export const FRONTEND_GUARD_RULES = Object.freeze({
       name: 'Sensitive Access/Refresh Token Stored in localStorage',
       regex: /localStorage\.setItem\s*\(\s*['"][^'"]*(?:token|jwt|session)['"]/i,
       remediation: 'Store session and refresh tokens in HttpOnly, Secure, SameSite=Lax/Strict cookies or BFF session stores instead of XSS-accessible localStorage.'
+    },
+    {
+      id: 'MPA_OVERUSED_CLIENT_LOAD_ISLANDS',
+      severity: 'WARN',
+      name: 'Non-Critical Component Hydrated With client:load Instead of client:idle/visible',
+      regex: /<[A-Z]\w+[^>]*\bclient:load\b(?![\s\S]{0,80}?priority|hero|critical)/,
+      remediation: 'Avoid overusing client:load on non-critical islands; prefer client:idle or client:visible to keep initial page hydration lean.'
+    },
+    {
+      id: 'MPA_MONOLITHIC_CLIENT_SPA_ROUTER_IN_MPA',
+      severity: 'WARN',
+      name: 'Monolithic Client SPA Router Imported Inside Server-Rendered MPA Template',
+      regex: /(?:import\s+.*from\s+['"]react-router-dom['"]|import\s+.*from\s+['"]vue-router['"])(?![\s\S]{0,100}?\bspa\b)/i,
+      remediation: 'Multi-Page Applications should use server routing and declarative hypermedia (HTMX/Speculation Rules); avoid embedding monolithic SPA routers.'
     }
   ],
   'state-management-expert': [
@@ -403,6 +417,20 @@ export const FRONTEND_GUARD_RULES = Object.freeze({
       name: 'Hardcoded Physical Directional Property in Inline Component Styles',
       regex: /style\s*=\s*\{\s*\{[\s\S]{0,60}?\b(?:marginLeft|marginRight|paddingLeft|paddingRight)\s*:/,
       remediation: 'Use CSS logical properties (marginInlineStart, marginInlineEnd, paddingInlineStart) instead of directional left/right properties to support RTL locales.'
+    },
+    {
+      id: 'A11Y_AXE_COLOR_CONTRAST_RULE_DISABLED',
+      severity: 'WARN',
+      name: 'AxeBuilder Disabling Critical color-contrast Rule in Accessibility Audit',
+      regex: /\.disableRules\s*\(\s*\[\s*['"]color-contrast['"]\s*\]\s*\)/,
+      remediation: 'Do not disable the WCAG 2.2 AA color-contrast rule in production AxeBuilder audits; fix low-contrast tokens (>= 4.5:1 body text, >= 3:1 large text).'
+    },
+    {
+      id: 'A11Y_NON_SEMANTIC_DIV_ONCLICK_WITHOUT_ROLE',
+      severity: 'ERROR',
+      name: 'Non-Semantic <div onClick> Without role="button" and tabIndex={0}',
+      regex: /<div\b(?![^>]*\brole=["']button["'])(?![^>]*\btabIndex=)[^>]*\bonClick=/,
+      remediation: 'Use a semantic <button type="button"> element instead of <div onClick>, or provide role="button", tabIndex={0}, and onKeyDown (Enter/Space) handlers.'
     }
   ],
   'htmx-hypermedia-expert': [
@@ -515,54 +543,6 @@ export const FRONTEND_GUARD_RULES = Object.freeze({
       name: 'Allow-Discrete Transition Missing @starting-style Entry Definition',
       regex: /transition\s*:[^;]*allow-discrete(?![\s\S]{0,350}?@starting-style)/,
       remediation: 'When animating discrete top-layer elements (dialog, popover) with allow-discrete, always define a corresponding @starting-style block for entry transitions.'
-    }
-  ],
-  'mpa-orchestrator': [
-    {
-      id: 'MPA_OVERUSED_CLIENT_LOAD_ISLANDS',
-      severity: 'WARN',
-      name: 'Non-Critical Component Hydrated With client:load Instead of client:idle/visible',
-      regex: /<[A-Z]\w+[^>]*\bclient:load\b(?![\s\S]{0,80}?priority|hero|critical)/,
-      remediation: 'Avoid overusing client:load on non-critical islands; prefer client:idle or client:visible to keep initial page hydration lean.'
-    },
-    {
-      id: 'MPA_MONOLITHIC_CLIENT_SPA_ROUTER_IN_MPA',
-      severity: 'WARN',
-      name: 'Monolithic Client SPA Router Imported Inside Server-Rendered MPA Template',
-      regex: /(?:import\s+.*from\s+['"]react-router-dom['"]|import\s+.*from\s+['"]vue-router['"])(?![\s\S]{0,100}?\bspa\b)/i,
-      remediation: 'Multi-Page Applications should use server routing and declarative hypermedia (HTMX/Speculation Rules); avoid embedding monolithic SPA routers.'
-    }
-  ],
-  'multimodal-spatial-video-cloner': [
-    {
-      id: 'VIDEO_CLONER_HARDCODED_EASE_IN_OUT_OVERRIDE',
-      severity: 'WARN',
-      name: 'Generic easeInOut Timing Used on Cloned Spatial Motion Component',
-      regex: /transition\s*:\s*\{\s*ease\s*:\s*['"]easeInOut['"]\s*,\s*duration\s*:\s*\d+(?:\.\d+)?\s*\}/,
-      remediation: 'Use physical harmonic spring parameters ({ type: "spring", stiffness, damping, mass }) fitted from video keyframes instead of generic easeInOut transitions.'
-    },
-    {
-      id: 'VIDEO_CLONER_MISSING_REDUCED_MOTION_GUARD',
-      severity: 'WARN',
-      name: 'Framer Motion Spring Component Missing Accessibility Reduced-Motion Guard',
-      regex: /<motion\.[a-z0-9]+\b(?![\s\S]{0,250}?\b(?:useReducedMotion|prefers-reduced-motion|shouldReduceMotion)\b)[\s\S]{0,150}?animate\s*=\s*\{/,
-      remediation: 'Wrap motion animations in a reduced-motion check (useReducedMotion()) to respect user accessibility preferences (WCAG 2.2 AA).'
-    }
-  ],
-  'screenshot-to-code-expert': [
-    {
-      id: 'SCREENSHOT_TO_CODE_LOREM_IPSUM_SLOP',
-      severity: 'ERROR',
-      name: 'AI Slop Dummy Placeholder Text Generated in Visual Component',
-      regex: /\b(?:Lorem\s+ipsum|lorem\s+ipsum|Sample\s+Text|Insert\s+Text\s+Here|placeholder\s+title)\b/i,
-      remediation: 'Never output generic placeholder dummy copy in generated UI components; faithfully extract and render the real text and tabular data from the mockup.'
-    },
-    {
-      id: 'SCREENSHOT_TO_CODE_HARDCODED_VIEWPORT_WIDTH',
-      severity: 'WARN',
-      name: 'Rigid Hardcoded Viewport Width Used Instead of Responsive Container',
-      regex: /style\s*=\s*\{\{\s*width\s*:\s*['"](?:1440|1920|1280)px['"]\s*\}\}|class(?:Name)?\s*=\s*['"][^'"]*w-\[(?:1440|1920|1280)px\][^'"]*['"]/,
-      remediation: 'Avoid hardcoded pixel desktop container widths; use fluid responsive classes (w-full max-w-7xl mx-auto) and container queries (@container).'
     }
   ],
   'solidjs-expert': [

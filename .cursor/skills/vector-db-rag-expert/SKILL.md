@@ -2,7 +2,7 @@
 name: vector-db-rag-expert
 description: "High-performance Vector DBs, Deep RAG, pgvector HNSW, and re-ranking / Vector DB performa tinggi, Deep RAG, pgvector HNSW, dan re-ranking."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Upstream AI Models & Embeddings**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `vercel-ai-sdk-expert`
 - **Database & Storage Engines**: `database-orm-expert`, `graph-rag-knowledge-expert`, `search-engine-expert`
-- **Retrieval & Pipeline Tooling**: `xerj-search-expert`, `llm-finops-router`, `context-window-engineer`
+- **Retrieval & Pipeline Tooling**: `xerj-search-expert`, `llm-finops-router`, `kv-cache-prefix-optimizer`
 - **Security & Quality**: `prompt-injection-firewall`, `ai-safety-governance-expert`, `anti-slop`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 
@@ -37,146 +37,13 @@ Production-grade architectural guide for Vector Databases (PostgreSQL `pgvector 
 ### Production Implementation Recipes
 
 #### Recipe 1: Contextual Chunk Prepending before Vector Indexing
-```typescript
-import { generateText } from 'ai';
-import { google } from '@ai-sdk/google';
-
-export interface ChunkWithContext {
-  id: string;
-  originalText: string;
-  contextualizedText: string;
-  contextSummary: string;
-}
-
-/**
- * Generates chunk-specific context using a fast model (Gemini 4 Argon / Gemini 3.8 Flash)
- * following the Anthropic Contextual Retrieval methodology
- */
-export async function generateContextualChunk(
-  documentText: string,
-  chunkText: string,
-  chunkId: string
-): Promise<ChunkWithContext> {
-  const prompt = `
-<document>
-${documentText}
-</document>
-
-Here is the chunk we want to situate within the whole document:
-<chunk>
-${chunkText}
-</chunk>
-
-Please give a short, succinct context (1-2 sentences) to situate this chunk within the overall document for search retrieval. Answer only with the context.`;
-
-  // Availability Fallback Invariant: Gemini 4 Argon -> Gemini 3.8 Flash
-  let contextSummary = '';
-  try {
-    const res = await generateText({
-      model: google('gemini-4-argon'),
-      prompt,
-    });
-    contextSummary = res.text;
-  } catch {
-    const res = await generateText({
-      model: google('gemini-3.8-flash'),
-      prompt,
-    });
-    contextSummary = res.text;
-  }
-
-  const contextualizedText = `${contextSummary.trim()}\n\n${chunkText}`;
-
-  return {
-    id: chunkId,
-    originalText: chunkText,
-    contextualizedText,
-    contextSummary: contextSummary.trim(),
-  };
-}
-```
+> **Code Blueprint #1** (`typescript`, 56 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Recipe 2: Reciprocal Rank Fusion (RRF) Hybrid Search with Drizzle ORM
-```typescript
-import { sql } from 'drizzle-orm';
-import { db } from '@/lib/db';
-
-export interface SearchResult {
-  id: string;
-  content: string;
-  rrfScore: number;
-}
-
-/**
- * Executes Reciprocal Rank Fusion (RRF) combining BM25 keyword search and pgvector HNSW
- * k = 60 is the industry standard constant
- */
-export async function reciprocalRankFusionSearch(
-  queryVector: number[],
-  queryText: string,
-  limit = 10,
-  k = 60
-): Promise<SearchResult[]> {
-  const formattedVector = JSON.stringify(queryVector);
-
-  const results = await db.execute(sql`
-    WITH vector_matches AS (
-      SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> ${formattedVector}::halfvec) AS rank
-      FROM documents
-      WHERE status = 'published'
-      ORDER BY embedding <=> ${formattedVector}::halfvec
-      LIMIT 50
-    ),
-    text_matches AS (
-      SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(fts, websearch_to_tsquery('english', ${queryText})) DESC) AS rank
-      FROM documents
-      WHERE fts @@ websearch_to_tsquery('english', ${queryText})
-      LIMIT 50
-    )
-    SELECT
-      d.id,
-      d.content,
-      COALESCE(1.0 / (${k} + v.rank), 0.0) +
-      COALESCE(1.0 / (${k} + t.rank), 0.0) AS rrf_score
-    FROM documents d
-    LEFT JOIN vector_matches v ON d.id = v.id
-    LEFT JOIN text_matches t ON d.id = t.id
-    WHERE v.id IS NOT NULL OR t.id IS NOT NULL
-    ORDER BY rrf_score DESC
-    LIMIT ${limit};
-  `);
-
-  return (results.rows as any[]).map(row => ({
-    id: row.id,
-    content: row.content,
-    rrfScore: Number(row.rrf_score),
-  }));
-}
-```
+> **Code Blueprint #2** (`typescript`, 54 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Recipe 3: Cross-Encoder Re-Ranking Pipeline with FlashRank
-```typescript
-import { FlashRankRegistry } from 'flashrank';
-
-const ranker = new FlashRankRegistry();
-
-export async function rerankCandidates(
-  query: string,
-  candidates: { id: string; text: string }[],
-  topN = 5
-) {
-  const passages = candidates.map(c => ({ id: c.id, text: c.text }));
-
-  // Ultra-fast client/server cross-encoder re-ranking (<5ms)
-  const reranked = await ranker.rerank({
-    query,
-    passages,
-    model: 'ms-marco-TinyBERT-L-2-v2',
-  });
-
-  return reranked.slice(0, topN);
-}
-```
+> **Code Blueprint #3** (`typescript`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Reciprocal Rank Fusion Over Naive Score Summation**:
@@ -188,20 +55,8 @@ export async function rerankCandidates(
 4. **Two-Stage Re-Ranking on Candidate Windows**:
    - Production RAG pipelines MUST retrieve an expanded candidate set (e.g. top 25-50 candidates) before applying a cross-encoder model to distill down to top 3-5 high-relevance chunks.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec vector-db-rag-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | HNSW P99 Recall@10 >= 99%, Vector Search Latency P99 < 12ms, Reciprocal Rank Fusion k=60 parity, strictly tenant-isolated vector partitions; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

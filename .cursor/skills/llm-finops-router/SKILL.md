@@ -1,8 +1,8 @@
 ---
 name: llm-finops-router
-description: "AI FinOps, dynamic model routing (LiteLLM), and token cost control / FinOps AI, routing model dinamis (LiteLLM), dan kontrol biaya token."
+description: "AI FinOps, adaptive complexity-scored model cascading (Grok, Gemini, Claude), LiteLLM routing, and token cost control / FinOps AI, routing kaskade model adaptif (Grok, Gemini, Claude), LiteLLM, dan kontrol biaya token."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,8 +17,8 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Upstream & Orchestration**: `zero-to-prod-orchestrator` (Phase 4 AI integration), `brainstorming`, `session-memory-manager`.
-- **Model Routing & Cascading**: `adaptive-model-cascade` (complexity-scored model selection), `thinking-budget-orchestrator` (reasoning token envelopes), `test-time-compute-optimizer` (compute cost scaling).
-- **Prompt Caching & Context**: `kv-cache-prefix-optimizer` (KV-cache hit maximization), `context-window-engineer` (per-zone token cost accounting).
+- **Model Routing & Cascading**:  (complexity-scored model selection), `test-time-compute-optimizer` (reasoning token envelopes) (compute cost scaling).
+- **Prompt Caching & Context**: `kv-cache-prefix-optimizer` (KV-cache hit maximization) (per-zone token cost accounting).
 - **Observability & Infrastructure**: `llm-observability-expert` (Langfuse traces + cost dashboards), `cloud-hosting-expert` (gateway deployment on Vercel, Cloudflare, AWS), `vercel-ai-sdk-expert` (edge streaming & tool-call routing), `multi-agent-orchestration` (per-agent budget envelopes).
 
 ---
@@ -55,19 +55,10 @@ export function routeModelTier(complexityScore: number, remainingDailyUsd: numbe
 4. **Automated Budget Alerting Thresholds (80% and 100%)**:
    - Spend monitors MUST trigger immediate webhook alerts at 80% daily budget consumption, and enforce automatic model downgrade throttling at 100%.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec llm-finops-router <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LLM spend reduction >= 40% vs unrouted baselines, semantic cache hit rate >= 25%, 100% telemetry accounting parity; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated Adaptive Model Cascade
+Includes 4-tier complexity-scored model cascading (`Fast` / `High Fast` / `Medium` / `High`), automatic quality-gate escalation, and 429 fallback chains — see [references/adaptive-model-cascade.md](references/adaptive-model-cascade.md).
 
 ---
 

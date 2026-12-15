@@ -2,7 +2,7 @@
 name: pwa-offline-first-expert
 description: "Offline-first PWA architecture, OPFS SQLite, and local sync / Arsitektur PWA offline-first, OPFS SQLite, dan sinkronisasi lokal."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -37,151 +37,14 @@ Expert guide for building enterprise-grade **Local-First** and **Progressive Web
 
 ## 2. Production Recipe: Service Worker Caching (Workbox v7 / Native SW)
 
-```typescript
-// sw.ts - Production Service Worker with Stale-While-Revalidate
-/// <reference lib="webworker" />
-declare const self: ServiceWorkerGlobalScope;
-
-const CACHE_NAME = 'app-v2.11.0-cache';
-const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/styles/global.css',
-  '/icons/icon-512x512.png',
-];
-
-// 1. Install & Pre-cache critical application shell
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
-  self.skipWaiting();
-});
-
-// 2. Activate & Clean stale caches
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-// 3. Stale-While-Revalidate Strategy for Navigation & API GETs
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-
-  // Ignore POST/PUT/DELETE mutations (handled by offline sync queues)
-  if (request.method !== 'GET') return;
-
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cachedResponse = await cache.match(request);
-      
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse.status === 200) {
-            cache.put(request, networkResponse.clone());
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse || Response.error());
-
-      return cachedResponse || fetchPromise;
-    })
-  );
-});
-
-// 4. Background Sync for offline mutations
-self.addEventListener('sync', (event: any) => {
-  if (event.tag === 'sync-mutations') {
-    event.waitUntil(flushOfflineMutationQueue());
-  }
-});
-
-interface QueuedOfflineMutation {
-  readonly idempotencyKey: string;
-  readonly endpoint: string;
-  readonly method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  readonly bodyJson: string;
-}
-
-async function flushOfflineMutationQueue(): Promise<void> {
-  const cache = await caches.open('offline-mutation-outbox-v1');
-  const requests = await cache.keys();
-
-  for (const req of requests) {
-    const stored = await cache.match(req);
-    if (!stored) continue;
-    const item = (await stored.json()) as QueuedOfflineMutation;
-
-    const response = await fetch(item.endpoint, {
-      method: item.method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Idempotency-Key': item.idempotencyKey,
-      },
-      body: item.bodyJson,
-    });
-
-    if (response.ok || (response.status >= 400 && response.status < 500 && response.status !== 429)) {
-      await cache.delete(req);
-    }
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 95 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 ## 2b. Production Recipe: Storage Quota Eviction Guard & Persistent Storage Request (TypeScript)
 Mobile browsers (especially iOS WebKit and Android Chrome under low disk space) can silently evict IndexedDB/OPFS data unless `navigator.storage.persist()` is requested and quota usage is monitored:
 
-```typescript
-// src/lib/pwa/storage-persistence-guard.ts
-export interface StorageHealthReport {
-  readonly persisted: boolean;
-  readonly usageBytes: number;
-  readonly quotaBytes: number;
-  readonly usageRatio: number;
-  readonly nearQuotaLimit: boolean;
-}
-
-export async function ensurePersistentLocalStorage(
-  warnThresholdRatio = 0.85
-): Promise<StorageHealthReport> {
-  if (typeof navigator === 'undefined' || !navigator.storage) {
-    return {
-      persisted: false,
-      usageBytes: 0,
-      quotaBytes: 0,
-      usageRatio: 0,
-      nearQuotaLimit: false,
-    };
-  }
-
-  let persisted = await navigator.storage.persisted();
-  if (!persisted && typeof navigator.storage.persist === 'function') {
-    persisted = await navigator.storage.persist();
-  }
-
-  const estimate = await navigator.storage.estimate();
-  const usageBytes = estimate.usage ?? 0;
-  const quotaBytes = estimate.quota ?? 1;
-  const usageRatio = quotaBytes > 0 ? usageBytes / quotaBytes : 0;
-
-  return {
-    persisted,
-    usageBytes,
-    quotaBytes,
-    usageRatio,
-    nearQuotaLimit: usageRatio >= warnThresholdRatio,
-  };
-}
-```
+> **Code Blueprint #2** (`typescript`, 40 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Never Cache `POST` / `PUT` / `DELETE` Mutations in Service Worker `CacheStorage` as GET Responses**: Non-GET mutations must bypass `caches.match()` and be queued in an idempotent offline outbox with an `Idempotency-Key` header.
@@ -193,67 +56,7 @@ export async function ensurePersistentLocalStorage(
 
 ## 3. Production Recipe: Local-First Database Sync with RxDB (TypeScript)
 
-```typescript
-// local-db.ts - Reactive Offline-First Database with Background Replication
-import { createRxDatabase, addRxPlugin } from 'rxdb';
-import { getRxStorageDexie } from 'rxdb/plugins/storage-dexie';
-import { replicateGraphQL } from 'rxdb/plugins/replication-graphql';
-
-export interface TaskDocType {
-  id: string;
-  title: string;
-  isCompleted: boolean;
-  updatedAt: string;
-}
-
-const taskSchema = {
-  version: 0,
-  primaryKey: 'id',
-  type: 'object',
-  properties: {
-    id: { type: 'string', maxLength: 100 },
-    title: { type: 'string' },
-    isCompleted: { type: 'boolean' },
-    updatedAt: { type: 'string', format: 'date-time' },
-  },
-  required: ['id', 'title', 'isCompleted', 'updatedAt'],
-};
-
-export async function initLocalDB() {
-  const db = await createRxDatabase({
-    name: 'app_local_db',
-    storage: getRxStorageDexie(),
-  });
-
-  await db.addCollections({
-    tasks: { schema: taskSchema },
-  });
-
-  // Background Replication with Server (Parameterized GraphQL Sync)
-  replicateGraphQL({
-    collection: db.tasks,
-    url: 'https://api.myapp.com/graphql',
-    pull: {
-      queryBuilder: (doc) => ({
-        query: `query SyncTasks($since: String!) { syncTasks(since: $since) { id title isCompleted updatedAt } }`,
-        variables: { since: doc ? doc.updatedAt : '1970-01-01T00:00:00.000Z' },
-      }),
-      modifier: (doc) => doc,
-    },
-    push: {
-      queryBuilder: (doc) => ({
-        query: `mutation PushTask($task: TaskInput!) { pushTask(task: $task) { id } }`,
-        variables: { task: doc },
-      }),
-      batchSize: 10,
-    },
-    live: true,
-    retryTime: 1000 * 5, // Auto-retry on network reconnection
-  });
-
-  return db;
-}
-```
+> **Code Blueprint #3** (`typescript`, 59 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
@@ -290,20 +93,8 @@ To distribute your web application on **Google Play Store** (TWA - Trusted Web A
 - **Anti-Commodity Mandate**: Upgrade standard app scaffolds with offline-first OPFS/SQLite sync, WebAuthn Passkeys, on-device SLM inference readiness, and strict 60/120fps Zero-GC budgets.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec pwa-offline-first-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

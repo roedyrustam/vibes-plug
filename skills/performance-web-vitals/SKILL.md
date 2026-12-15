@@ -2,7 +2,7 @@
 name: performance-web-vitals
 description: "Web performance optimization: Core Web Vitals (LCP, INP, CLS) / Optimasi performa web dan metrik Core Web Vitals (LCP, INP, CLS)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -23,7 +23,7 @@ version: "4.8.0"
   - `seo` — Align Core Web Vitals (LCP, INP, CLS) with search indexing criteria.
   - `cloud-hosting-expert` — Optimize edge caching, Brotli/Gzip compression, and CDN asset delivery.
   - `session-memory-manager` — Store performance benchmark results and bundle budgets.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `app-analyzer-optimizer`, `mpa-orchestrator`, `spa-orchestrator`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `app-analyzer-optimizer`, `spa-orchestrator`
 
 ### Description
 Expert guide for measuring, diagnosing, and optimizing web application performance with a focus on **Core Web Vitals** (LCP, INP, CLS), JavaScript bundle optimization, image and font loading strategies, rendering performance, and achieving high Lighthouse scores. Covers Next.js 16, React 19, and modern browser APIs.
@@ -75,137 +75,26 @@ onLCP((metric) => {
 ```
 
 #### 3. Next.js Image Component (LCP Hero)
-```tsx
-import Image from 'next/image';
-
-// LCP image: priority=true + fill or explicit size
-<Image
-  src="/hero.webp"
-  alt="Hero banner"
-  width={1200}
-  height={600}
-  priority           // disables lazy loading, adds preload link
-  fetchPriority="high"
-  quality={85}
-  sizes="(max-width: 768px) 100vw, 1200px"
-/>
-
-// Below-the-fold images: lazy load (default)
-<Image
-  src="/product.webp"
-  alt="Product"
-  width={400}
-  height={300}
-  // loading="lazy" is the default — no need to specify
-/>
-```
+> **Code Blueprint #3** (`tsx`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
 ### INP Optimization Strategies
 
 #### 1. Break Up Long Tasks
-```typescript
-// BAD: Long synchronous task blocks the main thread
-function processLargeList(items: Item[]) {
-  return items.map(expensiveTransform); // blocks for 500ms
-}
-
-// GOOD: Yield control back to browser between chunks
-async function processLargeListAsync(items: Item[]) {
-  const results: Result[] = [];
-  for (let i = 0; i < items.length; i++) {
-    results.push(expensiveTransform(items[i]));
-    if (i % 50 === 0) await scheduler.yield(); // yield every 50 items
-  }
-  return results;
-}
-```
+> **Code Blueprint #4** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 2. React 19 — Concurrent Features for INP
-```tsx
-import { useTransition, useDeferredValue, startTransition } from 'react';
-
-// Non-urgent state updates — mark as transitions
-function SearchResults() {
-  const [query, setQuery] = useState('');
-  const [isPending, startTransition] = useTransition();
-  const deferredQuery = useDeferredValue(query);
-
-  return (
-    <>
-      <input
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value); // urgent: update input immediately
-          startTransition(() => {
-            // non-urgent: defer expensive filtering
-          });
-        }}
-      />
-      {isPending && <Spinner />}
-      {/* deferredQuery triggers re-render without blocking input */}
-      <ResultsList query={deferredQuery} />
-    </>
-  );
-}
-```
+> **Code Blueprint #1** (`tsx`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 3. Virtualize Long Lists
-```tsx
-// Use TanStack Virtual for large lists (1000+ items)
-import { useVirtualizer } from '@tanstack/react-virtual';
-
-function VirtualList({ items }: { items: Item[] }) {
-  const parentRef = useRef<HTMLDivElement>(null);
-  const virtualizer = useVirtualizer({
-    count: items.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 60, // estimated row height in px
-    overscan: 5,
-  });
-
-  return (
-    <div ref={parentRef} style={{ height: '600px', overflow: 'auto' }}>
-      <div style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((vItem) => (
-          <div
-            key={vItem.key}
-            style={{ position: 'absolute', top: vItem.start, height: vItem.size }}
-          >
-            <ItemRow item={items[vItem.index]} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
+> **Code Blueprint #2** (`tsx`, 27 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 ### CLS Optimization Strategies
 
-```css
-/* 1. Reserve space for images with aspect-ratio */
-img, video {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9; /* prevents layout shift before load */
-}
-
-/* 2. Reserve space for dynamic content */
-.ad-container {
-  min-height: 250px; /* reserve ad slot height */
-}
-
-/* 3. Use font-display: optional or swap */
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter.woff2') format('woff2');
-  font-display: optional; /* no invisible text, no layout shift */
-}
-```
+> **Code Blueprint #5** (`css`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ```tsx
 // 4. Avoid inserting content above existing content
@@ -252,47 +141,13 @@ const Modal = React.lazy(() => import('./Modal'));
 
 ### React Performance Patterns
 
-```tsx
-// memo — skip re-render if props didn't change
-const ExpensiveList = memo(({ items }: { items: Item[] }) => (
-  <ul>{items.map((i) => <li key={i.id}>{i.name}</li>)}</ul>
-));
-
-// useCallback — stable function reference for memo children
-const handleDelete = useCallback((id: string) => {
-  setItems((prev) => prev.filter((i) => i.id !== id));
-}, []); // empty deps = stable reference
-
-// useMemo — memoize expensive calculations
-const sortedItems = useMemo(
-  () => [...items].sort((a, b) => a.name.localeCompare(b.name)),
-  [items]
-);
-```
+> **Code Blueprint #6** (`tsx`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
 ### Performance Monitoring Setup
 
-```typescript
-// report-vitals.ts — send Core Web Vitals to analytics
-import { onCLS, onINP, onLCP, onFCP, onTTFB } from 'web-vitals';
-
-function sendToAnalytics({ name, value, id, navigationType }: Metric) {
-  // Send to PostHog, Google Analytics, or your own endpoint
-  fetch('/api/analytics/vitals', {
-    method: 'POST',
-    body: JSON.stringify({ name, value: Math.round(value), id, navigationType }),
-    keepalive: true, // ensures request completes even if page unloads
-  });
-}
-
-onCLS(sendToAnalytics);
-onINP(sendToAnalytics);
-onLCP(sendToAnalytics);
-onFCP(sendToAnalytics);
-onTTFB(sendToAnalytics);
-```
+> **Code Blueprint #7** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-7).
 
 ---
 
@@ -322,24 +177,12 @@ onTTFB(sendToAnalytics);
    - Event handlers executing computations exceeding 50ms MUST yield control back to the main thread via `scheduler.yield()`, `requestAnimationFrame()`, or Web Workers to preserve INP $\le 200\text{ms}$.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `performance-web-vitals` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `performance-web-vitals` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec performance-web-vitals <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP <= 2.5s, INP <= 200ms, CLS <= 0.1 (Lighthouse score >= 95), initial JS bundle < 200KB gzipped; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

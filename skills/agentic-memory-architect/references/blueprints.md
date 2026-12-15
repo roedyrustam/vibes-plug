@@ -531,3 +531,61 @@ export async function purgeUserMemory(
   await Promise.all(tasks);
 }
 ```
+
+<a name="blueprint-8"></a>
+## Blueprint 8: SQL Schema
+
+```sql
+-- Enable pgvector extension
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- Episodic memory table
+CREATE TABLE agent_memories (
+    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id      TEXT NOT NULL,
+    agent_id     TEXT,
+    content      TEXT NOT NULL,
+    embedding    VECTOR(1536) NOT NULL,  -- OpenAI text-embedding-3-small
+    tier         SMALLINT NOT NULL DEFAULT 2,  -- 1=session, 2=episodic, 3=semantic
+    source       TEXT NOT NULL DEFAULT 'conversation',
+    metadata     JSONB NOT NULL DEFAULT '{}',
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at   TIMESTAMPTZ              -- NULL = permanent
+);
+
+-- HNSW index for cosine similarity (outperforms IVFFlat at recall@10)
+CREATE INDEX idx_memories_embedding_hnsw ON agent_memories
+USING hnsw (embedding vector_cosine_ops)
+WITH (m = 16, ef_construction = 64);
+
+-- B-tree for user-scoped filtering
+CREATE INDEX idx_memories_user_id ON agent_memories (user_id);
+
+-- Composite for time-scoped recall
+CREATE INDEX idx_memories_user_created ON agent_memories (user_id, created_at DESC);
+```
+
+<a name="blueprint-9"></a>
+## Blueprint 9: Memory Tier Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    AGENT MEMORY HIERARCHY                        │
+├─────────────────────────────────────────────────────────────────┤
+│  TIER 0 │ In-Context Working Memory (current conversation)       │
+│         │ ≤ 128K tokens │ Lost on session end                   │
+│         │ Implementation: Raw messages array in LLM call         │
+├─────────────────────────────────────────────────────────────────┤
+│  TIER 1 │ Session Memory (within-session graph)                  │
+│         │ Hours to days │ Redis / Zep session store              │
+│         │ Implementation: Zep v2 session + entity graph          │
+├─────────────────────────────────────────────────────────────────┤
+│  TIER 2 │ Episodic Memory (cross-session, user-scoped)           │
+│         │ Weeks to months │ Mem0 + pgvector HNSW                 │
+│         │ Implementation: Mem0 Memory.add() / Memory.search()    │
+├─────────────────────────────────────────────────────────────────┤
+│  TIER 3 │ Semantic / Procedural Memory (agent knowledge base)    │
+│         │ Permanent │ pgvector + structured KB tables            │
+│         │ Implementation: RAG pipeline over domain knowledge     │
+└─────────────────────────────────────────────────────────────────┘
+```

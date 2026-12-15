@@ -2,7 +2,7 @@
 name: typescript-expert
 description: "TypeScript 5.8+ type system, strict types, generics, and branded types / Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -116,28 +116,7 @@ const result = [1, 2, 3, 4, 5]
 
 ### Strict Mode Configuration
 
-```json
-// tsconfig.json — recommended strict config for Next.js / monorepo projects
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "Preserve",
-    "moduleResolution": "Bundler",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitOverride": true,
-    "isolatedModules": true,
-    "isolatedDeclarations": true,
-    "verbatimModuleSyntax": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
-  }
-}
-```
+> **Code Blueprint #1** (`json`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 > **Note**: Use `"moduleResolution": "Bundler"` with `"module": "Preserve"` for Vite, Next.js, and other bundler-based projects. Use `"NodeNext"` for Node.js/Bun/Deno runtimes.
 
@@ -146,63 +125,13 @@ const result = [1, 2, 3, 4, 5]
 ### Advanced Type Patterns
 
 #### Branded Types for Domain Modeling
-```typescript
-// Prevent mixing semantically different primitives
-type Brand<T, B extends string> = T & { readonly __brand: B };
-
-type UserId   = Brand<string, 'UserId'>;
-type PostId   = Brand<string, 'PostId'>;
-type Email    = Brand<string, 'Email'>;
-
-// Constructor functions with validation
-function createUserId(id: string): UserId {
-  if (!id.startsWith('user_')) throw new Error('Invalid user ID format');
-  return id as UserId;
-}
-
-function getUser(id: UserId): Promise<User> { /* ... */ }
-
-const postId = 'post_abc' as PostId;
-getUser(postId); // Compile error: PostId is not assignable to UserId
-```
+> **Code Blueprint #2** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Discriminated Unions for State Machines
-```typescript
-type ApiState<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'error'; error: Error };
-
-function render<T>(state: ApiState<T>) {
-  switch (state.status) {
-    case 'idle':    return 'Idle';
-    case 'loading': return 'Loading...';
-    case 'success': return `Data: ${JSON.stringify(state.data)}`;
-    case 'error':   return `Error: ${state.error.message}`;
-    // TypeScript enforces exhaustive matching
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Template Literal Types
-```typescript
-type EventName = 'click' | 'focus' | 'blur';
-type HandlerName = `on${Capitalize<EventName>}`;
-// Result: 'onClick' | 'onFocus' | 'onBlur'
-
-type DeepReadonly<T> = {
-  readonly [K in keyof T]: T[K] extends object ? DeepReadonly<T[K]> : T[K];
-};
-
-type Paths<T, Prefix extends string = ''> = {
-  [K in keyof T & string]: T[K] extends object
-    ? Paths<T[K], `${Prefix}${K}.`>
-    : `${Prefix}${K}`;
-}[keyof T & string];
-
-// Paths<{ user: { name: string; age: number } }> = "user.name" | "user.age"
-```
+> **Code Blueprint #4** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### Conditional Types and `infer`
 ```typescript
@@ -220,28 +149,7 @@ type Parameters<T extends (...args: any) => any> =
 ### Type-Safe Patterns
 
 #### Zod Schema + TypeScript Integration
-```typescript
-import { z } from 'zod';
-
-const UserSchema = z.object({
-  id: z.string().cuid(),
-  email: z.string().email(),
-  role: z.enum(['USER', 'ADMIN']),
-  createdAt: z.coerce.date(),
-});
-
-type User = z.infer<typeof UserSchema>; // Derive type from schema
-
-// Type-safe parsing with error handling
-function parseUser(data: unknown): User {
-  return UserSchema.parse(data); // throws ZodError on failure
-}
-
-const safeResult = UserSchema.safeParse(data);
-if (safeResult.success) {
-  console.log(safeResult.data.email); // fully typed
-}
-```
+> **Code Blueprint #5** (`typescript`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### Type-Safe Environment Variables
 ```typescript
@@ -313,20 +221,8 @@ config.port.toFixed(2); // Works! Literal type preserved.
 4. **Deterministic Runtime Boundary Validation via Zod/ArkType**:
    - External inputs crossing process boundaries (HTTP payloads, environment variables, message queues) MUST NOT be cast directly with `as Type`. They MUST be parsed via schema validators (`schema.parse()`) inferring compile-time types.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec typescript-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 100% strict TypeScript compilation (tsc --noEmit with 0 errors), 0 occurrences of "as any" / "@ts-ignore", 100% runtime schema validation at boundaries; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

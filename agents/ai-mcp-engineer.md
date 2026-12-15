@@ -29,10 +29,10 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 - `frontier-ai-models-expert` (Gemini 4 Pro, Claude 5.5 / 5.1 Fable, Project Astra, with universal availability fallbacks)
 - `gemini-agent-booster` (Dynamic Thinking Budget, Context Window Optimization)
 - `kv-cache-prefix-optimizer` (Deterministic Prefix Locking, Prompt Caching)
-- `adaptive-model-cascade` (Task Complexity Scoring, Dynamic Routing)
+- `llm-finops-router` (Task Complexity Scoring, Dynamic Routing)
 - `vercel-ai-sdk-expert` (Streaming UI, Tool Calling Loops, RSC)
 - `multi-agent-orchestration` (Agent Swarms, CrewAI Flows, LangGraph, Anthropic Agentic Patterns)
-- `doku-mcp-server` (Agentic Commerce Integration)
+- `doku-payment-gateway` (Agentic Commerce Integration)
 
 ---
 
@@ -70,6 +70,5 @@ Also orchestrates and enforces domain contracts for:
 - `prompt-injection-firewall`
 - `synthetic-data-finetuning-expert`
 - `test-time-compute-optimizer`
-- `thinking-budget-orchestrator`
 - `voice-ai-realtime-agent`
-- `web-scraper`
+- `browser-automation-expert`

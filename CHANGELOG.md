@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0] - 2026-12-16
+
+### Changed & Optimized / Diubah & Dioptimalkan
+- **Zero-Overlap Skill Consolidation (`183 -> 160` Canonical Skills) with Backward-Compatible `SKILL_ALIASES`**:
+  - Merged 23 overlapping skill pairs into 19 enriched canonical targets with zero knowledge or guardrail loss (archiving deep guides/references into `skills/<target>/references/`):
+    - `rea-tool-design`, `rea-analysis-optimization`, `rea-ci-tests-audit`, `rea-changelog-update` → `reverse-engineer-anything`
+    - `thinking-budget-orchestrator` → `test-time-compute-optimizer`
+    - `adaptive-model-cascade` → `llm-finops-router`
+    - `context-window-engineer` → `kv-cache-prefix-optimizer`
+    - `formal-theorem-verifier-lean4` → `formal-spec-z3-verifier`
+    - `coderabbit` → `ai-code-review-autonomous`
+    - `openapi-swagger-codegen-expert` → `spec-driven-development-expert`
+    - `accessibility-testing-expert` → `global-a11y-i18n-expert`
+    - `github-actions-expert` → `ci-cd-devops-architect`
+    - `mvc-expert` → `legacy-code-translator`
+    - `ephemeral-wasm-sandbox-executor` → `wasm-edge-computing-expert`
+    - `screenshot-to-code-expert`, `multimodal-spatial-video-cloner` → `website-design-cloner`
+    - `proactive-background-watcher` → `self-healing-cloud-orchestrator`
+    - `cron-scheduler-expert` → `async-queue-temporal-expert`
+    - `mpa-orchestrator` → `spa-orchestrator`
+    - `web-scraper` → `browser-automation-expert`
+    - `structured-output-contracts` → `ai-prompt-engineering-expert`
+    - `wordpress-headless-expert` → `headless-cms-expert`
+    - `doku-mcp-server` → `doku-payment-gateway`
+  - Migrated all 47 AST/regex guardrail rules from merged skills into their canonical targets (`381` active rules across `160` skills).
+  - Added `SKILL_ALIASES`, `resolveSkillAlias()`, and `getDomainSkillMap()` in `scripts/lib/domain-catalog.mjs`, wired across `bin/mcp-server.mjs`, `scripts/skill-dispatcher.mjs`, `scripts/skill-rules-engine.mjs`, and `bin/vibes.mjs` so legacy skill names resolve transparently.
+- **Massive `SKILL.md` Token & Bloat Compression (`588,082 -> ~266,700` Tokens, -54.6%)**:
+  - Added `--strip-boilerplate` to `scripts/compact-skills.mjs` (and fixed incremental `references/blueprints.md` anchor numbering) to eliminate copy-pasted `Sovereign Execution` boilerplate tables across 176 skills and offload verbose code blueprints/guides to `references/blueprints.md` and `references/deep-guide.md`.
+  - Reduced oversized (`>2500t`) skills from `138` down to `2` master orchestrator hubs (`brainstorming`, `zero-to-prod-orchestrator`) while keeping average skill size at `~1,667` tokens and `0` high-overlap pairs (`>= 0.42`).
+  - Updated `scripts/skill-dispatcher.mjs`, `scripts/compile-skill-slices.mjs`, and `scripts/verify-skill-snippets.mjs` to inspect `references/deep-guide.md` alongside `references/blueprints.md`.
+- **Single-Source-of-Truth Domain Unification & v5.2.0 Skill Refresh**:
+  - Eliminated duplicate hardcoded domain-to-skill maps in `scripts/compile-cache.mjs` and `bin/vibes.mjs` in favor of `getDomainSkillMap()` from `scripts/lib/domain-catalog.mjs`.
+  - Bumped all 160 `skills/*/SKILL.md` frontmatter versions to `"5.2.0"`, mirrored to `.cursor/skills/`, and enforced `SKILL_ALIASES` integrity in `scripts/verify-sync.mjs`.
+
 ## [5.1.1] - 2026-12-15
 
 ### Added / Ditambahkan

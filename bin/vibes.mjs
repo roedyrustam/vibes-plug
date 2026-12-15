@@ -4,6 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { ECOSYSTEM_META } from '../scripts/lib/metadata.mjs';
+import { getDomainSkillMap, resolveSkillAlias } from '../scripts/lib/domain-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -258,14 +259,14 @@ async function runWizard() {
     } else {
       const templateSkillMap = {
         'saas': ['saas-architect', 'saas-multi-tenant', 'saas-billing', 'payment-gateway-expert', 'doku-payment-gateway', 'supabase-security-expert', 'senior-frontend', 'tailwind-expert'],
-        'spec-api': ['spec-driven-development-expert', 'openapi-swagger-codegen-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'database-orm-expert', 'authentication-identity-expert', 'logging-error-tracking-expert'],
+        'spec-api': ['spec-driven-development-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'database-orm-expert', 'authentication-identity-expert', 'logging-error-tracking-expert'],
         'fullstack': ['nextjs-app-router-expert', 'saas-architect', 'database-orm-expert', 'authentication-identity-expert', 'tailwind-expert', 'senior-frontend'],
         'ecommerce': ['ecommerce-expert', 'payment-gateway-expert', 'database-orm-expert', 'doku-payment-gateway', 'senior-frontend', 'tailwind-expert'],
         'mobile': ['mobile-expo-expert', 'authentication-identity-expert', 'api-design-expert', 'state-management-expert'],
         'api': ['js-backend-expert', 'api-design-expert', 'database-orm-expert', 'authentication-identity-expert', 'logging-error-tracking-expert'],
         'ai-agent': ['multi-agent-orchestration', 'mcp-server-architect', 'ai-llm-integration-expert', 'frontier-ai-models-expert', 'agentic-memory-architect', 'pydantic-ai-expert', 'vector-db-rag-expert', 'anti-slop'],
-        'fintech': ['doku-payment-gateway', 'payment-gateway-expert', 'saas-billing', 'agentic-m2m-settlement', 'database-orm-expert', 'authentication-identity-expert', 'formal-spec-z3-verifier', 'formal-theorem-verifier-lean4', 'anti-slop'],
-        'cloud-native': ['ci-cd-devops-architect', 'github-actions-expert', 'docker-container-expert', 'cloud-hosting-expert', 'logging-error-tracking-expert', 'self-healing-cloud-orchestrator', 'anti-slop']
+        'fintech': ['doku-payment-gateway', 'payment-gateway-expert', 'saas-billing', 'agentic-m2m-settlement', 'database-orm-expert', 'authentication-identity-expert', 'formal-spec-z3-verifier', 'anti-slop'],
+        'cloud-native': ['ci-cd-devops-architect', 'docker-container-expert', 'cloud-hosting-expert', 'logging-error-tracking-expert', 'self-healing-cloud-orchestrator', 'anti-slop']
       };
       chosenSkills = ['zero-to-prod-orchestrator', 'anti-slop', 'session-memory-manager', ...(templateSkillMap[archetype] || [])];
     }
@@ -365,7 +366,6 @@ async function runBootstrap(templateName, projectName) {
       scaffoldArgs = ['create-hono@latest', projectName, '--template', 'nodejs', '--pm', 'npm', '--install'];
       specificSkills = [
         'spec-driven-development-expert',
-        'openapi-swagger-codegen-expert',
         'api-design-expert',
         'autonomous-api-drift-healer',
         'database-orm-expert',
@@ -403,7 +403,6 @@ async function runBootstrap(templateName, projectName) {
       scaffoldArgs = ['create-hono@latest', projectName, '--template', 'nodejs', '--pm', 'npm', '--install'];
       specificSkills = [
         'ci-cd-devops-architect',
-        'github-actions-expert',
         'docker-container-expert',
         'cloud-hosting-expert',
         'logging-error-tracking-expert',
@@ -712,13 +711,17 @@ server.run().catch(console.error);
   }
 }
 
-async function runAddSkill(skillName) {
-  if (!skillName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skillName)) {
+async function runAddSkill(rawSkillName) {
+  if (!rawSkillName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawSkillName)) {
     console.error('❌ Error: Skill name is required.');
     console.log('Usage: vibes add <skill-name>');
     process.exit(1);
   }
 
+  const { canonical: skillName, aliased, original } = resolveSkillAlias(rawSkillName);
+  if (aliased) {
+    console.log(`ℹ️  Resolved legacy alias '${original}' -> '${skillName}'.`);
+  }
   const sourceDir = path.join(PLUGIN_ROOT, 'skills', skillName);
   
   try {
@@ -800,85 +803,18 @@ async function runUi() {
       selectedSkills = RECIPES[chosenRecipeName]?.skills || [];
       console.log(`\nSelected recipe "${chosenRecipeName}" with ${selectedSkills.length} skills.`);
     } else if (mode === 'domain') {
+      const DOMAIN_SKILL_MAP = getDomainSkillMap();
       const chosenDomain = await select({
         message: 'Select domain category:',
         choices: [
-          { name: '🎨 Frontend & Mobile UI/UX (38 Skills)', value: 'frontend' },
-          { name: '⚙️ Backend, Systems & API Design (28 Skills)', value: 'backend' },
-          { name: '🤖 Frontier AI, LLM, MCP & Multi-Agent (35 Skills)', value: 'ai' },
-          { name: '💸 SaaS, FinTech, E-Commerce & Growth (17 Skills)', value: 'saas' },
-          { name: '🛡️ Testing, Security, Anti-Slop & Quality (32 Skills)', value: 'security' },
-          { name: '🚀 Data, Media, Lifecycle & Orchestration (28 Skills)', value: 'data' }
+          { name: `🎨 Frontend & Mobile UI/UX (${DOMAIN_SKILL_MAP.frontend.length} Skills)`, value: 'frontend' },
+          { name: `⚙️ Backend, Systems & API Design (${DOMAIN_SKILL_MAP.backend.length} Skills)`, value: 'backend' },
+          { name: `🤖 Frontier AI, LLM, MCP & Multi-Agent (${DOMAIN_SKILL_MAP.ai.length} Skills)`, value: 'ai' },
+          { name: `💸 SaaS, FinTech, E-Commerce & Growth (${DOMAIN_SKILL_MAP.saas.length} Skills)`, value: 'saas' },
+          { name: `🛡️ Testing, Security, Anti-Slop & Quality (${DOMAIN_SKILL_MAP.security.length} Skills)`, value: 'security' },
+          { name: `🚀 Data, Media, Lifecycle & Orchestration (${DOMAIN_SKILL_MAP.data.length} Skills)`, value: 'data' }
         ]
       });
-
-      const DOMAIN_SKILL_MAP = {
-        frontend: [
-          'angular-expert', 'apple-ecosystem-expert', 'astro-framework-expert',
-          'blockchain-web3-expert', 'browser-extension-mv3-pro', 'design-system-architect',
-          'desktop-electron-expert', 'ephemeral-generative-ui-architect', 'flutter-dart-expert', 'form-validation-expert',
-          'global-a11y-i18n-expert', 'glsl-shader-expert', 'hig', 'htmx-hypermedia-expert', 'micro-frontend-architect',
-          'mobile-expo-expert', 'modern-css-native-expert', 'mpa-orchestrator',
-          'multimodal-spatial-video-cloner', 'nextjs-app-router-expert', 'pwa-offline-first-expert',
-          'rich-text-editor-expert', 'screenshot-to-code-expert', 'senior-frontend',
-          'solidjs-expert', 'spa-orchestrator', 'state-management-expert',
-          'svg-animation-motion-expert', 'svelte-sveltekit-expert', 'tailwind-expert',
-          'tanstack-query-expert', 'tauri-expert', 'ui-ux-pro-max', 'visual-ui-auditor', 'cdp-browser-debugging-expert',
-          'vue-frontend-expert', 'web-3d-graphics-expert', 'webxr-ar-vr-expert', 'reactive-sync-engine-expert'
-        ],
-        backend: [
-          'api-design-expert', 'api-gateway-proxy-expert', 'async-queue-temporal-expert',
-          'autonomous-api-drift-healer', 'bun-runtime-expert', 'cloudflare-workers-expert', 'composable-mach-architect',
-          'cron-scheduler-expert', 'domain-driven-design-expert', 'ephemeral-wasm-sandbox-executor', 'ai-cloud-sandbox-expert',
-          'event-driven-architect', 'fullstack-expert', 'go-programming-expert',
-          'graphql-apollo-expert', 'js-backend-expert', 'legacy-code-translator',
-          'living-codebase-ast-graph', 'monorepo-architect', 'mvc-expert',
-          'openapi-swagger-codegen-expert', 'python-programming-expert', 'rust-programming-expert',
-          'scalability-clean-code', 'spec-driven-development-expert', 'structured-output-contracts',
-          'typescript-expert', 'wasm-edge-computing-expert', 'web-game-engine-expert'
-        ],
-        ai: [
-          'adaptive-model-cascade', 'affective-computing-emotion-ai', 'agentic-coding-workflow-expert',
-          'agentic-memory-architect', 'agentic-micro-economy-architect', 'ai-llm-integration-expert',
-          'ai-media-generation-expert', 'ai-prompt-engineering-expert', 'ai-safety-governance-expert',
-          'context-window-engineer', 'deep-research-analyst', 'neurosymbolic-genetic-synthesizer', 'doku-mcp-server',
-          'frontier-ai-models-expert', 'gemini-agent-booster', 'graph-rag-knowledge-expert',
-          'kv-cache-prefix-optimizer', 'llm-finops-router', 'llm-observability-expert',
-          'local-slm-edge-ai-expert', 'mcp-server-architect', 'mcp-apps-ui-expert', 'agent-evals-benchmark-expert', 'multi-agent-orchestration',
-          'parallel-tool-orchestrator', 'pydantic-ai-expert', 'speculative-multi-draft-synthesizer',
-          'synthetic-data-finetuning-expert', 'test-time-compute-optimizer', 'thinking-budget-orchestrator',
-          'vector-db-rag-expert', 'vercel-ai-sdk-expert', 'voice-ai-realtime-agent', 'xerj-search-expert',
-          'a2a-agent-protocol-expert', 'durable-agent-execution-expert', 'computer-use-os-agent-expert'
-        ],
-        saas: [
-          'agentic-m2m-settlement', 'app-promo-media-expert', 'chatbot-messaging-expert',
-          'doku-payment-gateway', 'ecommerce-expert', 'email-notification-expert',
-          'feature-flag-analytics-expert', 'headless-cms-expert', 'n8n-automation-expert',
-          'payment-gateway-expert', 'saas-architect', 'saas-billing', 'saas-multi-tenant',
-          'seo', 'data-telemetry-expert', 'wordpress-headless-expert', 'double-entry-ledger-fintech-expert'
-        ],
-        security: [
-          'accessibility-testing-expert', 'ai-code-review-autonomous', 'anti-slop',
-          'authentication-identity-expert', 'autonomous-red-teamer', 'autonomous-tdd-debugger',
-          'biome-linter-formatter-expert', 'compliance-gdpr-privacy-expert', 'sovereign-id-compliance-expert', 'e2e-testing-expert',
-          'error-resilience-expert', 'firebase-security-expert', 'formal-spec-z3-verifier',
-          'logging-error-tracking-expert', 'mcp-sampling-critic', 'post-quantum-crypto-migrator',
-          'production-ready-hardener', 'prompt-injection-firewall', 'property-mutation-testing-expert',
-          'rate-limit-abuse-prevention', 'supabase-security-expert', 'zero-tech-debt-auditor',
-          'zero-trust-secret-vault', 'coderabbit', 'fga-rebac-authorization-expert', 'passkeys-webauthn-identity-expert', 'sbom-supply-chain-security-expert',
-          'reverse-engineer-anything', 'rea-tool-design', 'rea-analysis-optimization', 'rea-ci-tests-audit', 'rea-changelog-update', 'formal-theorem-verifier-lean4'
-        ],
-        data: [
-          'app-analyzer-optimizer', 'brainstorming', 'browser-automation-expert',
-          'ci-cd-devops-architect', 'docker-container-expert', 'github-actions-expert', 'cloud-hosting-expert', 'data-pipeline-etl-expert',
-          'data-visualization-expert', 'database-orm-expert', 'dependency-upgrade-migrator',
-          'documentation-site-expert', 'file-upload-media-expert', 'geospatial-maps-expert',
-          'pdf-document-generation-expert', 'performance-web-vitals', 'prd-architect',
-          'proactive-background-watcher', 'realtime-collaboration-expert', 'search-engine-expert',
-          'self-healing-cloud-orchestrator', 'session-memory-manager', 'sse-websocket-streaming-expert',
-          'web-scraper', 'website-design-cloner', 'zero-to-prod-orchestrator', 'olap-columnar-analytics-expert', 'kubernetes-gitops-platform-expert'
-        ]
-      };
 
       const domainSkills = (DOMAIN_SKILL_MAP[chosenDomain] || []).filter(s => allSkills.includes(s));
       const choices = domainSkills.map(skill => ({ name: skill, value: skill }));
@@ -1279,13 +1215,17 @@ async function runDoctor(autoFix = false) {
   rl.close();
 }
 
-async function runSkillInfo(skillName) {
-  if (!skillName) {
+async function runSkillInfo(rawSkillName) {
+  if (!rawSkillName) {
     console.error('❌ Error: Skill name is required.');
     console.log('Usage: vibes skill info <skill-name>');
     process.exit(1);
   }
 
+  const { canonical: skillName, aliased, original } = resolveSkillAlias(rawSkillName);
+  if (aliased) {
+    console.log(`ℹ️  Resolved legacy alias '${original}' -> '${skillName}'.`);
+  }
   const skillPath = path.join(PLUGIN_ROOT, 'skills', skillName, 'SKILL.md');
   try {
     const content = await fs.readFile(skillPath, 'utf8');
@@ -1389,19 +1329,19 @@ const RECIPES = {
   },
   'agentic-commerce': {
     description: 'Autonomous M2M Agentic Commerce: micro-economies, DOKU Checkout & SNAP BI, dual-rail settlement, and SaaS billing',
-    skills: ['agentic-micro-economy-architect', 'agentic-m2m-settlement', 'doku-payment-gateway', 'doku-mcp-server', 'saas-billing', 'payment-gateway-expert', 'formal-spec-z3-verifier']
+    skills: ['agentic-micro-economy-architect', 'agentic-m2m-settlement', 'doku-payment-gateway', 'saas-billing', 'payment-gateway-expert', 'formal-spec-z3-verifier']
   },
   'frontier-ai': {
-    description: 'Frontier AI engineering: Gemini 4 Pro / Claude 5.1, KV-cache locking, model cascading, test-time compute, and MCP servers',
-    skills: ['frontier-ai-models-expert', 'gemini-agent-booster', 'mcp-server-architect', 'kv-cache-prefix-optimizer', 'adaptive-model-cascade', 'test-time-compute-optimizer']
+    description: 'Frontier AI engineering: Gemini 4 Pro / Claude 5.5, KV-cache locking, model cascading, test-time compute, and MCP servers',
+    skills: ['frontier-ai-models-expert', 'gemini-agent-booster', 'mcp-server-architect', 'kv-cache-prefix-optimizer', 'llm-finops-router', 'test-time-compute-optimizer']
   },
   'spec-driven-api': {
     description: 'Contract-first API engineering: TypeSpec, OpenAPI 3.1, BDD Gherkin, consumer-driven Pact contracts, and API drift healing',
-    skills: ['spec-driven-development-expert', 'openapi-swagger-codegen-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'formal-spec-z3-verifier', 'e2e-testing-expert']
+    skills: ['spec-driven-development-expert', 'api-design-expert', 'autonomous-api-drift-healer', 'formal-spec-z3-verifier', 'e2e-testing-expert']
   },
   'cloud-native': {
     description: 'Resilient Cloud & CI/CD: Docker containerization, GitHub Actions, cloud hosting, and self-healing telemetry',
-    skills: ['ci-cd-devops-architect', 'github-actions-expert', 'docker-container-expert', 'cloud-hosting-expert', 'logging-error-tracking-expert', 'self-healing-cloud-orchestrator', 'anti-slop']
+    skills: ['ci-cd-devops-architect', 'docker-container-expert', 'cloud-hosting-expert', 'logging-error-tracking-expert', 'self-healing-cloud-orchestrator', 'anti-slop']
   },
   'ai-agent': {
     description: 'Autonomous Multi-Agent Swarms: MCP protocol, agentic memory, model cascade, and structured reasoning',
@@ -1413,11 +1353,11 @@ const RECIPES = {
   },
   'sovereign-ecommerce': {
     description: 'Blue-Ocean E-Commerce: Next.js & catalog paired with DOKU MCP, M2M settlement, generative UI, and anti-slop',
-    skills: ['ecommerce-expert', 'nextjs-app-router-expert', 'doku-mcp-server', 'agentic-m2m-settlement', 'ephemeral-generative-ui-architect', 'anti-slop']
+    skills: ['ecommerce-expert', 'nextjs-app-router-expert', 'doku-payment-gateway', 'agentic-m2m-settlement', 'ephemeral-generative-ui-architect', 'anti-slop']
   },
   'generative-frontend': {
-    description: 'Blue-Ocean Frontend: React 19 & Tailwind v4 paired with ephemeral generative UI, spatial video cloner, and visual audit',
-    skills: ['senior-frontend', 'tailwind-expert', 'ephemeral-generative-ui-architect', 'multimodal-spatial-video-cloner', 'visual-ui-auditor', 'anti-slop']
+    description: 'Blue-Ocean Frontend: React 19 & Tailwind v4 paired with ephemeral generative UI, visual design cloner, and visual audit',
+    skills: ['senior-frontend', 'tailwind-expert', 'ephemeral-generative-ui-architect', 'website-design-cloner', 'visual-ui-auditor', 'anti-slop']
   },
   'zero-trust-backend': {
     description: 'Blue-Ocean Backend: API & ORM paired with ReBAC FGA, post-quantum crypto, API drift healer, and Z3 verification',

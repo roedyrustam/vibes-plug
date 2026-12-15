@@ -17,7 +17,7 @@ Skill Execution <--- Decision Log & Docs <--- Design Presentation <--- Design Ex
 Before asking any questions, inspect the environment:
 - **Parallel Discovery Swarm (Fan-Out Topology)**:
   - *Subagent A (Repo & Living AST Audit)*: Delegate to `app-analyzer-optimizer` and `living-codebase-ast-graph` to inspect existing codebases, schemas, circular dependencies, and technical debt.
-  - *Subagent B (Market & Competitive Tech Discovery)*: Delegate to `deep-research-analyst` and `web-scraper` if analyzing external API specifications or competitor solutions.
+  - *Subagent B (Market & Competitive Tech Discovery)*: Delegate to `deep-research-analyst` and `browser-automation-expert` if analyzing external API specifications or competitor solutions.
   - *Subagent C (Security & Compliance Bounds)*: Delegate to `compliance-gdpr-privacy-expert` and `zero-trust-secret-vault` to identify regulatory requirements.
 - **Episodic Memory Recall**: Consult `session-memory-manager` or `xerj-search-expert` (`xerj_memory_recall`) to identify prior architectural decisions, schema conventions, and workspace rules.
 - **PRD Mandatory Scaffolding**: Invoke `prd-architect` to **mandatorily generate a `PRD.md` file** if this is a new application, or update it if it already exists, ensuring the Legal & Privacy Trio (Privacy Policy, Terms & Conditions, User Data Deletion) is specified.
@@ -34,7 +34,7 @@ Your goal is **shared clarity**, not speed.
 #### Step 3️⃣: Modern Web & Stack Non-Functional Requirements (NFR Mapping)
 Explicitly clarify or propose assumptions for modern web & software pillars, invoking specialized domain skills for each:
 - **Performance & Web Vitals:** `senior-frontend` (Core Web Vitals, payload budgets, Turbopack).
-- **Architecture & Framework:** `senior-frontend` / `mvc-expert`, `domain-driven-design-expert` (React 19, Next.js 16 PPR/RSC, Islands, SPA).
+- **Architecture & Framework:** `senior-frontend` / `legacy-code-translator`, `domain-driven-design-expert` (React 19, Next.js 16 PPR/RSC, Islands, SPA).
 - **Design System & UI/UX:** `design-system-architect`, `hig`, `ui-ux-pro-max`, `affective-computing-emotion-ai`, `tailwind-expert`.
 - **Backend & APIs:** `nextjs-app-router-expert`, `database-orm-expert`, `js-backend-expert` / `python-programming-expert` / `go-programming-expert` / `rust-programming-expert`.
 - **Data Mutation & DB:** `database-orm-expert` / `supabase-security-expert` (Server Actions, REST, Drizzle/Prisma, RLS policies).

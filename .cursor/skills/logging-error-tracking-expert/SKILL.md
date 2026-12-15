@@ -2,7 +2,7 @@
 name: logging-error-tracking-expert
 description: "Structured logging (Pino) and error tracking (Sentry, Axiom) / Logging terstruktur (Pino) dan pelacakan error (Sentry, Axiom)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -56,36 +56,7 @@ Activate this skill when:
 
 ### 1. Structured Logging with Pino
 
-```typescript
-// lib/logger.ts
-import pino from 'pino';
-
-export const logger = pino({
-  level: process.env.LOG_LEVEL ?? 'info',
-  // Redact sensitive fields (GDPR/PII)
-  redact: {
-    paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token', '*.ssn', '*.creditCard'],
-    censor: '[REDACTED]',
-  },
-  // Standardized format
-  formatters: {
-    level: (label) => ({ level: label }),
-    bindings: (bindings) => ({
-      service: process.env.SERVICE_NAME ?? 'app',
-      environment: process.env.NODE_ENV,
-      version: process.env.APP_VERSION,
-      pid: bindings.pid,
-      hostname: bindings.hostname,
-    }),
-  },
-  timestamp: pino.stdTimeFunctions.isoTime,
-});
-
-// Child logger for specific domain
-export const dbLogger = logger.child({ module: 'database' });
-export const authLogger = logger.child({ module: 'auth' });
-export const paymentLogger = logger.child({ module: 'payment' });
-```
+> **Code Blueprint #1** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Log Level Strategy
 ```typescript
@@ -102,84 +73,13 @@ logger.trace({ request }, 'Incoming request');              // Extreme detail (r
 
 ### 2. Request ID Correlation
 
-```typescript
-// middleware/request-id.ts
-import { randomUUID } from 'crypto';
-import { AsyncLocalStorage } from 'async_hooks';
-
-// Async context for request correlation
-export const requestContext = new AsyncLocalStorage<{ requestId: string }>();
-
-export function requestIdMiddleware(req: Request): string {
-  // Use incoming header or generate new ID
-  const requestId = req.headers.get('x-request-id') ?? randomUUID();
-
-  // Propagate to downstream services
-  return requestId;
-}
-
-// Usage with Pino child logger
-export function getRequestLogger() {
-  const ctx = requestContext.getStore();
-  return ctx ? logger.child({ requestId: ctx.requestId }) : logger;
-}
-
-// In API route
-export async function GET(request: Request) {
-  const requestId = requestIdMiddleware(request);
-
-  return requestContext.run({ requestId }, async () => {
-    const log = getRequestLogger();
-    log.info('Processing request');
-
-    // All downstream log calls include requestId automatically
-    const result = await fetchData(log);
-    return Response.json(result);
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 ### 3. Sentry Integration (Next.js)
 
-```typescript
-// sentry.client.config.ts
-import * as Sentry from '@sentry/nextjs';
-
-Sentry.init({
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-  environment: process.env.NODE_ENV,
-  release: process.env.SENTRY_RELEASE,
-
-  // Performance monitoring
-  tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
-
-  // Session replay for debugging
-  replaysSessionSampleRate: 0.01, // 1% of sessions
-  replaysOnErrorSampleRate: 1.0,   // 100% of error sessions
-
-  integrations: [
-    Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false }),
-  ],
-
-  // Filter noise
-  ignoreErrors: [
-    'ResizeObserver loop',
-    'Non-Error promise rejection',
-    /Loading chunk \d+ failed/,
-  ],
-
-  // Scrub PII before sending
-  beforeSend(event) {
-    if (event.user) {
-      delete event.user.ip_address;
-      delete event.user.email; // Or hash it
-    }
-    return event;
-  },
-});
-```
+> **Code Blueprint #3** (`typescript`, 35 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ```typescript
 // sentry.server.config.ts
@@ -214,128 +114,26 @@ Sentry.init({
 
 ### 4. Log Aggregation Setup (Axiom)
 
-```typescript
-// lib/axiom-transport.ts
-import { pino } from 'pino';
-
-// Pino transport for Axiom (or any HTTP log service)
-const transport = pino.transport({
-  targets: [
-    // Console output (development)
-    { target: 'pino-pretty', level: 'debug' },
-    // Axiom (production)
-    {
-      target: '@axiomhq/pino',
-      level: 'info',
-      options: {
-        dataset: process.env.AXIOM_DATASET,
-        token: process.env.AXIOM_TOKEN,
-      },
-    },
-  ],
-});
-
-export const logger = pino(transport);
-```
+> **Code Blueprint #6** (`typescript`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
 ### 5. Alert Rules Configuration
 
-```typescript
-// Example alert conditions to configure in your monitoring tool
-const ALERT_RULES = {
-  criticalErrors: {
-    condition: 'error count > 50 in 5 minutes',
-    severity: 'critical',
-    notification: ['pagerduty', 'slack'],
-  },
-  highErrorRate: {
-    condition: 'error rate > 5% of total requests',
-    severity: 'high',
-    notification: ['slack'],
-  },
-  slowResponses: {
-    condition: 'p99 response time > 3000ms for 10 minutes',
-    severity: 'medium',
-    notification: ['slack'],
-  },
-  diskSpace: {
-    condition: 'disk usage > 85%',
-    severity: 'warning',
-    notification: ['email'],
-  },
-};
-```
+> **Code Blueprint #7** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-7).
 
 ---
 
 ### 6. GDPR-Compliant Log Management
 
-```typescript
-// lib/pii-redactor.ts
-
-/** Fields that must be redacted in logs */
-const PII_PATTERNS = [
-  /\b\d{3}-\d{2}-\d{4}\b/g,           // SSN
-  /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g, // Credit card
-  /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, // Email
-];
-
-export function redactPII(text: string): string {
-  let result = text;
-  for (const pattern of PII_PATTERNS) {
-    result = result.replace(pattern, '[REDACTED]');
-  }
-  return result;
-}
-
-// Log retention policy
-const LOG_RETENTION = {
-  debug: '7 days',
-  info: '30 days',
-  warn: '90 days',
-  error: '365 days',
-  audit: '7 years', // Compliance requirement
-};
-```
+> **Code Blueprint #4** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ---
 
 ### 7. OpenTelemetry Trace-Correlated Pino Mixin & Error Cause Serializer (TypeScript)
 Automatically inject `trace_id` and `span_id` from the active OpenTelemetry context into every structured Pino JSON log line so logs in Axiom/Datadog link directly to distributed traces:
 
-```typescript
-// lib/otel-pino-logger.ts
-import pino from 'pino';
-import { trace } from '@opentelemetry/api';
-
-export const correlatedLogger = pino({
-  level: process.env.LOG_LEVEL ?? 'info',
-  redact: {
-    paths: [
-      'req.headers.authorization',
-      'req.headers.cookie',
-      '*.password',
-      '*.token',
-      '*.secret',
-      '*.apiKey',
-      '*.creditCard',
-    ],
-    censor: '[REDACTED]',
-  },
-  mixin() {
-    const span = trace.getActiveSpan();
-    if (!span) return {};
-    const { traceId, spanId } = span.spanContext();
-    return { trace_id: traceId, span_id: spanId };
-  },
-  serializers: {
-    err: pino.stdSerializers.errWithCause,
-  },
-  timestamp: pino.stdTimeFunctions.isoTime,
-});
-```
+> **Code Blueprint #5** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Mandatory Sensitive Field Redaction**: Every production Pino logger must configure `redact.paths` covering `authorization`, `cookie`, `*.password`, `*.token`, `*.secret`, and `*.apiKey`.
@@ -356,24 +154,12 @@ export const correlatedLogger = pino({
 | Alerting on every error | Alert fatigue | Set meaningful thresholds and severity levels |
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `logging-error-tracking-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `logging-error-tracking-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec logging-error-tracking-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

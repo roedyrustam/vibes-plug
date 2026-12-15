@@ -84,12 +84,13 @@ export async function verifyAllSkillSnippets() {
     totalSkills++;
     const filePath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
     let content = await fs.readFile(filePath, 'utf8');
-    const bpPath = path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md');
-    try {
-      const bpContent = await fs.readFile(bpPath, 'utf8');
-      content += '\n' + bpContent;
-    } catch (err) {
-      void err;
+    for (const refName of ['blueprints.md', 'deep-guide.md']) {
+      try {
+        const refContent = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', refName), 'utf8');
+        content += '\n' + refContent;
+      } catch (err) {
+        void err;
+      }
     }
 
     const blockRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;

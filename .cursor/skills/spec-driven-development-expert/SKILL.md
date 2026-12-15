@@ -1,8 +1,8 @@
 ---
 name: spec-driven-development-expert
-description: "Spec-Driven Development: TypeSpec, OpenAPI 3.1, and contract testing / Pengembangan berbasis spesifikasi: TypeSpec, OpenAPI 3.1, dan kontrak."
+description: "Spec-Driven Development: TypeSpec, OpenAPI 3.1, Swagger UI, Orval/openapi-fetch typed codegen, and contract testing / Pengembangan berbasis spesifikasi: TypeSpec, OpenAPI 3.1, Swagger UI, codegen Orval/openapi-fetch, dan kontrak."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,8 +17,8 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Upstream Specs & Discovery**: `prd-architect`, `brainstorming`, `domain-driven-design-expert`
-- **Contract & Spec Tooling**: `api-design-expert`, `openapi-swagger-codegen-expert`, `autonomous-api-drift-healer`
-- **Formal Verification & Typing**: `formal-spec-z3-verifier`, `typescript-expert`, `structured-output-contracts`
+- **Contract & Spec Tooling**: `api-design-expert`, `autonomous-api-drift-healer`
+- **Formal Verification & Typing**: `formal-spec-z3-verifier`, `typescript-expert`, `ai-prompt-engineering-expert`
 - **Testing & Verification**: `autonomous-tdd-debugger`, `e2e-testing-expert`, `property-mutation-testing-expert`
 - **Backend Implementation**: `js-backend-expert`, `database-orm-expert`, `anti-slop`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
@@ -64,258 +64,19 @@ Activate this skill when:
 
 #### 1. Microsoft TypeSpec Schema Definition (`specs/billing-api.tsp`)
 
-```tsp
-import "@typespec/http";
-import "@typespec/rest";
-import "@typespec/openapi3";
-
-using TypeSpec.Http;
-using TypeSpec.Rest;
-using TypeSpec.OpenAPI;
-
-@service({
-  title: "Vibes Billing & Settlement Service",
-  version: "2026-10-01"
-})
-namespace Vibes.Billing;
-
-@doc("ISO 4217 Currency Code")
-enum CurrencyCode {
-  IDR,
-  USD,
-  EUR,
-  USDC
-}
-
-@doc("Current lifecycle status of an invoice")
-enum InvoiceStatus {
-  Draft,
-  PendingPayment,
-  Paid,
-  Void,
-  Disputed
-}
-
-model InvoiceLineItem {
-  @doc("Unique item identifier")
-  id: string;
-
-  @doc("Human readable description of service or compute consumption")
-  description: string;
-
-  @minValue(1)
-  quantity: int32;
-
-  @minValue(0)
-  unitPriceCents: int64;
-
-  @doc("Total amount for this line item (quantity * unitPriceCents)")
-  totalCents: int64;
-}
-
-model CreateInvoiceRequest {
-  @doc("Unique client idempotency token (UUID v4)")
-  @header("Idempotency-Key")
-  idempotencyKey: string;
-
-  @doc("Tenant or customer identifier")
-  customerId: string;
-
-  currency: CurrencyCode;
-
-  @minItems(1)
-  items: InvoiceLineItem[];
-
-  @doc("Target payment settlement rail")
-  settlementRail: "SNAP_BI" | "BASE_USDC" | "STRIPE";
-}
-
-model InvoiceResponse {
-  id: string;
-  customerId: string;
-  status: InvoiceStatus;
-  currency: CurrencyCode;
-  totalAmountCents: int64;
-  createdAt: utcDateTime;
-  items: InvoiceLineItem[];
-}
-
-@route("/v1/invoices")
-@tag("Invoicing")
-interface InvoicesResource {
-  @post
-  @summary("Create an invoice with atomic idempotency guarantee")
-  create(
-    @body request: CreateInvoiceRequest
-  ): {
-    @statusCode statusCode: 201;
-    @body invoice: InvoiceResponse;
-  } | {
-    @statusCode statusCode: 409;
-    @body error: ConflictError;
-  };
-
-  @get
-  @route("/{invoiceId}")
-  @summary("Retrieve invoice details by ID")
-  getById(
-    @path invoiceId: string
-  ): {
-    @statusCode statusCode: 200;
-    @body invoice: InvoiceResponse;
-  } | {
-    @statusCode statusCode: 404;
-    @body error: NotFoundError;
-  };
-}
-
-@error
-model NotFoundError {
-  code: "NOT_FOUND";
-  message: string;
-}
-
-@error
-model ConflictError {
-  code: "IDEMPOTENCY_CONFLICT";
-  message: string;
-  originalInvoiceId: string;
-}
-```
+> **Code Blueprint #1** (`tsp`, 116 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. Executable Gherkin Behavioral Specification (`specs/features/invoice-settlement.feature`)
 
-```gherkin
-@Billing @Settlement @Regression
-Feature: Automated Invoice Clearing & Idempotent Settlement
-  As an autonomous AI agent consumer
-  I want to settle compute invoices via SNAP BI or USDC rails
-  So that transaction state transitions are deterministic and race-condition free
-
-  Background:
-    Given a registered organization "AcmeAI" with customerId "cust_98765"
-    And a funded agent wallet balance of 5000000 IDR
-
-  Scenario: Successful idempotent invoice generation
-    When the client posts to "/v1/invoices" with header "Idempotency-Key: idemp_112233":
-      """json
-      {
-        "customerId": "cust_98765",
-        "currency": "IDR",
-        "settlementRail": "SNAP_BI",
-        "items": [
-          {
-            "id": "item_1",
-            "description": "Deep RAG Vector Embeddings (10k tokens)",
-            "quantity": 1,
-            "unitPriceCents": 1500000,
-            "totalCents": 1500000
-          }
-        ]
-      }
-      """
-    Then the response status code must be 201
-    And the response body field "status" must equal "PendingPayment"
-    And the database must contain an invoice record with id matching the response "id"
-
-  Scenario: Duplicate request with identical idempotency key yields cached record
-    Given an existing invoice created with idempotency key "idemp_112233" and id "inv_abc123"
-    When the client posts to "/v1/invoices" with header "Idempotency-Key: idemp_112233" and identical body
-    Then the response status code must be 201
-    And the response body field "id" must equal "inv_abc123"
-    And no duplicate invoice record must be inserted in the database
-```
+> **Code Blueprint #2** (`gherkin`, 38 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. Automated Consumer-Driven Contract Test (`tests/contracts/billing.contract.test.ts`)
 
-```typescript
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { PactV3, MatchersV3 } from '@pact-foundation/pact';
-import path from 'path';
-
-const { like, regex, integer } = MatchersV3;
-
-const provider = new PactV3({
-  consumer: 'VibesFrontendAgent',
-  provider: 'VibesBillingService',
-  dir: path.resolve(process.cwd(), 'specs/pacts'),
-});
-
-describe('Billing Service Contract Verification', () => {
-  it('fulfills invoice creation specification with valid idempotency key', async () => {
-    provider
-      .given('Customer cust_98765 is active and authorized')
-      .uponReceiving('A request to generate an invoice line item')
-      .withRequest({
-        method: 'POST',
-        path: '/v1/invoices',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': 'idemp_uuid_valid_v4',
-        },
-        body: {
-          customerId: 'cust_98765',
-          currency: 'IDR',
-          settlementRail: 'SNAP_BI',
-          items: [
-            {
-              id: like('item_1'),
-              description: like('GPU Vector Compute Hours'),
-              quantity: integer(1),
-              unitPriceCents: integer(500000),
-              totalCents: integer(500000),
-            },
-          ],
-        },
-      })
-      .willRespondWith({
-        status: 201,
-        headers: { 'Content-Type': 'application/json' },
-        body: {
-          id: regex(/inv_[a-zA-Z0-9]+/, 'inv_998877'),
-          customerId: 'cust_98765',
-          status: 'PendingPayment',
-          currency: 'IDR',
-          totalAmountCents: integer(500000),
-          createdAt: like('2026-10-16T12:00:00Z'),
-        },
-      });
-
-    await provider.executeTest(async (mockServer) => {
-      const response = await fetch(`${mockServer.url}/v1/invoices`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': 'idemp_uuid_valid_v4',
-        },
-        body: JSON.stringify({
-          customerId: 'cust_98765',
-          currency: 'IDR',
-          settlementRail: 'SNAP_BI',
-          items: [
-            {
-              id: 'item_1',
-              description: 'GPU Vector Compute Hours',
-              quantity: 1,
-              unitPriceCents: 500000,
-              totalCents: 500000,
-            },
-          ],
-        }),
-      });
-
-      expect(response.status).toBe(201);
-      const data = await response.json();
-      expect(data.status).toBe('PendingPayment');
-      expect(data.customerId).toBe('cust_98765');
-    });
-  });
-});
-```
+> **Code Blueprint #3** (`typescript`, 82 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Spec-First Authority & Zero Spec Drift**:
@@ -327,19 +88,10 @@ describe('Billing Service Contract Verification', () => {
 4. **Mandatory BDD / Contract Verification Tests**:
    - Every domain feature specification MUST be accompanied by executable Gherkin scenarios or consumer-driven contract tests (Pact / Vitest) that run in CI gates.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec spec-driven-development-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated OpenAPI 3.1 & Typed Codegen
+Includes OpenAPI 3.1 specs with strict `operationId`, Swagger UI, Orval TanStack Query v5 hooks, and `openapi-fetch` typed clients — see [references/openapi-swagger-codegen-expert.md](references/openapi-swagger-codegen-expert.md).
 
 ---
 

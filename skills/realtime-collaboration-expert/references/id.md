@@ -19,3 +19,16 @@ Panduan rekayasa produksi untuk membangun fitur kolaborasi real-time dan *multip
 - [ ] Pisahkan siaran posisi kursor (*awareness* yang di-throttle dengan `requestAnimationFrame`) dari state dokumen inti.
 - [ ] Lakukan kompaksi berkala pada update biner (`Y.mergeUpdatesV2`) di sisi server agar tabel database tidak membengkak.
 - [ ] Validasi token autentikasi dan otorisasi ruangan pada saat jabat tangan WebSocket.
+
+## Integrasi Orkestrasi
+- `senior-frontend` — Binding komponen UI React 19, kanvas kursor langsung, dan rendering multiplayer optimistik.
+- `rich-text-editor-expert` — Pengeditan dokumen rich-text kolaboratif dengan Tiptap/ProseMirror/Yjs.
+- `design-system-architect` — Tumpukan avatar kehadiran langsung, kursor multiplayer berkode warna, dan tag awareness.
+- `ui-ux-pro-max` — Interpolasi kursor mulus, animasi spring untuk kehadiran multiplayer, dan feedback benturan.
+- `visual-ui-auditor` — Audit visual multimodal untuk kanvas kolaboratif langsung, indikator kehadiran, dan presisi kursor.
+- `anti-slop` — Arsitektur real-time anti-slop, mengeliminasi lompatan kursor hantu, token kehadiran palsu, dan desinkronisasi.
+- `state-management-expert` — Integrasi state CRDT dengan store reaktif sisi klien.
+- `event-driven-architect` — Kluster koneksi WebSocket dan penskalaan Redis pub/sub.
+- `mcp-server-architect` — Saluran kolaborasi agen dan tool calling real-time.
+- `reactive-sync-engine-expert` — Menggabungkan dokumen CRDT dengan replikasi relasional Postgres.
+- **Sinergi Lintas Domain & Integrasi Swarm Subagent**: `sse-websocket-streaming-expert`

@@ -2,7 +2,7 @@
 name: xerj-search-expert
 description: "XERJ search engine: vector DB, memory store, and 13 embedded MCP tools / Mesin pencari XERJ: vector DB, memory store, dan 13 tool MCP."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -40,23 +40,7 @@ Expert guide for installing, running, autoindexing, and querying **XERJ** — th
 
 ### Key Capabilities
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                              XERJ ENGINE                               │
-│                                                                        │
-│  ┌───────────────────────┐  ┌───────────────────────┐  ┌────────────┐  │
-│  │ xerj autoindex <dir>  │  │ xerj autoindex map    │  │ /_memory/  │  │
-│  │ Zero-config indexing  │  │ Self-describing data  │  │ Long-term  │  │
-│  │ Sniffs & types data   │  │ Ready-to-use queries  │  │ Agent Mem  │  │
-│  └───────────────────────┘  └───────────────────────┘  └────────────┘  │
-│                                                                        │
-│  ┌───────────────────────┐  ┌───────────────────────┐  ┌────────────┐  │
-│  │ xerj mcp (13 Tools)   │  │ ES 8.x Wire Protocol  │  │ xerj code  │  │
-│  │ Native stdio proxy    │  │ :9200 compatible      │  │ Reference  │  │
-│  │ Full AI Agent toolkit │  │ 0-failure YAML gate   │  │ Coding Hub │  │
-│  └───────────────────────┘  └───────────────────────┘  └────────────┘  │
-└────────────────────────────────────────────────────────────────────────┘
-```
+> **Code Blueprint #1** (`text`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 1. **Zero-Config Autoindex (`xerj autoindex <folder>`)**:
    - Walks, sniffs content (not just file extensions), samples types, and builds typed, queryable indices.
@@ -146,20 +130,8 @@ Expert guide for installing, running, autoindexing, and querying **XERJ** — th
 2. **Deterministic Link Graph**: `xerj_brain_*` tools operate a deterministic link index, not a full graph database.
 3. **Verified Measurements**: Always quote measured benchmarks (e.g. from `scripts/bench/` or `demo/playbooks/SCORECARD.md`); never fabricate unverified speedup ratios.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec xerj-search-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

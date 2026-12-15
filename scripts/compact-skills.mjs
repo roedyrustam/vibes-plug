@@ -45,13 +45,13 @@ function splitIndonesianSection(content) {
   return null;
 }
 
-function extractLargeBlueprints(content, skillName, minLines = 30) {
+function extractLargeBlueprints(content, skillName, minLines = 30, startIndex = 0) {
   const blockRegex = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
   const extracted = [];
   let result = '';
   let lastIndex = 0;
   let match;
-  let bpIndex = 0;
+  let bpIndex = startIndex;
 
   while ((match = blockRegex.exec(content)) !== null) {
     const lang = (match[1] || 'text').trim();
@@ -100,9 +100,18 @@ function extractLargeBlueprints(content, skillName, minLines = 30) {
   return { compacted: result, blueprintDoc, extractedCount: extracted.length };
 }
 
+export function stripRedundantBoilerplate(content) {
+  return content
+    .replace(/\r?\n###?\s*Sovereign Execution, Token Efficiency & Invariants[\s\S]*?(?=\r?\n---|\r?\n<a\s+name=["']bahasa-indonesia["']|\r?\n##\s+Bahasa Indonesia|$)/gi, '')
+    .replace(/\r?\n###?\s*Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian[\s\S]*?(?=\r?\n---|\r?\n##\s+|$)/gi, '')
+    .replace(/(\r?\n---){2,}/g, '\n---')
+    .replace(/\n{4,}/g, '\n\n\n');
+}
+
 export async function compactSkill(skillName, options = {}) {
   const apply = Boolean(options.apply);
   const extractBlueprints = Boolean(options.extractBlueprints);
+  const stripBoilerplate = Boolean(options.stripBoilerplate);
   const minLines = Number(options.minLines) || 30;
   const skillDir = path.join(SKILLS_DIR, skillName);
   const skillPath = path.join(skillDir, 'SKILL.md');
@@ -122,8 +131,24 @@ export async function compactSkill(skillName, options = {}) {
     }
   }
 
+  if (stripBoilerplate) {
+    working = stripRedundantBoilerplate(working);
+  }
+
+  let existingBp = '';
+  let existingMaxBp = 0;
+  const bpPath = path.join(skillDir, 'references', 'blueprints.md');
+  try {
+    existingBp = await fs.readFile(bpPath, 'utf8');
+    for (const m of existingBp.matchAll(/name="blueprint-(\d+)"/g)) {
+      existingMaxBp = Math.max(existingMaxBp, Number(m[1]));
+    }
+  } catch (err) {
+    void err;
+  }
+
   if (extractBlueprints) {
-    const bpRes = extractLargeBlueprints(working, skillName, minLines);
+    const bpRes = extractLargeBlueprints(working, skillName, minLines, existingMaxBp);
     if (bpRes) {
       working = bpRes.compacted;
       bpDoc = bpRes.blueprintDoc;
@@ -132,7 +157,7 @@ export async function compactSkill(skillName, options = {}) {
   }
 
   const savedBytes = raw.length - working.length;
-  if (savedBytes <= 500 && !bpDoc && !idDoc) {
+  if (savedBytes <= 200 && !bpDoc && !idDoc) {
     const alreadyCompacted = raw.includes('references/id.md') || raw.includes('references/blueprints.md');
     return {
       skill: skillName,
@@ -151,14 +176,6 @@ export async function compactSkill(skillName, options = {}) {
       await fs.writeFile(path.join(refDir, 'id.md'), idDoc, 'utf8');
     }
     if (bpDoc) {
-      const bpPath = path.join(refDir, 'blueprints.md');
-      let existingBp = '';
-      try {
-        existingBp = await fs.readFile(bpPath, 'utf8');
-      } catch (err) {
-        void err;
-        existingBp = '';
-      }
       const nextBpDoc = existingBp
         ? `${existingBp.trimEnd()}\n\n${bpDoc.split('\n').slice(4).join('\n')}`
         : bpDoc;
@@ -191,6 +208,7 @@ export async function runCompactSkills(options = {}) {
   const topN = Number(options.top) || 10;
   const singleSkill = options.skill || null;
   const extractBlueprints = Boolean(options.extractBlueprints);
+  const stripBoilerplate = Boolean(options.stripBoilerplate);
   const minLines = Number(options.minLines) || 30;
 
   const targetSkills = singleSkill
@@ -209,7 +227,7 @@ export async function runCompactSkills(options = {}) {
 
   const results = [];
   for (const name of targetSkills) {
-    results.push(await compactSkill(name, { apply, extractBlueprints, minLines }));
+    results.push(await compactSkill(name, { apply, extractBlueprints, stripBoilerplate, minLines }));
   }
 
   const totalSavedBytes = results.reduce((sum, r) => sum + (r.savedBytes || 0), 0);
@@ -227,6 +245,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const apply = args.includes('--apply');
   const extractBlueprints = args.includes('--extract-blueprints');
+  const stripBoilerplate = args.includes('--strip-boilerplate');
   const topIdx = args.indexOf('--top');
   const top = topIdx !== -1 ? parseInt(args[topIdx + 1], 10) : 10;
   const minLinesIdx = args.indexOf('--min-lines');
@@ -234,7 +253,7 @@ if (isMain) {
   const skillIdx = args.indexOf('--skill');
   const skill = skillIdx !== -1 ? args[skillIdx + 1] : null;
 
-  runCompactSkills({ apply, top, skill, extractBlueprints, minLines }).then((report) => {
+  runCompactSkills({ apply, top, skill, extractBlueprints, stripBoilerplate, minLines }).then((report) => {
     console.log(`\n📦 Vibes-Plug Progressive Disclosure Compactor (${apply ? 'APPLY' : 'DRY-RUN'})`);
     console.log('------------------------------------------------------------');
     for (const r of report.results) {

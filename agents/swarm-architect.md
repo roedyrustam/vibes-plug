@@ -58,7 +58,6 @@ Also orchestrates and enforces domain contracts for:
 - `composable-mach-architect`
 - `event-driven-architect`
 - `micro-frontend-architect`
-- `mpa-orchestrator`
-- `mvc-expert`
-- `openapi-swagger-codegen-expert`
 - `spa-orchestrator`
+- `legacy-code-translator`
+- `spec-driven-development-expert`

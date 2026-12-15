@@ -649,22 +649,9 @@ async function superchargeAllSkills() {
       }
     }
 
-    // 5. Inject Bilingual Sovereign Execution, Token Efficiency & Invariants Matrix if not already present
-    if (!content.includes('### Sovereign Execution, Token Efficiency & Invariants')) {
-      const indoAnchorMatch = content.match(/(?:\r?\n---\r?\n\r?\n)?(<a name="bahasa-indonesia"><\/a>\r?\n)?##\s*Bahasa Indonesia/i);
-      const enMatrix = buildEnglishSovereignMatrix(skillName, profile).trim();
-      const idMatrix = buildIndonesianSovereignMatrix(skillName, profile).trim();
-
-      if (indoAnchorMatch && indoAnchorMatch.index !== undefined) {
-        const splitIdx = indoAnchorMatch.index;
-        const enPart = content.slice(0, splitIdx).trimEnd();
-        const idPart = content.slice(splitIdx).trimEnd();
-        content = `${enPart}\n\n${enMatrix}\n\n---\n\n${idPart}\n\n${idMatrix}\n`;
-      } else {
-        content = `${content.trimEnd()}\n\n${enMatrix}\n\n${idMatrix}\n`;
-      }
-    } else {
-      // Refresh existing Frontier Model Cascade & Availability Fallback rows with Carbon/Hydrogen/Argon/Pro
+    // 5. Enforce lean v5.2.0 architecture (Sovereign Execution Matrix lives in rules/AGENTS.md & .skill-slices.json)
+    // Refresh Frontier Model Cascade / Fallback rows only if a skill explicitly retains the matrix.
+    if (content.includes('### Sovereign Execution, Token Efficiency & Invariants')) {
       content = content.replace(/\| \*\*Frontier Model Cascade\*\* \| [^\r\n]+/, `| **Frontier Model Cascade** | ${profile.tierEn} |`);
       content = content.replace(/\| \*\*Kaskade Model Frontier\*\* \| [^\r\n]+/, `| **Kaskade Model Frontier** | ${profile.tierEn} |`);
       content = content.replace(/\| \*\*Availability Fallback\*\* \| [^\r\n]+/, `| **Availability Fallback** | ${profile.fallbackEn} (Zero unhandled missing-model errors) |`);
@@ -675,17 +662,10 @@ async function superchargeAllSkills() {
     if (RED_OCEAN_SKILLS.has(skillName)) {
       if (!content.includes('### Blue-Ocean Synergy & Anti-Commodity Protocol')) {
         const enBlock = buildRedToBlueBlockEn(skillName, adapter.domain);
-        content = content.replace(
-          '### Sovereign Execution, Token Efficiency & Invariants',
-          `${enBlock}\n\n### Sovereign Execution, Token Efficiency & Invariants`
-        );
-      }
-      if (!content.includes('### Sinergi Blue-Ocean & Protokol Anti-Komoditas')) {
-        const idBlock = buildRedToBlueBlockId(skillName, adapter.domain);
-        content = content.replace(
-          '### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian',
-          `${idBlock}\n\n### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian`
-        );
+        const idAnchor = content.search(/<a name="bahasa-indonesia"><\/a>|##\s*Bahasa Indonesia/i);
+        if (idAnchor !== -1) {
+          content = content.slice(0, idAnchor).trimEnd() + `\n\n${enBlock}\n\n` + content.slice(idAnchor);
+        }
       }
     }
 

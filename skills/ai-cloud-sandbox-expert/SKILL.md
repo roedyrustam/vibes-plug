@@ -2,7 +2,7 @@
 name: ai-cloud-sandbox-expert
 description: "Isolated cloud microVM sandboxes for AI code execution: Firecracker, E2B, Modal, Daytona, and egress controls / Sandbox microVM cloud terisolasi untuk eksekusi kode AI: Firecracker, E2B, Modal, Daytona, dan kontrol egress."
 author: "Roedy Rustam"
-version: "5.0.0"
+version: "5.2.0"
 ---
 
 # AI Cloud MicroVM Sandbox Expert (2026 Edition)
@@ -30,39 +30,10 @@ version: "5.0.0"
 - **Output Cap**: Truncate captured stdout/stderr deterministically at `<= 256 KB` per command with explicit byte-count metadata.
 
 ### Core Blueprint: Bounded Sandbox Execution Contract
-```typescript
-export interface SandboxExecPolicy {
-  timeoutMs: number;
-  maxMemoryMb: number;
-  maxOutputBytes: number;
-  egressAllowlist: string[];
-}
-
-export const DEFAULT_AGENT_SANDBOX_POLICY: Readonly<SandboxExecPolicy> = {
-  timeoutMs: 30_000,
-  maxMemoryMb: 1024,
-  maxOutputBytes: 262_144,
-  egressAllowlist: []
-};
-
-export function assertSafeSandboxPolicy(policy: SandboxExecPolicy): void {
-  if (policy.timeoutMs <= 0 || policy.timeoutMs > 120_000) {
-    throw new Error(`Unsafe timeoutMs=${policy.timeoutMs}; must be within 1..120000ms.`);
-  }
-  if (policy.maxMemoryMb < 128 || policy.maxMemoryMb > 8192) {
-    throw new Error(`Unsafe maxMemoryMb=${policy.maxMemoryMb}; must be within 128..8192MB.`);
-  }
-  const forbiddenHosts = ['169.254.169.254', '127.0.0.1', 'localhost', 'metadata.google.internal'];
-  for (const host of policy.egressAllowlist) {
-    if (forbiddenHosts.includes(host.toLowerCase())) {
-      throw new Error(`Forbidden SSRF egress target in allowlist: ${host}`);
-    }
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ## Orchestration & Integration
-- **`ephemeral-wasm-sandbox-executor`**: Use WASM for lightweight pure-compute plugins; use `ai-cloud-sandbox-expert` when full Linux syscalls, compilers, or browsers are required.
+- **`wasm-edge-computing-expert`**: Use WASM for lightweight pure-compute plugins; use `ai-cloud-sandbox-expert` when full Linux syscalls, compilers, or browsers are required.
 - **`docker-container-expert`** & **`kubernetes-gitops-platform-expert`**: Hardens base images and sandbox runner pools.
 - **`prompt-injection-firewall`** & **`zero-trust-secret-vault`**: Prevents SSRF and credential exfiltration from untrusted agent code.
 - **`durable-agent-execution-expert`**: Persists workspace snapshots across durable workflow retries.

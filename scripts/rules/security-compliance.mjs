@@ -1,6 +1,6 @@
 /**
  * Security, Testing, Anti-Slop & REA Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (33 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (26 skills).
  */
 export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
   'supabase-security-expert': [
@@ -63,29 +63,6 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       name: 'Mutable npm install With Lifecycle Scripts in CI',
       regex: /\brun:\s*npm\s+install\b(?![^\n]*--ignore-scripts)/,
       remediation: 'Use npm ci --ignore-scripts (or pnpm install --frozen-lockfile with onlyBuiltDependencies) so CI installs exactly the lockfile without postinstall execution.'
-    }
-  ],
-  'formal-theorem-verifier-lean4': [
-    {
-      id: 'LEAN_SORRY_OR_ADMIT',
-      severity: 'ERROR',
-      name: 'Unfinished Proof (sorry / admit)',
-      regex: /(?:^|[^\w'])(?:sorry|admit)(?![\w'])/m,
-      remediation: 'Merged proofs must be closed. Decompose the goal into lemmas and discharge them with omega, simp, decide, or bv_decide; CI must fail on any sorry warning.'
-    },
-    {
-      id: 'LEAN_UNCHECKED_AXIOM',
-      severity: 'ERROR',
-      name: 'Custom axiom Declaration in Specification',
-      regex: /^\s*axiom\s+\w+/m,
-      remediation: 'Custom axioms can make the whole theory inconsistent. Replace with a def + proved theorem, or model the assumption as an explicit hypothesis.'
-    },
-    {
-      id: 'LEAN_FLOAT_IN_SPEC',
-      severity: 'WARN',
-      name: 'Float Used in Formal Specification',
-      regex: /:\s*Float\b/,
-      remediation: 'Float has no useful algebraic laws in Lean proofs. Model money and counters with Nat, Int, or BitVec n for exact fixed-width semantics.'
     }
   ],
   'fga-rebac-authorization-expert': [
@@ -189,15 +166,6 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       remediation: 'Pass the structured error object first: logger.error({ err }, "Operation failed") so the stack trace and error.cause chain are preserved.'
     }
   ],
-  'rea-tool-design': [
-    {
-      id: 'REA_MISSING_EVIDENCE_SPAN',
-      severity: 'WARN',
-      name: 'REA Tool Result Constructed Without Evidence Array',
-      regex: /\bexaminedScope\s*:[\s\S]{0,200}?\bdata\s*:(?![\s\S]{0,200}?\bevidence\s*:)/,
-      remediation: 'Attach a verified ReaEvidenceSpan[] array (artifactDigest, provider, addressOrPath, confidence) to every ReaToolResult.'
-    }
-  ],
   'error-resilience-expert': [
     {
       id: 'RESILIENCE_RETRY_WITHOUT_JITTER',
@@ -294,22 +262,6 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       remediation: 'Set Stryker thresholds.break >= 75 (and >= 95 on financial/auth modules) so surviving mutants fail the CI build.'
     }
   ],
-  'accessibility-testing-expert': [
-    {
-      id: 'A11Y_AXE_COLOR_CONTRAST_RULE_DISABLED',
-      severity: 'WARN',
-      name: 'AxeBuilder Disabling Critical color-contrast Rule in Accessibility Audit',
-      regex: /\.disableRules\s*\(\s*\[\s*['"]color-contrast['"]\s*\]\s*\)/,
-      remediation: 'Do not disable the WCAG 2.2 AA color-contrast rule in production AxeBuilder audits; fix low-contrast tokens (>= 4.5:1 body text, >= 3:1 large text).'
-    },
-    {
-      id: 'A11Y_NON_SEMANTIC_DIV_ONCLICK_WITHOUT_ROLE',
-      severity: 'ERROR',
-      name: 'Non-Semantic <div onClick> Without role="button" and tabIndex={0}',
-      regex: /<div\b(?![^>]*\brole=["']button["'])(?![^>]*\btabIndex=)[^>]*\bonClick=/,
-      remediation: 'Use a semantic <button type="button"> element instead of <div onClick>, or provide role="button", tabIndex={0}, and onKeyDown (Enter/Space) handlers.'
-    }
-  ],
   'post-quantum-crypto-migrator': [
     {
       id: 'PQC_INSECURE_STATIC_PRIME_ECDH',
@@ -340,6 +292,20 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       name: 'Pull Request Approved Without Verifying AST or Syntax Compilation',
       regex: /function\s+approvePullRequest\s*\([^)]*\)[\s\S]{0,200}?return\s+\{\s*approved\s*:\s*true\s*\}(?![\s\S]{0,200}?\b(?:verifyAst|smokeTest|linter)\b)/,
       remediation: 'Autonomous review agents must run AST / compile smoke tests before marking a pull request as approved.'
+    },
+    {
+      id: 'CODERABBIT_CRITICAL_BLOCK_DISABLED',
+      severity: 'ERROR',
+      name: 'CodeRabbit Review Gate With block-on-critical Explicitly Disabled',
+      regex: /block-on-critical\s*:\s*false/,
+      remediation: 'Set block-on-critical: true in CodeRabbit review configurations to prevent merging pull requests containing P0/critical vulnerabilities.'
+    },
+    {
+      id: 'CODERABBIT_MISSING_LOCKFILE_PATH_FILTERS',
+      severity: 'WARN',
+      name: 'CodeRabbit Path Filters Missing Lockfile and Minified Asset Exclusions',
+      regex: /path_filters\s*:\s*\[(?![\s\S]{0,150}?\*\.lock)/,
+      remediation: 'Include lockfiles (*.lock, *-lock.yaml) in path_filters to suppress noisy automated review comments on binary and generated dependency manifests.'
     }
   ],
   'app-analyzer-optimizer': [
@@ -406,22 +372,6 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       remediation: 'Eliminate synthetic AI buzzwords ("seamlessly empower", "where X meets Y"); specify concrete technical behavior, PostgreSQL DDL schemas, and typed contracts.'
     }
   ],
-  'coderabbit': [
-    {
-      id: 'CODERABBIT_CRITICAL_BLOCK_DISABLED',
-      severity: 'ERROR',
-      name: 'CodeRabbit Review Gate With block-on-critical Explicitly Disabled',
-      regex: /block-on-critical\s*:\s*false/,
-      remediation: 'Set block-on-critical: true in CodeRabbit review configurations to prevent merging pull requests containing P0/critical vulnerabilities.'
-    },
-    {
-      id: 'CODERABBIT_MISSING_LOCKFILE_PATH_FILTERS',
-      severity: 'WARN',
-      name: 'CodeRabbit Path Filters Missing Lockfile and Minified Asset Exclusions',
-      regex: /path_filters\s*:\s*\[(?![\s\S]{0,150}?\*\.lock)/,
-      remediation: 'Include lockfiles (*.lock, *-lock.yaml) in path_filters to suppress noisy automated review comments on binary and generated dependency manifests.'
-    }
-  ],
   'firebase-security-expert': [
     {
       id: 'FIREBASE_WILDCARD_PUBLIC_WRITE',
@@ -452,6 +402,27 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       name: 'Vacuous Boolean Assumption Bypassing Formal SMT Verification',
       regex: /solver\.add\s*\(\s*z3\.Bool\.val\s*\(\s*true\s*\)\s*\)|assume\s+true\b/,
       remediation: 'Do not introduce vacuous assumptions or trivial boolean constraints (assume true) that bypass formal verification rigor.'
+    },
+    {
+      id: 'LEAN_SORRY_OR_ADMIT',
+      severity: 'ERROR',
+      name: 'Unfinished Proof (sorry / admit)',
+      regex: /(?:^|[^\w'])(?:sorry|admit)(?![\w'])/m,
+      remediation: 'Merged proofs must be closed. Decompose the goal into lemmas and discharge them with omega, simp, decide, or bv_decide; CI must fail on any sorry warning.'
+    },
+    {
+      id: 'LEAN_UNCHECKED_AXIOM',
+      severity: 'ERROR',
+      name: 'Custom axiom Declaration in Specification',
+      regex: /^\s*axiom\s+\w+/m,
+      remediation: 'Custom axioms can make the whole theory inconsistent. Replace with a def + proved theorem, or model the assumption as an explicit hypothesis.'
+    },
+    {
+      id: 'LEAN_FLOAT_IN_SPEC',
+      severity: 'WARN',
+      name: 'Float Used in Formal Specification',
+      regex: /:\s*Float\b/,
+      remediation: 'Float has no useful algebraic laws in Lean proofs. Model money and counters with Nat, Int, or BitVec n for exact fixed-width semantics.'
     }
   ],
   'mcp-sampling-critic': [
@@ -470,54 +441,6 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       remediation: 'Supply explicit anti-slop rules, security gates, and AST warnings in Critic sampling prompts; never dispatch empty audit rules.'
     }
   ],
-  'rea-analysis-optimization': [
-    {
-      id: 'REA_OPTIMIZE_UNBOUNDED_IN_MEMORY_COLLECTION',
-      severity: 'WARN',
-      name: 'Full Binary Section Materialized into Unbounded In-Memory Buffer Array',
-      regex: /(?:Buffer\.concat|push\s*\(\s*Buffer\.allocUnsafe)[^)]*(?![\s\S]{0,120}?\b(?:maxAllowedBytes|byteLength\s*<=)\b)/,
-      remediation: 'Enforce hard byte boundaries (maxAllowedBytes) on in-memory buffers before decoding multi-megabyte binary sections to prevent Node.js heap OOM.'
-    },
-    {
-      id: 'REA_OPTIMIZE_OMITTED_EXAMINED_SCOPE',
-      severity: 'ERROR',
-      name: 'Empty Binary Analysis Result Returned Without Examined Scope Metadata',
-      regex: /return\s*\{\s*(?:symbols\s*:\s*\[\]|findings\s*:\s*\[\])(?![\s\S]{0,80}?\bexaminedScope\b)/,
-      remediation: 'An empty analysis result proves absence only within the examined range; always attach examinedScope coverage metadata to empty findings.'
-    }
-  ],
-  'rea-changelog-update': [
-    {
-      id: 'REA_CHANGELOG_FABRICATED_HANDLE_ATTRIBUTION',
-      severity: 'ERROR',
-      name: 'Fabricated or Guessed Contributor Handle String Interpolated in Release Notes',
-      regex: /Thanks\s+@\$\{(?:merger|committer|authorName|gitUser)\b/,
-      remediation: 'Never guess or interpolate GitHub handles in public thanks; verify identities via the contribution manifest and retain unresolved commits as user: null.'
-    },
-    {
-      id: 'REA_CHANGELOG_EXCEEDING_GITHUB_BODY_LIMIT',
-      severity: 'WARN',
-      name: 'Release Notes PR Body Generated Without GitHub 65,536-Character Limit Check',
-      regex: /generateReleaseBody\s*\([^)]*\)(?![\s\S]{0,150}?\b(?:65536|65_536)\b)/,
-      remediation: 'Validate rendered release notes length against GitHub API limit (<= 65,536 characters) before writing or updating the Release Please PR body.'
-    }
-  ],
-  'rea-ci-tests-audit': [
-    {
-      id: 'REA_CI_BLANKET_RETRY_LOOP_MASKING_FLAKINESS',
-      severity: 'ERROR',
-      name: 'Blanket Retry Loop Added to Mask Test Flakiness in CI Test Suite',
-      regex: /for\s*\(\s*(?:let|var)\s+\w+\s*=\s*0;\s*\w+\s*<\s*(?:[3-9]|\d{2,});\s*\w+\+\+\s*\)\s*\{\s*try\s*\{\s*(?:await\s+)?runTest/,
-      remediation: 'Do not mask flaky assertions by wrapping tests in unconditional retry loops; diagnose and eliminate the root timing or state mutation defect.'
-    },
-    {
-      id: 'REA_CI_MOCK_CLAIMED_AS_REAL_ENGINE_COVERAGE',
-      severity: 'WARN',
-      name: 'Static Mock Fixtures Asserted as Real Ghidra or LLDB Provider Coverage',
-      regex: /assert\.(?:ok|strictEqual)\s*\([^)]*mockProvider[\s\S]{0,80}?(?:ghidra|lldb|hopper)[^)]*coverage/i,
-      remediation: 'Track boundary mock coverage separately from real-engine test lanes; static mock fixtures do not establish actual provider toolchain behavior.'
-    }
-  ],
   'reverse-engineer-anything': [
     {
       id: 'REA_BINARY_UNSAFE_HOST_EXECUTION',
@@ -532,6 +455,55 @@ export const SECURITY_COMPLIANCE_GUARD_RULES = Object.freeze({
       name: 'Binary Analysis Evidence Claim Emitted Without Target SHA-256 Digest',
       regex: /emitEvidence\s*\(\s*\{[\s\S]{0,100}?(?:symbols|functions|offsets)(?![\s\S]{0,100}?\b(?:targetDigest|sha256)\b)[\s\S]{0,100}?\}\s*\)/,
       remediation: 'Always anchor reverse engineering evidence and decompilation claims with the verifiable SHA-256 target artifact digest.'
+    },
+    {
+      id: 'REA_MISSING_EVIDENCE_SPAN',
+      severity: 'WARN',
+      name: 'REA Tool Result Constructed Without Evidence Array',
+      regex: /\bexaminedScope\s*:[\s\S]{0,200}?\bdata\s*:(?![\s\S]{0,200}?\bevidence\s*:)/,
+      remediation: 'Attach a verified ReaEvidenceSpan[] array (artifactDigest, provider, addressOrPath, confidence) to every ReaToolResult.'
+    },
+    {
+      id: 'REA_OPTIMIZE_UNBOUNDED_IN_MEMORY_COLLECTION',
+      severity: 'WARN',
+      name: 'Full Binary Section Materialized into Unbounded In-Memory Buffer Array',
+      regex: /(?:Buffer\.concat|push\s*\(\s*Buffer\.allocUnsafe)[^)]*(?![\s\S]{0,120}?\b(?:maxAllowedBytes|byteLength\s*<=)\b)/,
+      remediation: 'Enforce hard byte boundaries (maxAllowedBytes) on in-memory buffers before decoding multi-megabyte binary sections to prevent Node.js heap OOM.'
+    },
+    {
+      id: 'REA_OPTIMIZE_OMITTED_EXAMINED_SCOPE',
+      severity: 'ERROR',
+      name: 'Empty Binary Analysis Result Returned Without Examined Scope Metadata',
+      regex: /return\s*\{\s*(?:symbols\s*:\s*\[\]|findings\s*:\s*\[\])(?![\s\S]{0,80}?\bexaminedScope\b)/,
+      remediation: 'An empty analysis result proves absence only within the examined range; always attach examinedScope coverage metadata to empty findings.'
+    },
+    {
+      id: 'REA_CI_BLANKET_RETRY_LOOP_MASKING_FLAKINESS',
+      severity: 'ERROR',
+      name: 'Blanket Retry Loop Added to Mask Test Flakiness in CI Test Suite',
+      regex: /for\s*\(\s*(?:let|var)\s+\w+\s*=\s*0;\s*\w+\s*<\s*(?:[3-9]|\d{2,});\s*\w+\+\+\s*\)\s*\{\s*try\s*\{\s*(?:await\s+)?runTest/,
+      remediation: 'Do not mask flaky assertions by wrapping tests in unconditional retry loops; diagnose and eliminate the root timing or state mutation defect.'
+    },
+    {
+      id: 'REA_CI_MOCK_CLAIMED_AS_REAL_ENGINE_COVERAGE',
+      severity: 'WARN',
+      name: 'Static Mock Fixtures Asserted as Real Ghidra or LLDB Provider Coverage',
+      regex: /assert\.(?:ok|strictEqual)\s*\([^)]*mockProvider[\s\S]{0,80}?(?:ghidra|lldb|hopper)[^)]*coverage/i,
+      remediation: 'Track boundary mock coverage separately from real-engine test lanes; static mock fixtures do not establish actual provider toolchain behavior.'
+    },
+    {
+      id: 'REA_CHANGELOG_FABRICATED_HANDLE_ATTRIBUTION',
+      severity: 'ERROR',
+      name: 'Fabricated or Guessed Contributor Handle String Interpolated in Release Notes',
+      regex: /Thanks\s+@\$\{(?:merger|committer|authorName|gitUser)\b/,
+      remediation: 'Never guess or interpolate GitHub handles in public thanks; verify identities via the contribution manifest and retain unresolved commits as user: null.'
+    },
+    {
+      id: 'REA_CHANGELOG_EXCEEDING_GITHUB_BODY_LIMIT',
+      severity: 'WARN',
+      name: 'Release Notes PR Body Generated Without GitHub 65,536-Character Limit Check',
+      regex: /generateReleaseBody\s*\([^)]*\)(?![\s\S]{0,150}?\b(?:65536|65_536)\b)/,
+      remediation: 'Validate rendered release notes length against GitHub API limit (<= 65,536 characters) before writing or updating the Release Please PR body.'
     }
   ],
   'zero-tech-debt-auditor': [

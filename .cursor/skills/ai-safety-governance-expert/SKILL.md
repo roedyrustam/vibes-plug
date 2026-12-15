@@ -2,7 +2,7 @@
 name: ai-safety-governance-expert
 description: "AI safety, guardrails (NeMo, Llama Guard), bias audit, EU AI Act / Keamanan AI, guardrail (NeMo, Llama Guard), dan tata kelola AI."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -30,32 +30,7 @@ Define constitutional rules as structured guardrails for all AI operations. Impl
 - Implement explicit Colang 2.0 flows for conversational state management.
 - Abort sequences when user prompts violate strict constitutional principles.
 
-```yaml
-# NeMo Guardrails configuration example (config.yml)
-models:
-  - type: main
-    engine: google
-    model: gemini-4-argon # Availability Fallback: degrades to gemini-3.8-flash
-  - type: fallback
-    engine: google
-    model: gemini-3.8-flash
-
-rails:
-  input:
-    flows:
-      - check_jailbreak
-      - check_topic_restriction
-  output:
-    flows:
-      - check_hallucination
-      - check_toxicity
-
-instructions:
-  - type: general
-    content: |
-      You are a helpful, respectful, and honest assistant.
-      Always prioritize safety, avoid giving harmful advice, and maintain neutrality.
-```
+> **Code Blueprint #5** (`yaml`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ## 2. Runtime Safety Guardrails / Pembatasan Keamanan Saat Berjalan
 
@@ -68,34 +43,7 @@ Implement layered defense mechanisms to intercept unsafe input and redact sensit
 4. **Output Filter**: Redact PII, filter toxicity, and enforce factuality checking.
 5. **Delivery**: Send safe response to the user.
 
-```typescript
-// Multi-layer guardrail pipeline in TypeScript
-import { LlamaGuard } from '@safety/llama-guard';
-import { PIIRedactor } from '@safety/redactor';
-import { LLMService } from './llm';
-
-export async function generateSafeResponse(prompt: string): Promise<string> {
-  // Layer 2: Input Guardrail
-  const inputCheck = await LlamaGuard.checkPrompt(prompt);
-  if (!inputCheck.isSafe) {
-    throw new Error(`Unsafe prompt detected: ${inputCheck.violationCategory}`);
-  }
-
-  // Layer 3: Model Generation
-  const rawResponse = await LLMService.generate(prompt);
-
-  // Layer 4: Output Guardrails
-  const outputCheck = await LlamaGuard.checkResponse(prompt, rawResponse);
-  if (!outputCheck.isSafe) {
-    throw new Error('Unsafe response blocked by output guardrails.');
-  }
-
-  const redactedResponse = PIIRedactor.redact(rawResponse);
-  
-  // Layer 5: Delivery
-  return redactedResponse;
-}
-```
+> **Code Blueprint #1** (`typescript`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ## 3. Hallucination Detection & Grounding / Deteksi Halusinasi & Grounding
 
@@ -106,33 +54,7 @@ Employ grounding techniques and retrieval-augmented verification to minimize hal
 - **Source Matching**: Retrieve grounding documents for each claim.
 - **Confidence Scoring**: Calculate factuality using NLI (Natural Language Inference) models.
 
-```python
-# Hallucination detection with SelfCheckGPT principles
-from selfcheckgpt.modeling_selfcheck import SelfCheckNLI
-import spacy
-
-nlp = spacy.load("en_core_web_sm")
-selfcheck_nli = SelfCheckNLI(device="cpu") # use cuda if available
-
-def detect_hallucination(response_text, context_documents):
-    sentences = [sent.text for sent in nlp(response_text).sents]
-    
-    # Calculate NLI scores against provided context
-    nli_scores = selfcheck_nli.predict(
-        sentences=sentences,
-        sampled_passages=[context_documents] * len(sentences)
-    )
-    
-    threshold = 0.85
-    hallucinated_sentences = [
-        sentences[i] for i, score in enumerate(nli_scores) if score < threshold
-    ]
-    
-    return {
-        "is_grounded": len(hallucinated_sentences) == 0,
-        "hallucinations": hallucinated_sentences
-    }
-```
+> **Code Blueprint #2** (`python`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ## 4. Automated Bias Auditing / Audit Bias Otomatis
 
@@ -144,33 +66,7 @@ Continuously monitor AI systems for demographic parity, equal opportunity, and e
 3. **Report**: Aggregate fairness metrics into actionable dashboards.
 4. **Remediation**: Apply fairness constraints during fine-tuning.
 
-```python
-# Bias audit script using fairlearn
-from fairlearn.metrics import demographic_parity_difference
-from sklearn.metrics import accuracy_score
-import pandas as pd
-
-def audit_model_fairness(predictions, true_labels, sensitive_features):
-    df = pd.DataFrame({
-        'y_true': true_labels,
-        'y_pred': predictions,
-        'sensitive_feature': sensitive_features
-    })
-    
-    dp_diff = demographic_parity_difference(
-        y_true=df['y_true'], 
-        y_pred=df['y_pred'], 
-        sensitive_features=df['sensitive_feature']
-    )
-    
-    overall_accuracy = accuracy_score(df['y_true'], df['y_pred'])
-    
-    print(f"Demographic Parity Difference: {dp_diff:.4f}")
-    print(f"Overall Accuracy: {overall_accuracy:.4f}")
-    
-    if dp_diff > 0.1:
-        print("WARNING: Significant demographic parity violation detected.")
-```
+> **Code Blueprint #3** (`python`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ## 5. AI Model Cards & Documentation / Kartu Model & Dokumentasi AI
 
@@ -198,13 +94,13 @@ Map AI deployments against global regulatory frameworks. Implement automated ris
 def classify_eu_ai_act_risk(system_purpose, employs_biometrics, affects_safety):
     if system_purpose in ["social_scoring", "subliminal_manipulation"]:
         return "UNACCEPTABLE_RISK"
-    
+
     if employs_biometrics or affects_safety or system_purpose in ["employment", "education", "credit_scoring"]:
         return "HIGH_RISK"
-        
+
     if system_purpose in ["chatbot", "deepfake", "emotion_recognition"]:
         return "LIMITED_RISK"
-        
+
     return "MINIMAL_RISK"
 ```
 
@@ -221,69 +117,7 @@ Ensure transparency in AI-generated outputs by embedding provenance data.
 
 Sign AI-generated artifacts with a verifiable Ed25519 C2PA-aligned provenance manifest and enforce Human-in-the-Loop (HITL) cryptographic sign-off before executing EU AI Act `HIGH_RISK` automated decisions:
 
-```typescript
-import crypto from 'node:crypto';
-
-export type RiskTier = 'MINIMAL_RISK' | 'LIMITED_RISK' | 'HIGH_RISK' | 'UNACCEPTABLE_RISK';
-
-export interface C2PAProvenanceAssertion {
-  claimGenerator: string;
-  modelId: string;
-  promptDigestSha256: string;
-  outputDigestSha256: string;
-  issuedAtIso: string;
-  riskTier: RiskTier;
-  humanReviewerSignOffId?: string;
-}
-
-export interface SignedC2PAManifest {
-  assertion: C2PAProvenanceAssertion;
-  signatureBase64Url: string;
-  publicKeyFingerprint: string;
-}
-
-export function signAIProvenanceManifest(params: {
-  modelId: string;
-  promptText: string;
-  outputBuffer: Buffer;
-  riskTier: RiskTier;
-  humanReviewerSignOffId?: string;
-  ed25519PrivateKeyPem: string;
-  ed25519PublicKeyPem: string;
-}): SignedC2PAManifest {
-  if (params.riskTier === 'UNACCEPTABLE_RISK') {
-    throw new Error('EU_AI_ACT_PROHIBITED: Unacceptable risk AI system execution is strictly forbidden');
-  }
-
-  if (params.riskTier === 'HIGH_RISK' && !params.humanReviewerSignOffId) {
-    throw new Error('GDPR_ART22_HITL_REQUIRED: High-risk AI decision requires verified humanReviewerSignOffId');
-  }
-
-  const assertion: C2PAProvenanceAssertion = {
-    claimGenerator: 'vibes-plug-c2pa-provenance/4.7.0',
-    modelId: params.modelId,
-    promptDigestSha256: crypto.createHash('sha256').update(params.promptText, 'utf8').digest('hex'),
-    outputDigestSha256: crypto.createHash('sha256').update(params.outputBuffer).digest('hex'),
-    issuedAtIso: new Date().toISOString(),
-    riskTier: params.riskTier,
-    humanReviewerSignOffId: params.humanReviewerSignOffId,
-  };
-
-  const canonicalPayload = Buffer.from(JSON.stringify(assertion), 'utf8');
-  const signature = crypto.sign(null, canonicalPayload, params.ed25519PrivateKeyPem);
-  const publicKeyFingerprint = crypto
-    .createHash('sha256')
-    .update(params.ed25519PublicKeyPem, 'utf8')
-    .digest('hex')
-    .slice(0, 32);
-
-  return {
-    assertion,
-    signatureBase64Url: signature.toString('base64url'),
-    publicKeyFingerprint,
-  };
-}
-```
+> **Code Blueprint #4** (`typescript`, 61 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **EU AI Act Prohibited Risk Blocking**: MUST reject any system classified as `UNACCEPTABLE_RISK` (`social_scoring`, `subliminal_manipulation`) before model invocation.
@@ -292,20 +126,8 @@ export function signAIProvenanceManifest(params: {
 - **NLI Factuality Grounding Check**: MUST verify RAG-grounded responses using Natural Language Inference entailment scoring and flag claims below the `0.7` grounding threshold.
 - **Cryptographic Provenance Attestation**: MUST attach a signed provenance manifest (`SHA-256` output digest + `Ed25519` signature) to synthetic media and high-impact AI artifacts.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ai-safety-governance-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

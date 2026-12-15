@@ -2,7 +2,7 @@
 name: nextjs-app-router-expert
 description: "Next.js 16+ (latest) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, and React Compiler / Panduan Next.js 16+ (terbaru) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, dan React Compiler."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -20,7 +20,7 @@ version: "4.8.0"
 - **Frontend & Design System**: `senior-frontend`, `design-system-architect`, `tailwind-expert`, `modern-css-native-expert`.
 - **State & Data Fetching**: `tanstack-query-expert`, `form-validation-expert`, `database-orm-expert`.
 - **Quality & Performance**: `performance-web-vitals`, `e2e-testing-expert`, `anti-slop`, `visual-ui-auditor`.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `spa-orchestrator`, `fullstack-expert`, `micro-frontend-architect`, `wordpress-headless-expert`, `ephemeral-generative-ui-architect`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `spa-orchestrator`, `fullstack-expert`, `micro-frontend-architect`, `headless-cms-expert`, `ephemeral-generative-ui-architect`
 
 ### Description
 Production-grade architectural guide for **Next.js 16+ (`next@latest`) App Router** and **React 19.2+**. Enforces modern standards: always scaffolding with `npx create-next-app@latest` (or `pnpm create next-app@latest` / `bun create next-app@latest`), Turbopack default bundler, `next.config.ts` with `cacheComponents: true` and `reactCompiler: true`, `proxy.ts` network boundary (replacing legacy `middleware.ts`), asynchronous request APIs (`await params`, `await cookies()`), stable function/component-level `'use cache'` with `cacheLife` and `cacheTag`, React Server Actions with `useActionState` and `useOptimistic`, Parallel & Intercepting Routes, and streaming layouts via `<Suspense>`.
@@ -44,98 +44,19 @@ npx create-next-app@latest my-app --typescript --tailwind --eslint --app --src-d
 npm install next@latest react@latest react-dom@latest
 ```
 
-```typescript
-// next.config.ts (Next.js 16+ Standard)
-import type { NextConfig } from 'next';
+> **Code Blueprint #6** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
-const nextConfig: NextConfig = {
-  cacheComponents: true,
-  reactCompiler: true,
-  images: {
-    formats: ['image/avif', 'image/webp'],
-  },
-  experimental: {
-    optimizePackageImports: ['lucide-react'],
-  },
-};
-
-export default nextConfig;
-```
-
-```typescript
-// proxy.ts (Next.js 16+ Network Boundary — replaces middleware.ts)
-import { NextResponse, type NextRequest } from 'next/server';
-
-export function proxy(request: NextRequest) {
-  const sessionCookie = request.cookies.get('session_token');
-  if (request.nextUrl.pathname.startsWith('/dashboard') && !sessionCookie) {
-    return NextResponse.redirect(new URL('/login', request.url));
-  }
-  return NextResponse.next();
-}
-
-export const config = {
-  matcher: ['/dashboard/:path*'],
-};
-```
+> **Code Blueprint #7** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-7).
 
 ### Core Architectural Patterns
 
 #### 1. Async Request APIs (Mandatory in Next.js 16+)
 In Next.js 16+, dynamic APIs (`params`, `searchParams`, `cookies()`, `headers()`) are strictly asynchronous Promises to enable runtime streaming and static preloading:
-```typescript
-// app/blog/[slug]/page.tsx
-import { cookies, headers } from 'next/headers';
-import { notFound } from 'next/navigation';
-import { db } from '@/lib/db';
-
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
-}
-
-export default async function BlogPostPage({ params, searchParams }: PageProps) {
-  // Await params and searchParams concurrently
-  const [{ slug }, { preview }] = await Promise.all([params, searchParams]);
-  const cookieStore = await cookies();
-  const headerStore = await headers();
-
-  const isPreview = preview === 'true' && cookieStore.get('preview_token')?.value === process.env.PREVIEW_SECRET;
-  const post = await db.posts.findUnique({ where: { slug } });
-
-  if (!post || (!post.published && !isPreview)) {
-    notFound();
-  }
-
-  return (
-    <article className="max-w-3xl mx-auto py-12 px-4">
-      <h1 className="text-4xl font-extrabold tracking-tight">{post.title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">User-Agent: {headerStore.get('user-agent')}</p>
-      <div className="mt-6 prose dark:prose-invert">{post.content}</div>
-    </article>
-  );
-}
-```
+> **Code Blueprint #1** (`typescript`, 31 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Cache Components with `'use cache'`, `cacheLife()`, and `cacheTag()`
 Next.js 16+ stabilizes Cache Components (`cacheComponents: true`) with explicit, declarative function and component-level caching:
-```typescript
-// lib/cached-data.ts
-import { cacheLife, cacheTag } from 'next/cache';
-import { db } from '@/lib/db';
-
-export async function getProductCatalog(category: string) {
-  'use cache';
-  cacheLife('hours'); // Predefined profile: 'seconds', 'minutes', 'hours', 'days', 'weeks', 'max'
-  cacheTag('products', `category-${category}`);
-
-  return await db.products.findMany({
-    where: { category, inStock: true },
-    select: { id: true, name: true, price: true, category: true },
-    orderBy: { createdAt: 'desc' },
-  });
-}
-```
+> **Code Blueprint #8** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-8).
 
 ```typescript
 // In Server Action (app/actions/products.ts)
@@ -153,74 +74,7 @@ export async function updateProductStock(productId: string, inStock: boolean) {
 
 #### 3. React 19 Server Actions with `useActionState` & `useOptimistic`
 Atomic form mutations with automatic pending states, error validation, and zero-latency optimistic updates:
-```tsx
-// app/tasks/task-form.tsx
-'use client';
-
-import { useActionState, useOptimistic, startTransition } from 'react';
-import { createTaskAction, type TaskState } from '@/app/actions/task';
-
-interface Task {
-  id: string;
-  title: string;
-  pending?: boolean;
-}
-
-const initialState: TaskState = { success: false, error: null };
-
-export function TaskManager({ initialTasks }: { initialTasks: Task[] }) {
-  const [state, formAction, isPending] = useActionState(createTaskAction, initialState);
-
-  const [optimisticTasks, addOptimisticTask] = useOptimistic(
-    initialTasks,
-    (currentTasks, newTitle: string) => [
-      ...currentTasks,
-      { id: `temp-${Date.now()}`, title: newTitle, pending: true },
-    ]
-  );
-
-  const handleClientSubmit = (formData: FormData) => {
-    const title = formData.get('title') as string;
-    if (!title?.trim()) return;
-
-    startTransition(async () => {
-      addOptimisticTask(title);
-      await formAction(formData);
-    });
-  };
-
-  return (
-    <div className="space-y-4 max-w-md">
-      <form action={handleClientSubmit} className="flex gap-2">
-        <input
-          name="title"
-          placeholder="New task..."
-          required
-          className="flex-1 px-3 py-2 border rounded-md bg-background"
-        />
-        <button
-          type="submit"
-          disabled={isPending}
-          className="px-4 py-2 bg-primary text-primary-foreground rounded-md disabled:opacity-50"
-        >
-          {isPending ? 'Adding...' : 'Add'}
-        </button>
-      </form>
-
-      {state.error && <p className="text-sm font-medium text-destructive">{state.error}</p>}
-
-      <ul className="divide-y divide-border border rounded-md">
-        {optimisticTasks.map((task) => (
-          <li key={task.id} className={`p-3 text-sm flex justify-between ${task.pending ? 'opacity-60' : ''}`}>
-            <span>{task.title}</span>
-            {task.pending && <span className="text-xs text-muted-foreground">Saving...</span>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-```
+> **Code Blueprint #2** (`tsx`, 66 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 4. Parallel & Intercepting Routes (URL-Preserving Modals)
 Enable modal dialogues with dedicated shareable URLs and seamless backdrop preservation:
@@ -252,195 +106,15 @@ export default async function PhotoModal({ params }: { params: Promise<{ id: str
 
 #### 5. Partial Prerendering (PPR) & Streaming Suspense
 Combines instantaneous static edge delivery with dynamic personalized punch-outs:
-```tsx
-// app/dashboard/page.tsx
-import { Suspense } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
-
-export default function DashboardPage() {
-  return (
-    <main className="p-8 space-y-6">
-      {/* Static Shell: Prerendered at build time and served immediately from CDN */}
-      <header className="border-b pb-4">
-        <h1 className="text-2xl font-bold">Analytics Dashboard</h1>
-        <p className="text-muted-foreground text-sm">Real-time telemetry and revenue tracking</p>
-      </header>
-
-      {/* Dynamic Punch-out: Streamed dynamically from the server */}
-      <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
-        <AsyncMetricsStream />
-      </Suspense>
-    </main>
-  );
-}
-
-async function AsyncMetricsStream() {
-  const metrics = await fetchLiveMetrics();
-  return (
-    <div className="grid grid-cols-3 gap-4">
-      {metrics.map((m) => (
-        <div key={m.name} className="p-4 border rounded-xl bg-card">
-          <div className="text-xs text-muted-foreground">{m.name}</div>
-          <div className="text-2xl font-bold tabular-nums mt-1">{m.value}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-async function fetchLiveMetrics() {
-  return [
-    { name: 'Active Sessions', value: '4,281' },
-    { name: 'Average Latency', value: '18ms' },
-    { name: 'Success Rate', value: '99.98%' },
-  ];
-}
-```
+> **Code Blueprint #3** (`tsx`, 42 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 6. Zero-Latency Curtain / FLIP Page Transition Provider (`src/engine/next.tsx`)
 Next.js App Router lacks an async `before-navigate` hook by default. To run seamless Awwwards curtain/FLIP transitions where the exit animation (`leave()`) overlaps in parallel with `router.prefetch()`, mount a document-level **capture-phase click interceptor** paired with `usePathname()`:
 
-```tsx
-// src/engine/next.tsx — App Router Single-Clock Motion & Parallel Transition Provider
-'use client';
-
-import { useEffect, useRef, type ReactNode } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { boot, leave, cleanup, enter } from './index';
-
-export function EngineProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const booted = useRef(false);
-  const transitioning = useRef(false);
-
-  // 1. Boot engine once on initial mount
-  useEffect(() => {
-    if (booted.current) return;
-    booted.current = true;
-    void boot();
-  }, []);
-
-  // 2. Re-enter whenever pathname changes after navigation
-  useEffect(() => {
-    if (!booted.current || !transitioning.current) return;
-    transitioning.current = false;
-    cleanup();
-    requestAnimationFrame(() => {
-      enter({ transition: true, scrollTop: true });
-    });
-  }, [pathname]);
-
-  // 3. Intercept internal link clicks in capture phase: prefetch + leave() in parallel
-  useEffect(() => {
-    const onClick = async (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const anchor = (e.target as HTMLElement | null)?.closest('a');
-      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-
-      const href = anchor.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-
-      const url = new URL(href, window.location.origin);
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-
-      e.preventDefault();
-      if (transitioning.current) return;
-      transitioning.current = true;
-
-      router.prefetch(url.pathname + url.search);
-      await leave();
-      router.push(url.pathname + url.search);
-    };
-
-    document.addEventListener('click', onClick, { capture: true });
-    return () => document.removeEventListener('click', onClick, { capture: true });
-  }, [router]);
-
-  return (
-    <>
-      <div id="curtain" aria-hidden="true" className="fixed inset-0 z-50 pointer-events-none scale-y-0 bg-neutral-950" />
-      <canvas id="gl" aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none" />
-      {children}
-    </>
-  );
-}
-```
+> **Code Blueprint #4** (`tsx`, 64 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 7. Type-Safe `server-only` Data Access Layer (DAL) with React `cache()` Deduplication & `after()` Background Hook (`src/lib/dal/projects.ts`)
-```typescript
-import 'server-only';
-import { cache } from 'react';
-import { notFound } from 'next/navigation';
-import { after } from 'next/server';
-
-export interface ProjectDto {
-  id: string;
-  name: string;
-  tenantId: string;
-  updatedAt: string;
-}
-
-export interface DalDatabaseClient {
-  project: {
-    findFirst: (args: { where: { id: string; tenantId: string }; select: Record<string, boolean> }) => Promise<{
-      id: string;
-      name: string;
-      tenantId: string;
-      updatedAt: Date;
-    } | null>;
-  };
-  auditLog: {
-    create: (args: { data: Record<string, unknown> }) => Promise<void>;
-  };
-}
-
-export interface ViewerSession {
-  userId: string;
-  tenantId: string;
-}
-
-/**
- * Per-request memoized DAL function (React cache deduplication)
- */
-export function createProjectDal(db: DalDatabaseClient, verifySession: () => Promise<ViewerSession | null>) {
-  return cache(async (projectId: string): Promise<ProjectDto> => {
-    const session = await verifySession();
-    if (!session?.tenantId) {
-      notFound();
-    }
-
-    const project = await db.project.findFirst({
-      where: { id: projectId, tenantId: session.tenantId },
-      select: { id: true, name: true, tenantId: true, updatedAt: true },
-    });
-
-    if (!project) {
-      notFound();
-    }
-
-    // Next.js 16+ stable after() executes non-blocking post-response telemetry
-    after(async () => {
-      await db.auditLog.create({
-        data: {
-          eventType: 'PROJECT_READ',
-          tenantId: session.tenantId,
-          actorId: session.userId,
-          resourceId: projectId,
-          timestamp: new Date(),
-        },
-      });
-    });
-
-    return {
-      id: project.id,
-      name: project.name,
-      tenantId: project.tenantId,
-      updatedAt: project.updatedAt.toISOString(),
-    };
-  });
-}
-```
+> **Code Blueprint #5** (`typescript`, 71 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Mandatory Latest Next.js Version (`next@latest` / Next.js 16+)**:
@@ -453,24 +127,12 @@ export function createProjectDal(db: DalDatabaseClient, verifySession: () => Pro
    - Dynamic route segments using asynchronous components or streaming MUST have corresponding `loading.tsx` and `error.tsx` boundary handlers.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `nextjs-app-router-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `nextjs-app-router-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec nextjs-app-router-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 ### Executable Verification Script

@@ -2,7 +2,7 @@
 name: prd-architect
 description: "Continuous PRD, ERD, and architectural documentation generation / Pembuatan dokumen PRD, ERD, dan arsitektur sistem secara kontinu."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -56,82 +56,7 @@ A mandatory lifecycle guardrail covering two distinct phases:
 6. **Reference**: Cite these documents in all subsequent decisions.
 
 #### PRD-as-Code Template (12 Sections)
-```markdown
-# Product Requirements Document (PRD)
-**Project**: [Project Name]
-**Version**: 1.0.0
-**Status**: Draft | In Review | Approved
-**Created**: YYYY-MM-DD
-**Last Updated**: YYYY-MM-DD
-
----
-## 1. Executive Summary
-[2-3 sentences: What is this product? Who is it for? What problem does it solve?]
-
-## 2. Problem Statement
-**Problem**: [Clear description]
-**Target Users**: [Specific segments]
-**Current Pain Points**: [List]
-
-## 3. Goals & Success Metrics
-| Goal | Metric | Target |
-|---|---|---|
-| [Goal] | [Metric] | [Target] |
-
-## 4. User Personas
-### Persona 1: [Name]
-- **Role**: [Job title]
-- **Goals**: [What they want to achieve]
-- **Frustrations**: [What currently doesn't work]
-- **Key Behaviors**: [How they'll use this product]
-
-## 5. Feature Requirements
-### MVP Features (Must Have — v1.0)
-- [ ] **[Core Business Feature]**: [Description. Acceptance criteria: ...]
-- [ ] **Legal & Privacy Trio (Mandatory)**: Functional implementations for (1) Privacy Policy (`/privacy`), (2) Terms & Conditions (`/terms`), and (3) User Data Deletion (`/delete-account` or `/data-deletion` + backend deletion endpoint) compliant with UU No. 27/2022 (UU PDP), GDPR Art. 17, Apple 5.1.1(v), and Google Play Data Safety policies.
-### Phase 2 Features (Should Have — v1.x)
-- [ ] **[Feature Name]**: [Description]
-### Future Features (Nice to Have — v2.0+)
-- [ ] **[Feature Name]**: [Description]
-
-## 6. Technical Architecture
-### Stack Decision
-| Layer | Technology | Rationale |
-|---|---|---|
-| [Layer] | [Technology] | [Reason] |
-### Architecture Decisions (ADRs)
-- **ADR-001**: [Decision title] — [Decision made and why]
-### Multi-Entry Points (if SaaS)
-| Entry Point | Domain | Purpose |
-|---|---|---|
-| [Entry] | [Domain] | [Purpose] |
-
-## 7. Data Model (High-Level)
-users ──belongs_to──> workspaces (via workspace_members)
-workspaces ──has_many──> projects
-
-## 8. User Flows
-### Primary Flow: [Name]
-1. User [action 1]
-2. System [response 1]
-
-## 9. Non-Functional Requirements
-| Requirement | Target |
-|---|---|
-| Performance | LCP < 2.5s, INP < 200ms |
-| Compliance & Privacy | UU No. 27/2022 (UU PDP), GDPR Art. 17, Apple 5.1.1(v), Google Play Data Safety |
-
-## 10. Out of Scope
-- [Explicitly excluded item]
-
-## 11. Open Questions
-- [ ] [Question that needs decision]
-
-## 12. Approval & Sign-off
-| Stakeholder | Role | Status |
-|---|---|---|
-| [Name] | [Role] | [Status] |
-```
+> **Code Blueprint #1** (`markdown`, 74 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Phase 2: Post-Code Maintenance & Update Protocol
 
@@ -179,20 +104,8 @@ After every successful feature implementation:
 2. **Terms & Conditions / Syarat & Ketentuan** (`/terms` or `/terms-and-conditions`): Legally binding terms covering service access, acceptable use, liability caps, and dispute resolution.
 3. **User Data Deletion / Hapus Data** (`/delete-account` or `/data-deletion`): Public web URL + in-app settings action allowing users to request complete account and personal data erasure, wired to backend crypto-shredding endpoints.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec prd-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

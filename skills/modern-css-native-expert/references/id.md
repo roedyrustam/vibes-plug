@@ -87,3 +87,28 @@ dialog[open]::backdrop {
 Implementasikan dialog M3 dan modal bottom sheet secara native menggunakan `<dialog>` dan `@starting-style` dengan kurva Emphasized Decelerate M3 (`cubic-bezier(0.05, 0.7, 0.1, 1.0)`):
 - Hubungkan token bentuk M3 (`--md-sys-shape-corner-extra-large: 28px`) dan surface container (`--md-sys-color-surface-container-high`).
 - Backdrop scrim M3 transparan bertransisi halus ke opasitas 32% hitam (`rgb(0 0 0 / 32%)`).
+
+## Integrasi Orkestrasi
+Terintegrasi erat dengan skill berikut:
+- **`modern-web-guidance`**: Tool pendamping utama untuk menelusuri standar terbaik CSS native modern (`npx -y modern-web-guidance@latest search "<query>"`).
+- **`design-system-architect`**: Menyuplai definisi token headless dan hierarki kontainer permukaan.
+- **`tailwind-expert`**: Menjembatani primitif CSS native dengan direktif `@theme` dan utilitas dinamis Tailwind v4.
+- **`visual-ui-auditor`**: Memvalidasi transisi top-layer yang halus, indikator fokus, dan stabilitas tata letak.
+- **`anti-slop`**: Menghilangkan polyfill JavaScript yang tidak diperlukan dan pembungkus div-soup.
+- **`senior-frontend`**: Mengintegrasikan fitur CSS native ke dalam arsitektur React 19 / Next.js 16.
+
+### Hard Guardrails (Invarian Deklaratif)
+- **Invarian Anchor Positioning Native**: Tooltip, menu mengambang, dan popover WAJIB memanfaatkan CSS Anchor Positioning (`anchor-name`, `position-anchor`, `position-try-fallbacks`) tanpa mengimpor pustaka JavaScript pihak ketiga (Popper, Floating UI).
+- **Invarian Transisi Top-Layer Diskrit**: Transisi buka/tutup modal dialog dan popover wajib menggunakan `@starting-style` dan `transition-behavior: allow-discrete` untuk menganimasikan elemen dari status `display: none` tanpa hack JavaScript `setTimeout`.
+- **Isolasi Komponen Container Query**: Komponen sistem desain yang dapat digunakan kembali wajib mengandalkan container query (`@container`) untuk penyesuaian tipografi dan layout, menghindari media query viewport kaku (`@media (min-width: ...)`).
+- **Hierarki Lapisan Kaskade Ketat (`@layer`)**: Lembar gaya CSS terpadu wajib mendeklarasikan lapisan kaskade eksplisit (`@layer base, components, utilities;`) guna mengeliminasi perang `!important` dan memastikan spesifisitas terprediksi.
+
+### Non-Functional Requirements (NFR)
+- **Fluiditas Animasi**: Transisi terakselerasi perangkat keras 60fps/120fps.
+- **Zero Runtime Overhead**: 0 kilobyte JavaScript runtime yang dipakai untuk kalkulasi posisi tooltip/popover.
+- **Kepatuhan Standar Browser**: 100% kepatuhan terhadap baseline platform web modern.
+
+### Sinergi Blue-Ocean & Protokol Anti-Komoditas
+- **Pasangan Wajib Blue-Ocean**: Selalu komposisikan `modern-css-native-expert` bersama `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` agar boilerplate standar naik kelas menjadi arsitektur produksi terverifikasi dan *self-healing*.
+- **Mandat Anti-Komoditas**: Tolak UI generik: wajibkan kontrak interaktif 5-state, `tabular-nums`, border tegas 1px, serta verifikasi multimodal `vibes visual-audit` sebelum menulis ke disk.
+- **Gerbang Pra-Disk**: Jalankan `vibes verify-gate` dan `vibes skill auto-diff --json` untuk menyuntikkan slice <350 token serta mencegah placeholder slop.

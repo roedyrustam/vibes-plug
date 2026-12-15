@@ -1,8 +1,8 @@
 ---
 name: ai-code-review-autonomous
-description: "Autonomous AI code self-review: syntax, logic, security, and perf / Review mandiri kode AI: sintaks, logika, keamanan, dan performa."
+description: "Autonomous AI code self-review, CodeRabbit 2.x PR summarization, security/perf static gates, and developer feedback / Review kode otomatis AI, ringkasan PR CodeRabbit 2.x, gerbang keamanan, dan umpan balik developer."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,7 +16,7 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Anti-Slop & Quality Gates**: `anti-slop`, `coderabbit`, `zero-tech-debt-auditor`
+- **Anti-Slop & Quality Gates**: `anti-slop`, `zero-tech-debt-auditor`
 - **TDD & Automated Debugging**: `autonomous-tdd-debugger`, `property-mutation-testing-expert`, `formal-spec-z3-verifier`
 - **Security & Red Teaming**: `autonomous-red-teamer`, `prompt-injection-firewall`
 - **Architecture & Clean Code**: `scalability-clean-code`, `living-codebase-ast-graph`, `typescript-expert`
@@ -40,103 +40,13 @@ Activate this skill when:
 
 #### 1. The 5-Pass Self-Review Protocol
 
-```
-GENERATED CODE
-      │
-      ▼
-┌──────────────────┐
-│ PASS 1: SYNTAX   │  Does this code compile/parse without errors?
-│                  │  - Type correctness (TypeScript strict mode)
-│                  │  - Import resolution (no phantom imports)
-│                  │  - JSX/HTML well-formedness
-│                  │  - Missing semicolons, brackets, parentheses
-└──────┬───────────┘
-       │
-       ▼
-┌──────────────────┐
-│ PASS 2: LOGIC    │  Does this code do what it's supposed to do?
-│                  │  - Edge cases (null, empty, boundary values)
-│                  │  - Off-by-one errors in loops/slicing
-│                  │  - Async/await correctness (missing awaits)
-│                  │  - State mutation side effects
-│                  │  - Race conditions in concurrent code
-└──────┬───────────┘
-       │
-       ▼
-┌──────────────────┐
-│ PASS 3: ARCH     │  Does this code fit the project's architecture?
-│                  │  - Follows established patterns (DDD, MVC, etc.)
-│                  │  - Uses existing utility functions, not duplicates
-│                  │  - Respects separation of concerns
-│                  │  - Consistent with existing naming conventions
-│                  │  - No circular dependencies introduced
-└──────┬───────────┘
-       │
-       ▼
-┌──────────────────┐
-│ PASS 4: SECURITY │  Is this code safe in production?
-│                  │  - SQL injection (parameterized queries?)
-│                  │  - XSS (user input sanitized before render?)
-│                  │  - Auth bypass (route protection verified?)
-│                  │  - Secret exposure (no hardcoded keys/tokens)
-│                  │  - IDOR (authorization checked per resource?)
-└──────┬───────────┘
-       │
-       ▼
-┌──────────────────┐
-│ PASS 5: PERF     │  Will this code perform at scale?
-│                  │  - N+1 query patterns in ORM calls
-│                  │  - Unbounded array/list operations
-│                  │  - Missing pagination on list endpoints
-│                  │  - Memory leaks (unclosed streams, listeners)
-│                  │  - Unnecessary re-renders in React components
-└──────┬───────────┘
-       │
-       ▼
-  REVIEWED CODE → Present to User
-```
+> **Code Blueprint #1** (`text`, 53 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Self-Review Prompt Template
 
 After generating code, the agent internally executes this checklist:
 
-```
-SELF-REVIEW CHECKLIST for [filename]:
-
-PASS 1 — SYNTAX:
-□ All imports resolve to real modules/packages that exist in the project
-□ TypeScript types are correct — no `any` unless explicitly justified
-□ All brackets, parentheses, and JSX tags are balanced
-□ No unreachable code after return/throw statements
-
-PASS 2 — LOGIC:
-□ Function handles null/undefined inputs gracefully
-□ Array operations handle empty arrays
-□ Async functions are properly awaited at call sites
-□ Error paths return meaningful error messages, not silent failures
-□ Loop/index boundaries are correct (no off-by-one)
-
-PASS 3 — ARCHITECTURE:
-□ New code uses existing project utilities (not reimplementing)
-□ File location follows project's directory convention
-□ Naming follows project's established patterns
-□ No circular imports introduced
-□ Single Responsibility Principle maintained
-
-PASS 4 — SECURITY:
-□ User input is validated/sanitized before use
-□ Database queries use parameterized statements
-□ API endpoints check authentication and authorization
-□ No secrets, keys, or tokens in source code
-□ CORS and CSP headers are correctly configured
-
-PASS 5 — PERFORMANCE:
-□ Database queries avoid N+1 patterns (use joins/includes)
-□ List endpoints have pagination
-□ React components are memoized where appropriate
-□ No unbounded memory growth patterns
-□ Event listeners are cleaned up on unmount
-```
+> **Code Blueprint #2** (`text`, 35 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. Cross-File Consistency Verification
 
@@ -185,32 +95,7 @@ interface CrossFileCheck {
 ---
 
 #### Diff Hunk Risk Scorer & Review Gate (TypeScript)
-```typescript
-export interface DiffHunkAudit {
-  filePath: string;
-  addedLines: string[];
-  riskScore: number;
-  blockingReasons: string[];
-}
-
-export function auditGitDiffHunk(filePath: string, addedLines: readonly string[]): DiffHunkAudit {
-  const blockingReasons: string[] = [];
-  let riskScore = 0;
-
-  for (const line of addedLines) {
-    if (/dangerouslySetInnerHTML|evals*(/.test(line)) {
-      riskScore += 50;
-      blockingReasons.push('Unsafe execution sink detected in diff');
-    }
-    if (/catchs*([^)]*)s*{s*}/.test(line)) {
-      riskScore += 40;
-      blockingReasons.push('Silent empty catch block introduced');
-    }
-  }
-
-  return { filePath, addedLines: [...addedLines], riskScore, blockingReasons };
-}
-```
+> **Code Blueprint #3** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Evidence-Backed Findings with File & Line Links**:
@@ -222,19 +107,10 @@ export function auditGitDiffHunk(filePath: string, addedLines: readonly string[]
 4. **Actionable Remediation Diffs & Zero Sycophancy**:
    - Every flagged defect MUST include a concrete drop-in remediation diff or code snippet. Sycophantic conversational praise and filler commentary are prohibited under Anti-Slop directives.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ai-code-review-autonomous <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated CodeRabbit 2.x PR Review Automation
+Includes `.coderabbit.yaml` strict path filters, agentic PR summarization, and blocking critical review gates — see [references/coderabbit.md](references/coderabbit.md).
 
 ---
 

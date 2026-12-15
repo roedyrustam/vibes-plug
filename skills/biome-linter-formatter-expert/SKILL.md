@@ -2,7 +2,7 @@
 name: biome-linter-formatter-expert
 description: "Biome Rust linter & formatter, ESLint/Prettier migration, and tooling / Linter & formatter Biome Rust, migrasi ESLint/Prettier, dan tooling."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,10 +16,10 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Code Review & Quality Gate**: `anti-slop`, `ai-code-review-autonomous`, `coderabbit`, `zero-tech-debt-auditor`
+- **Code Review & Quality Gate**: `anti-slop`, `ai-code-review-autonomous`, `zero-tech-debt-auditor`
 - **Testing & Test-Driven Development**: `autonomous-tdd-debugger`, `e2e-testing-expert`, `property-mutation-testing-expert`
 - **TypeScript & Compilers**: `typescript-expert`, `spec-driven-development-expert`
-- **Monorepo & CI/CD Tooling**: `monorepo-architect`, `ci-cd-devops-architect`, `github-actions-expert`
+- **Monorepo & CI/CD Tooling**: `monorepo-architect`, `ci-cd-devops-architect`
 - **Lifecycle & Governance**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`
 
 ### Description
@@ -41,60 +41,7 @@ Expert guide for Biome v2, the unified, ultra-fast Rust-based linter, formatter,
 
 ### Production `biome.json` Configuration (v2.0 Standard)
 
-```json
-{
-  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-  "files": {
-    "ignoreUnknown": false,
-    "includes": ["src/**/*", "scripts/**/*", "tests/**/*"]
-  },
-  "formatter": {
-    "enabled": true,
-    "formatWithErrors": false,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineEnding": "lf",
-    "lineWidth": 100
-  },
-  "organizeImports": {
-    "enabled": true
-  },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true,
-      "complexity": {
-        "noExcessiveCognitiveComplexity": "warn",
-        "noVoid": "error"
-      },
-      "correctness": {
-        "noUnusedVariables": "error",
-        "useHookAtTopLevel": "error"
-      },
-      "suspicious": {
-        "noExplicitAny": "warn",
-        "noArrayIndexKey": "warn"
-      },
-      "style": {
-        "useConst": "error",
-        "useTemplate": "error"
-      }
-    }
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "semicolons": "always",
-      "trailingCommas": "es5"
-    }
-  }
-}
-```
+> **Code Blueprint #1** (`json`, 52 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Git Hook Integration with Lefthook (Sub-Second Pre-Commit)
 
@@ -144,73 +91,20 @@ language js
 ### Monorepo Override & Scoped Test Relaxation (`apps/web/biome.json`)
 Inherit root `biome.json` settings across a Turborepo/pnpm monorepo with `"extends": "//"` while relaxing mock rules only inside `*.test.ts` files:
 
-```json
-{
-  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
-  "extends": "//",
-  "overrides": [
-    {
-      "includes": ["**/*.test.ts", "**/*.spec.tsx"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noExplicitAny": "off"
-          }
-        }
-      }
-    }
-  ]
-}
-```
+> **Code Blueprint #2** (`json`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Programmatic Biome JSON Diagnostics Parser (TypeScript)
 Parse `biome ci --reporter=json` output for automated CI annotations and self-healing repair loops:
 
-```typescript
-// src/quality/biome-json-reporter.ts
-export interface BiomeDiagnosticEntry {
-  readonly category: string;
-  readonly severity: 'error' | 'warning' | 'information';
-  readonly description: string;
-  readonly location: {
-    readonly path: { readonly file: string };
-    readonly span?: readonly [number, number];
-  };
-}
-
-export interface BiomeJsonReport {
-  readonly summary: {
-    readonly errors: number;
-    readonly warnings: number;
-  };
-  readonly diagnostics: readonly BiomeDiagnosticEntry[];
-}
-
-export function extractActionableBiomeErrors(rawJson: string): BiomeDiagnosticEntry[] {
-  const parsed = JSON.parse(rawJson) as BiomeJsonReport;
-  return (parsed.diagnostics ?? []).filter((d) => d.severity === 'error');
-}
-```
+> **Code Blueprint #3** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `biome-linter-formatter-expert` with `autonomous-tdd-debugger`, `autonomous-red-teamer`, `ephemeral-wasm-sandbox-executor`, `prompt-injection-firewall`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `biome-linter-formatter-expert` with `autonomous-tdd-debugger`, `autonomous-red-teamer`, `wasm-edge-computing-expert`, `prompt-injection-firewall`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Elevate routine tests into continuous self-healing: validate candidate patches in `vibes sandbox --verify`, fuzz OWASP/injection vectors, and gate commits via `vibes skill auto-diff`.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec biome-linter-formatter-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

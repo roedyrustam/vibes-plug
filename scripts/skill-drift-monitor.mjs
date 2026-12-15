@@ -2,8 +2,8 @@
 /**
  * 🌊 Vibes-Plug Automated Skill Health & Framework Drift Monitor (2026 Edition)
  *
- * Scans all 178 skills across the Vibes-Plug catalog to detect:
- * 1. Framework drift & deprecated legacy patterns (React 19 / Next 15 / Tailwind v4 / Node 24 alignment)
+ * Scans all canonical skills across the Vibes-Plug catalog to detect:
+ * 1. Framework drift & deprecated legacy patterns (React 19 / Next.js 16 / Tailwind v4 / Node 24 alignment)
  * 2. Cross-skill dependency graph integrity (dead links, phantom references, in/out-degree centrality)
  * 3. Master orchestrator registration (brainstorming & zero-to-prod-orchestrator)
  * 4. Sovereign Anti-Slop Directive compliance & information density
@@ -40,7 +40,30 @@ export const DEPRECATED_SKILL_REFS = Object.freeze([
   'ai-evals-benchmark-expert',
   'ui-ux-expert',
   'vibe-code-gardener',
-  'monday-design-aesthetic'
+  'monday-design-aesthetic',
+  'rea-tool-design',
+  'rea-analysis-optimization',
+  'rea-ci-tests-audit',
+  'rea-changelog-update',
+  'thinking-budget-orchestrator',
+  'adaptive-model-cascade',
+  'context-window-engineer',
+  'formal-theorem-verifier-lean4',
+  'coderabbit',
+  'openapi-swagger-codegen-expert',
+  'accessibility-testing-expert',
+  'github-actions-expert',
+  'mvc-expert',
+  'ephemeral-wasm-sandbox-executor',
+  'screenshot-to-code-expert',
+  'multimodal-spatial-video-cloner',
+  'proactive-background-watcher',
+  'cron-scheduler-expert',
+  'mpa-orchestrator',
+  'web-scraper',
+  'structured-output-contracts',
+  'wordpress-headless-expert',
+  'doku-mcp-server'
 ]);
 
 // Deprecated syntax patterns or obsolete framework idioms
@@ -241,7 +264,10 @@ export function auditSkill(skillName, content, ecosystemContext) {
     }
   }
 
-  if (codeBlocksCount === 0) {
+  const hasProgressiveBlueprints = /references\/(?:blueprints|deep-guide|finops-routing-blueprints|rust-2024-blueprints|audit-blueprints|workflow-and-routing)\.md/i.test(content) ||
+    /Code Blueprint #\d+/i.test(content);
+
+  if (codeBlocksCount === 0 && !hasProgressiveBlueprints) {
     score -= 10;
     issues.push({ code: 'NO_CODE_BLOCKS', message: 'Skill contains zero code blocks or practical implementation examples' });
     recommendations.push('Include concrete, working code blocks illustrating the patterns.');

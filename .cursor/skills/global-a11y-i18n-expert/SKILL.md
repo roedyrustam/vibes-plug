@@ -1,8 +1,8 @@
 ---
 name: global-a11y-i18n-expert
-description: "Web accessibility (WCAG) and internationalization (i18n) / Aksesibilitas web (WCAG) dan internasionalisasi (i18n)."
+description: "Web accessibility (WCAG 2.2), automated axe-core & Playwright a11y testing, and internationalization (i18n/RTL) / Aksesibilitas web (WCAG 2.2), pengujian otomatis axe-core & Playwright, dan internasionalisasi (i18n/RTL)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -27,76 +27,11 @@ Production guide for building universally accessible, globally adaptable web app
 
 ### Accessible Modal Component with Focus Trap (HTML5 Native Dialog)
 
-```tsx
-// src/components/ui/AccessibleModal.tsx
-'use client';
-
-import { useEffect, useRef } from 'react';
-
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-}
-
-export function AccessibleModal({ isOpen, onClose, title, children }: ModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen && !dialog.open) {
-      dialog.showModal(); // Native browser focus-trap and backdrop handling
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-labelledby="modal-title"
-      className="rounded-xl border border-slate-200 bg-white p-6 shadow-xl backdrop:bg-slate-950/50 max-w-lg w-full outline-none"
-    >
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 id="modal-title" className="text-lg font-bold text-slate-900">
-          {title}
-        </h2>
-        <button
-          onClick={onClose}
-          aria-label="Close dialog"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-slate-950"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="mt-4">{children}</div>
-    </dialog>
-  );
-}
-```
+> **Code Blueprint #1** (`tsx`, 49 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Type-Safe Locale Routing with `next-intl` (Next.js 16)
 
-```typescript
-// src/i18n/request.ts
-import { getRequestConfig } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-
-export const locales = ['en', 'id', 'ar'] as const;
-export type Locale = (typeof locales)[number];
-
-export default getRequestConfig(async ({ locale }) => {
-  if (!locales.includes(locale as any)) notFound();
-
-  return {
-    messages: (await import(`../../messages/${locale}.json`)).default,
-  };
-});
-```
+> **Code Blueprint #2** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### CSS Logical Properties for RTL Support
 Never use physical directional properties (`left`, `right`). Use logical properties so layouts flip automatically in RTL locales:
@@ -120,7 +55,7 @@ Never use physical directional properties (`left`, `right`). Use logical propert
 ## Orchestration & Integration
 - **`modern-web-guidance`**: HTML5/CSS standards, modern browser APIs, and accessibility guidelines.
 - **`design-system-architect`**: Accessible design tokens, semantic focus indicators, and headless primitives.
-- **`accessibility-testing-expert`**: Automates axe-core and Pa11y compliance tests in CI.
+- ****: Automates axe-core and Pa11y compliance tests in CI.
 - **`ui-ux-pro-max`**: Ensures color contrast ratios meet the 4.5:1 WCAG AA baseline and RTL layouts.
 - **`visual-ui-auditor`**: Multimodal vision auditing of contrast, typography, and focus ring visibility.
 - **`anti-slop`**: Anti-slop accessibility, eliminating fake pseudo-buttons (`<div onClick>`) and missing labels.
@@ -138,23 +73,14 @@ Never use physical directional properties (`left`, `right`). Use logical propert
    - UI components MUST NOT hardcode user-facing strings or interpolate dynamic text without type-safe translation keys (`useTranslations()` or `t('key')`). Missing translation fallback keys that render blank or raw identifiers to users are strictly prohibited.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `global-a11y-i18n-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `global-a11y-i18n-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec global-a11y-i18n-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 100% WCAG 2.2 AA compliance (0 axe-core critical violations), 100% type-safe i18n key coverage, zero missing aria-labels on interactive elements, CSS logical properties for RTL; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated Automated Accessibility Testing
+Includes axe-core + Playwright WCAG 2.2 AA/AAA CI gates, keyboard focus-trap verification, and semantic ARIA checks — see [references/accessibility-testing-expert.md](references/accessibility-testing-expert.md).
 
 ---
 
@@ -162,27 +88,3 @@ Never use physical directional properties (`left`, `right`). Use logical propert
 ## Bahasa Indonesia
 
 Panduan lengkap, pola produksi, dan contoh kode dalam Bahasa Indonesia untuk skill `global-a11y-i18n-expert` tersedia melalui Progressive Disclosure di [references/id.md](references/id.md).
-
-## Integrasi Orkestrasi
-- **`modern-web-guidance`**: Standar HTML5/CSS, API browser modern, dan pedoman aksesibilitas.
-- **`design-system-architect`**: Token desain aksesibel, indikator fokus semantik, dan komponen headless.
-- **`accessibility-testing-expert`**: Menjalankan pengujian otomatis axe-core di pipeline CI/CD.
-- **`ui-ux-pro-max`**: Menjamin keterbacaan tipografi dan kontras warna yang nyaman di mata sesuai WCAG AA.
-- **`visual-ui-auditor`**: Audit visual multimodal untuk kontras warna, tipografi, dan visibilitas garis fokus.
-- **`anti-slop`**: Aksesibilitas anti-slop, mengeliminasi pseudo-button palsu (`<div onClick>`) dan label hilang.
-- **`senior-frontend`**: Membangun komponen UI aksesibel menggunakan HTML semantik.
-- **`nextjs-app-router-expert`**: Mengelola perutean dinamis berbasis bahasa pada URL.
-
-### Sinergi Blue-Ocean & Protokol Anti-Komoditas
-- **Pasangan Wajib Blue-Ocean**: Selalu komposisikan `global-a11y-i18n-expert` bersama `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` agar boilerplate standar naik kelas menjadi arsitektur produksi terverifikasi dan *self-healing*.
-- **Mandat Anti-Komoditas**: Tolak UI generik: wajibkan kontrak interaktif 5-state, `tabular-nums`, border tegas 1px, serta verifikasi multimodal `vibes visual-audit` sebelum menulis ke disk.
-- **Gerbang Pra-Disk**: Jalankan `vibes verify-gate` dan `vibes skill auto-diff --json` untuk menyuntikkan slice <350 token serta mencegah placeholder slop.
-
-### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian
-| Dimensi | Mandat Berdaulat & Kontrak Deterministik |
-| :--- | :--- |
-| **Kaskade Model Frontier** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Invarian Fallback Ketersediaan** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Bebas gagal saat model belum tersedia/kuota penuh) |
-| **Protokol Hemat Token & KV-Cache** | Kunci instruksi & skema statis di prefix awal (`kv-cache-prefix-optimizer`); kirim potongan `CONTEXT_MAP.md` (<250 token/panggilan) saat Fan-Out |
-| **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec global-a11y-i18n-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **Invarian NFR & Anti-Slop** | 100% kepatuhan WCAG 2.2 AA (0 pelanggaran kritis axe-core), 100% cakupan key i18n type-safe, zero ketiadaan aria-label pada elemen interaktif, properti logika CSS untuk RTL; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |

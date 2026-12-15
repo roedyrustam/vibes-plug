@@ -12,7 +12,7 @@
  *   vibes detect [targetDir] [--apply] [--json]
  * 
  * @author Roedy Rustam
- * @version 5.1.1
+ * @version 5.2.0
  */
 
 import fs from 'node:fs/promises';
@@ -120,9 +120,9 @@ const FILE_INDICATORS = [
   { file: 'Dockerfile', skills: ['docker-container-expert', 'ci-cd-devops-architect'], stack: 'Docker' },
   { file: 'docker-compose.yml', skills: ['docker-container-expert', 'ci-cd-devops-architect'], stack: 'Docker Compose' },
   { file: 'compose.yaml', skills: ['docker-container-expert', 'ci-cd-devops-architect'], stack: 'Docker Compose v2' },
-  { file: '.github/workflows', skills: ['github-actions-expert', 'ci-cd-devops-architect'], stack: 'GitHub Actions' },
-  { file: 'openapi.yaml', skills: ['openapi-swagger-codegen-expert', 'spec-driven-development-expert'], stack: 'OpenAPI' },
-  { file: 'openapi.json', skills: ['openapi-swagger-codegen-expert', 'spec-driven-development-expert'], stack: 'OpenAPI' }
+  { file: '.github/workflows', skills: ['ci-cd-devops-architect'], stack: 'GitHub Actions' },
+  { file: 'openapi.yaml', skills: ['spec-driven-development-expert'], stack: 'OpenAPI' },
+  { file: 'openapi.json', skills: ['spec-driven-development-expert'], stack: 'OpenAPI' }
 ];
 
 /**

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-dispatcher.mjs
- * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine (v5.1.1)
+ * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine
  *
- * Bridges all 183 declarative skills in `skills/` with deterministic runtime execution
+ * Bridges all declarative skills in `skills/` with deterministic runtime execution
  * across 8 specialized domain adapters (database, frontend, api, security, tdd, ai-mcp,
  * cloud-devops, mobile-spatial), Autonomous Skill Composition Chains, and live FinOps telemetry.
  */
@@ -28,6 +28,7 @@ import { auditSkill } from './skill-drift-monitor.mjs';
 import { optimizeThinkingBudget } from './token-budget-optimizer.mjs';
 import { recordFinOpsUsage, calculateSavings } from './finops-tracker.mjs';
 import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { resolveSkillAlias } from './lib/domain-catalog.mjs';
 import {
   extractDeclarativeRulesFromSkill,
   evaluateContextualSkillGuards,
@@ -102,7 +103,7 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
       { skill: 'tailwind-expert', action: 'generate' },
       { skill: 'senior-frontend', action: 'optimize' },
       { skill: 'visual-ui-auditor', action: 'audit' },
-      { skill: 'accessibility-testing-expert', action: 'verify' }
+      { skill: 'global-a11y-i18n-expert', action: 'verify' }
     ]
   },
   'rea-binary-audit-gate': {
@@ -110,9 +111,9 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
     description: 'Executes evidence-backed binary triage, CLI/MCP Evidence contract verification, cache key bounds, CI fixture drift audit, and CycloneDX SBOM generation.',
     steps: [
       { skill: 'reverse-engineer-anything', action: 'audit' },
-      { skill: 'rea-tool-design', action: 'verify' },
-      { skill: 'rea-analysis-optimization', action: 'optimize' },
-      { skill: 'rea-ci-tests-audit', action: 'verify' },
+      { skill: 'reverse-engineer-anything', action: 'verify' },
+      { skill: 'reverse-engineer-anything', action: 'optimize' },
+      { skill: 'formal-spec-z3-verifier', action: 'verify' },
       { skill: 'sbom-supply-chain-security-expert', action: 'generate' }
     ]
   },
@@ -141,7 +142,7 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
     description: 'Elevates standard e-commerce catalogs with DOKU MCP tools, M2M settlement rails, and anti-slop enforcement.',
     steps: [
       { skill: 'ecommerce-expert', action: 'generate' },
-      { skill: 'doku-mcp-server', action: 'verify' },
+      { skill: 'doku-payment-gateway', action: 'verify' },
       { skill: 'agentic-m2m-settlement', action: 'verify' },
       { skill: 'anti-slop', action: 'audit' }
     ]
@@ -167,13 +168,12 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
     ]
   },
   'formal-neurosymbolic-gate': {
-    name: 'Lean 4 Formal Theorem & Neurosymbolic Genetic Synthesis Gate',
-    description: 'Executes Lean 4 mathematical invariant verification, Z3 SMT solver checks, MAP-Elites genetic optimization, and WASM sandbox execution.',
+    name: 'Formal Theorem, Z3 SMT & Neurosymbolic Genetic Synthesis Gate',
+    description: 'Executes Z3 SMT & Lean 4 mathematical invariant verification, MAP-Elites genetic optimization, and WASM sandbox execution.',
     steps: [
-      { skill: 'formal-theorem-verifier-lean4', action: 'verify' },
       { skill: 'formal-spec-z3-verifier', action: 'verify' },
       { skill: 'neurosymbolic-genetic-synthesizer', action: 'optimize' },
-      { skill: 'ephemeral-wasm-sandbox-executor', action: 'verify' }
+      { skill: 'wasm-edge-computing-expert', action: 'verify' }
     ]
   }
 });
@@ -184,30 +184,31 @@ export const SKILL_CHAIN_RECIPES = Object.freeze({
  * @returns {Object}
  */
 export function resolveSkillAdapter(skillName) {
+  const canonical = resolveSkillAlias(skillName).canonical;
   for (const adapter of ADAPTERS) {
-    if (adapter.supportedSkills.includes(skillName)) {
+    if (adapter.supportedSkills.includes(canonical)) {
       return adapter;
     }
   }
-  if (/db|sql|postgres|orm|vector|rag|olap|etl|sync|search|ledger|tenant/i.test(skillName)) {
+  if (/db|sql|postgres|orm|vector|rag|olap|etl|sync|search|ledger|tenant/i.test(canonical)) {
     return databaseAdapter;
   }
-  if (/ai|llm|mcp|a2a|agent|prompt|cascade|kv-cache|thinking|compute|voice|affective|slm|finetun|gemini|vercel-ai|pydantic-ai/i.test(skillName)) {
+  if (/ai|llm|mcp|a2a|agent|prompt|cascade|kv-cache|thinking|compute|voice|affective|slm|finetun|gemini|vercel-ai|pydantic-ai/i.test(canonical)) {
     return aiMcpAdapter;
   }
-  if (/docker|k8s|kubernetes|ci-cd|github-actions|cloud|workers|telemetry|logging|resilience|cron|watcher/i.test(skillName)) {
+  if (/docker|k8s|kubernetes|ci-cd|github-actions|cloud|workers|telemetry|logging|resilience|cron|watcher/i.test(canonical)) {
     return cloudDevopsAdapter;
   }
-  if (/security|auth|passkey|rebac|vault|rate-limit|sbom|crypto|firewall|safety|gdpr|payment|doku|billing|red-team|reverse-engineer|rea-/i.test(skillName)) {
+  if (/security|auth|passkey|rebac|vault|rate-limit|sbom|crypto|firewall|safety|gdpr|payment|doku|billing|red-team|reverse-engineer|rea-/i.test(canonical)) {
     return securityAdapter;
   }
-  if (/mobile|expo|flutter|tauri|electron|apple|pwa|extension|3d|glsl|shader|webxr|game|motion|spatial|wasm/i.test(skillName)) {
+  if (/mobile|expo|flutter|tauri|electron|apple|pwa|extension|3d|glsl|shader|webxr|game|motion|spatial|wasm/i.test(canonical)) {
     return mobileSpatialAdapter;
   }
-  if (/frontend|ui|css|tailwind|react|next|vue|angular|svelte|solid|astro|design|visual|svg|hig|a11y/i.test(skillName)) {
+  if (/frontend|ui|css|tailwind|react|next|vue|angular|svelte|solid|astro|design|visual|svg|hig|a11y/i.test(canonical)) {
     return frontendAdapter;
   }
-  if (/test|tdd|e2e|slop|debt|hardener|review|coderabbit|sandbox|z3|biome/i.test(skillName)) {
+  if (/test|tdd|e2e|slop|debt|hardener|review|coderabbit|sandbox|z3|biome/i.test(canonical)) {
     return tddAdapter;
   }
   return apiAdapter;
@@ -219,16 +220,17 @@ export function resolveSkillAdapter(skillName) {
  * @returns {Promise<Object|null>}
  */
 export async function getSkillCompactSlice(skillName) {
+  const canonical = resolveSkillAlias(skillName).canonical;
   try {
     const raw = await fs.readFile(SLICES_FILE, 'utf8');
     const parsed = JSON.parse(raw);
-    if (parsed.slices && parsed.slices[skillName]) {
-      return parsed.slices[skillName];
+    if (parsed.slices && parsed.slices[canonical]) {
+      return parsed.slices[canonical];
     }
   } catch {
     // Fallback to dynamic extraction if .skill-slices.json not yet compiled
   }
-  return inspectSkillCapabilities(skillName);
+  return inspectSkillCapabilities(canonical);
 }
 
 /**
@@ -240,13 +242,16 @@ export async function getSkillCompactSlice(skillName) {
  * @returns {Promise<Object>}
  */
 export async function extractSkillCode(skillName, options = {}) {
-  const skillPath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
+  const canonical = resolveSkillAlias(skillName).canonical;
+  const skillPath = path.join(SKILLS_DIR, canonical, 'SKILL.md');
   let content = await fs.readFile(skillPath, 'utf8');
-  try {
-    const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
-    content += '\n' + bpExtra;
-  } catch (err) {
-    void err;
+  for (const refName of ['blueprints.md', 'deep-guide.md']) {
+    try {
+      const refExtra = await fs.readFile(path.join(SKILLS_DIR, canonical, 'references', refName), 'utf8');
+      content += '\n' + refExtra;
+    } catch (err) {
+      void err;
+    }
   }
 
   const codeBlocks = [];
@@ -282,7 +287,7 @@ export async function extractSkillCode(skillName, options = {}) {
   }
 
   return {
-    skill: skillName,
+    skill: canonical,
     totalBlocks: codeBlocks.length,
     matchedBlocks: filtered.length,
     languagesAvailable: [...new Set(codeBlocks.map(b => b.language))],
@@ -296,14 +301,17 @@ export async function extractSkillCode(skillName, options = {}) {
  * @returns {Promise<Object>}
  */
 export async function inspectSkillCapabilities(skillName) {
-  const skillPath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
+  const canonical = resolveSkillAlias(skillName).canonical;
+  const skillPath = path.join(SKILLS_DIR, canonical, 'SKILL.md');
   const content = await fs.readFile(skillPath, 'utf8');
   let blueprintContent = content;
-  try {
-    const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
-    blueprintContent = content + '\n' + bpExtra;
-  } catch (err) {
-    void err;
+  for (const refName of ['blueprints.md', 'deep-guide.md']) {
+    try {
+      const refExtra = await fs.readFile(path.join(SKILLS_DIR, canonical, 'references', refName), 'utf8');
+      blueprintContent += '\n' + refExtra;
+    } catch (err) {
+      void err;
+    }
   }
 
   const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -328,14 +336,14 @@ export async function inspectSkillCapabilities(skillName) {
 
   const orchMatch = content.match(/(?:##|###)\s*(?:Orchestration & Integration|Integrasi Orkestrasi)[\s\S]*?(?=\r?\n(?:##|###)\s|$)/i);
   const connectedSkills = orchMatch
-    ? [...new Set(Array.from(orchMatch[0].matchAll(/`([a-z0-9-]+)`/g)).map(m => m[1]).filter(s => s !== skillName))]
+    ? [...new Set(Array.from(orchMatch[0].matchAll(/`([a-z0-9-]+)`/g)).map(m => m[1]).filter(s => s !== canonical))]
     : [];
 
-  const adapter = resolveSkillAdapter(skillName);
-  const rulesProfile = await extractDeclarativeRulesFromSkill(skillName, content);
+  const adapter = resolveSkillAdapter(canonical);
+  const rulesProfile = await extractDeclarativeRulesFromSkill(canonical, content);
 
   return {
-    skill: skillName,
+    skill: canonical,
     version: versionMatch ? versionMatch[1] : ECOSYSTEM_META.version,
     description: descMatch ? descMatch[1].trim() : '',
     domain: adapter.domain,
@@ -425,6 +433,9 @@ export async function dispatchSkillAction(request = {}) {
       }
     };
   }
+
+  const aliasInfo = resolveSkillAlias(skill);
+  skill = aliasInfo.canonical;
 
   const skillPath = path.join(SKILLS_DIR, skill, 'SKILL.md');
   let skillContent = '';
@@ -544,6 +555,7 @@ export async function dispatchSkillAction(request = {}) {
     return {
       status: 'success',
       skill,
+      ...(aliasInfo.aliased ? { resolvedFromAlias: aliasInfo.original } : {}),
       action,
       durationMs: Math.max(1, Math.round(performance.now() - startTime)),
       telemetry: {
@@ -626,11 +638,11 @@ export async function dispatchSkillChain(recipeName = 'saas-launch-gate', payloa
 }
 
 const DIFF_SKILL_RULES = [
-  { regex: /doku|payment|checkout|billing|ledger|snap/i, skills: ['doku-payment-gateway', 'doku-mcp-server', 'agentic-m2m-settlement', 'double-entry-ledger-fintech-expert'] },
+  { regex: /doku|payment|checkout|billing|ledger|snap/i, skills: ['doku-payment-gateway', 'agentic-m2m-settlement', 'double-entry-ledger-fintech-expert'] },
   { regex: /\.(sql|prisma)$|migrations?\//i, skills: ['database-orm-expert', 'reactive-sync-engine-expert', 'fga-rebac-authorization-expert'] },
   { regex: /\.(tsx|jsx)$|components?\//i, skills: ['senior-frontend', 'ephemeral-generative-ui-architect', 'visual-ui-auditor', 'anti-slop'] },
   { regex: /dockerfile|docker-compose|k8s|helm|\.github\/workflows/i, skills: ['docker-container-expert', 'kubernetes-gitops-platform-expert', 'sbom-supply-chain-security-expert'] },
-  { regex: /mcp|agent|llm|gemini|prompt|cascade|swarm/i, skills: ['mcp-server-architect', 'adaptive-model-cascade', 'kv-cache-prefix-optimizer', 'prompt-injection-firewall'] },
+  { regex: /mcp|agent|llm|gemini|prompt|cascade|swarm/i, skills: ['mcp-server-architect', 'llm-finops-router', 'kv-cache-prefix-optimizer', 'prompt-injection-firewall'] },
   { regex: /\.py$/i, skills: ['python-programming-expert', 'pydantic-ai-expert'] },
   { regex: /\.go$/i, skills: ['go-programming-expert'] },
   { regex: /\.rs$/i, skills: ['rust-programming-expert'] },
@@ -719,7 +731,7 @@ if (isMain) {
   if (!firstPositional || rawArgs.includes('--help') || rawArgs.includes('-h')) {
     console.log(`
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║     ⚡ Vibes-Plug Universal Skill-as-a-Tool (SaaT) Dispatcher (v4.8.0)       ║
+║     ⚡ Vibes-Plug Universal Skill-as-a-Tool (SaaT) Dispatcher (v${ECOSYSTEM_META.version})       ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 Usage:

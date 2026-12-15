@@ -17,7 +17,7 @@ RESET="\033[0m"
 echo -e "${BOLD}${CYAN}"
 echo "╔══════════════════════════════════════════════════════════╗"
 echo "║    🚀 Vibes-Plug Universal Installer (2026 Edition)      ║"
-echo "║    183 Specialized Skills & Sovereign Multi-Agent Swarm  ║"
+echo "║    160 Specialized Skills & Sovereign Multi-Agent Swarm  ║"
 echo "╚══════════════════════════════════════════════════════════╝"
 echo -e "${RESET}"
 

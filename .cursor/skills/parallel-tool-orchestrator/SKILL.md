@@ -2,7 +2,7 @@
 name: parallel-tool-orchestrator
 description: "Parallel tool calling, MCP batching, and async subagent fan-out / Eksekusi tool paralel, batching MCP, dan subagent async fan-out."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,9 +17,9 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Multi-Agent & Swarm Execution**: `multi-agent-orchestration`, `speculative-multi-draft-synthesizer`
-- **MCP & Tool Protocols**: `mcp-server-architect`, `mcp-sampling-critic`, `doku-mcp-server`
-- **Async Queues & Sagas**: `async-queue-temporal-expert`, `event-driven-architect`, `cron-scheduler-expert`
-- **Performance & Latency**: `performance-web-vitals`, `context-window-engineer`, `llm-finops-router`
+- **MCP & Tool Protocols**: `mcp-server-architect`, `mcp-sampling-critic`, `doku-payment-gateway`
+- **Async Queues & Sagas**: `async-queue-temporal-expert`, `event-driven-architect`
+- **Performance & Latency**: `performance-web-vitals`, `kv-cache-prefix-optimizer`, `llm-finops-router`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 
 ### Description
@@ -47,101 +47,18 @@ Activate this skill when:
 
 ### Parallel Batching Architecture
 
-```
-MODEL EMITS MULTIPLE TOOL CALLS
-              │
-              ▼
-┌───────────────────────────────┐
-│ MCP BATCH DISPATCHER          │  vibes_batch wrapper
-└─────────────┬─────────────────┘
-              │
-    ┌─────────┼─────────┐
-    ▼         ▼         ▼
-  TOOL 1    TOOL 2    TOOL 3     Executed simultaneously
-  (AST)     (Mem)     (SQL)      via Promise.allSettled()
-    │         │         │
-    └─────────┼─────────┘
-              ▼
-┌───────────────────────────────┐
-│ AGGREGATED BATCH RESULT       │  Returns successful results and isolated errors
-└───────────────────────────────┘
-```
+> **Code Blueprint #2** (`text`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 1. Resilient Parallel Dispatcher Implementation (TypeScript)
 
-```typescript
-export interface ToolCall {
-  tool: string;
-  arguments: Record<string, any>;
-}
-
-export interface BatchResult<T = any> {
-  batchSize: number;
-  successful: number;
-  failed: number;
-  results: Array<{
-    tool: string;
-    success: boolean;
-    data?: T;
-    error?: string;
-  }>;
-}
-
-export async function executeParallelBatch(
-  calls: ToolCall[],
-  executor: (call: ToolCall) => Promise<any>
-): Promise<BatchResult> {
-  if (!Array.isArray(calls) || calls.length === 0) {
-    throw new Error('Batch calls must be a non-empty array.');
-  }
-
-  const executed = await Promise.allSettled(
-    calls.map(async (c) => {
-      const data = await executor(c);
-      return { tool: c.tool, success: true, data };
-    })
-  );
-
-  const results = executed.map((res, i) => {
-    if (res.status === 'fulfilled') {
-      return res.value;
-    }
-    return {
-      tool: calls[i].tool,
-      success: false,
-      error: res.reason?.message || 'Execution error'
-    };
-  });
-
-  const successful = results.filter(r => r.success).length;
-
-  return {
-    batchSize: calls.length,
-    successful,
-    failed: calls.length - successful,
-    results
-  };
-}
-```
+> **Code Blueprint #1** (`typescript`, 52 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Best Practices
 1. **Parallel Execution for Independent Tools**: Never execute read-only inspection tools sequentially; always dispatch via `executeParallelBatch`.
 2. **Model Availability Fallback Resilience**: When running parallel tool calling loops, ensure model router fallbacks (Gemini 4 -> Gemini 3.8 Flash, Claude Opus 5.5 -> Claude Opus 4.6) preserve tool calling schemas without schema loss.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec parallel-tool-orchestrator <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

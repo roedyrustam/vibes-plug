@@ -1,8 +1,8 @@
 ---
 name: ci-cd-devops-architect
-description: "CI/CD deployment pipelines, Docker, Kubernetes, and IaC architectures / Pipeline deploy CI/CD, Docker, Kubernetes, dan arsitektur IaC."
+description: "CI/CD deployment pipelines, GitHub Actions reusable workflows, keyless OIDC auth, Docker, Kubernetes, and IaC / Pipeline deploy CI/CD, workflow GitHub Actions, auth OIDC keyless, Docker, Kubernetes, dan IaC."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -20,8 +20,8 @@ version: "4.8.0"
 - **Infrastructure & Containerization**: `docker-container-expert` (multi-stage distroless images), `cloud-hosting-expert` (Vercel, Cloudflare, Railway targets).
 - **Security & Secrets**: `zero-trust-secret-vault` (OIDC federated auth, short-lived tokens), `production-ready-hardener` (container & SBOM security audits).
 - **Test Automation & Quality Gates**: `autonomous-tdd-debugger` (CI test runner execution), `e2e-testing-expert` (Playwright regression runs).
-- **Proactive Health & Self-Healing**: `self-healing-cloud-orchestrator` (auto-patch failed deployments), `proactive-background-watcher` (pipeline build monitoring), `feature-flag-analytics-expert` (progressive canary rollouts), `dependency-upgrade-migrator` (automated Renovate/package audits), `agentic-coding-workflow-expert` (autonomous PR & CI workflows).
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `kubernetes-gitops-platform-expert`, `sbom-supply-chain-security-expert`, `github-actions-expert`, `biome-linter-formatter-expert`
+- **Proactive Health & Self-Healing**: `self-healing-cloud-orchestrator` (auto-patch failed deployments) (pipeline build monitoring), `feature-flag-analytics-expert` (progressive canary rollouts), `dependency-upgrade-migrator` (automated Renovate/package audits), `agentic-coding-workflow-expert` (autonomous PR & CI workflows).
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `kubernetes-gitops-platform-expert`, `sbom-supply-chain-security-expert`, `biome-linter-formatter-expert`
 
 ### Description
 Enterprise guide for modern Continuous Integration & Continuous Delivery (CI/CD) pipelines, immutable container workflows (Docker & Kubernetes 1.30+), and Infrastructure as Code (Terraform / OpenTofu). Covers parallelized GitHub Actions workflows with dependency caching (pnpm/bun), multi-stage non-root distroless Docker builds, Trivy container vulnerability scanning, zero-downtime rolling/canary deployments, and zero-trust secret injection via OIDC.
@@ -35,199 +35,21 @@ Enterprise guide for modern Continuous Integration & Continuous Delivery (CI/CD)
 
 ### Production Multi-Stage Dockerfile (Node.js 24 / Distroless)
 
-```dockerfile
-# syntax=docker/dockerfile:1.7
-# Stage 1: Dependency resolution and compilation
-FROM node:24-alpine AS builder
-WORKDIR /app
-
-# Enable pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
-# Copy manifest files first to maximize layer caching
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
-
-# Copy source code and build production bundle
-COPY . .
-RUN pnpm run build && pnpm prune --prod
-
-# Stage 2: Minimal, hardened production runtime
-FROM gcr.io/distroless/nodejs24-debian12:nonroot AS runner
-WORKDIR /app
-
-# Run strictly as non-root user (UID 65532 in distroless)
-USER nonroot
-
-# Copy only production artifacts
-COPY --from=builder --chown=nonroot:nonroot /app/node_modules ./node_modules
-COPY --from=builder --chown=nonroot:nonroot /app/dist ./dist
-COPY --from=builder --chown=nonroot:nonroot /app/package.json ./package.json
-
-ENV NODE_ENV=production
-ENV PORT=3000
-EXPOSE 3000
-
-CMD ["dist/index.js"]
-```
+> **Code Blueprint #1** (`dockerfile`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Production GitHub Actions Workflow (`.github/workflows/ci.yml`)
 
-```yaml
-name: Production CI Pipeline
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: latest
-
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: 'pnpm'
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint and Format Check (Biome)
-        run: npx @biomejs/biome ci .
-
-      - name: Type Check (TypeScript)
-        run: pnpm exec tsc --noEmit
-
-      - name: Run Test Suite (Vitest)
-        run: pnpm test
-
-  security-scan:
-    needs: validate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run Trivy Vulnerability Scanner
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'fs'
-          ignore-unfixed: true
-          severity: 'CRITICAL,HIGH'
-```
+> **Code Blueprint #2** (`yaml`, 52 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Keyless OIDC Cloud Deployment & Canary Smoke-Test Gate (`.github/workflows/deploy-prod.yml`)
 Authenticate to AWS/GCP/Azure via short-lived OIDC tokens (`id-token: write`) with zero static IAM keys stored in GitHub Secrets, followed by an automated post-deploy smoke test:
 
-```yaml
-name: Keyless OIDC Production Release
-
-on:
-  push:
-    tags:
-      - 'v*.*.*'
-
-permissions:
-  id-token: write
-  contents: read
-  attestations: write
-
-concurrency:
-  group: production-release
-  cancel-in-progress: false
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://api.vibesplug.com
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Configure Keyless AWS OIDC Credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::123456789012:role/github-actions-prod-deployer
-          aws-region: ap-southeast-1
-
-      - name: Build and Push Immutable Digest Image
-        id: build_image
-        run: |
-          IMAGE_URI="123456789012.dkr.ecr.ap-southeast-1.amazonaws.com/vibes-api:${GITHUB_SHA}"
-          docker build --pull -t "${IMAGE_URI}" .
-          docker push "${IMAGE_URI}"
-
-      - name: Verify Post-Deploy Canary Health & Rollback on Failure
-        run: |
-          for attempt in 1 2 3 4 5; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.vibesplug.com/api/health)
-            if [ "$STATUS" = "200" ]; then
-              echo "Canary health check passed."
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Canary health check failed; triggering automatic rollback."
-          exit 1
-```
+> **Code Blueprint #3** (`yaml`, 50 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### OpenTofu / Terraform Plan Destructive Change Gate (TypeScript)
 Block CI/CD auto-apply pipelines if an OpenTofu/Terraform plan (`tofu show -json tfplan`) attempts to destroy stateful production database or storage resources without manual approval:
 
-```typescript
-// scripts/ci/verify-terraform-plan.ts
-export interface TerraformResourceChange {
-  readonly address: string;
-  readonly type: string;
-  readonly change: {
-    readonly actions: readonly ('no-op' | 'create' | 'read' | 'update' | 'delete')[];
-  };
-}
-
-export interface TerraformPlanJson {
-  readonly resource_changes?: readonly TerraformResourceChange[];
-}
-
-const PROTECTED_STATEFUL_TYPES = new Set([
-  'aws_db_instance',
-  'aws_rds_cluster',
-  'aws_s3_bucket',
-  'google_sql_database_instance',
-  'azurerm_postgresql_flexible_server',
-]);
-
-export function auditTerraformPlanSafety(plan: TerraformPlanJson): {
-  safe: boolean;
-  blockedDeletions: string[];
-} {
-  const blockedDeletions: string[] = [];
-
-  for (const rc of plan.resource_changes ?? []) {
-    const isDeleting = rc.change.actions.includes('delete');
-    if (isDeleting && PROTECTED_STATEFUL_TYPES.has(rc.type)) {
-      blockedDeletions.push(`${rc.address} (${rc.type})`);
-    }
-  }
-
-  return {
-    safe: blockedDeletions.length === 0,
-    blockedDeletions,
-  };
-}
-```
+> **Code Blueprint #4** (`typescript`, 39 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Key DevOps Invariants
 1. **Immutable Artifacts**: Build the container image exactly once in CI. The identical binary is promoted across Staging and Production; only environment variables change.
@@ -237,23 +59,14 @@ export function auditTerraformPlanSafety(plan: TerraformPlanJson): {
 5. **Stateful IaC Deletion Gate**: Automated OpenTofu/Terraform pipelines must inspect `tfplan` JSON and halt if any stateful database or storage bucket is scheduled for `delete`.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `ci-cd-devops-architect` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `ci-cd-devops-architect` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ci-cd-devops-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated GitHub Actions Workflows & OIDC Hardening
+Includes least-privilege `permissions`, pinned action SHAs, keyless OIDC cloud auth, and concurrency/cache matrices — see [references/github-actions-expert.md](references/github-actions-expert.md).
 
 ---
 

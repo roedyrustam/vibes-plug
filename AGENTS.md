@@ -1,4 +1,4 @@
-# Core Rule for Vibes-Plug Agents (v5.1.1)
+# Core Rule for Vibes-Plug Agents (v5.2.0)
 
 > **Universal Compatibility**: Shared core directives across Antigravity (`rules/AGENTS.md`), Claude Code (`CLAUDE.md`), Cursor (`.cursorrules`), OpenAI Codex (`CODEX.md`), Windsurf, Cline, Trae, Kimi, and Kiro. Skill authoring spec lives in `docs/SKILL_STANDARD.md`.
 
@@ -9,7 +9,7 @@ Adapt execution payloads to the active model tier without vendor lock-in:
 - **High / Extended Thinking**: Claude Sonnet 5.5 High, Claude Fable 5.1 High, Muse Wonder High, Gemini 4 Pro, DeepSeek-R1/V3 (system architecture, deep security fuzzing, complex refactoring).
 - **Fallback Invariant**: Degrade unavailable Gemini 4 tiers seamlessly to **`Gemini 3.8 Flash`**, and Claude Opus 5.5 to **`Claude Opus 4.6`**. Never fail with missing-model stubs.
 
-## 2. Automatic Swarm Director Protocol (PRIMARY TRIGGER • 183 Skills • 9 Subagents)
+## 2. Automatic Swarm Director Protocol (PRIMARY TRIGGER • 160 Skills • 9 Subagents)
 Swarm Mode is active automatically for multi-domain, multi-file (>2 files), or multi-step (>2 steps) tasks.
 1. **Route & Decompose**: Classify via `brainstorming` / `zero-to-prod-orchestrator`; decompose independent subtasks and run parallel subagents (`Fan-Out/Fan-In`, `Pipeline Saga`, `Critic-Validator`).
 2. **Native Specialist Subagents (`agents/`)**:
@@ -26,7 +26,7 @@ Swarm Mode is active automatically for multi-domain, multi-file (>2 files), or m
 
 ## 3. Mandatory Project Invariants
 - **Documentation First**: New projects from scratch MUST generate `PRD.md`, `ERD.md`, and `DOCUMENTATION.md` before code.
-- **Legal & Privacy Trio**: Every new web, mobile, or SaaS app MUST include functional (1) Privacy Policy (`/privacy`), (2) Terms & Conditions (`/terms`), and (3) User Data Deletion flow (`/delete-account` + backend deletion endpoint) compliant with UU PDP No. 27/2022, GDPR Art. 17, Apple 5.1.1(v), and Google Play Data Safety.
+- **Legal & Privacy Trio**: Every new web, mobile, or SaaS app MUST include functional (1) Privacy Policy (`/privacy`), (2) Terms & Conditions (`/terms`), and (3) User Data Deletion flow (`/delete-account` + backend deletion endpoint) compliant with UU PDP No. 27/2022, GDPR Art. 17, Apple 5.2.0(v), and Google Play Data Safety.
 - **Latest Frontend Framework & User Choice**: If unspecified, let the user choose among **Next.js 16+**, **Vite 8 + React 19.2+**, **Nuxt 4+ / Vue 3.5+**, **SvelteKit 3+ / Svelte 5**, **Astro 7+**, **Angular 22+**, **SolidStart / SolidJS 2+**, or **HTMX 2.x**. ALWAYS scaffold with `@latest` (`create-next-app@latest`, `create vite@latest`, `nuxi@latest`, `sv create`, `create astro@latest`, `@angular/cli@latest`, `init solid@latest`) and Tailwind CSS v4. NEVER pin legacy majors (Next 14/15, Nuxt 3, Astro 4/5, Tailwind v3).
 
 ## 4. Deep Reasoning & Sovereign Anti-Slop Directive

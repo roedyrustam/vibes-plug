@@ -2,7 +2,7 @@
 name: data-pipeline-etl-expert
 description: "Data pipelines, ETL/ELT, dbt, Airflow, ClickHouse, and DuckDB / Pipeline data, ETL/ELT, dbt, Airflow, ClickHouse, dan DuckDB."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Data Pipeline & ETL Expert / Ahli Data Pipeline & ETL
@@ -16,31 +16,15 @@ version: "4.8.0"
 
 #### 3. Incremental Parquet Compaction & Lineage Gate / Gerbang Kompaksi Parquet & Silsilah Data
 
-```typescript
-export interface CompactionBatch {
-  table: string;
-  partitionKey: string;
-  sourceFiles: string[];
-  rowCount: number;
-  checksumSha256: string;
-}
-
-export function verifyEtlLineageGate(batch: CompactionBatch, minRows = 1): { valid: boolean; targetUri: string } {
-  if (!batch.table || batch.sourceFiles.length === 0 || batch.rowCount < minRows) {
-    throw new Error(`Invalid ETL compaction batch for table: ${batch.table}`);
-  }
-  const targetUri = `s3://lakehouse/warehouse/${batch.table}/partition=${batch.partitionKey}/compacted-${batch.checksumSha256.slice(0, 12)}.parquet`;
-  return { valid: true, targetUri };
-}
-```
+> **Code Blueprint #5** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ## Orchestration & Integration
 - **Upstream Languages & Scripts**: `python-programming-expert`, `go-programming-expert`, `rust-programming-expert`
 - **Transactional & Analytics DBs**: `database-orm-expert`, `olap-columnar-analytics-expert`, `search-engine-expert`, `vector-db-rag-expert`
 - **Telemetry & Observability**: `data-telemetry-expert`, `logging-error-tracking-expert`
-- **Scheduling & Queues**: `cron-scheduler-expert`, `async-queue-temporal-expert`, `event-driven-architect`
+- **Scheduling & Queues**: `async-queue-temporal-expert`, `event-driven-architect`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `data-visualization-expert`, `web-scraper`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `data-visualization-expert`, `browser-automation-expert`
 
 ### Description
 Production engineering guide for building idempotent ELT/ETL data pipelines, Change Data Capture (CDC) streams, and Medallion Lakehouse architectures (`Bronze` $\rightarrow$ `Silver` $\rightarrow$ `Gold`). Covers Software-Defined Assets (`Dagster`), SQL transformation engineering (`dbt Core`), and columnar Parquet/Iceberg processing (`DuckDB`, `ClickHouse`, `BigQuery`).
@@ -57,207 +41,22 @@ Production engineering guide for building idempotent ELT/ETL data pipelines, Cha
 ### 2. DuckDB Parameterized Parquet Lakehouse Processor (TypeScript)
 Use DuckDB with ZSTD-compressed Parquet partitions for high-speed analytical transformations without spinning up expensive JVM Spark clusters:
 
-```typescript
-// src/etl/duckdb-parquet-pipeline.ts
-import duckdb from 'duckdb';
-
-export interface DailyTenantMetrics {
-  tenant_id: string;
-  metric_day: string;
-  total_events: number;
-  unique_actors: number;
-}
-
-export class DuckDbEtlRunner {
-  private readonly db: duckdb.Database;
-
-  constructor() {
-    this.db = new duckdb.Database(':memory:');
-  }
-
-  public async aggregateParquetPartition(
-    parquetGlobPath: string,
-    minDateIso: string
-  ): Promise<DailyTenantMetrics[]> {
-    const connection = this.db.connect();
-    const escapedPath = parquetGlobPath.replace(/'/g, "''");
-    const escapedDate = minDateIso.replace(/'/g, "''");
-
-    return new Promise((resolve, reject) => {
-      connection.all(
-        `
-        SELECT
-          tenant_id,
-           strftime(date_trunc('day', recorded_at), '%Y-%m-%d') AS metric_day,
-          CAST(count(*) AS INTEGER) AS total_events,
-          CAST(count(DISTINCT actor_id) AS INTEGER) AS unique_actors
-        FROM read_parquet('${escapedPath}', hive_partitioning = true)
-        WHERE recorded_at >= CAST('${escapedDate}' AS TIMESTAMP)
-        GROUP BY tenant_id, metric_day
-        ORDER BY metric_day DESC, total_events DESC
-        `,
-        (err, rows) => {
-          if (err) {
-            return reject(new Error(`DUCKDB_ETL_FAILED: ${err.message}`));
-          }
-          resolve(rows as DailyTenantMetrics[]);
-        }
-      );
-    });
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 48 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### 3. Idempotent dbt Incremental Model with Late-Arriving Event Lookback (`models/marts/fct_daily_usage.sql`)
 Always include a lookback window (e.g., `3 days`) in incremental ELT models to capture late-arriving webhook or mobile offline events without duplicating rows:
 
-```sql
-{{
-  config(
-    materialized = 'incremental',
-    unique_key = ['tenant_id', 'metric_date'],
-    incremental_strategy = 'merge',
-    on_schema_change = 'sync_all_columns'
-  )
-}}
-
-SELECT
-  tenant_id,
-  CAST(date_trunc('day', event_timestamp) AS DATE) AS metric_date,
-  count(DISTINCT event_id) AS total_api_calls,
-  sum(tokens_consumed) AS total_tokens,
-  current_timestamp AS updated_at
-FROM {{ ref('stg_telemetry_events') }}
-
-{% if is_incremental() %}
-  -- 3-day lookback window heals late-arriving events idempotently via unique_key merge
-  WHERE event_timestamp >= (
-    SELECT dateadd(day, -3, max(metric_date)) FROM {{ this }}
-  )
-{% endif %}
-
-GROUP BY 1, 2
-```
+> **Code Blueprint #2** (`sql`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### 4. Dagster Software-Defined Asset with Partitioned Backfill & Freshness SLA (`pipeline/assets.py`)
 Define data pipelines as declarative, unit-testable Software-Defined Assets with daily partitions and explicit freshness checks:
 
-```python
-# pipeline/assets.py
-from datetime import datetime, timezone
-import duckdb
-from dagster import (
-    AssetExecutionContext,
-    DailyPartitionsDefinition,
-    FreshnessPolicy,
-    MetadataValue,
-    Output,
-    asset,
-)
-
-daily_partitions = DailyPartitionsDefinition(start_date="2026-01-01")
-
-@asset(
-    partitions_def=daily_partitions,
-    freshness_policy=FreshnessPolicy(maximum_lag_minutes=30),
-    group_name="silver_lakehouse",
-    compute_kind="duckdb",
-)
-def silver_tenant_events(context: AssetExecutionContext) -> Output[str]:
-    partition_date = context.partition_key
-    source_glob = f"s3://lakehouse/bronze/events/dt={partition_date}/*.parquet"
-    target_uri = f"s3://lakehouse/silver/tenant_events/dt={partition_date}/part-000.parquet"
-
-    con = duckdb.connect(database=":memory:")
-    con.execute("INSTALL httpfs; LOAD httpfs;")
-
-    row_count_res = con.execute(
-        """
-        COPY (
-            SELECT
-                event_id,
-                tenant_id,
-                actor_id,
-                event_name,
-                CAST(recorded_at AS TIMESTAMPTZ) AS recorded_at
-            FROM read_parquet(?, hive_partitioning = true)
-            WHERE tenant_id IS NOT NULL AND event_id IS NOT NULL
-            QUALIFY row_number() OVER (PARTITION BY tenant_id, event_id ORDER BY recorded_at DESC) = 1
-        ) TO ? (FORMAT PARQUET, CODEC 'ZSTD', ROW_GROUP_SIZE 122880)
-        """,
-        [source_glob, target_uri],
-    ).fetchone()
-
-    written_rows = int(row_count_res[0]) if row_count_res else 0
-    if written_rows == 0:
-        context.log.warning(f"Zero rows compacted for partition {partition_date}")
-
-    return Output(
-        value=target_uri,
-        metadata={
-            "partition_date": MetadataValue.text(partition_date),
-            "rows_compacted": MetadataValue.int(written_rows),
-            "compacted_at": MetadataValue.text(datetime.now(timezone.utc).isoformat()),
-        },
-    )
-```
+> **Code Blueprint #3** (`python`, 57 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### 5. Log-Based CDC Watermark Tracker & Dead-Letter Quarantine Gate (TypeScript)
 Never silently drop malformed rows during ELT ingestion. Route schema-violating records to a quarantine table with full lineage metadata while advancing the high-watermark cursor atomically:
 
-```typescript
-// src/etl/cdc-watermark-quarantine.ts
-import { z } from 'zod';
-
-export const RawCdcEventSchema = z.object({
-  lsn: z.string().min(3),
-  eventId: z.string().uuid(),
-  tenantId: z.string().uuid(),
-  payload: z.record(z.string(), z.unknown()),
-  emittedAtIso: z.string().datetime(),
-});
-
-export type RawCdcEvent = z.infer<typeof RawCdcEventSchema>;
-
-export interface QuarantineRecord {
-  readonly rawEventJson: string;
-  readonly validationErrors: string;
-  readonly sourceStream: string;
-  readonly quarantinedAtIso: string;
-}
-
-export function partitionValidAndQuarantineBatch(
-  streamName: string,
-  rawRecords: readonly unknown[]
-): {
-  validEvents: RawCdcEvent[];
-  quarantined: QuarantineRecord[];
-  highestLsn: string | null;
-} {
-  const validEvents: RawCdcEvent[] = [];
-  const quarantined: QuarantineRecord[] = [];
-  let highestLsn: string | null = null;
-
-  for (const record of rawRecords) {
-    const parsed = RawCdcEventSchema.safeParse(record);
-    if (!parsed.success) {
-      quarantined.push({
-        rawEventJson: JSON.stringify(record),
-        validationErrors: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
-        sourceStream: streamName,
-        quarantinedAtIso: new Date().toISOString(),
-      });
-      continue;
-    }
-    validEvents.push(parsed.data);
-    if (highestLsn === null || parsed.data.lsn > highestLsn) {
-      highestLsn = parsed.data.lsn;
-    }
-  }
-
-  return { validEvents, quarantined, highestLsn };
-}
-```
+> **Code Blueprint #4** (`typescript`, 51 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **No Unbounded OLTP `SELECT *` Batch Scans**: Never extract analytical batches via unindexed `SELECT * FROM table` against primary OLTP databases; always use log-based CDC (`Logical Replication` / `PeerDB` / `Debezium`) or cursor-paginated read replicas.
@@ -272,20 +71,8 @@ export function partitionValidAndQuarantineBatch(
 - [ ] dbt models enforce schema contracts (`not_null`, `unique`, `accepted_values`) before promoting `Silver` tables to customer-facing `Gold` marts.
 - [ ] Incremental models include a configurable lookback window (`24h–72h`) to reconcile late-arriving telemetry.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec data-pipeline-etl-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

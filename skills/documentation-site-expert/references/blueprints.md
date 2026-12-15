@@ -389,3 +389,221 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 ```
+
+<a name="blueprint-8"></a>
+## Blueprint 8: MDX Authoring with Custom Components
+
+```mdx
+---
+title: "Authentication"
+description: "Secure your API requests with Bearer tokens."
+---
+
+import { Note, Warning, CodeGroup } from 'mintlify/components';
+
+<Note>
+  All API requests require an `Authorization: Bearer <token>` header.
+</Note>
+
+<Warning>
+  Never expose your API secret in client-side code or version control.
+</Warning>
+
+## Obtaining an API Key
+
+Navigate to **Settings → API Keys** in your dashboard and click **Create Key**.
+
+<CodeGroup>
+```
+
+<a name="blueprint-9"></a>
+## Blueprint 9: `.storybook/main.ts` — Addon Ecosystem
+
+```typescript
+import type { StorybookConfig } from '@storybook/nextjs';
+
+const config: StorybookConfig = {
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: [
+    '@storybook/addon-onboarding',
+    '@storybook/addon-links',
+    '@storybook/addon-essentials',      // Controls, Docs, Actions, Viewport, Backgrounds
+    '@storybook/addon-interactions',    // play() function testing
+    '@storybook/addon-a11y',            // Axe-core accessibility audit
+    '@chromatic-com/storybook',         // Chromatic visual testing
+    '@storybook/addon-themes',          // Light/Dark theme switching
+  ],
+  framework: {
+    name: '@storybook/nextjs',
+    options: {},
+  },
+  docs: { autodocs: 'tag' },
+  staticDirs: ['../public'],
+};
+
+export default config;
+```
+
+<a name="blueprint-10"></a>
+## Blueprint 10: Blueprint 10
+
+```yaml
+# .github/workflows/chromatic.yml
+name: Chromatic
+on: push
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: 'npm' }
+      - run: npm ci
+      - name: Run Chromatic
+        uses: chromaui/action@v11
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          exitZeroOnChanges: true
+```
+
+<a name="blueprint-11"></a>
+## Blueprint 11: Vue 3 Custom Theme Component
+
+```vue
+<!-- docs/.vitepress/theme/components/ApiPreview.vue -->
+<script setup lang="ts">
+import { ref } from 'vue';
+
+const props = defineProps<{ endpoint: string; method?: 'GET' | 'POST' }>();
+const response = ref<string | null>(null);
+
+async function runRequest() {
+  const res = await fetch(props.endpoint, { method: props.method ?? 'GET' });
+  response.value = JSON.stringify(await res.json(), null, 2);
+}
+</script>
+
+<template>
+  <div class="api-preview">
+    <div class="controls">
+      <span class="method">{{ method ?? 'GET' }}</span>
+      <code class="endpoint">{{ endpoint }}</code>
+      <button @click="runRequest">Run</button>
+    </div>
+    <pre v-if="response" class="response">{{ response }}</pre>
+  </div>
+</template>
+```
+
+<a name="blueprint-12"></a>
+## Blueprint 12: Vercel (Recommended for Mintlify + Docusaurus + VitePress)
+
+```json
+// vercel.json — Docusaurus / VitePress
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "framework": null,
+  "rewrites": [{ "source": "/(.*)", "destination": "/$1" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
+```
+
+<a name="blueprint-13"></a>
+## Blueprint 13: Vue 3 Custom Theme Component
+
+```typescript
+// docs/.vitepress/theme/index.ts
+import DefaultTheme from 'vitepress/theme';
+import ApiPreview from './components/ApiPreview.vue';
+import type { Theme } from 'vitepress';
+
+export default {
+  extends: DefaultTheme,
+  enhanceApp({ app }) {
+    app.component('ApiPreview', ApiPreview);
+  },
+} satisfies Theme;
+```
+
+<a name="blueprint-14"></a>
+## Blueprint 14: i18n MDX Page Structure
+
+```
+src/content/docs/
+├── intro.mdx              ← English (root locale)
+├── install.mdx
+├── guides/
+│   └── quickstart.mdx
+└── id/                    ← Bahasa Indonesia
+    ├── intro.mdx
+    ├── install.mdx
+    └── guides/
+        └── quickstart.mdx
+```
+
+<a name="blueprint-15"></a>
+## Blueprint 15: Blueprint 15
+
+```mdx
+---
+# src/content/docs/id/intro.mdx
+title: Pengantar
+description: Selamat datang di dokumentasi Acme.
+---
+
+Acme adalah library TypeScript berkinerja tinggi untuk membangun pipeline data modern.
+
+## Fitur Utama
+
+- ⚡ **Performa tinggi** — dioptimalkan untuk throughput jutaan record per detik
+- 🔒 **Type-safe** — dibangun dengan TypeScript strict mode
+- 🧩 **Modular** — gunakan hanya modul yang Anda butuhkan
+```
+
+<a name="blueprint-16"></a>
+## Blueprint 16: Blueprint 16
+
+```json
+// .changeset/config.json
+{
+  "$schema": "https://unpkg.com/@changesets/config/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "acme/lib" }],
+  "commit": false,
+  "fixed": [],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}
+```
+
+<a name="blueprint-17"></a>
+## Blueprint 17: Blueprint 17
+
+```typescript
+// src/lib/api-client.ts — type-safe API client from generated types
+import createClient from 'openapi-fetch';
+import type { paths } from '../types/api';
+
+export const apiClient = createClient<paths>({
+  baseUrl: 'https://api.acme.com/v1',
+  headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+});
+
+// Fully typed request — IDE autocomplete for paths, params, and response
+const { data, error } = await apiClient.GET('/users/{id}', {
+  params: { path: { id: '123' } },
+});
+```

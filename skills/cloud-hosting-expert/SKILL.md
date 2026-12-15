@@ -2,7 +2,7 @@
 name: cloud-hosting-expert
 description: "Multi-tenant SaaS deployment on modern edge (Vercel, Cloudflare) / Deployment SaaS multi-tenant di edge modern (Vercel, Cloudflare)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,9 +17,9 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Upstream & Orchestration**: `zero-to-prod-orchestrator` (Phase 7 deployment), `brainstorming`, `session-memory-manager`.
-- **CI/CD & Container Pipelines**: `ci-cd-devops-architect` (deployment automation), `github-actions-expert` (cloud actions & OIDC), `docker-container-expert` (container images for Railway/Fly).
+- **CI/CD & Container Pipelines**: `ci-cd-devops-architect` (deployment automation) (cloud actions & OIDC), `docker-container-expert` (container images for Railway/Fly).
 - **Edge Compute & Serverless**: `cloudflare-workers-expert` (Cloudflare Workers, D1, KV, R2), `api-gateway-proxy-expert` (edge routing & proxies).
-- **Monitoring & Auto-Remediation**: `proactive-background-watcher` (deployment health checks), `self-healing-cloud-orchestrator` (production crash hotfixing).
+- **Monitoring & Auto-Remediation**: `self-healing-cloud-orchestrator` (deployment health checks) (production crash hotfixing).
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `kubernetes-gitops-platform-expert`
 
 ### Description
@@ -58,105 +58,19 @@ cdn.myapp.com     → Cloudflare R2 (Static assets & user uploads)
 ### Vercel — Next.js Deployment
 
 #### Multi-Domain Configuration
-```json
-// vercel.json
-{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/$1" }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
-      ]
-    }
-  ]
-}
-```
+> **Code Blueprint #2** (`json`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Edge Middleware for Tenant Routing
-```typescript
-// middleware.ts — runs at the edge before every request
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-
-export function middleware(request: NextRequest) {
-  const hostname = request.headers.get('host') ?? '';
-  const subdomain = hostname.split('.')[0];
-
-  // Route admin subdomain — enforce strict auth check
-  if (subdomain === 'admin') {
-    const adminToken = request.cookies.get('admin-session')?.value;
-    if (!adminToken) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
-  }
-
-  // Identify tenant from subdomain for multi-tenant apps
-  if (subdomain !== 'www' && subdomain !== 'app' && subdomain !== 'admin') {
-    const response = NextResponse.next();
-    response.headers.set('x-tenant-slug', subdomain);
-    return response;
-  }
-
-  return NextResponse.next();
-}
-
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
-};
-```
+> **Code Blueprint #1** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Cloudflare Workers — Edge APIs
 
 #### Hono on Cloudflare Workers
-```typescript
-// src/index.ts
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { rateLimit } from '@/middleware/rateLimit';
-
-const app = new Hono<{ Bindings: Env }>();
-
-app.use('*', cors({ origin: ['https://app.myapp.com'] }));
-app.use('/api/*', rateLimit(100)); // 100 req/min via KV
-
-app.get('/api/health', (c) => c.json({ status: 'ok', region: c.env.CF_REGION }));
-
-app.get('/api/data', async (c) => {
-  // Access Cloudflare D1 (SQLite at edge)
-  const result = await c.env.DB.prepare('SELECT * FROM items LIMIT 20').all();
-  return c.json(result.results);
-});
-
-export default app;
-```
+> **Code Blueprint #3** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### Cloudflare Workers AI (On-Device Edge Inference)
 Run AI models directly at Cloudflare's edge — no external API calls needed:
-```typescript
-export default {
-  async fetch(request: Request, env: Env) {
-    const { text } = await request.json() as { text: string };
-
-    // Run Llama 3 or Mistral at the edge
-    const response = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
-      messages: [
-        { role: 'system', content: 'You are a helpful assistant.' },
-        { role: 'user', content: text }
-      ],
-      stream: true,
-    });
-
-    return new Response(response, {
-      headers: { 'Content-Type': 'text/event-stream' }
-    });
-  }
-};
-```
+> **Code Blueprint #4** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 Available models on Workers AI:
 - `@cf/meta/llama-3.1-8b-instruct` — Fast general-purpose chat
@@ -195,22 +109,7 @@ restartPolicyType = "ON_FAILURE"
 - **Never** commit `.env` files — use `.env.example` as documentation only.
 
 ### Caching Strategy
-```typescript
-// Vercel: Cache API responses at the edge
-export async function GET() {
-  const data = await fetchData();
-  return Response.json(data, {
-    headers: {
-      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-    }
-  });
-}
-
-// Cloudflare: Use Cache API
-const cache = caches.default;
-const cached = await cache.match(request);
-if (cached) return cached;
-```
+> **Code Blueprint #5** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Edge Deployment Ephemeral State Invariant**:
@@ -223,24 +122,12 @@ if (cached) return cached;
    - Production Docker deployments on Railway or Fly.io MUST NOT bake `.env` files or secrets into images (`COPY .env`). Secrets MUST be injected via platform secret stores at runtime.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `cloud-hosting-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `cloud-hosting-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec cloud-hosting-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | Edge TTFB < 50ms (global P95), zero unencrypted image secret bakes, 100% ephemeral stateless runtime compliance; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

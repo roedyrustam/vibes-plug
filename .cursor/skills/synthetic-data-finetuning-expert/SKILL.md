@@ -2,7 +2,7 @@
 name: synthetic-data-finetuning-expert
 description: "Synthetic dataset generation, QLoRA fine-tuning, and local SLM export / Generasi data sintetis, fine-tuning QLoRA, dan ekspor model SLM."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,8 +17,8 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Local SLM & Quantization**: `local-slm-edge-ai-expert`, `wasm-edge-computing-expert`
-- **FinOps & Cost Optimization**: `llm-finops-router`, `adaptive-model-cascade`, `ai-llm-integration-expert`
-- **Prompting & Evals**: `ai-prompt-engineering-expert`, `structured-output-contracts`, `ai-safety-governance-expert`
+- **FinOps & Cost Optimization**: `llm-finops-router`, `ai-llm-integration-expert`
+- **Prompting & Evals**: `ai-prompt-engineering-expert`, `ai-safety-governance-expert`
 - **Python Pipelines & Tools**: `python-programming-expert`, `data-pipeline-etl-expert`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`, `anti-slop`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `deep-research-analyst`, `vector-db-rag-expert`
@@ -65,92 +65,11 @@ Production-grade guide for generating synthetic training datasets, curating high
 
 #### 1. Synthetic Instruction Generation & Rejection Sampling
 Use frontier models to generate input-output pairs with strict rejection criteria:
-```python
-from pydantic import BaseModel, Field
-from openai import OpenAI
-import json
-
-client = OpenAI()
-
-class SyntheticInstructionPair(BaseModel):
-    user_instruction: str = Field(description="Realistic developer query")
-    input_context: str = Field(description="Code snippet or API contract")
-    ground_truth_response: str = Field(description="Flawless, production-grade output")
-    quality_score: int = Field(ge=1, le=5, description="Self-evaluated quality score")
-
-def generate_synthetic_samples(seed_text: str) -> list[SyntheticInstructionPair]:
-    # Availability Fallback Invariant: Gemini 4 Argon -> Gemini 3.8 Flash
-    import os
-    model_name = "gemini-4-argon" if os.getenv("FRONTIER_MODEL_AVAILABLE", "true") == "true" else "gemini-3.8-flash"
-    try:
-        response = client.beta.chat.completions.parse(
-            model=model_name,
-            messages=[
-                {"role": "system", "content": "Generate 5 diverse, hard edge-case instruction pairs based on the seed code."},
-                {"role": "user", "content": seed_text}
-            ],
-            response_format=SyntheticInstructionPair,
-        )
-    except Exception:
-        response = client.beta.chat.completions.parse(
-            model="gemini-3.8-flash",
-            messages=[
-                {"role": "system", "content": "Generate 5 diverse, hard edge-case instruction pairs based on the seed code."},
-                {"role": "user", "content": seed_text}
-            ],
-            response_format=SyntheticInstructionPair,
-        )
-    # Filter out anything below score 4 (Rejection Sampling)
-    return [sample for sample in [response.choices[0].message.parsed] if sample.quality_score >= 4]
-```
+> **Code Blueprint #1** (`python`, 36 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. High-Speed 4-Bit QLoRA with Unsloth
 Fine-tune on consumer GPUs (e.g., RTX 3090/4090 or single A10G) with 5x faster throughput:
-```python
-from unsloth import FastLanguageModel
-import torch
-from trl import SFTTrainer
-from transformers import TrainingArguments
-
-# 1. Load Model & Tokenizer in 4-bit
-max_seq_length = 2048
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name="unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
-    max_seq_length=max_seq_length,
-    load_in_4bit=True,
-)
-
-# 2. Add LoRA Adapters
-model = FastLanguageModel.get_peft_model(
-    model,
-    r=16,
-    target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-    lora_alpha=16,
-    lora_dropout=0, # Optimized 0 dropout for Unsloth
-    bias="none",
-)
-
-# 3. Supervised Fine-Tuning (SFT)
-trainer = SFTTrainer(
-    model=model,
-    tokenizer=tokenizer,
-    train_dataset=dataset,
-    dataset_text_field="text",
-    max_seq_length=max_seq_length,
-    args=TrainingArguments(
-        per_device_train_batch_size=2,
-        gradient_accumulation_steps=4,
-        warmup_steps=10,
-        max_steps=100,
-        learning_rate=2e-4,
-        fp16=not torch.cuda.is_bf16_supported(),
-        bf16=torch.cuda.is_bf16_supported(),
-        logging_steps=1,
-        output_dir="outputs",
-    ),
-)
-trainer.train()
-```
+> **Code Blueprint #2** (`python`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. GGUF Export for Local Ollama Deployment
 Export merged model to 4-bit or 8-bit quantized GGUF format:
@@ -164,20 +83,8 @@ model.save_pretrained_gguf("custom-domain-coder", tokenizer, quantization_method
 # SYSTEM You are an expert domain coder.
 ```
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec synthetic-data-finetuning-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

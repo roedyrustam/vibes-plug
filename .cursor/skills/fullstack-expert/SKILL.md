@@ -2,7 +2,7 @@
 name: fullstack-expert
 description: "Polyglot fullstack development: TypeScript, Python, Go, and Rust / Pengembangan fullstack polyglot: TypeScript, Python, Go, dan Rust."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -19,11 +19,11 @@ version: "4.8.0"
 Connects and orchestrates with domain skills:
 - **Frontend & Fullstack DX**: `senior-frontend`, `nextjs-app-router-expert`, `design-system-architect`, and `monorepo-architect` for shared workspace types and end-to-end type safety.
 - **Polyglot Backends**: `js-backend-expert`, `python-programming-expert`, `go-programming-expert`, and `rust-programming-expert` for heterogeneous microservices and high-throughput pipelines.
-- **Contracts & APIs**: `api-design-expert`, `openapi-swagger-codegen-expert`, `spec-driven-development-expert`, and `graphql-apollo-expert`.
+- **Contracts & APIs**: `api-design-expert`, `spec-driven-development-expert`, and `graphql-apollo-expert`.
 - **Database & State**: `database-orm-expert` (Prisma/Drizzle/SQLx) and `vector-db-rag-expert` (pgvector).
 - **Quality & Anti-Slop**: `anti-slop`, `autonomous-tdd-debugger`, and `e2e-testing-expert`.
 - **Master Orchestrator**: `brainstorming` and `zero-to-prod-orchestrator`.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `mvc-expert`, `domain-driven-design-expert`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `legacy-code-translator`, `domain-driven-design-expert`
 
 ### Description
 Expert-level fullstack development across multiple languages and frameworks. Focuses on polyglot backend architectures, system design patterns (Event-Driven Saga, CQRS), API contracts (OpenAPI 3.1, gRPC), and monorepo shared types.
@@ -59,49 +59,10 @@ Expert-level fullstack development across multiple languages and frameworks. Foc
 ### API Design Standards
 
 #### REST — OpenAPI 3.1
-```yaml
-openapi: "3.1.0"
-info:
-  title: "SaaS Multi-Service API"
-  version: "1.0.0"
-paths:
-  /api/v1/workspaces/{id}:
-    get:
-      summary: "Get workspace by ID"
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        "200":
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Workspace" }
-        "404":
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ProblemDetail" }
-```
+> **Code Blueprint #2** (`yaml`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### gRPC — Protocol Buffers (`proto3`)
-```protobuf
-syntax = "proto3";
-package user.v1;
-
-service UserService {
-  rpc GetUser (GetUserRequest) returns (User);
-  rpc ListUsers (ListUsersRequest) returns (stream User);
-  rpc CreateUser (CreateUserRequest) returns (User);
-}
-
-message User {
-  string id = 1;
-  string email = 2;
-  string name = 3;
-  repeated string workspace_ids = 4;
-}
-```
+> **Code Blueprint #3** (`protobuf`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
@@ -127,37 +88,7 @@ Order Service ──publishes──> "order.created" ──> Payment Service
 ---
 
 ### AI-Native Backend Integration
-```typescript
-import { generateObject } from 'ai';
-import { anthropic } from '@ai-sdk/anthropic';
-import { z } from 'zod';
-
-app.post('/api/analyze', async (c) => {
-  const { content } = await c.req.json();
-  const schema = z.object({
-    sentiment: z.enum(['positive', 'neutral', 'negative']),
-    topics: z.array(z.string()),
-    summary: z.string().max(200),
-  });
-
-  // Availability Fallback Invariant: Claude Opus 5.5 -> Claude Opus 4.6
-  let result;
-  try {
-    result = await generateObject({
-      model: anthropic('claude-opus-5.5'),
-      schema,
-      prompt: `Analyze: ${content}`,
-    });
-  } catch {
-    result = await generateObject({
-      model: anthropic('claude-opus-4.6'),
-      schema,
-      prompt: `Analyze: ${content}`,
-    });
-  }
-  return c.json(result.object);
-});
-```
+> **Code Blueprint #1** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
@@ -190,24 +121,12 @@ export interface User {
    - Super-admin dashboards and privileged mutations MUST be isolated to dedicated subdomain routes with multi-factor authentication (MFA) and RBAC verification, never exposed on unauthenticated public client paths.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `fullstack-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `fullstack-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-payment-gateway`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec fullstack-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 100% end-to-end typed contract coverage across frontend/backend, 0 unparameterized SQL queries, fullstack CI build < 5 mins; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

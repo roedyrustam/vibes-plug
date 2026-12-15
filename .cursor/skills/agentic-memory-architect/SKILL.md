@@ -2,7 +2,7 @@
 name: agentic-memory-architect
 description: "Long-term episodic memory (Mem0, Letta) and pgvector HNSW storage / Memori episodik jangka panjang (Mem0, Letta) dan storage pgvector."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,7 +17,7 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Agent Swarms & Multi-Agent State**: `multi-agent-orchestration`, `pydantic-ai-expert`, `speculative-multi-draft-synthesizer`
-- **Short-Term Context & Checkpoints**: `session-memory-manager`, `context-window-engineer`, `kv-cache-prefix-optimizer`
+- **Short-Term Context & Checkpoints**: `session-memory-manager`, `kv-cache-prefix-optimizer`
 - **Vector Storage & Long-Term Retrieval**: `vector-db-rag-expert`, `graph-rag-knowledge-expert`, `database-orm-expert`
 - **Inference & LLM Routing**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `llm-finops-router`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `anti-slop`, `compliance-gdpr-privacy-expert`
@@ -32,27 +32,7 @@ Design and implement persistent, multi-tier memory systems for autonomous AI age
 
 ### Memory Tier Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    AGENT MEMORY HIERARCHY                        │
-├─────────────────────────────────────────────────────────────────┤
-│  TIER 0 │ In-Context Working Memory (current conversation)       │
-│         │ ≤ 128K tokens │ Lost on session end                   │
-│         │ Implementation: Raw messages array in LLM call         │
-├─────────────────────────────────────────────────────────────────┤
-│  TIER 1 │ Session Memory (within-session graph)                  │
-│         │ Hours to days │ Redis / Zep session store              │
-│         │ Implementation: Zep v2 session + entity graph          │
-├─────────────────────────────────────────────────────────────────┤
-│  TIER 2 │ Episodic Memory (cross-session, user-scoped)           │
-│         │ Weeks to months │ Mem0 + pgvector HNSW                 │
-│         │ Implementation: Mem0 Memory.add() / Memory.search()    │
-├─────────────────────────────────────────────────────────────────┤
-│  TIER 3 │ Semantic / Procedural Memory (agent knowledge base)    │
-│         │ Permanent │ pgvector + structured KB tables            │
-│         │ Implementation: RAG pipeline over domain knowledge     │
-└─────────────────────────────────────────────────────────────────┘
-```
+> **Code Blueprint #9** (`text`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-9).
 
 ```mermaid
 flowchart TD
@@ -125,35 +105,7 @@ For Tier 2/3 storage, use PostgreSQL with pgvector and HNSW indexes for sub-mill
 
 #### SQL Schema
 
-```sql
--- Enable pgvector extension
-CREATE EXTENSION IF NOT EXISTS vector;
-
--- Episodic memory table
-CREATE TABLE agent_memories (
-    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id      TEXT NOT NULL,
-    agent_id     TEXT,
-    content      TEXT NOT NULL,
-    embedding    VECTOR(1536) NOT NULL,  -- OpenAI text-embedding-3-small
-    tier         SMALLINT NOT NULL DEFAULT 2,  -- 1=session, 2=episodic, 3=semantic
-    source       TEXT NOT NULL DEFAULT 'conversation',
-    metadata     JSONB NOT NULL DEFAULT '{}',
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    expires_at   TIMESTAMPTZ              -- NULL = permanent
-);
-
--- HNSW index for cosine similarity (outperforms IVFFlat at recall@10)
-CREATE INDEX idx_memories_embedding_hnsw ON agent_memories
-USING hnsw (embedding vector_cosine_ops)
-WITH (m = 16, ef_construction = 64);
-
--- B-tree for user-scoped filtering
-CREATE INDEX idx_memories_user_id ON agent_memories (user_id);
-
--- Composite for time-scoped recall
-CREATE INDEX idx_memories_user_created ON agent_memories (user_id, created_at DESC);
-```
+> **Code Blueprint #8** (`sql`, 27 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-8).
 
 #### TypeScript: pgvector Memory Repository
 
@@ -182,20 +134,8 @@ CREATE INDEX idx_memories_user_created ON agent_memories (user_id, created_at DE
 4. **GDPR / PDP Art. 17 User Right-to-Forget Purge Path**:
    - Every memory architecture MUST provide a verified, atomic `purgeUserMemories(userId)` cascade across working, vector (pgvector/Qdrant), and episodic graph stores.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec agentic-memory-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | HNSW Recall@10 >= 99%, Vector Search Latency P99 < 15ms, strictly user-scoped episodic namespaces, similarity cut-off >= 0.70; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

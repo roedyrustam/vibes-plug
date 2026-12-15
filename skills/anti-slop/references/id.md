@@ -137,3 +137,21 @@ Sebelum menyelesaikan tugas coding atau UI, Anda **WAJIB** menyertakan 4 blok la
 4. **Keputusan Akhir (Verdict)**: PASS atau FAIL.
 
 ---
+
+## Orchestration & Integration
+
+This skill serves as the foundational quality, craftsmanship, and anti-slop gate across the entire vibes-plug swarm architecture. It actively connects to and hardens:
+
+| Skill | Relationship & Integration Flow |
+| :--- | :--- |
+| `modern-web-guidance` | Queries and enforces modern web platform best practices before generating UI code. |
+| `senior-frontend` | Sanitizes React 19 / Next.js 16 components from generic AI templates and unhandled states. |
+| `tailwind-expert` | Enforces CSS-first styling, eliminates excessive pill buttons, and prevents stacked neon glows. |
+| `design-system-architect` | Validates 5-state interactive contracts, accessible tokens, and solid borders. |
+| `modern-css-native-expert` | Enforces native CSS anchor positioning and top-layer `@starting-style` transitions. |
+| `ui-ux-pro-max` | Audits visual hierarchy, 60-30-10 color balance, and F/Z reading patterns. |
+| `visual-ui-auditor` | Evaluates rendered screenshots and AST against the 20-point visual quality rubric. |
+| `autonomous-tdd-debugger` | Enforces 100% complete implementations on the first try without test skips or fake mocks. |
+| `production-ready-hardener` | Acts as the final delivery quality gate before any release or production deployment. |
+| `zero-tech-debt-auditor` | Scans and eradicates syntax narration comments, dead code, and speculative abstractions. |
+| `ai-code-review-autonomous` | Powers the autonomous PR review and code inspection engine. |

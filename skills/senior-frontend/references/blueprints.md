@@ -964,3 +964,23 @@ export function OverlappingFoldPeekHero() {
   );
 }
 ```
+
+<a name="blueprint-11"></a>
+## Blueprint 11: 1. Tailwind v4 Theme Tokens (`theme.css`)
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #080a0f;              /* Deep Cosmic Obsidian */
+  --color-surface-l1: #11141e;          /* Layer 1 Surface */
+  --color-surface-l2: #181b29;          /* Layer 2 Elevated Surface */
+  --color-border-hairline: #272b3c;     /* Crisp 1px Boundary */
+  --color-text-primary: #f5f4fa;        /* Crisp Off-White */
+  --color-text-secondary: #979aaf;      /* Muted Slate-Violet */
+  --color-accent-brand: #b7a0ff;        /* Electric Lavender */
+  --color-accent-evidence: #7ce4b0;     /* Emerald Jade (Signals & Verified) */
+  --color-focus-glow: #76508d;          /* Deep Violet Glow */
+  --font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
+}
+```

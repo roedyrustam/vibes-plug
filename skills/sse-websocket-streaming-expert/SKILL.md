@@ -2,7 +2,7 @@
 name: sse-websocket-streaming-expert
 description: "Real-time Server-Sent Events (SSE), WebSockets, and data streaming / Server-Sent Events (SSE), WebSockets, dan streaming data real-time."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -57,275 +57,31 @@ Production-grade engineering guide for real-time data push and bidirectional str
 #### 1. Production SSE Server with `Last-Event-ID` Replay & Heartbeat (Hono / Next.js)
 Intermediate proxies (NGINX, Cloudflare, AWS ALB) drop idle HTTP connections after 60–100 seconds and may buffer chunks unless explicitly disabled:
 
-```typescript
-// src/routes/sse-stream.ts
-import { Hono } from 'hono';
-import { streamSSE } from 'hono/streaming';
-
-const app = new Hono();
-
-export interface StreamEventPayload {
-  id: string;
-  event: string;
-  data: Record<string, unknown>;
-}
-
-app.get('/api/stream/events', async (c) => {
-  const lastEventId = c.req.header('Last-Event-ID') ?? c.req.query('cursor') ?? '0';
-  const tenantId = c.req.header('X-Tenant-Id');
-  if (!tenantId) {
-    return c.json({ error: 'Missing X-Tenant-Id header' }, 401);
-  }
-
-  // Disable NGINX & proxy response buffering
-  c.header('X-Accel-Buffering', 'no');
-  c.header('Cache-Control', 'no-cache, no-transform');
-
-  return streamSSE(c, async (stream) => {
-    let closed = false;
-    stream.onAbort(() => {
-      closed = true;
-    });
-
-    // 1. Replay missed events since lastEventId cursor from Redis Stream
-    const missedEvents = await fetchMissedEventsFromStream(tenantId, lastEventId);
-    for (const evt of missedEvents) {
-      if (closed) return;
-      await stream.writeSSE({
-        id: evt.id,
-        event: evt.event,
-        data: JSON.stringify(evt.data),
-        retry: 3000,
-      });
-    }
-
-    // 2. Keep-alive heartbeat every 15s to prevent proxy idle timeout
-    const heartbeatTimer = setInterval(async () => {
-      if (closed) {
-        clearInterval(heartbeatTimer);
-        return;
-      }
-      await stream.writeSSE({ event: 'ping', data: String(Date.now()) });
-    }, 15_000);
-
-    try {
-      while (!closed) {
-        await stream.sleep(1000);
-      }
-    } finally {
-      clearInterval(heartbeatTimer);
-    }
-  });
-});
-
-async function fetchMissedEventsFromStream(
-  tenantId: string,
-  sinceId: string
-): Promise<StreamEventPayload[]> {
-  return [
-    {
-      id: `${Date.now()}-0`,
-      event: 'system.connected',
-      data: { tenantId, resumedFrom: sinceId },
-    },
-  ];
-}
-
-export default app;
-```
+> **Code Blueprint #1** (`typescript`, 74 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. Horizontal WebSocket Scaling with Redis Pub/Sub & Heartbeat (Bun / Node.js)
 When scaling horizontally across multiple instances, Client A on Node 1 cannot message Client B on Node 2 without a shared Pub/Sub backplane:
 
-```typescript
-// src/ws/realtime-hub.ts
-import Redis from 'ioredis';
-
-export interface WsMetadata {
-  userId: string;
-  roomId: string;
-  isAlive: boolean;
-}
-
-const pub = new Redis(process.env.REDIS_URL!);
-const sub = new Redis(process.env.REDIS_URL!);
-
-const localClients = new Map<string, Set<{ send: (msg: string) => void; meta: WsMetadata }>>();
-
-sub.on('message', (channel, message) => {
-  if (!channel.startsWith('room:')) return;
-  const roomId = channel.slice(5);
-  const peers = localClients.get(roomId);
-  if (!peers) return;
-
-  for (const client of peers) {
-    client.send(message);
-  }
-});
-
-export async function joinRoom(
-  socket: { send: (msg: string) => void; meta: WsMetadata }
-): Promise<void> {
-  const { roomId } = socket.meta;
-  let roomSet = localClients.get(roomId);
-  if (!roomSet) {
-    roomSet = new Set();
-    localClients.set(roomId, roomSet);
-    await sub.subscribe(`room:${roomId}`);
-  }
-  roomSet.add(socket);
-}
-
-export async function broadcastToRoom(roomId: string, payload: unknown): Promise<void> {
-  const serialized = JSON.stringify({
-    roomId,
-    timestamp: new Date().toISOString(),
-    payload,
-  });
-  await pub.publish(`room:${roomId}`, serialized);
-}
-```
+> **Code Blueprint #2** (`typescript`, 46 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. Resilient Browser SSE Client with Exponential Backoff (POST Streaming)
 Native `EventSource` only supports `GET` requests and cannot send custom `Authorization: Bearer` headers or JSON POST bodies (required for LLM chat streams):
 
-```typescript
-// src/client/stream-post.ts
-export async function streamPostSSE(options: {
-  url: string;
-  body: Record<string, unknown>;
-  headers?: Record<string, string>;
-  signal?: AbortSignal;
-  onEvent: (event: { event: string; data: string; id?: string }) => void;
-}): Promise<void> {
-  const response = await fetch(options.url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-      ...options.headers,
-    },
-    body: JSON.stringify(options.body),
-    signal: options.signal,
-  });
-
-  if (!response.ok || !response.body) {
-    throw new Error(`Stream connection failed with HTTP ${response.status}`);
-  }
-
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = '';
-
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += value;
-
-    const frames = buffer.split('\n\n');
-    buffer = frames.pop() ?? '';
-
-    for (const frame of frames) {
-      let eventName = 'message';
-      let dataLines: string[] = [];
-      let eventId: string | undefined;
-
-      for (const line of frame.split('\n')) {
-        if (line.startsWith('event:')) eventName = line.slice(6).trim();
-        else if (line.startsWith('id:')) eventId = line.slice(3).trim();
-        else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
-      }
-
-      if (dataLines.length > 0) {
-        options.onEvent({ event: eventName, data: dataLines.join('\n'), id: eventId });
-      }
-    }
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 51 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 4. Cloudflare Durable Object WebSocket Hibernation Server (TypeScript)
 Scale millions of idle WebSocket connections at near-zero memory cost using the Cloudflare Durable Objects WebSocket Hibernation API (`state.acceptWebSocket` and `webSocketMessage`):
 
-```typescript
-// src/ws/hibernating-room-do.ts
-export interface HibernatableWebSocket {
-  send(message: string | Uint8Array): void;
-  close(code?: number, reason?: string): void;
-  serializeAttachment(value: unknown): void;
-  deserializeAttachment(): unknown;
-}
-
-export interface DurableObjectStateLike {
-  acceptWebSocket(ws: HibernatableWebSocket, tags?: string[]): void;
-  getWebSockets(tag?: string): HibernatableWebSocket[];
-}
-
-export class RealtimeRoomDurableObject {
-  constructor(private readonly state: DurableObjectStateLike) {}
-
-  public acceptAuthenticatedClient(ws: HibernatableWebSocket, meta: { userId: string; tenantId: string }): void {
-    ws.serializeAttachment({ ...meta, connectedAt: Date.now() });
-    this.state.acceptWebSocket(ws, [`tenant:${meta.tenantId}`, `user:${meta.userId}`]);
-  }
-
-  public async webSocketMessage(ws: HibernatableWebSocket, rawMessage: string | ArrayBuffer): Promise<void> {
-    const text = typeof rawMessage === 'string' ? rawMessage : new TextDecoder().decode(rawMessage);
-    if (text === 'ping') {
-      ws.send(JSON.stringify({ type: 'pong', ts: Date.now() }));
-      return;
-    }
-
-    const sender = ws.deserializeAttachment() as { userId: string; tenantId: string } | null;
-    if (!sender) {
-      ws.close(1008, 'Unauthorized socket attachment');
-      return;
-    }
-
-    const peers = this.state.getWebSockets(`tenant:${sender.tenantId}`);
-    const outbound = JSON.stringify({ senderId: sender.userId, payload: text, ts: Date.now() });
-    for (const peer of peers) {
-      if (peer !== ws) {
-        peer.send(outbound);
-      }
-    }
-  }
-}
-```
+> **Code Blueprint #4** (`typescript`, 43 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 5. Per-Socket Token-Bucket Rate Limiter & Backpressure Guard (TypeScript)
 Drop abusive clients that flood WebSocket frames faster than the allowed burst rate:
 
-```typescript
-// src/ws/socket-rate-limiter.ts
-export class SocketRateLimiter {
-  private tokens: number;
-  private lastRefillMs: number;
-
-  constructor(
-    private readonly capacity = 30,
-    private readonly refillPerSecond = 10
-  ) {
-    this.tokens = capacity;
-    this.lastRefillMs = Date.now();
-  }
-
-  public consume(cost = 1, nowMs = Date.now()): boolean {
-    const elapsedSeconds = Math.max(0, (nowMs - this.lastRefillMs) / 1000);
-    this.tokens = Math.min(this.capacity, this.tokens + elapsedSeconds * this.refillPerSecond);
-    this.lastRefillMs = nowMs;
-
-    if (this.tokens < cost) {
-      return false;
-    }
-    this.tokens -= cost;
-    return true;
-  }
-}
-```
+> **Code Blueprint #5** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
@@ -336,20 +92,8 @@ export class SocketRateLimiter {
 - [ ] WebSocket servers enforce maximum payload size (`maxPayloadLength`) and rate-limit incoming frames per socket.
 - [ ] Multi-instance WebSocket deployments synchronize state via Redis Streams/Pub-Sub or Cloudflare Durable Objects.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec sse-websocket-streaming-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

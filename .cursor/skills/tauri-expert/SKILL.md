@@ -2,7 +2,7 @@
 name: tauri-expert
 description: "Tauri 2.x cross-platform desktop & mobile apps with Rust 1.90+ / Aplikasi desktop & mobile Tauri 2.x dengan Rust 1.90+ dan IPC."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -69,125 +69,10 @@ Activate this skill when:
 ### Implementation Examples
 
 #### 1. Rust Backend Command & Streaming Handler (`src-tauri/src/lib.rs`)
-```rust
-use serde::{Deserialize, Serialize};
-use tauri::{
-    ipc::Channel,
-    Manager, WebviewUrl, WebviewWindowBuilder,
-};
-
-#[derive(Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProgressPayload {
-    pub step: u32,
-    pub total: u32,
-    pub message: String,
-}
-
-#[derive(Serialize, Deserialize)]
-pub struct MetricsPayload {
-    pub cpu_usage: f32,
-    pub memory_used_mb: u64,
-}
-
-#[tauri::command]
-pub async fn fetch_system_metrics() -> Result<MetricsPayload, String> {
-    Ok(MetricsPayload {
-        cpu_usage: 12.4,
-        memory_used_mb: 2048,
-    })
-}
-
-// Tauri v2.12+ Streaming IPC Channel pattern
-#[tauri::command]
-pub async fn start_streaming_task(
-    task_name: String,
-    on_progress: Channel<ProgressPayload>,
-) -> Result<String, String> {
-    let total_steps = 5;
-    for step in 1..=total_steps {
-        tokio::time::sleep(tokio::time::Duration::from_millis(150)).await;
-        let payload = ProgressPayload {
-            step,
-            total: total_steps,
-            message: format!("Processing {} (step {}/{})", task_name, step, total_steps),
-        };
-        on_progress.send(payload).map_err(|err| err.to_string())?;
-    }
-    Ok(format!("Task '{}' completed successfully", task_name))
-}
-
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    tauri::Builder::default()
-        .setup(|app| {
-            // Tauri 2.12+ Window creation with Permission Request Handler
-            let main_window = WebviewWindowBuilder::new(
-                app,
-                "main",
-                WebviewUrl::App("index.html".into()),
-            )
-            .title("Sovereign Tauri Desktop")
-            .inner_size(1024.0, 768.0)
-            .on_permission_request(|_webview, request| {
-                // Least-privilege allowlist: deny sensitive OS permissions by default
-                match format!("{:?}", request.permission()).as_str() {
-                    "Notifications" | "ClipboardRead" => tauri::webview::PermissionState::Granted,
-                    _ => tauri::webview::PermissionState::Denied,
-                }
-            })
-            .build()?;
-
-            #[cfg(debug_assertions)]
-            main_window.open_devtools();
-
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
-            fetch_system_metrics,
-            start_streaming_task
-        ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
-}
-```
+> **Code Blueprint #1** (`rust`, 80 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Frontend TypeScript Invocation with Channel (`src/lib/streaming.ts`)
-```typescript
-import { Channel, invoke } from '@tauri-apps/api/core';
-
-export interface ProgressPayload {
-  step: number;
-  total: number;
-  message: string;
-}
-
-export interface MetricsPayload {
-  cpu_usage: number;
-  memory_used_mb: number;
-}
-
-export async function getSystemMetrics(): Promise<MetricsPayload> {
-  return await invoke<MetricsPayload>('fetch_system_metrics');
-}
-
-// Tauri v2.12+ Typed Channel streaming consumption
-export async function runStreamingTask(
-  taskName: string,
-  onProgressUpdate: (progress: ProgressPayload) => void
-): Promise<string> {
-  const channel = new Channel<ProgressPayload>();
-
-  channel.onmessage = (payload) => {
-    onProgressUpdate(payload);
-  };
-
-  return await invoke<string>('start_streaming_task', {
-    taskName,
-    onProgress: channel,
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. Tauri v2 Granular Capability Definition (`src-tauri/capabilities/default.json`)
 ```json
@@ -208,41 +93,7 @@ export async function runStreamingTask(
 #### 4. Path-Traversal Safe AppData File Access & Async Tokio State (`src-tauri/src/storage.rs`)
 Never trust raw file paths sent from the frontend webview. Canonicalize paths and verify they remain strictly inside `app_handle.path().app_data_dir()` before reading or writing:
 
-```rust
-use std::path::{Component, Path, PathBuf};
-use tauri::{AppHandle, Manager, State};
-use tokio::sync::RwLock;
-
-pub struct VaultState {
-    pub active_workspace: RwLock<String>,
-}
-
-pub fn resolve_safe_appdata_path(app: &AppHandle, relative_name: &str) -> Result<PathBuf, String> {
-    let base_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    let candidate = Path::new(relative_name);
-
-    // Reject absolute paths, parent directory traversal (..), and root prefixes
-    if candidate.is_absolute()
-        || candidate
-            .components()
-            .any(|c| matches!(c, Component::ParentDir | Component::RootDir | Component::Prefix(_)))
-    {
-        return Err("SECURITY_VIOLATION: Path traversal outside app_data_dir is forbidden".into());
-    }
-
-    Ok(base_dir.join(candidate))
-}
-
-#[tauri::command]
-pub async fn set_active_workspace(
-    workspace_id: String,
-    state: State<'_, VaultState>,
-) -> Result<String, String> {
-    let mut guard = state.active_workspace.write().await;
-    *guard = workspace_id.clone();
-    Ok(workspace_id)
-}
-```
+> **Code Blueprint #3** (`rust`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Least-Privilege Capability Envelopes**: MUST scope `src-tauri/capabilities/*.json` permissions to explicit window labels and never grant wildcard `fs:allow-all` or unrestricted shell execution (`shell:allow-execute`).
@@ -256,20 +107,8 @@ pub async fn set_active_workspace(
 - **Anti-Commodity Mandate**: Upgrade standard app scaffolds with offline-first OPFS/SQLite sync, WebAuthn Passkeys, on-device SLM inference readiness, and strict 60/120fps Zero-GC budgets.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec tauri-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

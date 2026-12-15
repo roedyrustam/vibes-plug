@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Write-Host ""
 Write-Host "╔══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
 Write-Host "║    🚀 Vibes-Plug Universal Installer (2026 Edition)      ║" -ForegroundColor Cyan
-Write-Host "║    183 Specialized Skills & Sovereign Multi-Agent Swarm  ║" -ForegroundColor Cyan
+Write-Host "║    160 Specialized Skills & Sovereign Multi-Agent Swarm  ║" -ForegroundColor Cyan
 Write-Host "╚══════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

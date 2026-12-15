@@ -2,7 +2,7 @@
 name: scalability-clean-code
 description: "Clean code architecture, SOLID principles, and system scalability / Arsitektur clean code, prinsip SOLID, dan skalabilitas sistem."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -40,25 +40,7 @@ A module/class/function should have one reason to change. In 2026 React/Node.js 
 
 #### Open/Closed Principle (OCP)
 Open for extension, closed for modification. Use composition and strategy pattern:
-```typescript
-// Bad: modify existing code every time a new payment provider is added
-function processPayment(type: 'stripe' | 'polar' | 'paypal', amount: number) {
-  if (type === 'stripe') { /* ... */ }
-  else if (type === 'polar') { /* ... */ }
-}
-
-// Good: extend by adding new providers, not modifying existing code
-interface PaymentProvider {
-  charge(amount: number): Promise<Receipt>;
-}
-
-class StripeProvider implements PaymentProvider { ... }
-class PolarProvider implements PaymentProvider { ... }
-
-function processPayment(provider: PaymentProvider, amount: number) {
-  return provider.charge(amount);
-}
-```
+> **Code Blueprint #1** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Dependency Inversion Principle (DIP)
 High-level modules should not depend on low-level modules — both should depend on abstractions:
@@ -80,53 +62,14 @@ async function getUser(repo: UserRepository, id: string) {
 ### Vertical Slice Architecture (VSA)
 The modern alternative to traditional layered architecture (Controller → Service → Repository). Organize code by **feature** (vertical slice) rather than by **technical layer** (horizontal slice):
 
-```
-Traditional (Layered):
-src/
-  controllers/    ← all controllers together
-  services/       ← all services together
-  repositories/   ← all repositories together
-
-Vertical Slice:
-src/
-  features/
-    users/
-      create-user.handler.ts    ← all logic for "create user" in one place
-      create-user.schema.ts
-      create-user.test.ts
-    products/
-      list-products.handler.ts
-      list-products.schema.ts
-```
+> **Code Blueprint #2** (`text`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 **Benefits of VSA**:
 - Features are self-contained — easy to add, modify, delete, or move.
 - No need to navigate 3-4 layers just to trace one user story.
 - Natural boundary for microservice extraction.
 
-```typescript
-// features/users/create-user.handler.ts
-// One file contains the complete "create user" vertical slice
-import { z } from 'zod';
-import { db } from '@/lib/db';
-import { sendWelcomeEmail } from '@/lib/email';
-
-export const CreateUserSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-});
-
-export type CreateUserInput = z.infer<typeof CreateUserSchema>;
-
-export async function handleCreateUser(input: CreateUserInput) {
-  const validated = CreateUserSchema.parse(input);
-  
-  const user = await db.user.create({ data: validated });
-  await sendWelcomeEmail(user.email, user.name);
-  
-  return user;
-}
-```
+> **Code Blueprint #3** (`typescript`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Clean Code Principles
 
@@ -188,19 +131,8 @@ When choosing an architecture, ask:
 4. **Permanent Purge of Dead Zombie Code**:
    - Commented-out code blocks, obsolete feature flag branches, and unreferenced functions MUST be permanently deleted rather than preserved as dead lines. Git history maintains archival records.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec scalability-clean-code <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 0 circular dependencies (clean DAG module graph), cyclomatic complexity <= 10 per function, 0 zombie commented code blocks; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

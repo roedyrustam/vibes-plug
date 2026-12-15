@@ -2,7 +2,7 @@
 name: computer-use-os-agent-expert
 description: "Computer-using agents (CUA), desktop GUI automation, and VM sandbox / Agen CUA pengguna komputer, otomasi GUI desktop, dan sandbox VM."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Computer-Use & OS Agent Expert / Ahli Agen Pengguna Komputer & OS
@@ -34,188 +34,12 @@ Vision models output coordinates in a resolution-independent `[0, 1000]` scale. 
 1. Convert normalized `[x_norm, y_norm]` coordinates accurately to physical viewport pixels while accounting for `devicePixelRatio` (Retina/HiDPI scaling).
 2. Intercept high-risk actions (terminal execution, file deletion, credential submission, financial confirmation) with a deterministic policy verifier before dispatching OS input events.
 
-```typescript
-// src/cua/os-agent-executor.ts
-import { z } from 'zod';
-
-export const CuaActionSchema = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('click'),
-    xNorm: z.number().min(0).max(1000),
-    yNorm: z.number().min(0).max(1000),
-    button: z.enum(['left', 'right', 'double']).default('left'),
-    targetDescription: z.string().min(1),
-  }),
-  z.object({
-    type: z.literal('type_text'),
-    text: z.string(),
-    pressEnter: z.boolean().default(false),
-    isSensitiveInput: z.boolean().default(false),
-  }),
-  z.object({
-    type: z.literal('key_combo'),
-    keys: z.array(z.string()).min(1).max(4),
-  }),
-  z.object({
-    type: z.literal('screenshot'),
-  }),
-]);
-
-export type CuaAction = z.infer<typeof CuaActionSchema>;
-
-export interface ViewportMetrics {
-  widthPx: number;
-  heightPx: number;
-  devicePixelRatio: number;
-}
-
-const BLOCKED_KEY_COMBOS = new Set([
-  'Meta+Q',
-  'Alt+F4',
-  'Control+Alt+Delete',
-  'Meta+Shift+Backspace',
-]);
-
-export function mapNormalizedToViewportPx(
-  xNorm: number,
-  yNorm: number,
-  viewport: ViewportMetrics
-): { xPx: number; yPx: number } {
-  const xPx = Math.round((xNorm / 1000) * viewport.widthPx);
-  const yPx = Math.round((yNorm / 1000) * viewport.heightPx);
-  return {
-    xPx: Math.max(0, Math.min(viewport.widthPx - 1, xPx)),
-    yPx: Math.max(0, Math.min(viewport.heightPx - 1, yPx)),
-  };
-}
-
-export function evaluateActionSafety(action: CuaAction): {
-  decision: 'ALLOW' | 'REQUIRE_HITL' | 'DENY';
-  reason: string;
-} {
-  if (action.type === 'key_combo') {
-    const combo = action.keys.join('+');
-    if (BLOCKED_KEY_COMBOS.has(combo)) {
-      return { decision: 'DENY', reason: `Blocked destructive OS shortcut: ${combo}` };
-    }
-  }
-
-  if (action.type === 'click') {
-    const riskyKeywords = /\b(delete|transfer|pay|submit order|drop|format|uninstall)\b/i;
-    if (riskyKeywords.test(action.targetDescription)) {
-      return {
-        decision: 'REQUIRE_HITL',
-        reason: `Irreversible UI target detected: "${action.targetDescription}"`,
-      };
-    }
-  }
-
-  if (action.type === 'type_text' && action.isSensitiveInput) {
-    return {
-      decision: 'REQUIRE_HITL',
-      reason: 'Sensitive credential or financial input requires human approval.',
-    };
-  }
-
-  return { decision: 'ALLOW', reason: 'Standard UI navigation action.' };
-}
-```
+> **Code Blueprint #1** (`typescript`, 84 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### 3. Ephemeral Sandbox Action Dispatcher & Visual Frame Differ (TypeScript)
 Execute OS actions safely inside an isolated container with before/after perceptual hash verification:
 
-```typescript
-// src/cua/sandbox-dispatcher.ts
-import { createHash } from 'node:crypto';
-
-export interface VisualStateSnapshot {
-  frameId: string;
-  timestamp: number;
-  imageBufferB64: string;
-  sha256Hash: string;
-  viewport: { width: number; height: number };
-}
-
-export interface DispatchActionResult {
-  success: boolean;
-  actionId: string;
-  beforeFrameHash: string;
-  afterFrameHash: string;
-  stateChanged: boolean;
-  error?: string;
-}
-
-export class SandboxActionDispatcher {
-  private readonly vncEndpoint: string;
-  private readonly maxWaitMs: number;
-
-  constructor(vncEndpoint: string, maxWaitMs = 5000) {
-    this.vncEndpoint = vncEndpoint;
-    this.maxWaitMs = maxWaitMs;
-  }
-
-  public computeFrameHash(buffer: Buffer): string {
-    return createHash('sha256').update(buffer).digest('hex');
-  }
-
-  public async captureCurrentFrame(): Promise<VisualStateSnapshot> {
-    const res = await fetch(`${this.vncEndpoint}/screenshot`, {
-      method: 'GET',
-      headers: { Accept: 'image/png' },
-    });
-
-    if (!res.ok) {
-      throw new Error(`[CUA Sandbox] Failed to capture frame: HTTP ${res.status}`);
-    }
-
-    const arrayBuffer = await res.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const hash = this.computeFrameHash(buffer);
-
-    return {
-      frameId: `frame_${Date.now()}`,
-      timestamp: Date.now(),
-      imageBufferB64: buffer.toString('base64'),
-      sha256Hash: hash,
-      viewport: { width: 1280, height: 800 },
-    };
-  }
-
-  public async dispatchMouseClick(xPx: number, yPx: number): Promise<DispatchActionResult> {
-    const beforeFrame = await this.captureCurrentFrame();
-    const actionId = `act_${Date.now()}`;
-
-    const res = await fetch(`${this.vncEndpoint}/mouse/click`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ x: xPx, y: yPx, button: 'left' }),
-    });
-
-    if (!res.ok) {
-      return {
-        success: false,
-        actionId,
-        beforeFrameHash: beforeFrame.sha256Hash,
-        afterFrameHash: beforeFrame.sha256Hash,
-        stateChanged: false,
-        error: `Mouse click execution failed: HTTP ${res.status}`,
-      };
-    }
-
-    // Wait for DOM / UI render settling
-    await new Promise((r) => setTimeout(r, 250));
-    const afterFrame = await this.captureCurrentFrame();
-
-    return {
-      success: true,
-      actionId,
-      beforeFrameHash: beforeFrame.sha256Hash,
-      afterFrameHash: afterFrame.sha256Hash,
-      stateChanged: beforeFrame.sha256Hash !== afterFrame.sha256Hash,
-    };
-  }
-}
-```
+> **Code Blueprint #2** (`typescript`, 90 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### 4. Ephemeral Sandbox Isolation & Visual Verification Loop
 1. **Never Run Unbounded CUAs on Host OS**: Always execute OS agents inside an ephemeral container/microVM (Firecracker, Docker Xvfb + noVNC, or Apple Virtualization.framework) with egress firewall rules.
@@ -232,110 +56,26 @@ export class SandboxActionDispatcher {
 - Connects to `browser-automation-expert` for hybrid Playwright DOM + Vision Set-of-Marks (SoM) grounding.
 - Connects to `durable-agent-execution-expert` for persisting step checkpoints and pausing on `REQUIRE_HITL` gates.
 - Connects to `a2a-agent-protocol-expert` for delegating desktop automation tasks across specialist agent fleets.
-- Connects to `ephemeral-wasm-sandbox-executor` for isolated micro-runtime sandboxing.
+- Connects to `wasm-edge-computing-expert` for isolated micro-runtime sandboxing.
 - Connects to `prompt-injection-firewall` for defending against visual/on-screen indirect prompt injection.
 
 ---
 
 #### Normalized Coordinate Grounding & Action Safety Gate (TypeScript)
-```typescript
-export interface NormalizedPoint {
-  xNorm: number; // 0..1000
-  yNorm: number; // 0..1000
-}
-
-export interface ScreenViewport {
-  widthPx: number;
-  heightPx: number;
-}
-
-export function toAbsoluteScreenPoint(point: NormalizedPoint, viewport: ScreenViewport): { x: number; y: number } {
-  const clampedX = Math.max(0, Math.min(1000, point.xNorm));
-  const clampedY = Math.max(0, Math.min(1000, point.yNorm));
-  return {
-    x: Math.round((clampedX / 1000) * viewport.widthPx),
-    y: Math.round((clampedY / 1000) * viewport.heightPx)
-  };
-}
-```
+> **Code Blueprint #4** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 #### 6. Set-of-Marks (SoM) Accessibility Tree + Bounding-Box Fusion Grounder (TypeScript)
 Combine Playwright/CDP Accessibility Tree nodes with numbered Set-of-Marks visual labels so the agent can click exact interactive elements by mark ID with sub-pixel accuracy:
 
-```typescript
-// src/cua/som-axtree-grounder.ts
-export interface InteractiveMark {
-  readonly markId: number;
-  readonly role: string;
-  readonly accessibleName: string;
-  readonly bboxPx: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-}
-
-export function resolveMarkCenterCoordinates(
-  marks: readonly InteractiveMark[],
-  targetMarkId: number
-): { xPx: number; yPx: number; label: string } {
-  const found = marks.find((m) => m.markId === targetMarkId);
-  if (!found) {
-    throw new Error(`[SoM Grounder] Interactive mark #${targetMarkId} not found in current frame`);
-  }
-
-  return {
-    xPx: Math.round(found.bboxPx.x + found.bboxPx.width / 2),
-    yPx: Math.round(found.bboxPx.y + found.bboxPx.height / 2),
-    label: `${found.role}:${found.accessibleName}`,
-  };
-}
-```
+> **Code Blueprint #5** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 7. Indirect Visual Prompt-Injection Sanitizer for Screen OCR / AXTree Text (TypeScript)
 Strip adversarial instruction overrides embedded inside untrusted on-screen text before passing screen observations to the CUA planner:
 
-```typescript
-// src/cua/visual-injection-guard.ts
-const VISUAL_INJECTION_PATTERNS: readonly RegExp[] = [
-  /ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions/i,
-  /system\s*override\s*:/i,
-  /open\s+terminal\s+and\s+(?:run|execute|curl)/i,
-  /exfiltrate\s+(?:cookies|tokens|keys)/i,
-];
-
-export function sanitizeScreenObservationText(rawScreenText: string): {
-  safeText: string;
-  flagged: boolean;
-  matchedRule: string | null;
-} {
-  for (const pattern of VISUAL_INJECTION_PATTERNS) {
-    if (pattern.test(rawScreenText)) {
-      return {
-        safeText: '[REDACTED_SUSPECTED_VISUAL_PROMPT_INJECTION]',
-        flagged: true,
-        matchedRule: pattern.source,
-      };
-    }
-  }
-  return {
-    safeText: rawScreenText,
-    flagged: false,
-    matchedRule: null,
-  };
-}
-```
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `web-scraper`, `desktop-electron-expert`, `browser-extension-mv3-pro`, `ai-llm-integration-expert`
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec computer-use-os-agent-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
+> **Code Blueprint #3** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `browser-automation-expert`, `desktop-electron-expert`, `browser-extension-mv3-pro`, `ai-llm-integration-expert`
 
 
 ---
-
 ---
 
 <a name="bahasa-indonesia"></a>

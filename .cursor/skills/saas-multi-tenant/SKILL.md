@@ -2,7 +2,7 @@
 name: saas-multi-tenant
 description: "Multi-tenant SaaS architecture with PostgreSQL RLS isolation / Arsitektur SaaS multi-tenant dengan isolasi PostgreSQL RLS."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -48,113 +48,20 @@ Expert guide for designing and implementing multi-tenant SaaS architectures with
 ### Strategy 1: Shared Schema + RLS (Recommended for Most SaaS)
 
 #### Core Schema Design
-```sql
--- Central workspaces (tenants) table
-CREATE TABLE workspaces (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name        TEXT NOT NULL,
-    slug        TEXT UNIQUE NOT NULL,
-    plan        TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro', 'enterprise')),
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- Users belong to multiple workspaces via memberships
-CREATE TABLE workspace_members (
-    workspace_id    UUID REFERENCES workspaces(id) ON DELETE CASCADE,
-    user_id         UUID REFERENCES auth.users(id) ON DELETE CASCADE,
-    role            TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('owner', 'admin', 'member', 'viewer')),
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (workspace_id, user_id)
-);
-
--- All tenant data has workspace_id
-CREATE TABLE projects (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    workspace_id    UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-    name            TEXT NOT NULL,
-    created_by      UUID REFERENCES auth.users(id),
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-```
+> **Code Blueprint #1** (`sql`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Row Level Security Policies
-```sql
--- Enable RLS on all tenant tables
-ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
-
--- Policy: Users can only see projects in their workspaces
-CREATE POLICY "workspace members can view projects"
-    ON projects FOR SELECT
-    USING (
-        workspace_id IN (
-            SELECT workspace_id FROM workspace_members
-            WHERE user_id = auth.uid()
-        )
-    );
-
--- Policy: Only admins and owners can create projects
-CREATE POLICY "admins can create projects"
-    ON projects FOR INSERT
-    WITH CHECK (
-        workspace_id IN (
-            SELECT workspace_id FROM workspace_members
-            WHERE user_id = auth.uid()
-              AND role IN ('owner', 'admin')
-        )
-    );
-
--- Policy: Super Admin can bypass RLS (service role only)
--- ⚠️ NEVER expose service role key to frontend
-```
+> **Code Blueprint #2** (`sql`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### Session Management & RLS Optimization
 To avoid performance bottlenecks, embed `workspace_id` and `role` directly into the user's Session JWT (Custom Claims). This allows RLS policies to check the session token directly (`auth.jwt()->>'workspace_id'`) instead of joining the `workspace_members` table on every query.
 
 #### RLS Helper Functions
-```sql
--- Helper: Check if current user has a minimum role in a workspace
-CREATE OR REPLACE FUNCTION user_has_role(
-    p_workspace_id UUID,
-    p_min_role TEXT
-) RETURNS BOOLEAN AS $$
-DECLARE
-    role_hierarchy TEXT[] := ARRAY['viewer', 'member', 'admin', 'owner'];
-    user_role TEXT;
-BEGIN
-    SELECT role INTO user_role
-    FROM workspace_members
-    WHERE workspace_id = p_workspace_id AND user_id = auth.uid();
-
-    RETURN (
-        array_position(role_hierarchy, user_role) >=
-        array_position(role_hierarchy, p_min_role)
-    );
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-```
+> **Code Blueprint #3** (`sql`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Strategy 2: Schema per Org (Compliance-Heavy)
 For regulated industries requiring strict data separation:
-```sql
--- Dynamically create a schema for each new tenant
-CREATE OR REPLACE FUNCTION create_tenant_schema(p_slug TEXT) RETURNS VOID AS $$
-BEGIN
-    EXECUTE format('CREATE SCHEMA IF NOT EXISTS tenant_%s', p_slug);
-    
-    -- Create all tenant tables in the new schema
-    EXECUTE format('
-        CREATE TABLE tenant_%s.projects (
-            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-            name TEXT NOT NULL,
-            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-        )', p_slug);
-END;
-$$ LANGUAGE plpgsql;
-
--- Bypass pattern: set search_path per connection
-SET search_path TO tenant_acme, public;
-SELECT * FROM projects;  -- Reads from tenant_acme.projects only
-```
+> **Code Blueprint #4** (`sql`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Super Admin Architecture
 
@@ -186,26 +93,7 @@ ORDER BY member_count DESC;
 ```
 
 ### RBAC Implementation (TypeScript)
-```typescript
-type Role = 'owner' | 'admin' | 'member' | 'viewer';
-
-const ROLE_PERMISSIONS: Record<Role, string[]> = {
-  owner: ['*'],  // All permissions
-  admin: ['project:create', 'project:delete', 'member:invite', 'member:remove'],
-  member: ['project:create', 'project:read', 'project:update'],
-  viewer: ['project:read'],
-};
-
-function can(userRole: Role, permission: string): boolean {
-  const perms = ROLE_PERMISSIONS[userRole];
-  return perms.includes('*') || perms.includes(permission);
-}
-
-// Usage in API handler
-if (!can(currentMember.role, 'project:delete')) {
-  throw new ForbiddenError('Insufficient permissions');
-}
-```
+> **Code Blueprint #5** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Mandatory `tenant_id` / `workspace_id` Column on All Shared Tables**:
@@ -222,19 +110,8 @@ if (!can(currentMember.role, 'project:delete')) {
 - **Anti-Commodity Mandate**: Never emit bare CRUD tables: enforce PostgreSQL RLS, explicit B-Tree indexes on foreign keys, in-memory `vibes db:eval` DDL simulation, and ReBAC authorization checks.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec saas-multi-tenant <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

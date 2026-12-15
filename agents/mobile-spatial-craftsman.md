@@ -51,5 +51,5 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 Also orchestrates and enforces domain contracts for:
 - `app-promo-media-expert`
 - `browser-extension-mv3-pro`
-- `multimodal-spatial-video-cloner`
+- `website-design-cloner`
 - `wasm-edge-computing-expert`

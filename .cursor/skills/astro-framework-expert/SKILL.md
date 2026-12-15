@@ -2,7 +2,7 @@
 name: astro-framework-expert
 description: "Astro 7+ (latest) framework: Live Content Collections, Islands, Fonts API, and View Transitions / Framework Astro 7+ (terbaru): Live Content Collections, Islands, Fonts API, dan View Transitions."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -26,7 +26,7 @@ version: "4.8.0"
 - **`performance-web-vitals`**: Astro's zero-JS-by-default performance optimization.
 - **`headless-cms-expert`**: Content fetching from Sanity/Payload/Strapi in Astro.
 - **`ci-cd-devops-architect`**: Deploying Astro to Vercel, Cloudflare Pages, or Netlify.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `senior-frontend`, `svelte-sveltekit-expert`, `vue-frontend-expert`, `solidjs-expert`, `mpa-orchestrator`, `documentation-site-expert`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `senior-frontend`, `svelte-sveltekit-expert`, `vue-frontend-expert`, `solidjs-expert`, `spa-orchestrator`, `documentation-site-expert`
 
 ### Description
 Expert guide for building high-performance, content-first websites with Astro 7+. Covers Content Collections (type-safe content), Islands Architecture (partial hydration), View Transitions, server-side rendering, hybrid rendering, MDX integration, Astro DB, and multi-framework component support (React, Vue, Svelte in one project).
@@ -76,104 +76,17 @@ npx astro add tailwind react mdx sitemap
 
 #### 2. Content Collections (Type-Safe Content)
 
-```typescript
-// src/content/config.ts
-import { defineCollection, z } from 'astro:content';
+> **Code Blueprint #1** (`typescript`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
-const blog = defineCollection({
-  type: 'content', // Markdown/MDX files
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    heroImage: z.string().optional(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-  }),
-});
-
-const authors = defineCollection({
-  type: 'data', // JSON/YAML files
-  schema: z.object({
-    name: z.string(),
-    avatar: z.string(),
-    bio: z.string(),
-  }),
-});
-
-export const collections = { blog, authors };
-```
-
-```astro
----
-// src/pages/blog/[...slug].astro
-import { getCollection } from 'astro:content';
-
-export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
-}
-
-const { post } = Astro.props;
-const { Content } = await post.render();
----
-
-<article>
-  <h1>{post.data.title}</h1>
-  <time>{post.data.pubDate.toLocaleDateString()}</time>
-  <Content />
-</article>
-```
+> **Code Blueprint #4** (`astro`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 3. Islands Architecture (Partial Hydration)
 
-```astro
----
-// Only hydrate interactive components — rest ships as 0 JS
-import Newsletter from '../components/Newsletter.tsx';
-import Counter from '../components/Counter.vue';
-import Chart from '../components/Chart.svelte';
----
-
-<!-- Static by default — no JS shipped -->
-<h1>My Blog Post</h1>
-<p>This is static HTML with zero JavaScript.</p>
-
-<!-- Hydrate only when visible (lazy loading) -->
-<Newsletter client:visible />
-
-<!-- Hydrate on page load -->
-<Counter client:load />
-
-<!-- Hydrate only on interaction (click, hover) -->
-<Chart client:idle />
-
-<!-- Hydrate only on specific media query -->
-<MobileMenu client:media="(max-width: 768px)" />
-```
+> **Code Blueprint #5** (`astro`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 4. View Transitions
 
-```astro
----
-// src/layouts/BaseLayout.astro
-import { ViewTransitions } from 'astro:transitions';
----
-<html>
-  <head>
-    <ViewTransitions />
-  </head>
-  <body>
-    <nav transition:persist><!-- Persists across pages --></nav>
-    <main transition:animate="slide">
-      <slot />
-    </main>
-  </body>
-</html>
-```
+> **Code Blueprint #6** (`astro`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 #### 5. Server Islands (Deferred Rendering)
 
@@ -190,71 +103,10 @@ import { ViewTransitions } from 'astro:transitions';
 #### 6. Astro 7+ `ClientRouter` Parallel Curtain Transition Adapter (`src/engine/astro.ts`)
 When pairing Astro's `<ClientRouter fallback="swap" />` with a GSAP + Lenis + OGL motion engine, override `event.loader` inside `astro:before-preparation` so the exit animation (`leave()`) and network fetch (`originalLoader()`) execute **in parallel** via `Promise.all`, while persistent chrome (`#gl`, `#curtain`, `#cursor`) uses `transition:persist`:
 
-```typescript
-// src/engine/astro.ts — Parallel Leave + Network Fetch for Astro ClientRouter
-import { boot, leave, cleanup, enter } from './index';
-
-let initialized = false;
-
-export function mountAstroEngine(): void {
-  if (typeof window === 'undefined' || initialized) return;
-  initialized = true;
-
-  void boot();
-
-  document.addEventListener('astro:before-preparation', (event: any) => {
-    const originalLoader = event.loader;
-    event.loader = async () => {
-      await Promise.all([leave(), originalLoader()]);
-    };
-  });
-
-  document.addEventListener('astro:before-swap', () => {
-    cleanup();
-  });
-
-  document.addEventListener('astro:after-swap', () => {
-    enter({ transition: true, scrollTop: true });
-  });
-}
-```
+> **Code Blueprint #2** (`typescript`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 7. Astro 7+ Content Layer API with Custom Data Loader (`src/content.config.ts`)
-```typescript
-// src/content.config.ts — Astro 7+ Content Layer API with loader & Zod validation
-import { defineCollection, z } from 'astro:content';
-
-export const collections = {
-  docs: defineCollection({
-    loader: async () => {
-      // Astro 7+ supports custom remote/in-memory data loaders returning structured objects
-      return [
-        {
-          id: 'architecture-overview',
-          title: 'System Architecture Overview',
-          description: 'High-level architectural blueprint and swarm topology.',
-          version: '2026.4',
-          publishedAt: new Date('2026-03-15'),
-        },
-        {
-          id: 'zero-trust-security',
-          title: 'Zero-Trust Security & Post-Quantum Invariants',
-          description: 'Cryptographic attestation and boundary defense.',
-          version: '2026.4',
-          publishedAt: new Date('2026-04-01'),
-        },
-      ];
-    },
-    schema: z.object({
-      id: z.string(),
-      title: z.string(),
-      description: z.string(),
-      version: z.string(),
-      publishedAt: z.coerce.date(),
-    }),
-  }),
-};
-```
+> **Code Blueprint #3** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Zero Unnecessary Client Hydration (`client:*`) Directives**:
@@ -273,24 +125,12 @@ export const collections = {
 - [ ] Deploy adapter configured (Vercel, Cloudflare, Node).
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `astro-framework-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `astro-framework-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec astro-framework-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

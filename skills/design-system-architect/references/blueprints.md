@@ -168,3 +168,54 @@ Button.displayName = 'Button';
 
 export { Button, buttonVariants };
 ```
+
+<a name="blueprint-4"></a>
+## Blueprint 4: shadcn/ui Registry — Distributable Components (2026)
+
+```json
+// registry.json — defines your component library
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "my-ui",
+  "homepage": "https://ui.myapp.com",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Multi-variant button component with CVA",
+      "files": [
+        { "path": "registry/ui/button.tsx", "type": "registry:ui" }
+      ],
+      "tailwind": {
+        "config": {
+          "theme": {
+            "extend": {
+              "colors": { "primary": "hsl(var(--primary))" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+<a name="blueprint-5"></a>
+## Blueprint 5: Base UI 1.x — Unstyled Accessibility Primitives
+
+```typescript
+import { Dialog, Button, Select } from '@base-ui-components/react';
+
+// Fully unstyled — apply any className/Tailwind styles
+<Dialog.Root>
+  <Dialog.Trigger render={<Button />}>Open Dialog</Dialog.Trigger>
+  <Dialog.Portal>
+    <Dialog.Backdrop className="fixed inset-0 bg-black/50 animate-fade-in" />
+    <Dialog.Popup className="fixed inset-0 m-auto h-fit max-w-md rounded-xl bg-surface p-6 shadow-xl animate-slide-up">
+      <Dialog.Title className="text-lg font-semibold">Title</Dialog.Title>
+      <Dialog.Close className="absolute right-4 top-4">✕</Dialog.Close>
+    </Dialog.Popup>
+  </Dialog.Portal>
+</Dialog.Root>
+```

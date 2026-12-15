@@ -2,7 +2,7 @@
 name: anti-slop
 description: "Zero-tolerance Anti-AI Slop engine: crisp UI, clean code, no slop / Engine Anti-AI Slop: UI presisi, kode bersih tanpa placeholder."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Sovereign Anti-AI Slop & Craftsmanship Engine (2026 Unified Edition)
@@ -24,7 +24,7 @@ Anti-slop is a **filter, not a style guide**: it prescribes no fixed colors, fon
 - **Frontend & UI Work**: Design systems, page layouts, components, cards, dashboards, and responsive styling.
 - **Copywriting & Prose**: Headlines, CTAs, product copy, documentation, commit messages, and PR summaries.
 - **Code Comments**: Documentation comments, inline annotations, and docstrings.
-- **Automated Quality Gates & PR Audits**: Code reviews (`coderabbit`), TDD loops (`autonomous-tdd-debugger`), and production release hardening (`production-ready-hardener`).
+- **Automated Quality Gates & PR Audits**: Code reviews (`ai-code-review-autonomous`), TDD loops (`autonomous-tdd-debugger`), and production release hardening (`production-ready-hardener`).
 
 ---
 
@@ -64,29 +64,7 @@ All 40 core rules (Tier 1 Hard Gates, Tier 2 Purpose-Gates with dose caps, Tier 
 
 Before completing any task that involves UI, copy, or code generation, you **MUST** provide the following 4-block report:
 
-```markdown
-### 🛡️ Sovereign Anti-Slop Delivery Gate Report
-
-#### Block 1: Liveliness Dials & Archetype
-- **Design Archetype**: [Archetype A / B / C / D / Custom]
-- **Dials Declared**: ENERGY [1-5] | RHYTHM [1-5] | MOTION [1-5]
-- **Direction Source**: [`DESIGN.md` / User Brief / Draft without direction (1/1/1)]
-
-#### Block 2: 38-Rule Compliance Verification
-- **Hard Gate (Tier 1)**: [PASS / FAIL] (R-02 Em Dash, R-03 Mobile, R-17 Data, R-25 Contrast, R-26 Functional Controls, R-27 States, R-32 Keyboard, R-35 Verification, R-36 Claims, R-38 Honesty, R-39 Semantics, R-40 Web Vitals)
-- **Purpose-Gate (Tier 2)**: [PASS / FAIL] (R-01 Gradients, R-04 Icons, R-06 Fonts, R-10 Glass Cap, R-11 Radii, R-13 Glow Cap, R-16 Buzzwords, R-31 Separators)
-- **Quality Locks (Tier 3)**: [PASS / FAIL] (C-1 Intentionality, C-2 Completeness, C-3 Content, C-4 Resilience, C-5 Evidence)
-
-#### Block 3: Interactive Element Click-Through Evidence (R-35)
-- [Element 1 Name / Target]: [Action observed & state feedback confirmed]
-- [Element 2 Name / Target]: [Action observed & validation feedback confirmed]
-- [Theme Toggle]: [Both Light and Dark modes rendered with zero console errors]
-- [Mobile Viewport Check]: [Reflow confirmed at 375px with zero horizontal scroll]
-
-#### Block 4: Delivery Verdict
-- **Verdict**: [PASS / FAIL]
-- **Notes / Overrides**: [Any documented human-approved overrides]
-```
+> **Code Blueprint #4** (`markdown`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ---
 
@@ -116,36 +94,7 @@ Never eyeball contrast ratios or hallucinate compliance. Compute unrounded lumin
 #### 2. MCP Stdio Tool Adapter for Anti-Slop Contrast Checker (TypeScript)
 Expose programmatic contrast auditing to all MCP clients (Claude, Cursor, Codex, Antigravity):
 
-```typescript
-// src/mcp/contrast-mcp-tool.ts
-import { evaluateWcagContrast, ContrastVerdict } from '../quality/wcag-contrast-verifier';
-
-export interface McpToolResponse {
-  content: { type: 'text'; text: string }[];
-  isError?: boolean;
-}
-
-export function handleMcpCheckContrast(args: { foreground: string; background: string }): McpToolResponse {
-  try {
-    const verdict = evaluateWcagContrast(args.foreground, args.background);
-    const textOutput = [
-      `WCAG 2.2 Contrast Ratio: ${verdict.ratio}:1`,
-      `Normal Text (<18px, 4.5:1): ${verdict.normalText.pass ? 'PASS' : 'FAIL'}`,
-      `Large Text (>=18px bold / 24px, 3.0:1): ${verdict.largeText.pass ? 'PASS' : 'FAIL'}`,
-    ].join('\n');
-
-    return {
-      content: [{ type: 'text', text: textOutput }],
-      isError: !verdict.normalText.pass && !verdict.largeText.pass,
-    };
-  } catch (err) {
-    return {
-      content: [{ type: 'text', text: `Contrast check error: ${(err as Error).message}` }],
-      isError: true,
-    };
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
@@ -172,19 +121,9 @@ Derived from empirical Awwwards Jury audits (`shoot.mjs` + `audit.mjs`), every p
 4. **Prohibition of AI Tell Prose & Em Dashes**:
    - Copywriting and UI text MUST NOT use synthetic tell buzzwords ("elevate", "seamlessly empower", "where X meets Y") or em dashes (`—`). Real verified metrics (`tabular-nums`) or honest markers (`[REAL METRIC]`) must replace fabricated social proof.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec anti-slop <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
----
-
-
----
+### Orchestration & Integration
+Connects and orchestrates with `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`, `senior-frontend`, `design-system-architect`, `visual-ui-auditor`, `autonomous-tdd-debugger`, `ai-code-review-autonomous`, and `zero-tech-debt-auditor` to enforce zero-slop delivery across UI, APIs, and tests.
 
 ---
 
@@ -192,30 +131,3 @@ Derived from empirical Awwwards Jury audits (`shoot.mjs` + `audit.mjs`), every p
 ## Bahasa Indonesia
 
 Panduan lengkap, pola produksi, dan contoh kode dalam Bahasa Indonesia untuk skill `anti-slop` tersedia melalui Progressive Disclosure di [references/id.md](references/id.md).
-
-## Orchestration & Integration
-
-This skill serves as the foundational quality, craftsmanship, and anti-slop gate across the entire vibes-plug swarm architecture. It actively connects to and hardens:
-
-| Skill | Relationship & Integration Flow |
-| :--- | :--- |
-| `modern-web-guidance` | Queries and enforces modern web platform best practices before generating UI code. |
-| `senior-frontend` | Sanitizes React 19 / Next.js 16 components from generic AI templates and unhandled states. |
-| `tailwind-expert` | Enforces CSS-first styling, eliminates excessive pill buttons, and prevents stacked neon glows. |
-| `design-system-architect` | Validates 5-state interactive contracts, accessible tokens, and solid borders. |
-| `modern-css-native-expert` | Enforces native CSS anchor positioning and top-layer `@starting-style` transitions. |
-| `ui-ux-pro-max` | Audits visual hierarchy, 60-30-10 color balance, and F/Z reading patterns. |
-| `visual-ui-auditor` | Evaluates rendered screenshots and AST against the 20-point visual quality rubric. |
-| `autonomous-tdd-debugger` | Enforces 100% complete implementations on the first try without test skips or fake mocks. |
-| `production-ready-hardener` | Acts as the final delivery quality gate before any release or production deployment. |
-| `zero-tech-debt-auditor` | Scans and eradicates syntax narration comments, dead code, and speculative abstractions. |
-| `coderabbit` | Powers the autonomous PR review and code inspection engine. |
-
-### Matriks Eksekusi Berdaulat, Efisiensi Token & Invarian
-| Dimensi | Mandat Berdaulat & Kontrak Deterministik |
-| :--- | :--- |
-| **Kaskade Model Frontier** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Invarian Fallback Ketersediaan** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Bebas gagal saat model belum tersedia/kuota penuh) |
-| **Protokol Hemat Token & KV-Cache** | Kunci instruksi & skema statis di prefix awal (`kv-cache-prefix-optimizer`); kirim potongan `CONTEXT_MAP.md` (<250 token/panggilan) saat Fan-Out |
-| **Eksekusi SaaT CLI & MCP** | CLI: `vibes skill exec anti-slop <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **Invarian NFR & Anti-Slop** | Nol celah OWASP Top 10, 0 kredensial hardcoded, cakupan pengujian >= 90% pada logika domain, 0 pelanggaran Anti-Slop; kode 100% tuntas tanpa placeholder diverifikasi melalui `node scripts/check-anti-slop.js --strict` |

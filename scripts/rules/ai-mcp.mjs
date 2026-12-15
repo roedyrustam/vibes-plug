@@ -1,6 +1,6 @@
 /**
  * Frontier AI, LLM & MCP Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (37 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (33 skills).
  */
 export const AI_MCP_GUARD_RULES = Object.freeze({
   'mcp-server-architect': [
@@ -250,22 +250,20 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'Brittle Regex Markdown Parsing Instead of Structured Output Schema',
       regex: /JSON\.parse\s*\(\s*(?:text|res|response|output)\.match\s*\(\s*\/```json/,
       remediation: 'Use native token-level grammar masks (response_format: { type: "json_schema" }) or structured tool calling rather than brittle regex markdown parsing.'
-    }
-  ],
-  'context-window-engineer': [
-    {
-      id: 'CONTEXT_WINDOW_UNCHECKED_INJECTION',
-      severity: 'ERROR',
-      name: 'Unchecked Bulk Codebase Dump in System Context Prompt',
-      regex: /messages\s*:\s*\[[\s\S]{0,60}?role\s*:\s*['"]system['"][\s\S]{0,60}?content\s*:\s*(?:entireCodebase|allFilesContent|rawRepoDump)\b/,
-      remediation: 'Do not dump unbounded raw file contents into system prompts; partition context into structured zones with relevance scoring and token budgets.'
     },
     {
-      id: 'CONTEXT_WINDOW_UNBOUNDED_HISTORY_APPEND',
+      id: 'STRUCTURED_OUTPUT_LOOSE_MARKDOWN_REGEX',
+      severity: 'ERROR',
+      name: 'Structured Data Extracted via Fragile Markdown Regex Instead of Schema Parser',
+      regex: /const\s+\w+\s*=\s*JSON\.parse\s*\(\s*rawText\.replace\s*\(\s*\/```(?:json)?\//,
+      remediation: 'Use native grammar-constrained decoding (response_format: { type: "json_schema", strict: true }) or Zod schema parsers instead of fragile markdown regex replacements.'
+    },
+    {
+      id: 'STRUCTURED_OUTPUT_SCHEMA_MISSING_ADDITIONAL_PROPERTIES_FALSE',
       severity: 'WARN',
-      name: 'Unbounded Conversation History Accumulation Without Sliding Window',
-      regex: /history\.push\s*\(\s*\{[\s\S]{0,50}?role[\s\S]{0,50}?content[\s\S]{0,50}?\}\s*\);(?![\s\S]{0,200}?(?:slice|prune|summarize|slidingWindow))/,
-      remediation: 'Apply a sliding window or summarization strategy before appending unbounded conversation turns to prevent context window exhaustion.'
+      name: 'JSON Schema Contract Missing additionalProperties: false Guard',
+      regex: /\{\s*type\s*:\s*['"]object['"]\s*,\s*(?![\s\S]{0,120}?\badditionalProperties\s*:\s*false\b)properties\s*:/,
+      remediation: 'Always declare additionalProperties: false in structured output JSON Schema contracts to reject hallucinated or injected payload properties.'
     }
   ],
   'llm-finops-router': [
@@ -282,6 +280,20 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'Financial Budget Accumulation Using Floating Point Arithmetic',
       regex: /dailySpent\s*\+=\s*(?:parseFloat|Number)\s*\(/,
       remediation: 'Track token budgets and financial expenses in minor units or using deterministic decimal arithmetic to prevent floating-point drift.'
+    },
+    {
+      id: 'MODEL_CASCADE_UNSCORED_ROUTING',
+      severity: 'WARN',
+      name: 'Model Routing Direct to Flagship Reasoning Tier Without Complexity Scoring',
+      regex: /function\s+routeModel\s*\([^)]*\)[\s\S]{0,150}?return\s+['"](?:claude-opus-5\.5|gemini-4-pro)['"](?![\s\S]{0,200}?\bscoreComplexity\b)/,
+      remediation: 'Evaluate task complexity with scoreComplexity() before routing directly to top-tier reasoning models.'
+    },
+    {
+      id: 'MODEL_CASCADE_MISSING_FALLBACK_CHAIN',
+      severity: 'ERROR',
+      name: 'Cascade Tier Definition Missing Fallback Model Configuration',
+      regex: /CASCADE_TIERS\s*=\s*\[[\s\S]{0,250}?\{\s*tier\s*:\s*['"]\w+['"]\s*,\s*modelId\s*:\s*['"][^'"]+['"]\s*(?![\s\S]{0,80}?\bfallbackModelId\b)[^}]*\}\s*\]/,
+      remediation: 'Define an explicit fallbackModelId in cascade tier definitions to prevent outages when frontier models are unprovisioned or rate-limited.'
     }
   ],
   'agentic-coding-workflow-expert': [
@@ -298,22 +310,6 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'Unbounded Self-Healing Loop Without Explicit Maximum Retry Limit',
       regex: /while\s*\(\s*true\s*\)[\s\S]{0,150}?(?:run_tests|self_heal|refine_code)(?![\s\S]{0,200}?\b(?:retries\s*>=\s*[123]|break)\b)/,
       remediation: 'Enforce a bounded maximum retry limit (<= 2 attempts) in autonomous self-healing loops to prevent infinite token consumption.'
-    }
-  ],
-  'adaptive-model-cascade': [
-    {
-      id: 'MODEL_CASCADE_UNSCORED_ROUTING',
-      severity: 'WARN',
-      name: 'Model Routing Direct to Flagship Reasoning Tier Without Complexity Scoring',
-      regex: /function\s+routeModel\s*\([^)]*\)[\s\S]{0,150}?return\s+['"](?:claude-opus-5\.5|gemini-4-pro)['"](?![\s\S]{0,200}?\bscoreComplexity\b)/,
-      remediation: 'Evaluate task complexity with scoreComplexity() before routing directly to top-tier reasoning models.'
-    },
-    {
-      id: 'MODEL_CASCADE_MISSING_FALLBACK_CHAIN',
-      severity: 'ERROR',
-      name: 'Cascade Tier Definition Missing Fallback Model Configuration',
-      regex: /CASCADE_TIERS\s*=\s*\[[\s\S]{0,250}?\{\s*tier\s*:\s*['"]\w+['"]\s*,\s*modelId\s*:\s*['"][^'"]+['"]\s*(?![\s\S]{0,80}?\bfallbackModelId\b)[^}]*\}\s*\]/,
-      remediation: 'Define an explicit fallbackModelId in cascade tier definitions to prevent outages when frontier models are unprovisioned or rate-limited.'
     }
   ],
   'deep-research-analyst': [
@@ -380,22 +376,6 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       remediation: 'Download generated media assets and stream to private S3/R2 object storage with a CDN domain rather than serving ephemeral vendor URLs.'
     }
   ],
-  'doku-mcp-server': [
-    {
-      id: 'DOKU_MCP_HARDCODED_SECRET_KEY',
-      severity: 'ERROR',
-      name: 'DOKU Secret Key Literal Hardcoded in MCP Server Code',
-      regex: /(?:DOKU_SECRET_KEY|secretKey)\s*=\s*['"](?:SK-[a-zA-Z0-9_-]{10,}|[a-zA-Z0-9]{24,})['"]/,
-      remediation: 'Never hardcode DOKU Secret Keys in MCP tool source code; load exclusively from process.env.DOKU_SECRET_KEY.'
-    },
-    {
-      id: 'DOKU_MCP_DIGEST_ON_GET_REQUEST',
-      severity: 'ERROR',
-      name: 'Digest Header Included on DOKU GET Transaction Status Request',
-      regex: /headers\s*:\s*generateNonSnapHeaders\s*\([^)]*,\s*(?:true|body|payload)\s*\)[\s\S]{0,100}?method\s*:\s*['"]GET['"]/i,
-      remediation: 'Do not generate or attach a Digest header on GET requests (/orders/v1/status); doing so produces 401 Signature Mismatch.'
-    }
-  ],
   'kv-cache-prefix-optimizer': [
     {
       id: 'KV_CACHE_VOLATILE_TIMESTAMP_IN_SYSTEM_PROMPT',
@@ -410,6 +390,20 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'LLM Tools Serialized From Unsorted Object Values Busting KV-Cache',
       regex: /tools\s*:\s*Object\.values\s*\(\s*\w+\s*\)(?!\.sort\()/,
       remediation: 'Sort tool definitions alphabetically by name and schema keys (.sort((a, b) => a.name.localeCompare(b.name))) to preserve byte-identical KV-cache prefixes.'
+    },
+    {
+      id: 'CONTEXT_WINDOW_UNCHECKED_INJECTION',
+      severity: 'ERROR',
+      name: 'Unchecked Bulk Codebase Dump in System Context Prompt',
+      regex: /messages\s*:\s*\[[\s\S]{0,60}?role\s*:\s*['"]system['"][\s\S]{0,60}?content\s*:\s*(?:entireCodebase|allFilesContent|rawRepoDump)\b/,
+      remediation: 'Do not dump unbounded raw file contents into system prompts; partition context into structured zones with relevance scoring and token budgets.'
+    },
+    {
+      id: 'CONTEXT_WINDOW_UNBOUNDED_HISTORY_APPEND',
+      severity: 'WARN',
+      name: 'Unbounded Conversation History Accumulation Without Sliding Window',
+      regex: /history\.push\s*\(\s*\{[\s\S]{0,50}?role[\s\S]{0,50}?content[\s\S]{0,50}?\}\s*\);(?![\s\S]{0,200}?(?:slice|prune|summarize|slidingWindow))/,
+      remediation: 'Apply a sliding window or summarization strategy before appending unbounded conversation turns to prevent context window exhaustion.'
     }
   ],
   'local-slm-edge-ai-expert': [
@@ -506,9 +500,7 @@ export const AI_MCP_GUARD_RULES = Object.freeze({
       name: 'Multi-Step Reasoning Trajectory Evaluated Without Intermediate PRM Scoring',
       regex: /evaluateTrajectory\s*\([^)]*\)\s*\{[\s\S]{0,120}?return\s+terminalScore(?![\s\S]{0,80}?\bstepScores\b)/,
       remediation: 'Score intermediate reasoning transitions using a Process Reward Model (stepScores) rather than evaluating only the final terminal outcome.'
-    }
-  ],
-  'thinking-budget-orchestrator': [
+    },
     {
       id: 'THINKING_BUDGET_STATIC_OVERSPEND_TRIVIAL',
       severity: 'ERROR',

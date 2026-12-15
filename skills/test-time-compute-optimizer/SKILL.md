@@ -1,8 +1,8 @@
 ---
 name: test-time-compute-optimizer
-description: "Dynamic test-time compute allocation and reasoning token optimization / Alokasi komputasi test-time dinamis dan optimasi token penalaran."
+description: "Dynamic test-time compute allocation, thinking budget orchestration, and reasoning token optimization across Gemini 4, Claude 5.5, Grok 4.7 & o3 / Alokasi komputasi test-time dinamis, orkestrasi thinking budget, dan optimasi token penalaran."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -17,8 +17,8 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Upstream & Orchestration**: `zero-to-prod-orchestrator` (Phase 4 AI agent integration), `brainstorming`, `session-memory-manager`.
-- **Reasoning Budget & Cascading**: `thinking-budget-orchestrator` (dynamic token budget allocation), `adaptive-model-cascade` (complexity threshold escalation), `llm-finops-router` (token expenditure tracking).
-- **Frontier LLMs & Sandboxes**: `frontier-ai-models-expert` (Gemini 4 Argon/Pro, Claude Sonnet 5.5, GPT-5.6 Sol, Grok 4.7 reasoning parameters), `ephemeral-wasm-sandbox-executor` (deterministic code candidate execution).
+- **Reasoning Budget & Cascading**:  (dynamic token budget allocation), `llm-finops-router` (complexity threshold escalation) (token expenditure tracking).
+- **Frontier LLMs & Sandboxes**: `frontier-ai-models-expert` (Gemini 4 Argon/Pro, Claude Sonnet 5.5, GPT-5.6 Sol, Grok 4.7 reasoning parameters), `wasm-edge-computing-expert` (deterministic code candidate execution).
 - **Consensus & Multi-Drafting**: `speculative-multi-draft-synthesizer` (multi-candidate arbiter), `formal-spec-z3-verifier` (mathematical invariant proving).
 
 ### Description
@@ -57,111 +57,7 @@ Inference-time compute scaling operates across three distinct operational tiers 
 
 #### 2. Entropy-Based Compute Dispatcher (TypeScript Implementation)
 
-```typescript
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { createAnthropic } from '@ai-sdk/anthropic';
-import { generateText } from 'ai';
-
-export type TaskComplexity = 'trivial' | 'standard' | 'complex' | 'extreme';
-
-export interface ComputeAllocation {
-  geminiThinkingBudget: number;
-  claudeBudgetTokens: number;
-  reasoningEffort: 'low' | 'medium' | 'high';
-  grokThinkingMode: 'fast' | 'system2';
-}
-
-export function resolveComputeBudget(complexity: TaskComplexity): ComputeAllocation {
-  switch (complexity) {
-    case 'trivial':
-      return { geminiThinkingBudget: 0, claudeBudgetTokens: 1024, reasoningEffort: 'low', grokThinkingMode: 'fast' };
-    case 'standard':
-      return { geminiThinkingBudget: 4096, claudeBudgetTokens: 4096, reasoningEffort: 'medium', grokThinkingMode: 'fast' };
-    case 'complex':
-      return { geminiThinkingBudget: 16384, claudeBudgetTokens: 16384, reasoningEffort: 'high', grokThinkingMode: 'system2' };
-    case 'extreme':
-      return { geminiThinkingBudget: 32768, claudeBudgetTokens: 32768, reasoningEffort: 'high', grokThinkingMode: 'system2' };
-  }
-}
-
-export async function executeOptimizedReasoning(
-  prompt: string,
-  complexity: TaskComplexity,
-  provider: 'gemini' | 'claude'
-): Promise<string> {
-  const budget = resolveComputeBudget(complexity);
-
-  if (provider === 'gemini') {
-    const google = createGoogleGenerativeAI({
-      apiKey: process.env.GEMINI_API_KEY || ''
-    });
-    
-    try {
-      const result = await generateText({
-        model: google('gemini-4-pro', {
-          useSearchGrounding: false
-        }),
-        prompt,
-        providerOptions: {
-          google: {
-            thinkingBudget: budget.geminiThinkingBudget
-          }
-        }
-      });
-      return result.text;
-    } catch (err) {
-      // Automatic availability fallback: Gemini 4 Pro -> Gemini 3.8 Flash
-      console.warn('[ComputeOptimizer] Gemini 4 Pro unavailable, falling back to Gemini 3.8 Flash...');
-      const fallbackResult = await generateText({
-        model: google('gemini-3.8-flash'),
-        prompt,
-        providerOptions: {
-          google: {
-            thinkingBudget: Math.min(budget.geminiThinkingBudget, 8192)
-          }
-        }
-      });
-      return fallbackResult.text;
-    }
-  }
-
-  const anthropic = createAnthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY || ''
-  });
-
-  try {
-    const result = await generateText({
-      model: anthropic('claude-opus-5.5-20261022'),
-      prompt,
-      providerOptions: {
-        anthropic: {
-          thinking: {
-            type: 'enabled',
-            budgetTokens: budget.claudeBudgetTokens
-          }
-        }
-      }
-    });
-    return result.text;
-  } catch (err) {
-    // Automatic availability fallback: Claude Opus 5.5 -> Claude Opus 4.6
-    console.warn('[ComputeOptimizer] Claude Opus 5.5 unavailable, falling back to Claude Opus 4.6...');
-    const fallbackResult = await generateText({
-      model: anthropic('claude-opus-4.6'),
-      prompt,
-      providerOptions: {
-        anthropic: {
-          thinking: {
-            type: 'enabled',
-            budgetTokens: Math.min(budget.claudeBudgetTokens, 16384)
-          }
-        }
-      }
-    });
-    return fallbackResult.text;
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 103 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 3. Best-of-N with External Verifier (Step-Level Scrutiny)
 
@@ -202,38 +98,12 @@ User Prompt ──┬──► Candidate 1 (Thinking = 8k) ──► Ephemeral S
 ---
 
 #### Process Reward Model (PRM) Best-of-N Candidate Selector (TypeScript)
-```typescript
-export interface CandidateGeneration {
-  id: string;
-  code: string;
-  typecheckPassed: boolean;
-  testsPassedCount: number;
-  cyclomaticComplexity: number;
-}
-
-export function selectOptimalCandidate(candidates: readonly CandidateGeneration[]): CandidateGeneration | null {
-  if (candidates.length === 0) {
-    return null;
-  }
-  const scored = [...candidates].sort((a, b) => {
-    const scoreA = (a.typecheckPassed ? 50 : 0) + a.testsPassedCount * 10 - a.cyclomaticComplexity;
-    const scoreB = (b.typecheckPassed ? 50 : 0) + b.testsPassedCount * 10 - b.cyclomaticComplexity;
-    return scoreB - scoreA;
-  });
-  return scored[0];
-}
-```
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec test-time-compute-optimizer <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
+> **Code Blueprint #2** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
+
+### Consolidated Thinking Budget Orchestration
+Unified dynamic reasoning-token allocation (`thinking_budget`, effort tiers, and cost-capped System-2 escalation) — full blueprint in [references/thinking-budget-orchestrator.md](references/thinking-budget-orchestrator.md).
 
 ---
 

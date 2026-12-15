@@ -2,7 +2,7 @@
 name: ai-media-generation-expert
 description: "AI media generation: Flux, Sora, Runway, ElevenLabs TTS, and Whisper / Generasi media AI: Flux, Sora, Runway, ElevenLabs TTS, dan Whisper."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -53,32 +53,7 @@ Production-grade guide for integrating AI-powered media generation into web and 
 
 **Recommendation:** Use **Flux 1.1 Pro** via Replicate for production quality. Use **Flux Schnell** for previews/drafts.
 
-```typescript
-// Image generation with Replicate (Flux)
-import Replicate from 'replicate';
-
-const replicate = new Replicate({ auth: process.env.REPLICATE_API_TOKEN });
-
-async function generateImage(prompt: string, options?: {
-  width?: number;
-  height?: number;
-  model?: 'flux-1.1-pro' | 'flux-schnell';
-}) {
-  const model = options?.model ?? 'flux-1.1-pro';
-  const output = await replicate.run(
-    `black-forest-labs/${model}`,
-    {
-      input: {
-        prompt,
-        width: options?.width ?? 1024,
-        height: options?.height ?? 1024,
-        num_inference_steps: model === 'flux-schnell' ? 4 : 28,
-      },
-    }
-  );
-  return output; // URL to generated image
-}
-```
+> **Code Blueprint #1** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Text-to-Speech (TTS)
 
@@ -92,46 +67,11 @@ async function generateImage(prompt: string, options?: {
 
 **Recommendation:** Use **ElevenLabs eleven_v3** for expressive content. Use **eleven_flash_v2_5** for real-time chatbots.
 
-```typescript
-// ElevenLabs TTS streaming
-async function textToSpeech(text: string, voiceId: string): Promise<ReadableStream> {
-  const response = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`,
-    {
-      method: 'POST',
-      headers: {
-        'xi-api-key': process.env.ELEVENLABS_API_KEY!,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        text,
-        model_id: 'eleven_v3',
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-      }),
-    }
-  );
-  return response.body!; // Stream audio chunks
-}
-```
+> **Code Blueprint #2** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 3. Speech-to-Text (STT)
 
-```typescript
-// OpenAI Whisper transcription
-import OpenAI from 'openai';
-
-const openai = new OpenAI();
-
-async function transcribeAudio(audioFile: File) {
-  const transcription = await openai.audio.transcriptions.create({
-    file: audioFile,
-    model: 'whisper-1',
-    response_format: 'verbose_json',
-    timestamp_granularities: ['word', 'segment'],
-  });
-  return transcription;
-}
-```
+> **Code Blueprint #3** (`typescript`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 4. Video Generation
 
@@ -167,20 +107,8 @@ async function generateVideo(prompt: string) {
 - **Storage Compression**: WebP/AVIF output quality $\ge 85$ with modern compression.
 - **CDN Distribution TTL**: Cached media CDN delivery TTL $\ge 7\text{ days}$.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ai-media-generation-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

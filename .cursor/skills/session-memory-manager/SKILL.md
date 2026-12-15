@@ -2,7 +2,7 @@
 name: session-memory-manager
 description: "Session memory lifecycle, context handoffs, and compact checkpoints / Manajemen memori sesi, handoff konteks, dan checkpoint ringkas."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -63,22 +63,7 @@ Maintain project memory actively to prevent context exhaustion and hallucination
 **Action**: Generate an ultra-compact YAML checkpoint block (<200 tokens).
 
 **Checkpoint Format**:
-```yaml
-# CHECKPOINT — [Project Name] — [Date]
-project: "[Name]"
-goal: "[One-line goal]"
-status: "[e.g., 60% — backend API done]"
-stack: "[Tech Stack]"
-last_completed:
-  - "[Most recent task]"
-next_tasks:
-  - "[Immediate next task]"
-blockers: "[Blockers or 'none']"
-key_files:
-  - "[path/to/critical.ts]"
-env_needed: "[List of vars]"
-notes: "[Critical context]"
-```
+> **Code Blueprint #2** (`yaml`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 **Cross-Model Handoff Prompt**:
 Use this universal template when moving across models (Gemini, Claude, GPT):
@@ -103,85 +88,13 @@ Start by reading the critical files, then confirm understanding before proceedin
 ### 4. Production Session Memory Blueprints (TypeScript)
 
 #### 1. Ultra-Compact Checkpoint Serializer & Token Budget Enforcer (<200 Tokens)
-```typescript
-export interface SessionCheckpointState {
-  readonly project: string;
-  readonly goal: string;
-  readonly status: string;
-  readonly stack: readonly string[];
-  readonly lastCompleted: readonly string[];
-  readonly nextTasks: readonly string[];
-  readonly keyFiles: readonly string[];
-}
-
-export function serializeCompactCheckpoint(
-  state: SessionCheckpointState,
-  maxTokenBudget: number = 200
-): { yaml: string; estimatedTokens: number; withinBudget: boolean } {
-  const lines = [
-    `project: "${state.project}"`,
-    `goal: "${state.goal.slice(0, 120)}"`,
-    `status: "${state.status}"`,
-    `stack: [${state.stack.slice(0, 6).map((s) => `"${s}"`).join(', ')}]`,
-    `last_completed:`,
-    ...state.lastCompleted.slice(0, 3).map((item) => `  - "${item.slice(0, 90)}"`),
-    `next_tasks:`,
-    ...state.nextTasks.slice(0, 3).map((item) => `  - "${item.slice(0, 90)}"`),
-    `key_files:`,
-    ...state.keyFiles.slice(0, 5).map((file) => `  - "${file}"`)
-  ];
-
-  const yaml = lines.join('\n');
-  const estimatedTokens = Math.ceil(Buffer.byteLength(yaml, 'utf8') / 3.8);
-  return {
-    yaml,
-    estimatedTokens,
-    withinBudget: estimatedTokens <= maxTokenBudget
-  };
-}
-```
+> **Code Blueprint #1** (`typescript`, 35 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Surgical Subagent Fan-Out Context Slice Pruner
-```typescript
-export interface ContextMapEntry {
-  readonly filePath: string;
-  readonly domain: 'frontend' | 'backend' | 'database' | 'security' | 'ai';
-  readonly responsibility: string;
-  readonly exportedSymbols: readonly string[];
-}
-
-export function buildSubagentContextSlice(
-  entries: readonly ContextMapEntry[],
-  targetDomain: ContextMapEntry['domain'],
-  subtaskGoal: string
-): string {
-  const filtered = entries.filter((e) => e.domain === targetDomain).slice(0, 8);
-  const rows = filtered.map(
-    (e) => `- \`${e.filePath}\` [${e.exportedSymbols.join(', ')}]: ${e.responsibility}`
-  );
-  return [
-    `### Subagent Slice (${targetDomain.toUpperCase()})`,
-    `**Goal**: ${subtaskGoal}`,
-    `**Relevant Files**:`,
-    ...rows
-  ].join('\n');
-}
-```
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec session-memory-manager <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
+> **Code Blueprint #3** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 
 ---
-
 ---
 
 <a name="bahasa-indonesia"></a>

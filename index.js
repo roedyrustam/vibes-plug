@@ -1,5 +1,5 @@
 /**
- * Vibes Plug - Universal AI Plugin with 183 Specialized Skills & 9 Autonomous Subagents
+ * Vibes Plug - Universal AI Plugin with 160 Specialized Skills & 9 Autonomous Subagents
  * Platform support: Antigravity (AGY), Claude Code, Cursor IDE, Windsurf, Trae, and OpenAI Codex
  */
 

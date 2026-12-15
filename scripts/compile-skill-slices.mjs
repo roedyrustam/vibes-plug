@@ -39,7 +39,13 @@ export async function compileSkillSlices() {
       let blueprintContent = content;
       try {
         const bpExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'blueprints.md'), 'utf8');
-        blueprintContent = content + '\n' + bpExtra;
+        blueprintContent += '\n' + bpExtra;
+      } catch (err) {
+        void err;
+      }
+      try {
+        const dgExtra = await fs.readFile(path.join(SKILLS_DIR, skillName, 'references', 'deep-guide.md'), 'utf8');
+        blueprintContent += '\n' + dgExtra;
       } catch (err) {
         void err;
       }

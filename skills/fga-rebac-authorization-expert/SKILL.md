@@ -2,7 +2,7 @@
 name: fga-rebac-authorization-expert
 description: "Fine-grained ReBAC authorization (OpenFGA, SpiceDB) and permissions / Otorisasi granular ReBAC (OpenFGA, SpiceDB) dan kontrol izin."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -53,190 +53,21 @@ Enterprise authorization engineering guide for **Relationship-Based Access Contr
 ### Core Implementation Patterns
 
 #### 1. OpenFGA Authorization Model DSL (Nested Inheritance)
-```dsl
-model
-  schema 1.1
-
-type user
-
-type organization
-  relations
-    define admin: [user]
-    define member: [user] or admin
-
-type folder
-  relations
-    define org: [organization]
-    define owner: [user]
-    define editor: [user] or owner or admin from org
-    define viewer: [user] or editor or member from org
-
-type document
-  relations
-    define parent_folder: [folder]
-    define owner: [user]
-    define can_write: [user] or owner or editor from parent_folder
-    define can_read: [user] or can_write or viewer from parent_folder
-```
+> **Code Blueprint #5** (`dsl`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
 #### 2. Type-Safe ReBAC Enforcement & Permission-Aware RAG Pre-Filter (TypeScript)
 Never perform vector similarity search first and filter unauthorized chunks in memory afterward (which starves top-K results). Always resolve authorized object IDs or security principals first and push them into the vector query filter:
 
-```typescript
-// src/authz/fga-client.ts
-import { OpenFgaClient } from '@openfga/sdk';
-
-const fgaClient = new OpenFgaClient({
-  apiUrl: process.env.FGA_API_URL ?? 'http://localhost:8080',
-  storeId: process.env.FGA_STORE_ID!,
-  authorizationModelId: process.env.FGA_MODEL_ID!,
-});
-
-export async function assertDocumentPermission(params: {
-  userId: string;
-  documentId: string;
-  relation: 'can_read' | 'can_write';
-}): Promise<void> {
-  const { allowed } = await fgaClient.check({
-    user: `user:${params.userId}`,
-    relation: params.relation,
-    object: `document:${params.documentId}`,
-  });
-
-  if (!allowed) {
-    throw new Error(`Forbidden: user:${params.userId} lacks ${params.relation} on document:${params.documentId}`);
-  }
-}
-
-export async function listAccessibleDocumentIds(userId: string): Promise<string[]> {
-  const response = await fgaClient.listObjects({
-    user: `user:${userId}`,
-    relation: 'can_read',
-    type: 'document',
-  });
-
-  return (response.objects ?? []).map((obj) => obj.replace(/^document:/, ''));
-}
-```
+> **Code Blueprint #1** (`typescript`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 3. SpiceDB Zanzibar Client with ZedToken Consistency Routing (TypeScript)
 Prevent the classic "New Enemy" problem (stale read allowing revoked access) by propagating `ZedToken` across write-to-read causal boundaries:
 
-```typescript
-// src/authz/spicedb-rebac-router.ts
-export interface ZanzibarCheckRequest {
-  resourceType: 'workspace' | 'project' | 'document';
-  resourceId: string;
-  relation: 'viewer' | 'editor' | 'admin';
-  subjectType: 'user';
-  subjectId: string;
-  atZedToken?: string;
-}
-
-export interface ZanzibarWriteTuple {
-  resourceType: 'workspace' | 'project' | 'document';
-  resourceId: string;
-  relation: string;
-  subjectType: 'user' | 'team';
-  subjectId: string;
-}
-
-export class SpiceDbZanzibarRouter {
-  private readonly endpoint: string;
-  private readonly presharedKey: string;
-
-  constructor(endpoint: string, presharedKey: string) {
-    this.endpoint = endpoint;
-    this.presharedKey = presharedKey;
-  }
-
-  public async checkPermission(req: ZanzibarCheckRequest): Promise<{ allowed: boolean; zedToken: string }> {
-    const payload = {
-      resource: {
-        objectType: req.resourceType,
-        objectId: req.resourceId,
-      },
-      permission: req.relation,
-      subject: {
-        object: {
-          objectType: req.subjectType,
-          objectId: req.subjectId,
-        },
-      },
-      consistency: req.atZedToken
-        ? { atExactSnapshot: { token: req.atZedToken } }
-        : { minimizeLatency: true },
-    };
-
-    const res = await fetch(`${this.endpoint}/v1/permissions/check`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.presharedKey}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`[SpiceDB] CheckPermission failed HTTP ${res.status}: ${errText}`);
-    }
-
-    const data = (await res.json()) as {
-      permissionship: 'PERMISSIONSHIP_HAS_PERMISSION' | 'PERMISSIONSHIP_NO_PERMISSION';
-      checkedAt: { token: string };
-    };
-
-    return {
-      allowed: data.permissionship === 'PERMISSIONSHIP_HAS_PERMISSION',
-      zedToken: data.checkedAt?.token ?? '',
-    };
-  }
-
-  public async writeRelationshipTuples(
-    tenantId: string,
-    tuples: readonly ZanzibarWriteTuple[]
-  ): Promise<string> {
-    const updates = tuples.map((t) => ({
-      operation: 'OPERATION_TOUCH',
-      tuple: {
-        resource: {
-          objectType: `${tenantId}/${t.resourceType}`,
-          objectId: t.resourceId,
-        },
-        relation: t.relation,
-        subject: {
-          object: {
-            objectType: t.subjectType,
-            objectId: t.subjectId,
-          },
-        },
-      },
-    }));
-
-    const res = await fetch(`${this.endpoint}/v1/relationships/write`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.presharedKey}`,
-      },
-      body: JSON.stringify({ updates }),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`[SpiceDB] WriteTuples failed HTTP ${res.status}: ${errText}`);
-    }
-
-    const data = (await res.json()) as { writtenAt: { token: string } };
-    return data.writtenAt.token;
-  }
-}
-```
+> **Code Blueprint #2** (`typescript`, 109 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
@@ -264,112 +95,21 @@ condition non_expired_grant(current_time: timestamp, expires_at: timestamp) {
 #### 5. BatchCheck & HigherConsistency Evaluation (`@openfga/sdk`)
 Evaluate dozens of object permissions in a single network call using `batchCheck` and bypass read caches with `ConsistencyPreference.HigherConsistency` right after ACL mutations:
 
-```typescript
-// src/authz/fga-batch-checker.ts
-import { OpenFgaClient, ConsistencyPreference } from '@openfga/sdk';
-
-export interface BatchPermissionQuery {
-  userId: string;
-  relation: 'can_read' | 'can_write';
-  documentIds: readonly string[];
-  requireFreshRead?: boolean;
-}
-
-export async function filterAuthorizedDocumentsBatch(
-  fga: OpenFgaClient,
-  query: BatchPermissionQuery
-): Promise<string[]> {
-  if (query.documentIds.length === 0) return [];
-
-  const checks = query.documentIds.map((docId, idx) => ({
-    user: `user:${query.userId}`,
-    relation: query.relation,
-    object: `document:${docId}`,
-    correlationId: `chk_${idx}_${docId}`,
-  }));
-
-  const response = await fga.batchCheck(
-    { checks },
-    {
-      consistency: query.requireFreshRead
-        ? ConsistencyPreference.HigherConsistency
-        : ConsistencyPreference.MinimizeLatency,
-    }
-  );
-
-  const allowedIds: string[] = [];
-  for (const item of response.result ?? []) {
-    if (item.allowed && item.request?.object) {
-      allowedIds.push(item.request.object.replace(/^document:/, ''));
-    }
-  }
-  return allowedIds;
-}
-```
+> **Code Blueprint #3** (`typescript`, 40 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
 #### 6. PostgreSQL Transactional Outbox for Atomic ReBAC Tuple Synchronization
 Never dual-write to PostgreSQL and OpenFGA in separate non-transactional network calls. Persist tuple mutations in a PostgreSQL outbox table within the same ACID transaction and relay with `FOR UPDATE SKIP LOCKED`:
 
-```sql
--- migrations/002_fga_tuple_outbox.sql
-CREATE TABLE IF NOT EXISTS public.fga_tuple_outbox (
-    outbox_id BIGSERIAL PRIMARY KEY,
-    tenant_id UUID NOT NULL,
-    operation TEXT NOT NULL CHECK (operation IN ('WRITE', 'DELETE')),
-    user_key TEXT NOT NULL,
-    relation TEXT NOT NULL,
-    object_key TEXT NOT NULL,
-    attempts INT NOT NULL DEFAULT 0,
-    processed_at TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE public.fga_tuple_outbox ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY tenant_isolation_fga_outbox ON public.fga_tuple_outbox
-    FOR ALL
-    USING (tenant_id = current_setting('app.current_tenant_id', true)::uuid);
-
-CREATE INDEX idx_fga_outbox_unprocessed
-    ON public.fga_tuple_outbox (created_at)
-    WHERE processed_at IS NULL;
-```
+> **Code Blueprint #6** (`sql`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
 #### 7. Automated OpenFGA Model Regression Test Suite (`fga/tests/document-model.fga.yaml`)
 Run `fga model test --tests fga/tests/document-model.fga.yaml` in CI on every PR to prove inheritance rules and prevent accidental privilege escalation:
 
-```yaml
-# fga/tests/document-model.fga.yaml
-name: Document Hierarchy ReBAC Regression Suite
-model_file: ../model.fga
-tuples:
-  - user: user:alice
-    relation: admin
-    object: organization:acme
-  - user: organization:acme
-    relation: org
-    object: folder:engineering
-  - user: folder:engineering
-    relation: parent_folder
-    object: document:spec-2026
-tests:
-  - name: Org admin inherits write and read on nested folder documents
-    check:
-      - user: user:alice
-        object: document:spec-2026
-        assertions:
-          can_write: true
-          can_read: true
-      - user: user:intruder
-        object: document:spec-2026
-        assertions:
-          can_write: false
-          can_read: false
-```
+> **Code Blueprint #4** (`yaml`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ---
 
@@ -379,20 +119,8 @@ tests:
 - [ ] Relationship tuples are deleted atomically within the same saga/outbox flow when underlying database entities are deleted.
 - [ ] Zanzibar consistency tokens (`ZedToken` / `consistency: HIGHER_CONSISTENCY`) are passed after permission mutations to prevent New-Enemy stale reads.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec fga-rebac-authorization-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

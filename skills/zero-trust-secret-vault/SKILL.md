@@ -2,7 +2,7 @@
 name: zero-trust-secret-vault
 description: "Zero-trust secret management (Infisical, Vault) and key rotation / Manajemen rahasia zero-trust (Infisical, Vault) dan rotasi API key."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Threat Defense & Red Teaming**: `autonomous-red-teamer`, `prompt-injection-firewall`, `post-quantum-crypto-migrator`
 - **Identity & Access Management**: `authentication-identity-expert`, `passkeys-webauthn-identity-expert`, `fga-rebac-authorization-expert`, `rate-limit-abuse-prevention`, `compliance-gdpr-privacy-expert`
-- **Cloud Infrastructure & CI/CD**: `ci-cd-devops-architect`, `github-actions-expert`, `sbom-supply-chain-security-expert`, `cloud-hosting-expert`, `docker-container-expert`
+- **Cloud Infrastructure & CI/CD**: `ci-cd-devops-architect`, `sbom-supply-chain-security-expert`, `cloud-hosting-expert`, `docker-container-expert`
 - **Database & FinTech Security**: `database-orm-expert`, `supabase-security-expert`, `doku-payment-gateway`, `saas-billing`
 - **Lifecycle & Hardening**: `production-ready-hardener`, `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`
 
@@ -49,228 +49,35 @@ Production security engineering guide for **Zero-Trust Secret Management**, enve
 #### 1. Fail-Fast Boot-Time Environment Contract (TypeScript + Zod)
 Never access raw `process.env.SOME_KEY` scattered across business files, and never leak server secrets into client bundles:
 
-```typescript
-// src/config/env.ts
-import { z } from 'zod';
-
-const serverEnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  DATABASE_URL: z.string().url().startsWith('postgres'),
-  DOKU_CLIENT_ID: z.string().min(8),
-  DOKU_SECRET_KEY_CURRENT: z.string().min(32),
-  DOKU_SECRET_KEY_PREVIOUS: z.string().min(32).optional(),
-  ENVELOPE_MASTER_KEY_HEX: z.string().regex(/^[0-9a-fA-F]{64}$/, 'Must be 32-byte hex key (64 chars)'),
-  UPSTASH_REDIS_REST_URL: z.string().url(),
-});
-
-function validateServerEnv() {
-  if (typeof window !== 'undefined') {
-    throw new Error('[Zero-Trust] Server environment module imported inside browser client bundle!');
-  }
-  const parsed = serverEnvSchema.safeParse(process.env);
-  if (!parsed.success) {
-    const missing = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-    throw new Error(`[Zero-Trust] Invalid or missing environment variables: ${missing}`);
-  }
-  return Object.freeze(parsed.data);
-}
-
-export const env = validateServerEnv();
-```
+> **Code Blueprint #1** (`typescript`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. Envelope Encryption (`AES-256-GCM`) for Tenant API Keys in Database
 When storing third-party API keys or OAuth tokens on behalf of tenants (BYOK), never store plain text or use unauthenticated `AES-CBC`. Generate a unique 12-byte IV and verify the 16-byte authentication tag:
 
-```typescript
-// src/lib/vault/envelope-crypto.ts
-import crypto from 'node:crypto';
-
-const ALGORITHM = 'aes-256-gcm';
-const IV_LENGTH = 12;
-
-export interface EncryptedSecretRecord {
-  ciphertextB64: string;
-  ivB64: string;
-  authTagB64: string;
-  keyVersion: number;
-}
-
-export function encryptTenantSecret(
-  plaintext: string,
-  masterKeyHex: string,
-  tenantId: string,
-  keyVersion = 1
-): EncryptedSecretRecord {
-  const key = Buffer.from(masterKeyHex, 'hex');
-  if (key.byteLength !== 32) {
-    throw new Error('Master key must be exactly 32 bytes (256 bits)');
-  }
-
-  const iv = crypto.randomBytes(IV_LENGTH);
-  const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
-  // Bind ciphertext to tenantId via Additional Authenticated Data (AAD) to prevent cross-tenant replay
-  cipher.setAAD(Buffer.from(tenantId, 'utf8'));
-
-  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-
-  return {
-    ciphertextB64: encrypted.toString('base64'),
-    ivB64: iv.toString('base64'),
-    authTagB64: authTag.toString('base64'),
-    keyVersion,
-  };
-}
-
-export function decryptTenantSecret(
-  record: EncryptedSecretRecord,
-  masterKeyHex: string,
-  tenantId: string
-): string {
-  const key = Buffer.from(masterKeyHex, 'hex');
-  const iv = Buffer.from(record.ivB64, 'base64');
-  const authTag = Buffer.from(record.authTagB64, 'base64');
-  const ciphertext = Buffer.from(record.ciphertextB64, 'base64');
-
-  const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
-  decipher.setAAD(Buffer.from(tenantId, 'utf8'));
-  decipher.setAuthTag(authTag);
-
-  const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  return decrypted.toString('utf8');
-}
-```
+> **Code Blueprint #2** (`typescript`, 57 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. Zero-Downtime Dual-Key Webhook Rotation Verifier
 During secret rotation, accept signatures signed by either `CURRENT` or `PREVIOUS` secret key within the rotation grace window using constant-time comparison (`crypto.timingSafeEqual`):
 
-```typescript
-// src/lib/vault/dual-key-verifier.ts
-import crypto from 'node:crypto';
-
-export function verifyWebhookHmacDualKey(
-  rawBody: string,
-  providedSignatureHex: string,
-  activeSecrets: readonly string[]
-): { verified: boolean; matchedKeyIndex: number } {
-  const providedBuf = Buffer.from(providedSignatureHex, 'hex');
-
-  for (let i = 0; i < activeSecrets.length; i++) {
-    const secret = activeSecrets[i];
-    if (!secret) continue;
-
-    const expectedHex = crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');
-    const expectedBuf = Buffer.from(expectedHex, 'hex');
-
-    if (
-      providedBuf.byteLength === expectedBuf.byteLength &&
-      crypto.timingSafeEqual(providedBuf, expectedBuf)
-    ) {
-      return { verified: true, matchedKeyIndex: i };
-    }
-  }
-
-  return { verified: false, matchedKeyIndex: -1 };
-}
-```
+> **Code Blueprint #3** (`typescript`, 27 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
 #### 4. Dynamic Lease Secret Refresher with In-Memory Buffer Zeroization (TypeScript)
 Fetch short-lived credentials from Vault/Infisical with automatic background lease renewal before expiry and explicit `Buffer.fill(0)` memory zeroization on process shutdown:
 
-```typescript
-// src/lib/vault/lease-secret-manager.ts
-export interface DynamicSecretLease {
-  readonly secretValue: string;
-  readonly leaseDurationSeconds: number;
-  readonly renewable: boolean;
-}
-
-export class ZeroTrustLeaseManager {
-  private secretBuffer: Buffer | null = null;
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
-
-  constructor(private readonly fetchLease: () => Promise<DynamicSecretLease>) {}
-
-  public async initialize(): Promise<void> {
-    const lease = await this.fetchLease();
-    this.writeToBuffer(lease.secretValue);
-    this.scheduleRenewal(lease.leaseDurationSeconds);
-  }
-
-  public getSecret(): string {
-    if (!this.secretBuffer) {
-      throw new Error('VAULT_LEASE_UNINITIALIZED: Secret buffer has not been initialized or was zeroized.');
-    }
-    return this.secretBuffer.toString('utf8');
-  }
-
-  public zeroizeAndStop(): void {
-    if (this.refreshTimer) {
-      clearTimeout(this.refreshTimer);
-      this.refreshTimer = null;
-    }
-    if (this.secretBuffer) {
-      this.secretBuffer.fill(0);
-      this.secretBuffer = null;
-    }
-  }
-
-  private writeToBuffer(nextSecret: string): void {
-    if (this.secretBuffer) {
-      this.secretBuffer.fill(0);
-    }
-    this.secretBuffer = Buffer.from(nextSecret, 'utf8');
-  }
-
-  private scheduleRenewal(ttlSeconds: number): void {
-    const renewAfterMs = Math.max(5_000, Math.floor(ttlSeconds * 0.75 * 1000));
-    this.refreshTimer = setTimeout(async () => {
-      const nextLease = await this.fetchLease();
-      this.writeToBuffer(nextLease.secretValue);
-      this.scheduleRenewal(nextLease.leaseDurationSeconds);
-    }, renewAfterMs);
-    this.refreshTimer.unref();
-  }
-}
-```
+> **Code Blueprint #4** (`typescript`, 54 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ---
 
 #### 5. Strict `.gitleaks.toml` Pre-Commit Secret & Private-Key Firewall (`toml`)
 Block accidental commits of `.env` files, private PEM keys, DOKU/Stripe live keys, and high-entropy tokens before they enter Git history:
 
-```toml
-# .gitleaks.toml
-title = "Vibes-Plug Zero-Trust Gitleaks Configuration"
-
-[extend]
-useDefault = true
-
-[[rules]]
-id = "vibes-private-key-pem"
-description = "Detect PEM-encoded Private Keys"
-regex = '''-----BEGIN (?:RSA |EC |OPENSSH |PRIVATE )?PRIVATE KEY-----'''
-tags = ["key", "pem", "zero-trust"]
-
-[[rules]]
-id = "vibes-doku-stripe-live-secret"
-description = "Detect Live Payment Gateway Secret Keys"
-regex = '''(?i)(?:sk_live_[0-9a-zA-Z]{24,}|SK-[0-9a-zA-Z]{20,})'''
-tags = ["fintech", "payment", "secret"]
-
-[allowlist]
-description = "Allow template example files only"
-paths = [
-  '''^\.env\.example$''',
-  '''^\.env\.template$'''
-]
-```
+> **Code Blueprint #5** (`toml`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
@@ -281,20 +88,8 @@ paths = [
 - [ ] Webhook and API key rotations support a dual-key (`CURRENT` + `PREVIOUS`) verification grace window with `crypto.timingSafeEqual`.
 - [ ] Structured loggers redact `authorization`, `cookie`, `secret`, `password`, and `apiKey` fields.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec zero-trust-secret-vault <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

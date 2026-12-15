@@ -1,8 +1,8 @@
 ---
 name: async-queue-temporal-expert
-description: "Async queues & durable sagas: BullMQ v5, Trigger.dev, and Temporal.io / Antrean async & workflow tahan-gagal: BullMQ, Trigger.dev, Temporal."
+description: "Async queues, distributed cron scheduling, durable sagas: BullMQ v5, Inngest, Trigger.dev, and Temporal.io / Antrean async, penjadwalan cron terdistribusi, & workflow tahan-gagal: BullMQ, Inngest, Trigger.dev, Temporal."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Upstream Triggers & APIs**: `api-design-expert`, `js-backend-expert`, `database-orm-expert`
 - **Billing & Payment Sagas**: `saas-billing`, `payment-gateway-expert`, `doku-payment-gateway`
-- **Scheduled & Recurring**: `cron-scheduler-expert`, `event-driven-architect`, `n8n-automation-expert`, `pdf-document-generation-expert`
+- **Scheduled & Recurring**: `event-driven-architect`, `n8n-automation-expert`, `pdf-document-generation-expert`
 - **Resilience & Observability**: `error-resilience-expert`, `data-telemetry-expert`, `logging-error-tracking-expert`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `chatbot-messaging-expert`, `durable-agent-execution-expert`
@@ -45,136 +45,19 @@ Unified production-grade guide for background execution pipelines, async job que
 
 ### Tier 1: BullMQ v5 — Redis Task Queues (TypeScript)
 
-```typescript
-import { Queue, Worker, Job } from 'bullmq';
-import Redis from 'ioredis';
-
-const redisConnection = new Redis(process.env.REDIS_URL!, {
-  maxRetriesPerRequest: null, // Required by BullMQ
-});
-
-export interface NotificationPayload {
-  tenantId: string;
-  userId: string;
-  type: 'email' | 'webhook';
-  payload: Record<string, unknown>;
-  idempotencyKey: string;
-}
-
-// Main Queue
-export const notificationQueue = new Queue<NotificationPayload>('notifications', {
-  connection: redisConnection,
-  defaultJobOptions: {
-    attempts: 5,
-    backoff: { type: 'exponential', delay: 1500 },
-    removeOnComplete: { age: 86400, count: 5000 },
-    removeOnFail: false, // Preserved for DLQ audit
-  },
-});
-
-// Dead Letter Queue
-export const notificationDLQ = new Queue('notifications-dlq', {
-  connection: redisConnection,
-});
-
-// Enqueue with deduplication & priority
-export async function enqueueNotification(data: NotificationPayload, isVip = false) {
-  return await notificationQueue.add('send_notification', data, {
-    jobId: `notif_${data.idempotencyKey}`, // Deterministic dedup key
-    priority: isVip ? 1 : 10,
-  });
-}
-
-// Worker with concurrency & rate limiting
-export const notificationWorker = new Worker<NotificationPayload>(
-  'notifications',
-  async (job: Job<NotificationPayload>) => {
-    if (job.data.type === 'email') await deliverEmail(job.data);
-  },
-  {
-    connection: redisConnection,
-    concurrency: 20,
-    limiter: { max: 100, duration: 1000 },
-  }
-);
-
-// DLQ forwarding on retry exhaustion
-notificationWorker.on('failed', async (job, error) => {
-  if (job && job.attemptsMade >= (job.opts.attempts || 5)) {
-    await notificationDLQ.add('failed_notification', {
-      originalJobId: job.id, failedReason: error.message,
-      data: job.data, exhaustedAt: new Date().toISOString(),
-    });
-  }
-});
-```
+> **Code Blueprint #1** (`typescript`, 61 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 ### Tier 2: Trigger.dev v3 — Serverless Durable Tasks
 
-```typescript
-import { task } from '@trigger.dev/sdk/v3';
-
-export const generateReport = task({
-  id: 'generate-enterprise-report',
-  retry: { maxAttempts: 4, minTimeoutInMs: 2000, factor: 2, randomize: true },
-  run: async (payload: { tenantId: string; month: string }, { ctx }) => {
-    // Each step is a durable checkpoint — survives crashes
-    const data = await ctx.run('fetch-telemetry', async () => {
-      return await fetchTelemetryFromWarehouse(payload.tenantId, payload.month);
-    });
-    const pdfUrl = await ctx.run('render-pdf', async () => {
-      return await generateReportPdf(data);
-    });
-    await ctx.run('dispatch-webhook', async () => {
-      return await sendWebhookNotification(payload.tenantId, pdfUrl);
-    });
-    return { success: true, pdfUrl };
-  },
-});
-```
+> **Code Blueprint #5** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
 ### Tier 3: Temporal.io — Distributed Saga with Compensations
 
-```typescript
-import { proxyActivities, ApplicationFailure } from '@temporalio/workflow';
-import type * as activities from './activities';
-
-const { chargeCustomer, provisionLicense, sendWelcomeEmail, refundCustomer, revokeLicense } =
-  proxyActivities<typeof activities>({
-    startToCloseTimeout: '1 minute',
-    retry: {
-      initialInterval: '1s', backoffCoefficient: 2, maximumAttempts: 5,
-      nonRetryableErrorTypes: ['InvalidCardError', 'AccountSuspendedError'],
-    },
-  });
-
-export async function subscriptionSagaWorkflow(input: {
-  customerId: string; planId: string; amountCents: number;
-}) {
-  const compensations: Array<() => Promise<void>> = [];
-  try {
-    const charge = await chargeCustomer(input.customerId, input.amountCents);
-    compensations.unshift(() => refundCustomer(charge.chargeId));
-
-    const license = await provisionLicense(input.customerId, input.planId);
-    compensations.unshift(() => revokeLicense(license.licenseId));
-
-    await sendWelcomeEmail(input.customerId, license.licenseKey);
-    return { status: 'COMPLETED' };
-  } catch (error) {
-    for (const compensate of compensations) {
-      try { await compensate(); } catch (e) { console.error('Compensation failed:', e); }
-    }
-    throw ApplicationFailure.create({
-      message: `Saga rolled back: ${(error as Error).message}`, nonRetryable: true,
-    });
-  }
-}
-```
+> **Code Blueprint #2** (`typescript`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 > **Temporal Determinism Rule**: Never use `Math.random()`, `Date.now()`, or direct DB calls inside workflow files. Run them inside activities.
 
@@ -183,87 +66,12 @@ export async function subscriptionSagaWorkflow(input: {
 ### Tier 4: BullMQ `FlowProducer` Parent-Child Fan-Out/Fan-In DAG (TypeScript)
 Coordinate parallel child chunk workers (e.g., document OCR pages or multi-tenant invoice batches) and trigger the parent aggregation job only after all children succeed:
 
-```typescript
-// src/queues/invoice-batch-flow.ts
-import { FlowProducer } from 'bullmq';
-import Redis from 'ioredis';
-
-const flowRedis = new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null });
-export const invoiceFlowProducer = new FlowProducer({ connection: flowRedis });
-
-export async function dispatchMonthlyInvoiceFlow(
-  batchId: string,
-  tenantIds: readonly string[]
-): Promise<{ parentJobId: string | undefined; childCount: number }> {
-  const flowTree = await invoiceFlowProducer.add({
-    name: 'finalize-invoice-batch',
-    queueName: 'invoice-batch-aggregator',
-    data: { batchId, totalTenants: tenantIds.length },
-    opts: {
-      jobId: `batch_parent_${batchId}`,
-      failParentOnFailure: true,
-    },
-    children: tenantIds.map((tenantId) => ({
-      name: 'generate-tenant-invoice',
-      queueName: 'invoice-tenant-worker',
-      data: { batchId, tenantId },
-      opts: {
-        jobId: `invoice_${batchId}_${tenantId}`,
-        attempts: 4,
-        backoff: { type: 'exponential', delay: 2_000 },
-      },
-    })),
-  });
-
-  return {
-    parentJobId: flowTree.job.id,
-    childCount: tenantIds.length,
-  };
-}
-```
+> **Code Blueprint #3** (`typescript`, 36 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Tier 5: Long-Running Temporal Activity Heartbeat & Cooperative Cancellation (TypeScript)
 Long-running activities (video transcoding, large dataset exports) must emit periodic heartbeats with checkpoint progress so Temporal detects stalled workers quickly and resumes from the last saved cursor:
 
-```typescript
-// src/temporal/activities/export-dataset.ts
-import { Context } from '@temporalio/activity';
-
-export interface ExportCheckpoint {
-  readonly lastProcessedCursor: string | null;
-  readonly rowsExported: number;
-}
-
-export async function exportTenantDatasetActivity(
-  tenantId: string,
-  fetchPage: (cursor: string | null) => Promise<{ rows: unknown[]; nextCursor: string | null }>
-): Promise<{ totalRows: number }> {
-  const ctx = Context.current();
-  const priorCheckpoint = ctx.info.heartbeatDetails as ExportCheckpoint | undefined;
-
-  let cursor: string | null = priorCheckpoint?.lastProcessedCursor ?? null;
-  let rowsExported = priorCheckpoint?.rowsExported ?? 0;
-
-  while (true) {
-    if (ctx.cancellationSignal.aborted) {
-      throw new Error(`ACTIVITY_CANCELLED: Export for tenant ${tenantId} aborted cleanly at row ${rowsExported}.`);
-    }
-
-    const page = await fetchPage(cursor);
-    rowsExported += page.rows.length;
-    cursor = page.nextCursor;
-
-    ctx.heartbeat({
-      lastProcessedCursor: cursor,
-      rowsExported,
-    } satisfies ExportCheckpoint);
-
-    if (!cursor) break;
-  }
-
-  return { totalRows: rowsExported };
-}
-```
+> **Code Blueprint #4** (`typescript`, 37 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Mandatory `maxRetriesPerRequest: null` on BullMQ Redis Connections**: BullMQ blocking commands (`BRPOPLPUSH` / `BZPOPMIN`) crash if `ioredis` uses the default `maxRetriesPerRequest: 20`.
@@ -283,21 +91,12 @@ export async function exportTenantDatasetActivity(
 - [ ] Implement Saga rollback handlers for multi-step distributed payments.
 
 ## Orchestration & Integration
-- Integrates with: `js-backend-expert`, `cron-scheduler-expert`, `error-resilience-expert`, `saas-billing`, `doku-payment-gateway`, `data-telemetry-expert`.
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec async-queue-temporal-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
+- Integrates with: `js-backend-expert`, `error-resilience-expert`, `saas-billing`, `doku-payment-gateway`, `data-telemetry-expert`.
 
 
 ---
+### Consolidated Distributed Cron Scheduling
+Includes Redis-locked idempotent cron jobs, Vercel Cron, Inngest scheduled functions, and BullMQ repeatable queues — see [references/cron-scheduler-expert.md](references/cron-scheduler-expert.md).
 
 ---
 

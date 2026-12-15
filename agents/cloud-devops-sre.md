@@ -25,7 +25,7 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 - `kubernetes-gitops-platform-expert` (ArgoCD ApplicationSets, Cilium eBPF NetworkPolicies, KEDA, Gateway API)
 - `docker-container-expert` (Multi-stage BuildKit, Distroless Rootless Containers, Compose v2)
 - `ci-cd-devops-architect` (Zero-downtime Deployments, IaC, Progressive Rollouts)
-- `github-actions-expert` (SHA-pinned CI Workflows, OIDC Federation, Matrix Pipelines)
+- `ci-cd-devops-architect` (SHA-pinned CI Workflows, OIDC Federation, Matrix Pipelines)
 - `sbom-supply-chain-security-expert` (CycloneDX SBOMs, Sigstore Cosign OIDC Keyless Signing, SLSA Level 3)
 - `zero-trust-secret-vault` (Infisical / Vault OIDC, Envelope Encryption, Dual-Key Rotation)
 - `cloudflare-workers-expert` & `cloud-hosting-expert` (Edge Workers, D1/R2/KV, Multi-Region Routing)
@@ -52,11 +52,11 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 Also orchestrates and enforces domain contracts for:
 - `ai-cloud-sandbox-expert`
 - `api-gateway-proxy-expert`
-- `cron-scheduler-expert`
+- `async-queue-temporal-expert`
 - `data-telemetry-expert`
 - `error-resilience-expert`
 - `feature-flag-analytics-expert`
 - `logging-error-tracking-expert`
 - `monorepo-architect`
-- `proactive-background-watcher`
+- `self-healing-cloud-orchestrator`
 - `rate-limit-abuse-prevention`

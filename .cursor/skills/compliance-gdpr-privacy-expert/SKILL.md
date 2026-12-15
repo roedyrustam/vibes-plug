@@ -2,7 +2,7 @@
 name: compliance-gdpr-privacy-expert
 description: "Data privacy compliance: GDPR, CCPA, PDPA, and privacy-by-design / Kepatuhan privasi data: GDPR, CCPA, PDPA, dan audit trail privasi."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Data Privacy & Compliance Expert (GDPR, CCPA & UU PDP 2026)
@@ -37,90 +37,11 @@ Production engineering guide for regulatory data privacy and compliance across *
 ### 2. Cascading PII Anonymization & Crypto-Shredding Routine (TypeScript / PostgreSQL)
 Erases personal identity irreversibly while preserving aggregate transaction integrity for tax and accounting audits:
 
-```typescript
-// src/services/privacy-compliance.ts
-import { db } from '@/lib/db';
-import { sql } from 'drizzle-orm';
-import crypto from 'node:crypto';
-
-export async function processRightToBeForgotten(
-  userId: string,
-  pepperSecret: string
-): Promise<{ pseudoId: string; executedAt: string }> {
-  if (!pepperSecret || pepperSecret.length < 32) {
-    throw new Error('PRIVACY_CONFIG_ERROR: PEPPER_SECRET must be at least 32 characters.');
-  }
-
-  return db.transaction(async (tx) => {
-    const pseudoHash = crypto
-      .createHmac('sha256', pepperSecret)
-      .update(userId)
-      .digest('hex')
-      .slice(0, 20);
-    const anonymizedEmail = `erased-${pseudoHash}@anonymized.invalid`;
-    const executedAt = new Date().toISOString();
-
-    // 1. Scrub PII columns on user record while preserving foreign key integrity for financial ledgers
-    await tx.execute(sql`
-      UPDATE users
-      SET
-        name = 'Anonymized Subject',
-        email = ${anonymizedEmail},
-        phone_number = NULL,
-        national_id_ciphertext = NULL,
-        national_id_bidx = NULL,
-        billing_address = NULL,
-        ip_address = '0.0.0.0',
-        is_anonymized = TRUE,
-        anonymized_at = NOW()
-      WHERE id = ${userId}
-    `);
-
-    // 2. Destroy per-subject encryption keys (Crypto-Shredding for historical backups)
-    await tx.execute(sql`DELETE FROM subject_encryption_keys WHERE user_id = ${userId}`);
-
-    // 3. Revoke active sessions, WebAuthn credentials, and OAuth tokens
-    await tx.execute(sql`DELETE FROM user_sessions WHERE user_id = ${userId}`);
-    await tx.execute(sql`DELETE FROM oauth_accounts WHERE user_id = ${userId}`);
-
-    // 4. Write immutable compliance audit log (stores only HMAC pseudo-identifier, zero plaintext PII)
-    await tx.execute(sql`
-      INSERT INTO privacy_audit_logs (id, action, target_pseudo_id, executed_at)
-      VALUES (gen_random_uuid(), 'RIGHT_TO_BE_FORGOTTEN_EXECUTED', ${pseudoHash}, NOW())
-    `);
-
-    return { pseudoId: pseudoHash, executedAt };
-  });
-}
-```
+> **Code Blueprint #1** (`typescript`, 54 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### 3. Pino Logger Automated PII Redaction Configuration
 
-```typescript
-// src/lib/logger.ts
-import pino from 'pino';
-
-export const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
-  redact: {
-    paths: [
-      'email',
-      'password',
-      'token',
-      'creditCard',
-      'nationalId',
-      'nik',
-      'authorization',
-      '*.email',
-      '*.password',
-      '*.phone_number',
-      'req.headers.authorization',
-      'req.headers.cookie',
-    ],
-    censor: '[REDACTED_PII]',
-  },
-});
-```
+> **Code Blueprint #3** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### 4. Production Verification Checklist
 - [ ] **Never Hard-Delete Financial Ledgers**: Tax laws require retaining invoice and ledger amounts for 5–10 years; anonymize the subject's PII while keeping ledger entries intact.
@@ -142,86 +63,12 @@ Every new application MUST automatically instantiate the **Legal & Privacy Trio*
      - In-app Account Settings deletion button with secondary confirmation.
      - Wired to `POST /api/privacy/data-deletion` (initiating crypto-shredding and cascading anonymization).
 
-```typescript
-// app/api/privacy/data-deletion/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-
-const deletionRequestSchema = z.object({
-  email: z.string().email(),
-  confirmationCode: z.string().min(6),
-});
-
-export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const parsed = deletionRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'INVALID_REQUEST', details: parsed.error.issues }, { status: 400 });
-  }
-
-  return NextResponse.json({
-    status: 'DELETION_INITIATED',
-    message: 'User data anonymization and crypto-shredding scheduled successfully.',
-  });
-}
-```
+> **Code Blueprint #4** (`typescript`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### 6. Searchable Encrypted PII with `AES-256-GCM` & Keyed `HMAC-SHA256` Blind Index (TypeScript)
 To query sensitive PII columns (`WHERE national_id_bidx = $1`) without storing plaintext NIK/SSN/Email in the database, compute a deterministic HMAC-SHA256 blind index alongside a randomized-IV `AES-256-GCM` ciphertext:
 
-```typescript
-// src/lib/privacy/blind-index-pii.ts
-import crypto from 'node:crypto';
-
-export interface ProtectedPiiEnvelope {
-  readonly ciphertextB64: string;
-  readonly ivB64: string;
-  readonly authTagB64: string;
-  readonly blindIndexHex: string;
-}
-
-export function normalizePiiForBlindIndex(rawValue: string): string {
-  return rawValue.trim().toLowerCase().replace(/[\s-]/g, '');
-}
-
-export function computePiiBlindIndex(rawValue: string, blindIndexKeyHex: string): string {
-  const key = Buffer.from(blindIndexKeyHex, 'hex');
-  if (key.byteLength < 32) {
-    throw new Error('BLIND_INDEX_KEY_ERROR: Key must be at least 32 bytes (64 hex chars).');
-  }
-  const canonical = normalizePiiForBlindIndex(rawValue);
-  return crypto.createHmac('sha256', key).update(canonical, 'utf8').digest('hex');
-}
-
-export function encryptSearchablePii(
-  rawValue: string,
-  encryptionKeyHex: string,
-  blindIndexKeyHex: string,
-  subjectId: string
-): ProtectedPiiEnvelope {
-  const encKey = Buffer.from(encryptionKeyHex, 'hex');
-  if (encKey.byteLength !== 32) {
-    throw new Error('PII_ENC_KEY_ERROR: Encryption key must be 32 bytes.');
-  }
-  if (encryptionKeyHex === blindIndexKeyHex) {
-    throw new Error('PII_KEY_SEPARATION_ERROR: Encryption key and blind-index key must be distinct.');
-  }
-
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', encKey, iv);
-  cipher.setAAD(Buffer.from(subjectId, 'utf8'));
-
-  const encrypted = Buffer.concat([cipher.update(rawValue, 'utf8'), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-
-  return {
-    ciphertextB64: encrypted.toString('base64'),
-    ivB64: iv.toString('base64'),
-    authTagB64: authTag.toString('base64'),
-    blindIndexHex: computePiiBlindIndex(rawValue, blindIndexKeyHex),
-  };
-}
-```
+> **Code Blueprint #2** (`typescript`, 51 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Never Hard-Delete Financial Ledger Rows on Erasure Requests**: Execute Crypto-Shredding and PII column tombstoning (`UPDATE users SET email = 'erased-...@anonymized.invalid', national_id_ciphertext = NULL`) instead of `DELETE FROM users CASCADE` so tax and double-entry ledger audits remain intact.
@@ -229,20 +76,8 @@ export function encryptSearchablePii(
 - **Default-Deny Analytics & Marketing Consent**: Third-party tracking pixels and session replay SDKs must not initialize until an explicit opt-in consent record with `policy_version` is verified.
 - **Mandatory Legal & Privacy Trio Routes**: Every production web/mobile app must serve live `/privacy`, `/terms`, and `/delete-account` (`/data-deletion`) endpoints compliant with UU PDP No. 27/2022, GDPR Art. 17, and Apple/Google store mandates.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec compliance-gdpr-privacy-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

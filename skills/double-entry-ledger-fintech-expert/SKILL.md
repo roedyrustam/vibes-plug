@@ -2,7 +2,7 @@
 name: double-entry-ledger-fintech-expert
 description: "Immutable double-entry ledgers, TigerBeetle, and balance reconciliation / Buku besar double-entry permanen, TigerBeetle, dan rekonsiliasi saldo."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -55,291 +55,29 @@ Mission-critical financial engineering guide for designing **immutable Double-En
 ### Core Implementation Patterns
 
 #### 1. PostgreSQL Immutable Double-Entry DDL Schema
-```sql
-CREATE TABLE IF NOT EXISTS ledger_accounts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  tenant_id UUID NOT NULL,
-  code VARCHAR(64) NOT NULL,
-  name VARCHAR(128) NOT NULL,
-  normal_balance VARCHAR(6) NOT NULL CHECK (normal_balance IN ('DEBIT', 'CREDIT')),
-  currency CHAR(3) NOT NULL DEFAULT 'IDR',
-  posted_balance_minor BIGINT NOT NULL DEFAULT 0,
-  pending_hold_minor BIGINT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (tenant_id, code)
-);
-
-CREATE INDEX IF NOT EXISTS idx_ledger_accounts_tenant ON ledger_accounts(tenant_id);
-
-CREATE TABLE IF NOT EXISTS ledger_journals (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  tenant_id UUID NOT NULL,
-  idempotency_key VARCHAR(128) UNIQUE NOT NULL,
-  reference_type VARCHAR(64) NOT NULL,
-  reference_id VARCHAR(128) NOT NULL,
-  description TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS ledger_postings (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  journal_id UUID NOT NULL REFERENCES ledger_journals(id) ON DELETE RESTRICT,
-  account_id UUID NOT NULL REFERENCES ledger_accounts(id) ON DELETE RESTRICT,
-  direction VARCHAR(6) NOT NULL CHECK (direction IN ('DEBIT', 'CREDIT')),
-  amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_ledger_postings_journal ON ledger_postings(journal_id);
-CREATE INDEX IF NOT EXISTS idx_ledger_postings_account ON ledger_postings(account_id);
-```
+> **Code Blueprint #1** (`sql`, 36 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. Deadlock-Free Atomic Journal Posting Engine (TypeScript)
-```typescript
-// src/ledger/post-journal.ts
-export interface PostingLine {
-  accountId: string;
-  direction: 'DEBIT' | 'CREDIT';
-  amountMinor: bigint;
-}
-
-export interface JournalCommand {
-  tenantId: string;
-  idempotencyKey: string;
-  referenceType: 'DOKU_SETTLEMENT' | 'WALLET_TRANSFER' | 'REFUND_REVERSAL';
-  referenceId: string;
-  description: string;
-  postings: readonly PostingLine[];
-}
-
-export function validateBalancedJournal(postings: readonly PostingLine[]): void {
-  if (postings.length < 2) {
-    throw new Error('[Ledger] A double-entry journal requires at least 2 postings');
-  }
-
-  let totalDebits = 0n;
-  let totalCredits = 0n;
-
-  for (const line of postings) {
-    if (line.amountMinor <= 0n) {
-      throw new Error(`[Ledger] Posting amount for account ${line.accountId} must be > 0`);
-    }
-    if (line.direction === 'DEBIT') {
-      totalDebits += line.amountMinor;
-    } else {
-      totalCredits += line.amountMinor;
-    }
-  }
-
-  if (totalDebits !== totalCredits) {
-    throw new Error(
-      `[Ledger] Unbalanced journal rejected: debits (${totalDebits}) !== credits (${totalCredits})`
-    );
-  }
-}
-
-export function getCanonicalLockOrder(postings: readonly PostingLine[]): string[] {
-  return [...new Set(postings.map((p) => p.accountId))].sort((a, b) => a.localeCompare(b));
-}
-```
+> **Code Blueprint #2** (`typescript`, 45 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. Two-Phase Authorization Hold & TigerBeetle Transfer Adapter (TypeScript)
 Financial workflows (escrow, pre-authorization, agent budget limits) require two-phase settlement (`PENDING` hold $\rightarrow$ `POSTED` capture or `VOID` release):
 
-```typescript
-// src/ledger/tigerbeetle-two-phase.ts
-export interface TigerBeetleTransfer {
-  id: bigint;
-  debitAccountId: bigint;
-  creditAccountId: bigint;
-  amountMinor: bigint;
-  pendingId?: bigint;
-  flags: {
-    pending: boolean;
-    postPendingTransfer: boolean;
-    voidPendingTransfer: boolean;
-  };
-  timeoutSeconds?: number;
-}
-
-export class TigerBeetleLedgerAdapter {
-  private readonly clusterId: bigint;
-  private readonly replicaAddresses: readonly string[];
-
-  constructor(clusterId: bigint, replicaAddresses: readonly string[]) {
-    this.clusterId = clusterId;
-    this.replicaAddresses = replicaAddresses;
-  }
-
-  public createAuthorizationHold(params: {
-    transferId: bigint;
-    debitAccountId: bigint;
-    creditEscrowAccountId: bigint;
-    amountMinor: bigint;
-    timeoutSeconds: number;
-  }): TigerBeetleTransfer {
-    if (params.amountMinor <= 0n) {
-      throw new Error('[TigerBeetle] Hold amount must be strictly positive');
-    }
-
-    return {
-      id: params.transferId,
-      debitAccountId: params.debitAccountId,
-      creditAccountId: params.creditEscrowAccountId,
-      amountMinor: params.amountMinor,
-      flags: {
-        pending: true,
-        postPendingTransfer: false,
-        voidPendingTransfer: false,
-      },
-      timeoutSeconds: params.timeoutSeconds,
-    };
-  }
-
-  public capturePendingHold(params: {
-    transferId: bigint;
-    pendingTransferId: bigint;
-    captureAmountMinor: bigint;
-  }): TigerBeetleTransfer {
-    return {
-      id: params.transferId,
-      debitAccountId: 0n,
-      creditAccountId: 0n,
-      amountMinor: params.captureAmountMinor,
-      pendingId: params.pendingTransferId,
-      flags: {
-        pending: false,
-        postPendingTransfer: true,
-        voidPendingTransfer: false,
-      },
-    };
-  }
-
-  public voidPendingHold(params: {
-    transferId: bigint;
-    pendingTransferId: bigint;
-  }): TigerBeetleTransfer {
-    return {
-      id: params.transferId,
-      debitAccountId: 0n,
-      creditAccountId: 0n,
-      amountMinor: 0n,
-      pendingId: params.pendingTransferId,
-      flags: {
-        pending: false,
-        postPendingTransfer: false,
-        voidPendingTransfer: true,
-      },
-    };
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 86 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 4. PostgreSQL Append-Only Immutability Trigger & Zero-Sum Constraint (`migrations/002_ledger_immutability_triggers.sql`)
 Enforce at the database kernel level that posted journal lines can never be altered or deleted:
 
-```sql
--- migrations/002_ledger_immutability_triggers.sql
-CREATE OR REPLACE FUNCTION forbid_ledger_mutation()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-AS $$
-BEGIN
-  RAISE EXCEPTION 'Ledger tables (%) are strictly append-only; use a compensating reversal journal instead.', TG_TABLE_NAME;
-END;
-$$;
-
-CREATE TRIGGER trg_immutable_ledger_journals
-BEFORE UPDATE OR DELETE ON ledger_journals
-FOR EACH ROW EXECUTE FUNCTION forbid_ledger_mutation();
-
-CREATE TRIGGER trg_immutable_ledger_postings
-BEFORE UPDATE OR DELETE ON ledger_postings
-FOR EACH ROW EXECUTE FUNCTION forbid_ledger_mutation();
-
-ALTER TABLE ledger_accounts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ledger_journals ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY tenant_isolation_ledger_accounts ON ledger_accounts
-  FOR ALL USING (tenant_id = current_setting('app.current_tenant_id', true)::uuid);
-
-CREATE POLICY tenant_isolation_ledger_journals ON ledger_journals
-  FOR ALL USING (tenant_id = current_setting('app.current_tenant_id', true)::uuid);
-```
+> **Code Blueprint #4** (`sql`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 5. Daily Gateway Settlement vs. Internal Ledger Reconciliation Engine (TypeScript)
 Detect missing webhooks, amount mismatches, or unposted settlements between DOKU/Stripe settlement reports and internal `ledger_journals`:
 
-```typescript
-// src/ledger/reconciliation-engine.ts
-export interface ExternalSettlementRow {
-  readonly referenceId: string;
-  readonly settledAmountMinor: bigint;
-  readonly currency: string;
-}
-
-export interface InternalJournalSummary {
-  readonly referenceId: string;
-  readonly postedAmountMinor: bigint;
-  readonly currency: string;
-}
-
-export interface ReconciliationDiscrepancy {
-  readonly referenceId: string;
-  readonly type: 'MISSING_IN_LEDGER' | 'MISSING_IN_GATEWAY' | 'AMOUNT_MISMATCH';
-  readonly gatewayAmountMinor: bigint | null;
-  readonly ledgerAmountMinor: bigint | null;
-}
-
-export function reconcileSettlementBatch(
-  gatewayRows: readonly ExternalSettlementRow[],
-  ledgerRows: readonly InternalJournalSummary[]
-): ReconciliationDiscrepancy[] {
-  const discrepancies: ReconciliationDiscrepancy[] = [];
-  const ledgerByRef = new Map<string, InternalJournalSummary>();
-  for (const row of ledgerRows) {
-    ledgerByRef.set(row.referenceId, row);
-  }
-
-  const seenRefs = new Set<string>();
-  for (const gw of gatewayRows) {
-    seenRefs.add(gw.referenceId);
-    const internal = ledgerByRef.get(gw.referenceId);
-    if (!internal) {
-      discrepancies.push({
-        referenceId: gw.referenceId,
-        type: 'MISSING_IN_LEDGER',
-        gatewayAmountMinor: gw.settledAmountMinor,
-        ledgerAmountMinor: null,
-      });
-    } else if (internal.postedAmountMinor !== gw.settledAmountMinor || internal.currency !== gw.currency) {
-      discrepancies.push({
-        referenceId: gw.referenceId,
-        type: 'AMOUNT_MISMATCH',
-        gatewayAmountMinor: gw.settledAmountMinor,
-        ledgerAmountMinor: internal.postedAmountMinor,
-      });
-    }
-  }
-
-  for (const internal of ledgerRows) {
-    if (!seenRefs.has(internal.referenceId)) {
-      discrepancies.push({
-        referenceId: internal.referenceId,
-        type: 'MISSING_IN_GATEWAY',
-        gatewayAmountMinor: null,
-        ledgerAmountMinor: internal.postedAmountMinor,
-      });
-    }
-  }
-
-  return discrepancies;
-}
-```
+> **Code Blueprint #5** (`typescript`, 64 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
@@ -349,19 +87,8 @@ export function reconcileSettlementBatch(
 - [ ] Multi-account transfers lock `ledger_accounts` in ascending UUID order to guarantee zero deadlocks.
 - [ ] Available balance is computed as `posted_balance_minor - pending_hold_minor` with non-negative check constraints for customer liability accounts.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec double-entry-ledger-fintech-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_eval_sql`, `vibes_verify_invariants`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 Query Latency < 15ms, 100% Row Level Security (RLS) coverage on multi-tenant tables, explicit B-Tree indexes on all Foreign Keys; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

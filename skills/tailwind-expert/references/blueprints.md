@@ -83,3 +83,26 @@ Production code templates offloaded via Progressive Disclosure from `SKILL.md`.
   --shadow-md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px 0 rgba(0, 0, 0, 0.30);
 }
 ```
+
+<a name="blueprint-3"></a>
+## Blueprint 3: 1. CSS-First Architecture
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+
+@theme {
+  /* OKLCH Colors for wide-gamut displays */
+  --color-brand-50: oklch(97% 0.02 250);
+  --color-brand-500: oklch(55% 0.2 250);
+
+  /* Typography */
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  /* Custom breakpoints */
+  --breakpoint-3xl: 112rem;
+}
+
+/* Register plugins */
+@plugin "@tailwindcss/typography";
+```

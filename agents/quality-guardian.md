@@ -53,15 +53,14 @@ Whenever you are activated, adhere to the guidelines and workflows defined in:
 
 ## Extended Domain Skill Registry
 Also orchestrates and enforces domain contracts for:
-- `accessibility-testing-expert`
+- `global-a11y-i18n-expert`
 - `agent-evals-benchmark-expert`
 - `ai-code-review-autonomous`
 - `app-analyzer-optimizer`
 - `biome-linter-formatter-expert`
 - `cdp-browser-debugging-expert`
-- `coderabbit`
 - `dependency-upgrade-migrator`
-- `ephemeral-wasm-sandbox-executor`
+- `wasm-edge-computing-expert`
 - `legacy-code-translator`
 - `living-codebase-ast-graph`
 - `production-ready-hardener`

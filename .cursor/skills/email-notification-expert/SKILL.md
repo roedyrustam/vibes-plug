@@ -2,7 +2,7 @@
 name: email-notification-expert
 description: "Transactional email (Resend), React Email, and notification pipelines / Email transaksional (Resend), React Email, dan pipeline notifikasi."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -58,134 +58,19 @@ Activate this skill when:
 
 ### 1. React Email Templates
 
-```tsx
-// emails/welcome.tsx
-import {
-  Body, Button, Container, Head, Heading,
-  Html, Img, Link, Preview, Section, Text,
-} from '@react-email/components';
-
-interface WelcomeEmailProps {
-  username: string;
-  loginUrl: string;
-}
-
-export default function WelcomeEmail({ username, loginUrl }: WelcomeEmailProps) {
-  return (
-    <Html>
-      <Head />
-      <Preview>Welcome to our platform, {username}!</Preview>
-      <Body style={main}>
-        <Container style={container}>
-          <Img src="https://yourdomain.com/logo.png" width={48} height={48} alt="Logo" />
-          <Heading style={heading}>Welcome, {username}! 🎉</Heading>
-          <Text style={text}>
-            We're thrilled to have you on board. Your account is ready.
-          </Text>
-          <Section style={buttonContainer}>
-            <Button style={button} href={loginUrl}>
-              Get Started
-            </Button>
-          </Section>
-          <Text style={footer}>
-            If you didn't create this account, you can safely ignore this email.
-          </Text>
-        </Container>
-      </Body>
-    </Html>
-  );
-}
-
-const main = { backgroundColor: '#f6f9fc', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' };
-const container = { backgroundColor: '#ffffff', margin: '0 auto', padding: '40px 20px', borderRadius: '8px', maxWidth: '560px' };
-const heading = { fontSize: '24px', fontWeight: '600' as const, color: '#1a1a1a', margin: '24px 0 16px' };
-const text = { fontSize: '16px', lineHeight: '26px', color: '#484848' };
-const buttonContainer = { textAlign: 'center' as const, margin: '32px 0' };
-const button = { backgroundColor: '#5046e5', borderRadius: '6px', color: '#fff', fontSize: '16px', padding: '12px 24px', textDecoration: 'none' };
-const footer = { fontSize: '13px', color: '#999', marginTop: '32px' };
-```
+> **Code Blueprint #1** (`tsx`, 44 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 ### 2. Sending Emails with Resend
 
-```typescript
-// lib/email.ts
-import { Resend } from 'resend';
-import WelcomeEmail from '@/emails/welcome';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export async function sendWelcomeEmail(to: string, username: string) {
-  const { data, error } = await resend.emails.send({
-    from: 'Your App <noreply@yourdomain.com>',
-    to,
-    subject: `Welcome to Our Platform, ${username}!`,
-    react: WelcomeEmail({ username, loginUrl: 'https://app.yourdomain.com/login' }),
-    // Optional: plain text fallback
-    text: `Welcome ${username}! Get started at https://app.yourdomain.com/login`,
-    // Optional: tags for analytics
-    tags: [
-      { name: 'category', value: 'onboarding' },
-    ],
-  });
-
-  if (error) {
-    throw new Error(`Failed to send welcome email: ${error.message}`);
-  }
-
-  return data;
-}
-```
+> **Code Blueprint #2** (`typescript`, 26 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 ### 3. Email Queue for High-Volume
 
-```typescript
-// queues/email-queue.ts
-import { Queue, Worker } from 'bullmq';
-import { sendEmail } from '@/lib/email';
-
-// Queue definition
-export const emailQueue = new Queue('emails', {
-  connection: { host: process.env.REDIS_HOST, port: 6379 },
-  defaultJobOptions: {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: { age: 86400 }, // Keep for 24h
-    removeOnFail: { age: 604800 },    // Keep failed for 7 days
-  },
-});
-
-// Worker (separate process)
-const emailWorker = new Worker('emails', async (job) => {
-  const { type, to, data } = job.data;
-
-  switch (type) {
-    case 'welcome':
-      await sendWelcomeEmail(to, data.username);
-      break;
-    case 'password-reset':
-      await sendPasswordResetEmail(to, data.resetToken);
-      break;
-    case 'invoice':
-      await sendInvoiceEmail(to, data.invoiceId);
-      break;
-    default:
-      throw new Error(`Unknown email type: ${type}`);
-  }
-}, {
-  connection: { host: process.env.REDIS_HOST, port: 6379 },
-  concurrency: 5,  // Process 5 emails at a time
-  limiter: { max: 50, duration: 1000 }, // Max 50 emails/second (respect provider limits)
-});
-
-// Enqueue email from API route
-export async function queueEmail(type: string, to: string, data: Record<string, unknown>) {
-  await emailQueue.add(type, { type, to, data });
-}
-```
+> **Code Blueprint #3** (`typescript`, 42 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
@@ -220,89 +105,15 @@ CNAME  bounce  feedback-smtp.us-east-1.amazonses.com
 
 ### 5. In-App Notification System
 
-```typescript
-// db/schema — Notification table (Drizzle ORM)
-import { pgTable, text, timestamp, boolean, uuid } from 'drizzle-orm/pg-core';
+> **Code Blueprint #4** (`typescript`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
-export const notifications = pgTable('notifications', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  type: text('type').notNull(), // 'info' | 'warning' | 'success' | 'error'
-  title: text('title').notNull(),
-  message: text('message').notNull(),
-  actionUrl: text('action_url'),
-  isRead: boolean('is_read').default(false).notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
-
-// API: Mark notification as read
-export async function markAsRead(notificationId: string, userId: string) {
-  await db.update(notifications)
-    .set({ isRead: true })
-    .where(and(
-      eq(notifications.id, notificationId),
-      eq(notifications.userId, userId),
-    ));
-}
-
-// API: Get unread count
-export async function getUnreadCount(userId: string): Promise<number> {
-  const [result] = await db.select({ count: count() })
-    .from(notifications)
-    .where(and(
-      eq(notifications.userId, userId),
-      eq(notifications.isRead, false),
-    ));
-  return result.count;
-}
-```
-
-```tsx
-// components/notification-bell.tsx
-'use client';
-
-import { useQuery } from '@tanstack/react-query';
-import { Bell } from 'lucide-react';
-
-export function NotificationBell() {
-  const { data: unreadCount } = useQuery({
-    queryKey: ['notifications', 'unread-count'],
-    queryFn: () => fetch('/api/notifications/unread-count').then(r => r.json()),
-    refetchInterval: 30_000, // Poll every 30 seconds
-  });
-
-  return (
-    <button className="notification-bell" aria-label={`${unreadCount ?? 0} unread notifications`}>
-      <Bell size={20} />
-      {unreadCount > 0 && (
-        <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
-      )}
-    </button>
-  );
-}
-```
+> **Code Blueprint #5** (`tsx`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
 ### 6. Unsubscribe & Compliance
 
-```typescript
-// Mandatory headers for CAN-SPAM/GDPR compliance
-const emailHeaders = {
-  'List-Unsubscribe': '<https://app.yourdomain.com/unsubscribe?token=xxx>',
-  'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-};
-
-// One-click unsubscribe endpoint
-export async function POST(request: Request) {
-  const { token } = await request.json();
-  const decoded = verifyUnsubscribeToken(token);
-  await db.update(emailPreferences)
-    .set({ unsubscribed: true, unsubscribedAt: new Date() })
-    .where(eq(emailPreferences.userId, decoded.userId));
-  return new Response('Unsubscribed', { status: 200 });
-}
-```
+> **Code Blueprint #6** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
@@ -351,24 +162,12 @@ export async function registerForPushNotificationsAsync() {
    - Inbound webhook endpoints receiving bounce, delivery, or complaint notifications MUST verify provider cryptographic signatures (Svix, HMAC-SHA256) before processing suppression or updating recipient delivery statuses.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `email-notification-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-mcp-server`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `email-notification-expert` with `autonomous-api-drift-healer`, `formal-spec-z3-verifier`, `doku-payment-gateway`, `agentic-m2m-settlement`, `post-quantum-crypto-migrator` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Eliminate brittle REST boilerplate: enforce OpenAPI/TypeSpec drift healing, idempotency keys, RFC 9457 Problem Details, and formal Z3 state-transition invariants.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `GPT-5.6 Sol Medium`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec email-notification-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P95 email delivery latency < 2s, 100% SPF/DKIM/DMARC alignment, zero unescaped HTML injection, responsive email client rendering 100%; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

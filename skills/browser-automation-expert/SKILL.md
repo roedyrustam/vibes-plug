@@ -1,8 +1,8 @@
 ---
 name: browser-automation-expert
-description: "Autonomous web agents (Stagehand, Browser-Use) & anti-bot evasion / Agen web otonom (Stagehand, Browser-Use) dan bypass deteksi bot."
+description: "Autonomous web agents (Stagehand, Browser-Use), agentic web scraping (Crawl4AI, Firecrawl), and anti-bot evasion / Agen web otonom (Stagehand, Browser-Use), web scraping agentic (Crawl4AI, Firecrawl), dan anti-bot."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,9 +16,9 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Testing & E2E Verification**: `e2e-testing-expert`, `visual-ui-auditor`, `screenshot-to-code-expert`, `accessibility-testing-expert`
+- **Testing & E2E Verification**: `e2e-testing-expert`, `visual-ui-auditor`, `website-design-cloner`, `global-a11y-i18n-expert`
 - **Security & Red Teaming**: `autonomous-red-teamer`, `rate-limit-abuse-prevention`
-- **Web Scraping & Data Extraction**: `web-scraper`, `deep-research-analyst`
+- **Web Scraping & Data Extraction**: `deep-research-analyst`
 - **Frontend & UI Craft**: `senior-frontend`, `tailwind-expert`, `design-system-architect`, `modern-css-native-expert`
 - **Lifecycle & Governance**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`, `anti-slop`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `browser-extension-mv3-pro`, `computer-use-os-agent-expert`
@@ -46,78 +46,10 @@ Deploy ultra-powerful autonomous web agents that perceive, navigate, and execute
 ### Production Implementation Recipes
 
 #### Recipe 1: Stagehand v0.4+ with Playwright Stealth (TypeScript)
-```typescript
-import { Stagehand } from '@browserbase/stagehand';
-import { z } from 'zod';
-
-export async function runAutonomousShoppingAgent(targetProduct: string) {
-  const stagehand = new Stagehand({
-    env: 'LOCAL',
-    modelName: 'claude-sonnet-5.5-20261022',
-    browserbaseSessionCreateParams: {
-      projectId: process.env.BROWSERBASE_PROJECT_ID,
-    },
-  });
-
-  await stagehand.init();
-  const page = stagehand.page;
-
-  try {
-    await page.goto('https://example-store.com');
-
-    // Semantic action without hardcoded selectors
-    await page.act({ action: `Search for "${targetProduct}" in the search input and press Enter` });
-
-    // Extract structured data validated by Zod schema
-    const productData = await page.extract({
-      instruction: 'Extract the top 3 product names, prices, and availability status',
-      schema: z.object({
-        products: z.array(
-          z.object({
-            title: z.string(),
-            price: z.string(),
-            inStock: z.boolean(),
-          })
-        ),
-      }),
-    });
-
-    console.log('Extracted Products:', productData.products);
-    return productData.products;
-  } finally {
-    await stagehand.close();
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 41 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Recipe 2: Browser-Use with Anti-Bot Evasion (Python)
-```python
-import asyncio
-from browser_use import Agent
-from langchain_google_genai import ChatGoogleGenerativeAI
-from playwright.async_api import async_playwright
-
-async def run_autonomous_browser_agent(goal: str):
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
-        temperature=0.1
-    )
-    
-    # Initialize agent with human-like viewport and natural interactions
-    agent = Agent(
-        task=goal,
-        llm=llm,
-        use_vision=True,
-        max_actions_per_step=3
-    )
-    
-    result = await agent.run(max_steps=25)
-    print(f"Goal Completed: {result.is_done()}")
-    return result.final_result()
-
-if __name__ == "__main__":
-    asyncio.run(run_autonomous_browser_agent("Search flights from CGK to HND for next month and return cheapest option"))
-```
+> **Code Blueprint #2** (`python`, 25 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Execution Protocol & Guardrails
 - **Pre-flight**: Always inject evasion headers and randomize screen dimensions before navigating.
@@ -157,19 +89,10 @@ Activate this skill when the user says:
 4. **Deterministic Browser Context Lifecycle & Cleanup**:
    - Every automation execution MUST guarantee deterministic cleanup (`browser.close()` / `context.close()`) in a `finally` block to prevent orphaned Chromium processes and memory leaks.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec browser-automation-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | Workflow completion rate >= 95%, visual diff tolerance <= 0.5%, zero orphaned browser processes; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated Agentic Web Scraping
+Includes DOM-to-Markdown extraction, bounded concurrency, Crawl4AI/Firecrawl pipelines, and structured output transforms — see [references/web-scraper.md](references/web-scraper.md), [references/extraction-patterns.md](references/extraction-patterns.md), and [references/data-transforms.md](references/data-transforms.md).
 
 ---
 

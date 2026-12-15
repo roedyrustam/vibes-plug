@@ -2,7 +2,7 @@
 name: local-slm-edge-ai-expert
 description: "Local SLMs & edge AI: WebLLM, Transformers.js v3, and WebGPU / SLM lokal & edge AI: WebLLM, Transformers.js v3, dan WebGPU."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,7 +16,7 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Model Routing & Cost Optimization**: `llm-finops-router`, `adaptive-model-cascade`, `frontier-ai-models-expert`
+- **Model Routing & Cost Optimization**: `llm-finops-router`, `frontier-ai-models-expert`
 - **Edge Runtimes & Frontend**: `senior-frontend`, `pwa-offline-first-expert`, `wasm-edge-computing-expert`
 - **Local Vectors & RAG**: `vector-db-rag-expert`, `agentic-memory-architect`, `session-memory-manager`
 - **Privacy & Safety Guardrails**: `compliance-gdpr-privacy-expert`, `ai-safety-governance-expert`, `zero-trust-secret-vault`
@@ -37,55 +37,10 @@ Production-grade architectural guide for running **Small Language Models (SLMs)*
 ### Production Implementation Recipes
 
 #### Recipe 1: In-Browser Semantic Embedding Generation with Transformers.js v3
-```typescript
-import { pipeline, env } from '@huggingface/transformers';
-
-// Configure cache and worker settings
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-
-let embedder: any = null;
-
-export async function getLocalEmbedding(text: string): Promise<number[]> {
-  if (!embedder) {
-    embedder = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {
-      dtype: 'fp32',
-      device: 'webgpu', // Accelerate via WebGPU if supported
-    });
-  }
-
-  const output = await embedder(text, { pooling: 'mean', normalize: true });
-  return Array.from(output.data);
-}
-```
+> **Code Blueprint #1** (`typescript`, 19 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### Recipe 2: WebLLM In-Browser Chat Assistant with WebGPU
-```typescript
-import * as webllm from '@mlc-ai/web-llm';
-
-export async function createLocalChatEngine(onProgress?: (report: webllm.InitProgressReport) => void) {
-  // Check WebGPU compatibility
-  if (!('gpu' in navigator)) {
-    throw new Error('WebGPU is not supported in this browser. Fallback to cloud API.');
-  }
-
-  const selectedModel = 'Llama-3.2-1B-Instruct-q4f32_1-MLC';
-
-  const engine = await webllm.CreateMLCEngine(selectedModel, {
-    initProgressCallback: onProgress,
-  });
-
-  return {
-    generateResponse: async (prompt: string): Promise<string> => {
-      const reply = await engine.chat.completions.create({
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.2,
-      });
-      return reply.choices[0]?.message.content || '';
-    },
-  };
-}
-```
+> **Code Blueprint #2** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
@@ -106,20 +61,8 @@ export async function createLocalChatEngine(onProgress?: (report: webllm.InitPro
 - **WebGPU TTFT**: In-browser Time-to-First-Token generation $\le 150\text{ms}$.
 - **Zero PII Cloud Leakage**: 100% of sensitive client data sanitized before outbound transmission.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec local-slm-edge-ai-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

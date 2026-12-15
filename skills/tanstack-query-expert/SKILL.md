@@ -2,7 +2,7 @@
 name: tanstack-query-expert
 description: "TanStack Query v5, useSuspenseQuery, SSR hydration, and cache invalidation / Manajemen state server TanStack Query v5 dan hidrasi SSR."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -47,26 +47,7 @@ Production-grade TanStack Query (v5) mastery for modern React (v18/19) and Next.
 
 #### 1. `queryOptions()` Helper — The 2026 Best Practice
 Co-locate your query definition using `queryOptions()` to share it between components and route loaders:
-```typescript
-import { queryOptions } from '@tanstack/react-query';
-
-export const userQueryOptions = (userId: string) =>
-  queryOptions({
-    queryKey: ['users', userId],
-    queryFn: () => fetchUser(userId),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-
-// In component:
-const { data } = useQuery(userQueryOptions(userId));
-
-// In TanStack Router loader:
-export const Route = createFileRoute('/users/$userId')({
-  loader: ({ context: { queryClient }, params }) =>
-    queryClient.ensureQueryData(userQueryOptions(params.userId)),
-  component: UserPage,
-});
-```
+> **Code Blueprint #2** (`typescript`, 18 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 2. Custom Hook & Suspense Pattern
 Abstract `useQuery` into custom hooks. Use `useSuspenseQuery` for modern React architectures:
@@ -90,23 +71,7 @@ export const userKeys = {
 
 #### 4. Optimistic Updates (v5 Best Practice)
 Give users instant feedback by updating the cache before the server responds:
-```typescript
-const mutation = useMutation({
-  mutationFn: updateTodo,
-  onMutate: async (newTodo) => {
-    await queryClient.cancelQueries({ queryKey: todoKeys.lists() });
-    const previous = queryClient.getQueryData(todoKeys.lists());
-    queryClient.setQueryData(todoKeys.lists(), (old) =>
-      old?.map(t => t.id === newTodo.id ? newTodo : t)
-    );
-    return { previous };
-  },
-  onError: (err, _, context) => {
-    queryClient.setQueryData(todoKeys.lists(), context?.previous);
-  },
-  onSettled: () => queryClient.invalidateQueries({ queryKey: todoKeys.lists() }),
-});
-```
+> **Code Blueprint #3** (`typescript`, 15 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 5. TanStack Router — Type-Safe Client-Side Routing
 TanStack Router is the recommended router for SPAs in 2026 — fully type-safe routes, search params, and loaders:
@@ -155,36 +120,7 @@ export default async function UsersPage() {
 #### 8. Cursor-Paginated `useInfiniteQuery` with `maxPages` Memory Cap (v5)
 Bound memory consumption on infinite-scroll feeds by setting `maxPages` and forwarding TanStack Query's `signal` (`AbortSignal`) to `fetch`:
 
-```typescript
-// src/queries/activity-feed.ts
-import { infiniteQueryOptions } from '@tanstack/react-query';
-
-export interface ActivityPage {
-  readonly items: ReadonlyArray<{ id: string; summary: string; createdAtIso: string }>;
-  readonly nextCursor: string | null;
-}
-
-export const activityFeedInfiniteOptions = (tenantId: string) =>
-  infiniteQueryOptions({
-    queryKey: ['activity-feed', tenantId] as const,
-    queryFn: async ({ pageParam, signal }): Promise<ActivityPage> => {
-      const url = new URL('/api/v1/activity', window.location.origin);
-      url.searchParams.set('tenantId', tenantId);
-      if (pageParam) url.searchParams.set('cursor', pageParam);
-
-      const response = await fetch(url.toString(), { signal });
-      if (!response.ok) {
-        throw new Error(`ACTIVITY_FETCH_FAILED: HTTP ${response.status}`);
-      }
-      return response.json() as Promise<ActivityPage>;
-    },
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-    maxPages: 10,
-    staleTime: 30_000,
-    gcTime: 5 * 60_000,
-  });
-```
+> **Code Blueprint #1** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero `useEffect` Data Fetching**: Never fetch API data inside `useEffect(() => { fetch(...) }, [])` when TanStack Query is present; use `useQuery`, `useSuspenseQuery`, or `useInfiniteQuery`.
@@ -198,24 +134,12 @@ export const activityFeedInfiniteOptions = (tenantId: string) =>
 - **Hydration Mismatch**: Ensure server and client produce identical initial query data — check for timezone or locale differences.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `tanstack-query-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `tanstack-query-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec tanstack-query-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

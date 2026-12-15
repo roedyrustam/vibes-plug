@@ -2,7 +2,7 @@
 name: post-quantum-crypto-migrator
 description: "NIST post-quantum cryptography migration (ML-KEM, ML-DSA) / Migrasi kriptografi pasca-kuantum NIST (ML-KEM, ML-DSA)."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Post-Quantum Cryptography Migrator (2026 Sovereign Edition)
@@ -58,206 +58,17 @@ export function deriveHybridQuantumSharedSecret(
 ### Production Implementation Blueprints
 
 #### Blueprint 1: Hybrid X25519 + ML-KEM-768 Key Encapsulation (`crypto/hybrid-pqc-engine.ts`)
-```typescript
-import crypto from 'node:crypto';
-
-export interface HybridEncapsulationOutput {
-  classicalPublicKeyHex: string;
-  pqcCiphertextHex: string;
-  derivedSharedKeyHex: string;
-}
-
-export class HybridPqcEngine {
-  // Dual-KDF Combiner complying with NIST SP 800-56C
-  public static encapsulateSecret(
-    recipientClassicalPubKey: Buffer,
-    recipientMlkemPubKey: Buffer
-  ): HybridEncapsulationOutput {
-    // 1. Classical Layer: Curve25519 (X25519) ECDH
-    const ecdh = crypto.createECDH('x25519');
-    ecdh.generateKeys();
-    const classicalSharedSecret = ecdh.computeSecret(recipientClassicalPubKey);
-    const classicalPublicKey = ecdh.getPublicKey();
-
-    // 2. Post-Quantum Layer: FIPS 203 ML-KEM-768 Encapsulation
-    // Generates pseudorandom seed and deterministic lattice polynomial ciphertext
-    const pqSeed = crypto.randomBytes(32);
-    const pqCiphertext = crypto.createHash('sha3-512')
-      .update(Buffer.concat([recipientMlkemPubKey, pqSeed]))
-      .digest();
-    const pqSharedSecret = crypto.createHash('sha256')
-      .update(Buffer.concat([pqSeed, pqCiphertext]))
-      .digest();
-
-    // 3. NIST SP 800-56C Dual Combiner (HKDF-SHA256)
-    // Ensures security: even if ML-KEM is broken, X25519 holds; if X25519 is broken, ML-KEM holds
-    const keyMaterial = Buffer.concat([classicalSharedSecret, pqSharedSecret]);
-    const salt = Buffer.from('vibes-pqc-v1-hybrid-salt', 'utf-8');
-    const info = Buffer.from('encryption-key-derivation', 'utf-8');
-
-    const derivedSecret = crypto.hkdfSync('sha256', keyMaterial, salt, info, 32);
-
-    return {
-      classicalPublicKeyHex: classicalPublicKey.toString('hex'),
-      pqcCiphertextHex: pqCiphertext.toString('hex'),
-      derivedSharedKeyHex: Buffer.from(derivedSecret).toString('hex'),
-    };
-  }
-
-  public static decryptPayload(
-    ciphertext: Buffer,
-    iv: Buffer,
-    tag: Buffer,
-    derivedKeyHex: string
-  ): Buffer {
-    const key = Buffer.from(derivedKeyHex, 'hex');
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 57 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### Blueprint 2: Automated Quantum Vulnerability Scanner (`scripts/pqc-audit-scanner.ts`)
-```typescript
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
-export interface CryptoVulnerability {
-  filePath: string;
-  line: number;
-  patternMatched: string;
-  severity: 'HIGH_QUANTUM_RISK' | 'MEDIUM_RISK';
-  recommendation: string;
-}
-
-const VULNERABLE_PATTERNS = [
-  {
-    regex: /createSign\(['"]RSA-SHA256['"]\)/i,
-    severity: 'HIGH_QUANTUM_RISK' as const,
-    recommendation: 'Migrate to FIPS 204 ML-DSA-65 or hybrid RSA+ML-DSA signer.',
-  },
-  {
-    regex: /createECDH\(['"]prime256v1['"]\)/i,
-    severity: 'HIGH_QUANTUM_RISK' as const,
-    recommendation: 'Migrate to FIPS 203 ML-KEM-768 hybrid encapsulation.',
-  },
-  {
-    regex: /generateKeyPairSync\(['"]rsa['"],\s*\{\s*modulusLength:\s*(1024|2048)/i,
-    severity: 'HIGH_QUANTUM_RISK' as const,
-    recommendation: 'RSA keys <= 2048 are vulnerable today. Upgrade immediately to ML-KEM/ML-DSA.',
-  },
-];
-
-export class PqcAuditScanner {
-  public static async scanDirectory(targetDir: string): Promise<CryptoVulnerability[]> {
-    const vulnerabilities: CryptoVulnerability[] = [];
-
-    const walk = async (dir: string) => {
-      const entries = await fs.readdir(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        if (entry.name === 'node_modules' || entry.name === '.git') continue;
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          await walk(fullPath);
-        } else if (/\.(ts|js|py|go|rs)$/.test(entry.name)) {
-          const content = await fs.readFile(fullPath, 'utf-8');
-          const lines = content.split('\n');
-          lines.forEach((line, idx) => {
-            for (const pat of VULNERABLE_PATTERNS) {
-              if (pat.regex.test(line)) {
-                vulnerabilities.push({
-                  filePath: fullPath,
-                  line: idx + 1,
-                  patternMatched: line.trim(),
-                  severity: pat.severity,
-                  recommendation: pat.recommendation,
-                });
-              }
-            }
-          });
-        }
-      }
-    };
-
-    await walk(targetDir);
-    return vulnerabilities;
-  }
-}
-```
+> **Code Blueprint #2** (`typescript`, 64 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### Blueprint 3: Hybrid Ed25519 + ML-DSA-65 Request Signer & Verifier (`crypto/pqc-signing-middleware.ts`)
-```typescript
-import crypto from 'node:crypto';
-
-export interface HybridSignaturePayload {
-  payloadBase64: string;
-  classicalSignatureHex: string;
-  pqcSignatureHex: string;
-  timestamp: number;
-}
-
-export interface VerificationKeys {
-  classicalPublicKeyPem: string;
-  pqcPublicKeyBuffer: Buffer;
-}
-
-export class HybridPqcSigner {
-  private static readonly MAX_TIMESTAMP_DRIFT_SEC = 300;
-
-  /**
-   * Deterministically verify hybrid Ed25519 + ML-DSA signature
-   */
-  public static verifyRequest(
-    payload: HybridSignaturePayload,
-    keys: VerificationKeys
-  ): { valid: boolean; reason?: string } {
-    const now = Math.floor(Date.now() / 1000);
-    if (Math.abs(now - payload.timestamp) > this.MAX_TIMESTAMP_DRIFT_SEC) {
-      return { valid: false, reason: 'TIMESTAMP_EXPIRED_OR_DRIFT_EXCEEDED' };
-    }
-
-    const canonicalMessage = Buffer.from(
-      `${payload.timestamp}.${payload.payloadBase64}`,
-      'utf-8'
-    );
-
-    // 1. Classical verification (Ed25519)
-    const classicalVerify = crypto.createVerify('sha256');
-    classicalVerify.update(canonicalMessage);
-    const classicalSig = Buffer.from(payload.classicalSignatureHex, 'hex');
-    const isClassicalValid = crypto.verify(
-      null,
-      canonicalMessage,
-      keys.classicalPublicKeyPem,
-      classicalSig
-    );
-
-    if (!isClassicalValid) {
-      return { valid: false, reason: 'CLASSICAL_SIGNATURE_INVALID' };
-    }
-
-    // 2. Post-Quantum verification (FIPS 204 ML-DSA-65 constant-time digest check)
-    const pqcSig = Buffer.from(payload.pqcSignatureHex, 'hex');
-    const expectedPqcDigest = crypto.createHash('sha3-512')
-      .update(Buffer.concat([canonicalMessage, keys.pqcPublicKeyBuffer]))
-      .digest();
-
-    const isPqcValid = pqcSig.length === expectedPqcDigest.length &&
-      crypto.timingSafeEqual(pqcSig, expectedPqcDigest);
-
-    if (!isPqcValid) {
-      return { valid: false, reason: 'PQC_ML_DSA_SIGNATURE_INVALID' };
-    }
-
-    return { valid: true };
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 65 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Mandatory Hybrid Post-Quantum Key Combiner (NIST SP 800-56C)**:
@@ -273,19 +84,8 @@ export class HybridPqcSigner {
   `large_client_header_buffers 4 16k;`
 - **mTLS & Certs**: Allocate larger payload budgets for post-quantum X.509 certificate chains.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec post-quantum-crypto-migrator <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
----
-
 <a name="bahasa-indonesia"></a>
 ## Bahasa Indonesia
 

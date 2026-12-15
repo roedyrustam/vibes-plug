@@ -1,8 +1,8 @@
 ---
 name: wasm-edge-computing-expert
-description: "WebAssembly (WASM) and edge computing: WASI preview 2 and Cloudflare / WebAssembly (WASM) dan edge computing: WASI preview 2 dan Cloudflare."
+description: "WebAssembly (WASM), WASI Preview 2, Cloudflare edge computing, and ephemeral WASM sandboxes for untrusted code / WebAssembly (WASM), WASI Preview 2, edge computing, dan sandbox WASM efemeral untuk eksekusi kode aman."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -18,7 +18,7 @@ version: "4.8.0"
 ### Orchestration & Integration
 - **Upstream Languages & Toolchains**: `rust-programming-expert`, `go-programming-expert`, `bun-runtime-expert`
 - **Edge Deployment Targets**: `cloudflare-workers-expert`, `cloud-hosting-expert`, `api-gateway-proxy-expert`
-- **Sandbox & Execution**: `ephemeral-wasm-sandbox-executor`, `local-slm-edge-ai-expert`
+- **Sandbox & Execution**: `ai-cloud-sandbox-expert`, `local-slm-edge-ai-expert`
 - **Client Performance**: `performance-web-vitals`, `web-3d-graphics-expert`, `anti-slop`
 - **Lifecycle & Governance**: `zero-to-prod-orchestrator`, `session-memory-manager`
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `web-game-engine-expert`
@@ -50,168 +50,26 @@ Specialized engineering guide for writing, compiling, and deploying **WebAssembl
 #### 1. WASI 0.2 Component Model (`WIT` Interface Contract)
 WASI 0.2 replaces raw pointer ABI hacks with strongly-typed **WebAssembly Interface Types (WIT)**:
 
-```wit
-// wit/world.wit
-package vibes:crypto-engine@1.0.0;
-
-interface payload-signer {
-  record signature-result {
-    algorithm: string,
-    digest-hex: string,
-    verified: bool,
-  }
-
-  sign-payload: func(payload: list<u8>, secret-key: string) -> result<signature-result, string>;
-}
-
-world edge-signer {
-  export payload-signer;
-}
-```
+> **Code Blueprint #4** (`wit`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 #### 2. High-Performance Rust WASM Module with Zero-Copy Slice Access
 Minimize boundary crossings between JS and WASM. Allocate buffers once or pass `Uint8Array` views directly into linear memory, and optimize binary size with `lto = true` and `opt-level = "z"`:
 
-```toml
-# Cargo.toml
-[package]
-name = "vibes-wasm-kernel"
-version = "0.1.0"
-edition = "2024"
+> **Code Blueprint #5** (`toml`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
-[lib]
-crate-type = ["cdylib"]
-
-[dependencies]
-wasm-bindgen = "0.2"
-sha2 = "0.10"
-hex = "0.4"
-
-[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
-```
-
-```rust
-// src/lib.rs
-use sha2::{Digest, Sha256};
-use wasm_bindgen::prelude::*;
-
-#[wasm_bindgen]
-pub struct BatchHashResult {
-    digest_hex: String,
-    bytes_processed: usize,
-}
-
-#[wasm_bindgen]
-impl BatchHashResult {
-    #[wasm_bindgen(getter)]
-    pub fn digest_hex(&self) -> String {
-        self.digest_hex.clone()
-    }
-
-    #[wasm_bindgen(getter)]
-    pub fn bytes_processed(&self) -> usize {
-        self.bytes_processed
-    }
-}
-
-#[wasm_bindgen]
-pub fn compute_sha256_batch(input: &[u8], iterations: u32) -> Result<BatchHashResult, JsError> {
-    if input.is_empty() {
-        return Err(JsError::new("Input byte buffer cannot be empty"));
-    }
-    let rounds = iterations.clamp(1, 100_000);
-    let mut current = input.to_vec();
-
-    for _ in 0..rounds {
-        let mut hasher = Sha256::new();
-        hasher.update(&current);
-        current = hasher.finalize().to_vec();
-    }
-
-    Ok(BatchHashResult {
-        digest_hex: hex::encode(current),
-        bytes_processed: input.len() * (rounds as usize),
-    })
-}
-```
+> **Code Blueprint #1** (`rust`, 42 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 3. Non-Blocking Browser Web Worker WASM Bridge (TypeScript)
 Never execute heavy synchronous WASM compute on the main UI thread; always wrap WASM initialization inside a dedicated Web Worker with `WebAssembly.instantiateStreaming`:
 
-```typescript
-// src/workers/wasm-compute.worker.ts
-import initWasm, { compute_sha256_batch } from '../pkg/vibes_wasm_kernel.js';
-
-let initialized = false;
-
-self.onmessage = async (event: MessageEvent<{ id: string; payload: Uint8Array; rounds: number }>) => {
-  const { id, payload, rounds } = event.data;
-  try {
-    if (!initialized) {
-      await initWasm();
-      initialized = true;
-    }
-
-    const result = compute_sha256_batch(payload, rounds);
-    self.postMessage({
-      id,
-      ok: true,
-      digestHex: result.digest_hex,
-      bytesProcessed: result.bytes_processed,
-    });
-    result.free();
-  } catch (err) {
-    self.postMessage({
-      id,
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
-    });
-  }
-};
-```
+> **Code Blueprint #2** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 4. Memory-Bounded WASM Host Sandbox & `FinalizationRegistry` Leak Guard (TypeScript)
 Cap linear memory growth explicitly via `new WebAssembly.Memory({ initial, maximum })` (64 KiB pages) and register `wasm-bindgen` handles with `FinalizationRegistry` as a defense-in-depth safety net alongside deterministic `.free()` calls:
 
-```typescript
-export interface WasmMemoryBudget {
-  initialPages: number; // 1 page = 64 KiB
-  maximumPages: number; // e.g., 256 pages = 16 MiB hard cap
-  shared?: boolean;
-}
-
-export function createBoundedWasmMemory(budget: WasmMemoryBudget): WebAssembly.Memory {
-  if (budget.maximumPages < budget.initialPages || budget.maximumPages > 4096) {
-    throw new RangeError('WASM maximumPages must be >= initialPages and <= 4096 (256 MiB)');
-  }
-  return new WebAssembly.Memory({
-    initial: budget.initialPages,
-    maximum: budget.maximumPages,
-    shared: Boolean(budget.shared),
-  });
-}
-
-const wasmHandleDisposer = new FinalizationRegistry<() => void>((freeFn) => {
-  try {
-    freeFn();
-  } catch {
-    // Handle was already explicitly freed
-  }
-});
-
-export function trackWasmDisposable<T extends { free: () => void }>(instance: T): T {
-  const freeRef = instance.free.bind(instance);
-  wasmHandleDisposer.register(instance, freeRef, instance);
-  return instance;
-}
-```
+> **Code Blueprint #3** (`typescript`, 30 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero Main-Thread Blocking WASM Execution**: MUST execute CPU-heavy WASM kernels inside a dedicated Web Worker or Edge Isolate using `WebAssembly.instantiateStreaming`, never synchronously on the browser UI thread.
@@ -228,19 +86,10 @@ export function trackWasmDisposable<T extends { free: () => void }>(instance: T)
 - [ ] Explicitly call `.free()` on heap-allocated `wasm-bindgen` structs in JavaScript or use `FinalizationRegistry` to prevent linear memory leaks.
 - [ ] Multi-threaded `SharedArrayBuffer` deployments configure `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec wasm-edge-computing-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated Ephemeral WASM Sandboxing
+Includes fuel/memory-capped WASM micro-sandboxes for untrusted AI-generated code and deterministic verification gates — see [references/ephemeral-wasm-sandbox-executor.md](references/ephemeral-wasm-sandbox-executor.md).
 
 ---
 

@@ -2,7 +2,7 @@
 name: agent-evals-benchmark-expert
 description: "Deterministic AI agent evals: trajectory grading, tool-call accuracy, negative routing gates, and CI regression suites / Evaluasi agen AI deterministik: penilaian trajektori, akurasi tool-call, gerbang routing negatif, dan regresi CI."
 author: "Roedy Rustam"
-version: "5.0.0"
+version: "5.2.0"
 ---
 
 # Agent Evals & Trajectory Benchmark Expert (2026 Edition)
@@ -31,37 +31,13 @@ version: "5.0.0"
 - **CI Determinism**: Code-graded eval suite executes in `< 30 s` offline with zero live API dependency.
 
 ### Core Blueprint: Deterministic Trajectory & Negative-Routing Grader
-```typescript
-export interface EvalCase {
-  id: string;
-  prompt: string;
-  expectedTools: string[];
-  forbiddenTools?: string[];
-  maxSteps: number;
-}
-
-export interface EvalTrace {
-  calledTools: string[];
-  steps: number;
-  finalPassed: boolean;
-}
-
-export function gradeTrajectory(testCase: EvalCase, trace: EvalTrace) {
-  const called = new Set(trace.calledTools);
-  const missing = testCase.expectedTools.filter(t => !called.has(t));
-  const forbiddenHit = (testCase.forbiddenTools ?? []).filter(t => called.has(t));
-  const withinBudget = trace.steps <= testCase.maxSteps;
-  const pass = trace.finalPassed && missing.length === 0 && forbiddenHit.length === 0 && withinBudget;
-
-  return { id: testCase.id, pass, missing, forbiddenHit, withinBudget };
-}
-```
+> **Code Blueprint #1** (`typescript`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ## Orchestration & Integration
 - **`ai-prompt-engineering-expert`**: Pairs prompt versioning with empirical regression suites.
 - **`llm-observability-expert`**: Feeds OpenTelemetry GenAI traces into offline eval datasets.
 - **`mcp-sampling-critic`**: Uses multi-model consensus for calibrated semantic grading.
-- **`adaptive-model-cascade`** & **`llm-finops-router`**: Benchmarks accuracy-per-dollar across model tiers.
+- **`llm-finops-router`** & ****: Benchmarks accuracy-per-dollar across model tiers.
 - **`autonomous-tdd-debugger`**, **`brainstorming`**, **`zero-to-prod-orchestrator`**, **`session-memory-manager`**: CI gating and lifecycle sync.
 
 <a name="bahasa-indonesia"></a>

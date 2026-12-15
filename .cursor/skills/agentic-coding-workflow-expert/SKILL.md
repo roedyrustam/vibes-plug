@@ -2,7 +2,7 @@
 name: agentic-coding-workflow-expert
 description: "AI coding workflows, multi-agent code swarms, and CI/CD self-healing / Workflow koding AI, swarm multi-agen, dan self-healing CI/CD."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -20,7 +20,7 @@ version: "4.8.0"
 - **Downstream Cooperating Skills**:
   - `multi-agent-orchestration` — Coordinate multi-agent code swarms and task fan-out/fan-in topologies.
   - `autonomous-tdd-debugger` — Self-healing test runner and automated error resolution.
-  - `coderabbit` — AI-powered PR review, automated diff summarization, and interactive feedback.
+  - `ai-code-review-autonomous` — AI-powered PR review, automated diff summarization, and interactive feedback.
   - `living-codebase-ast-graph` — AST semantic analysis and cross-module impact radius calculation.
   - `scalability-clean-code` — Architectural compliance, DRY/SOLID enforcement, and code hygiene.
   - `session-memory-manager` — Persist agent learning history, architectural choices, and session memory.
@@ -46,41 +46,7 @@ Implementasikan workflow pembuatan kode otonom.
 
 ### Code Example: Multi-file Generation Workflow
 
-```typescript
-// workflow-generator.ts
-interface GenerationTask {
-  plan: string;
-  files: string[];
-}
-
-class AgenticGenerator {
-  async execute(task: GenerationTask) {
-    console.log(`[PLAN] Executing: ${task.plan}`);
-    const generatedFiles = await this.generateFiles(task.files);
-    
-    for (const file of generatedFiles) {
-      const isValid = await this.verify(file);
-      if (!isValid) {
-        await this.refine(file);
-      }
-    }
-  }
-
-  private async generateFiles(files: string[]) {
-    // Generate code with multi-file context awareness
-    return files.map(f => ({ name: f, content: "// generated code" }));
-  }
-
-  private async verify(file: any) {
-    // Run linter and tests
-    return true; 
-  }
-
-  private async refine(file: any) {
-    // Apply fixes based on verification failures
-  }
-}
-```
+> **Code Blueprint #1** (`typescript`, 33 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ## 2. Multi-Agent Code Swarms / Swarm Kode Multi-Agen
 
@@ -94,118 +60,11 @@ Koordinasikan beberapa agen khusus untuk tugas rekayasa yang kompleks.
 
 ### Code Example: TypeScript Swarm Orchestration
 
-```typescript
-// swarm-orchestrator.ts
-enum AgentRole {
-  FRONTEND, BACKEND, TEST, REVIEW, DIRECTOR
-}
-
-class SwarmDirector {
-  async orchestrate(featureSpec: string) {
-    // Fan-out
-    const feTask = this.dispatch(AgentRole.FRONTEND, featureSpec);
-    const beTask = this.dispatch(AgentRole.BACKEND, featureSpec);
-    
-    await Promise.all([feTask, beTask]);
-    
-    // Testing and Review
-    const testResults = await this.dispatch(AgentRole.TEST, "Run integration tests");
-    const reviewStatus = await this.dispatch(AgentRole.REVIEW, "Review cross-boundary changes");
-    
-    if (reviewStatus.approved) {
-      await this.mergeWorktrees();
-    } else {
-      await this.resolveConflicts();
-    }
-  }
-
-  private async dispatch(role: AgentRole, context: string) {
-    // Send task to specific agent queue
-    return { approved: true };
-  }
-
-  private async mergeWorktrees() {}
-  private async resolveConflicts() {}
-}
-```
+> **Code Blueprint #2** (`typescript`, 32 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Code Example: Python CrewAI Engineering Swarm / Contoh Kode: Tim Rekayasa CrewAI
 
-```python
-# crewai_engineering_swarm.py
-from crewai import Agent, Crew, Process, Task
-from crewai.tools import tool
-from pydantic import BaseModel, Field
-
-class CodeReviewResult(BaseModel):
-    approved: bool
-    lint_score: float = Field(ge=0.0, le=10.0)
-    critical_findings: list[str] = Field(default_factory=list)
-    suggested_refactors: list[str] = Field(default_factory=list)
-
-@tool("run_linter_and_tests")
-def run_linter_and_tests(target_module: str) -> str:
-    """Runs automated AST linter, security scan, and test suite on target module."""
-    return f"Evaluation of {target_module}: 18 unit tests passed, 0 security vulnerabilities, lint score 9.8/10."
-
-def create_engineering_swarm(feature_spec: str) -> CodeReviewResult:
-    # 1. Specialized Agents: Architect, Implementer, QA Guardian
-    architect = Agent(
-        role="Software Architect",
-        goal="Decompose feature specifications into typed contracts and domain models",
-        backstory="Principal Systems Architect focused on Domain-Driven Design and modularity.",
-        verbose=True,
-        memory=True
-    )
-
-    implementer = Agent(
-        role="Senior Fullstack Craftsman",
-        goal="Produce production-grade, typed implementations with zero technical debt",
-        backstory="Senior polyglot engineer executing clean code patterns with complete test coverage.",
-        verbose=True,
-        memory=True
-    )
-
-    qa_guardian = Agent(
-        role="Quality Guardian",
-        goal="Audit code changes, verify test suites, and enforce static verification",
-        backstory="DevSecOps & QA lead specialized in automated verification, AST analysis, and fuzzing.",
-        tools=[run_linter_and_tests],
-        verbose=True,
-        memory=True
-    )
-
-    # 2. Sequential Engineering Tasks
-    architecture_task = Task(
-        description=f"Analyze specification: '{feature_spec}'. Design the data contracts and component interfaces.",
-        expected_output="Modular architecture blueprint with typed function signatures.",
-        agent=architect
-    )
-
-    coding_task = Task(
-        description="Implement the architecture blueprint into production code adhering to Clean Code standards.",
-        expected_output="Complete source code files without placeholders or stubs.",
-        agent=implementer
-    )
-
-    review_task = Task(
-        description="Run linting and test suite on the implemented code, verify security, and output formal review.",
-        expected_output="A structured JSON evaluation matching the CodeReviewResult schema.",
-        agent=qa_guardian,
-        output_pydantic=CodeReviewResult
-    )
-
-    # 3. Assemble Sequential Swarm
-    engineering_crew = Crew(
-        agents=[architect, implementer, qa_guardian],
-        tasks=[architecture_task, coding_task, review_task],
-        process=Process.sequential,
-        verbose=True
-    )
-
-    result = engineering_crew.kickoff()
-    return result.pydantic
-```
+> **Code Blueprint #3** (`python`, 73 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ## 3. Spec-to-Code Pipeline / Pipeline Spec-to-Code
 
@@ -219,29 +78,7 @@ Ubah spesifikasi bahasa alami menjadi implementasi yang teruji.
 
 ### Code Example: Spec-to-Test-to-Code
 
-```python
-# spec_pipeline.py
-def run_spec_to_code(prd_text: str):
-    # 1. Extract and Generate Tests
-    criteria = extract_acceptance_criteria(prd_text)
-    tests = generate_tests_from_criteria(criteria)
-    
-    # 2. Implement
-    implementation = generate_code_to_pass(tests)
-    
-    # 3. Validate
-    result = run_tests(implementation, tests)
-    if not result.passed:
-        implementation = refine_code(implementation, result.errors)
-        
-    return implementation
-
-def extract_acceptance_criteria(text): return []
-def generate_tests_from_criteria(criteria): return []
-def generate_code_to_pass(tests): return ""
-def run_tests(code, tests): return type('Result', (), {'passed': True, 'errors': []})
-def refine_code(code, errors): return code
-```
+> **Code Blueprint #5** (`python`, 21 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ## 4. Self-Healing CI/CD Pipelines / Pipeline CI/CD Self-Healing
 
@@ -256,31 +93,7 @@ Otomatisasi pemulihan kegagalan dalam pipeline integrasi.
 
 ### Code Example: CI Failure Analyzer
 
-```bash
-#!/bin/bash
-# ci-self-heal.sh
-
-LOG_FILE="ci-output.log"
-FAIL_PATTERN="ERR!"
-
-if grep -q "$FAIL_PATTERN" "$LOG_FILE"; then
-  echo "[CI] Failure detected. Triggering self-healing agent..."
-  
-  # Analyze logs and generate patch
-  PATCH_FILE=$(agent-analyze-ci --log "$LOG_FILE")
-  
-  if [ -n "$PATCH_FILE" ]; then
-    git checkout -b auto-fix-$(date +%s)
-    git apply "$PATCH_FILE"
-    git commit -m "chore(ci): auto-fix CI failure"
-    git push origin HEAD
-    echo "[CI] Fix pushed for review."
-  else
-    echo "[CI] Could not auto-fix. Escalating."
-    exit 1
-  fi
-fi
-```
+> **Code Blueprint #6** (`bash`, 23 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ## 5. Agentic Code Review / Review Kode Agentic
 
@@ -321,36 +134,7 @@ Bangun grafik semantik untuk kecerdasan kontekstual.
 
 ### Code Example: Building Graph with Tree-Sitter
 
-```javascript
-// graph-builder.js
-const Parser = require('tree-sitter');
-const JavaScript = require('tree-sitter-javascript');
-
-const parser = new Parser();
-parser.setLanguage(JavaScript);
-
-function buildASTGraph(sourceCode) {
-  const tree = parser.parse(sourceCode);
-  const graph = { nodes: [], edges: [] };
-  
-  // Traverse tree to extract function declarations and calls
-  traverse(tree.rootNode, (node) => {
-    if (node.type === 'function_declaration') {
-      graph.nodes.push({ id: node.text, type: 'function' });
-    }
-    // Extract edges based on call expressions
-  });
-  
-  return graph;
-}
-
-function traverse(node, callback) {
-  callback(node);
-  for (let i = 0; i < node.childCount; i++) {
-    traverse(node.child(i), callback);
-  }
-}
-```
+> **Code Blueprint #4** (`javascript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ## 7. Code Agent Memory & Learning / Memori & Pembelajaran Agen Kode
 
@@ -384,20 +168,8 @@ Pastikan keamanan dengan pengawasan manusia.
 4. **Mandatory Human-in-the-Loop Escalation on High-Impact Operations**:
    - Any agentic workflow involving schema drop operations (`DROP TABLE`, `DROP COLUMN`), credential changes, or breaking API contract mutations MUST halt and require explicit human confirmation.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon/Hydrogen/Neon/Argon/Pro`, `Grok 4.7 High Fast`, `Claude Sonnet/Opus 5.5`, `GPT-5.6 Sol`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec agentic-coding-workflow-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | AST mutation blast radius <= 1 module, git worktree cleanup 100%, automated self-heal pass rate >= 90%; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

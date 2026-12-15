@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-rules-engine.mjs
- * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v5.1.1)
+ * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v5.2.0)
  *
- * Bridges declarative knowledge across all 183 skills with:
+ * Bridges declarative knowledge across all 160 skills with:
  * 1. Per-Skill Deterministic AST/Regex Guardrails (React 19, Next.js 16, Vue 3.5, Svelte 5,
  *    Tailwind v4, Rust 2024, Go 1.24+, Python/Pydantic v2, PostgreSQL RLS, FinTech SNAP BI,
  *    Docker/K8s, MCP v1.x, MCP Apps UI, Agent Evals, Cloud MicroVM Sandboxes, CDP Debugging,
  *    UU PDP Compliance, Zero-Trust Security, WebGPU/Three.js, ClickHouse/DuckDB OLAP,
  *    SLSA/Sigstore supply chain, Lean 4 proofs, Electric/Yjs sync, OpenFGA ReBAC, WebAuthn).
- * 2. Dynamic Markdown Rule & Invariant Extractor for any of the 183 SKILL.md files.
+ * 2. Dynamic Markdown Rule & Invariant Extractor for any of the 160 SKILL.md files.
  * 3. Contextual File-Extension, Import-Signature & Prompt Intent Auto-Router.
  */
 
@@ -23,6 +23,7 @@ const PLUGIN_ROOT = path.resolve(__dirname, '..');
 const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 
 import { SKILL_GUARD_RULES, RULE_DOMAINS } from './rules/index.mjs';
+import { resolveSkillAlias } from './lib/domain-catalog.mjs';
 
 export { SKILL_GUARD_RULES, RULE_DOMAINS };
 /**
@@ -41,12 +42,12 @@ export const CONTEXTUAL_SKILL_TRIGGERS = Object.freeze([
   { ext: ['.wgsl', '.glsl', '.frag', '.vert'], imports: ['three', '@react-three/fiber', 'babylonjs'], skills: ['glsl-shader-expert', 'web-3d-graphics-expert'] },
   { ext: ['.css'], imports: ['@theme', 'tailwindcss'], skills: ['tailwind-expert', 'modern-css-native-expert'] },
   { ext: ['dockerfile', '.dockerfile'], imports: [], skills: ['docker-container-expert', 'ci-cd-devops-architect'] },
-  { ext: ['.yaml', '.yml'], imports: ['openapi:', 'paths:', 'kubernetes', 'argoproj'], skills: ['openapi-swagger-codegen-expert', 'kubernetes-gitops-platform-expert'] },
+  { ext: ['.yaml', '.yml'], imports: ['openapi:', 'paths:', 'kubernetes', 'argoproj'], skills: ['spec-driven-development-expert', 'kubernetes-gitops-platform-expert'] },
   { ext: ['.ts', '.mjs', '.js'], imports: ['@modelcontextprotocol/sdk', 'StdioServerTransport'], skills: ['mcp-server-architect', 'ai-llm-integration-expert'] },
   { ext: ['.ts', '.js'], imports: ['doku', 'snap-bi', 'stripe'], skills: ['doku-payment-gateway', 'payment-gateway-expert', 'double-entry-ledger-fintech-expert'] },
-  { ext: ['.lean'], imports: ['import Mathlib', 'import Std.Tactic'], skills: ['formal-theorem-verifier-lean4', 'formal-spec-z3-verifier'] },
+  { ext: ['.lean'], imports: ['import Mathlib', 'import Std.Tactic'], skills: ['formal-spec-z3-verifier'] },
   { ext: [], imports: ['@clickhouse/client', '@duckdb/node-api', '@duckdb/duckdb-wasm', 'read_parquet(', 'MergeTree', 'iceberg_scan('], skills: ['olap-columnar-analytics-expert', 'data-pipeline-etl-expert'] },
-  { ext: [], imports: ['runs-on:', 'cosign ', 'attest-build-provenance', 'cyclonedx', 'openvex'], skills: ['sbom-supply-chain-security-expert', 'github-actions-expert'] },
+  { ext: [], imports: ['runs-on:', 'cosign ', 'attest-build-provenance', 'cyclonedx', 'openvex'], skills: ['sbom-supply-chain-security-expert', 'ci-cd-devops-architect'] },
   { ext: [], imports: ['apiVersion: apps/v1', 'gateway.networking.k8s.io', 'karpenter.sh', 'argoproj.io', 'cilium.io'], skills: ['kubernetes-gitops-platform-expert'] },
   { ext: [], imports: ['@electric-sql/client', '@electric-sql/pglite', '@rocicorp/zero', '@sqlite.org/sqlite-wasm'], skills: ['reactive-sync-engine-expert', 'pwa-offline-first-expert'] },
   { ext: [], imports: ["from 'yjs'", '@hocuspocus/server', '@hocuspocus/provider', 'loro-crdt', 'y-protocols'], skills: ['realtime-collaboration-expert'] },
@@ -119,7 +120,8 @@ export function matchSkillsForTarget(context = {}) {
  * @returns {Promise<Object>}
  */
 export async function extractDeclarativeRulesFromSkill(skillName, rawContent = null) {
-  const content = rawContent || await fs.readFile(path.join(SKILLS_DIR, skillName, 'SKILL.md'), 'utf8');
+  const canonicalSkill = resolveSkillAlias(skillName).canonical;
+  const content = rawContent || await fs.readFile(path.join(SKILLS_DIR, canonicalSkill, 'SKILL.md'), 'utf8');
 
   // Extract English section only to avoid bilingual duplication
   const enSection = extractLanguageSection(content, 'en');
@@ -173,10 +175,10 @@ export async function extractDeclarativeRulesFromSkill(skillName, rawContent = n
   const nfrMatch = content.match(/\*\*NFR & Anti-Slop Invariants\*\*\s*\|\s*([^|\r\n]+)/i);
   const nfrMandate = nfrMatch ? nfrMatch[1].trim() : '100% complete zero-placeholder implementation';
 
-  const astRules = SKILL_GUARD_RULES[skillName] || [];
+  const astRules = SKILL_GUARD_RULES[canonicalSkill] || [];
 
   return {
-    skill: skillName,
+    skill: canonicalSkill,
     astGuardRulesCount: astRules.length,
     astGuardRules: astRules.map((r) => ({
       id: r.id,
@@ -201,8 +203,9 @@ export async function extractDeclarativeRulesFromSkill(skillName, rawContent = n
  */
 export async function evaluateContextualSkillGuards(params = {}) {
   const code = String(params.code || '');
-  const targetSkills = params.skill
-    ? [params.skill, ...matchSkillsForTarget(params).filter((s) => s !== params.skill)]
+  const resolvedSkill = params.skill ? resolveSkillAlias(params.skill).canonical : null;
+  const targetSkills = resolvedSkill
+    ? [resolvedSkill, ...matchSkillsForTarget(params).filter((s) => s !== resolvedSkill)]
     : matchSkillsForTarget(params);
 
   const findings = [];

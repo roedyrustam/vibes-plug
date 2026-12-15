@@ -2,7 +2,7 @@
 name: web-3d-graphics-expert
 description: "WebGPU & WebGL 3D graphics in browser with Three.js, Babylon, and R3F / Grafis 3D WebGPU & WebGL di browser dengan Three.js, Babylon, dan R3F."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -51,25 +51,7 @@ Activate this skill when:
 - **GPU Memory Discipline**: Dispose every geometry/material/texture on unmount, use KTX2/Basis textures + Meshopt/Draco compression, and batch repeating props with `InstancedMesh`.
 - **Deep Playbooks**: Full 10-step spatial reasoning workflow, isometric 3-layer sandwich architecture, 16-point visual quality checklist, and OGL `data-gl` DOM-synced planes live in [references/spatial-playbook.md](references/spatial-playbook.md) and [references/blueprints.md](references/blueprints.md).
 
-```typescript
-import * as THREE from 'three/webgpu';
-
-export function createDeterministicLoop(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
-  const FIXED_DT = 1 / 60;
-  let accumulator = 0;
-  let last = performance.now();
-  renderer.setAnimationLoop(() => {
-    const now = performance.now();
-    accumulator = Math.min(accumulator + (now - last) / 1000, 0.1);
-    last = now;
-    while (accumulator >= FIXED_DT) {
-      scene.userData.stepPhysics?.(FIXED_DT);
-      accumulator -= FIXED_DT;
-    }
-    renderer.render(scene, camera);
-  });
-}
-```
+> **Code Blueprint #4** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero Per-Frame Object Allocations in Render Loops**: MUST pre-allocate reusable scratch `THREE.Vector3`, `THREE.Matrix4`, `THREE.Quaternion`, and `THREE.Color` instances outside `setAnimationLoop` / `useFrame` to prevent GC frame stutters.
@@ -78,20 +60,8 @@ export function createDeterministicLoop(renderer: THREE.WebGPURenderer, scene: T
 - **Fixed-Timestep Physics Decoupling**: MUST advance physics simulations using a fixed-timestep accumulator (`1 / 60` s with clamped `Math.min(frameDelta, 0.1)`) rather than passing raw variable `frameDelta` directly to `physicsWorld.step()`.
 - **Single Shared WebGL/WebGPU Context per Page**: MUST reuse a single `<canvas>` context across DOM-synced viewports (`data-gl` / `View`scissor) and respect `prefers-reduced-motion: reduce`.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | Medium / High (`Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Gemini 4 Pro`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec web-3d-graphics-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

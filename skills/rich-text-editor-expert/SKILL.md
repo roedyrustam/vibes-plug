@@ -2,7 +2,7 @@
 name: rich-text-editor-expert
 description: "Rich text editors integration (Tiptap, Lexical) & collaboration / Integrasi editor rich text (Tiptap, Lexical) dan kolaborasi."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -55,98 +55,15 @@ Expert guide for integrating production-quality rich text editors into web appli
 
 #### 1. Tiptap v2 Setup (React)
 
-```tsx
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Placeholder from '@tiptap/extension-placeholder';
-import Image from '@tiptap/extension-image';
-import Link from '@tiptap/extension-link';
-import Collaboration from '@tiptap/extension-collaboration';
-import * as Y from 'yjs';
-
-const ydoc = new Y.Doc();
-
-function RichEditor({ onUpdate }: { onUpdate: (json: object) => void }) {
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ history: false }), // Disable history for collab
-      Placeholder.configure({ placeholder: 'Start writing...' }),
-      Image.configure({ inline: true, allowBase64: false }),
-      Link.configure({ openOnClick: false, autolink: true }),
-      Collaboration.configure({ document: ydoc }),
-    ],
-    onUpdate: ({ editor }) => onUpdate(editor.getJSON()),
-  });
-
-  return (
-    <div className="editor-wrapper">
-      <MenuBar editor={editor} />
-      <EditorContent editor={editor} className="prose max-w-none" />
-    </div>
-  );
-}
-```
+> **Code Blueprint #1** (`tsx`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 #### 2. Custom Slash Command Extension (Tiptap)
 
-```typescript
-import { Extension } from '@tiptap/core';
-import Suggestion from '@tiptap/suggestion';
-
-export const SlashCommands = Extension.create({
-  name: 'slashCommands',
-  addOptions() {
-    return {
-      suggestion: {
-        char: '/',
-        items: ({ query }) => [
-          { title: 'Heading 1', command: ({ editor }) => editor.chain().focus().toggleHeading({ level: 1 }).run() },
-          { title: 'Bullet List', command: ({ editor }) => editor.chain().focus().toggleBulletList().run() },
-          { title: 'Code Block', command: ({ editor }) => editor.chain().focus().toggleCodeBlock().run() },
-          { title: 'Image', command: ({ editor }) => { /* open upload dialog */ } },
-        ].filter((item) => item.title.toLowerCase().includes(query.toLowerCase())),
-      },
-    };
-  },
-  addProseMirrorPlugins() {
-    return [Suggestion({ editor: this.editor, ...this.options.suggestion })];
-  },
-});
-```
+> **Code Blueprint #3** (`typescript`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 #### 3. Lexical Setup (React)
 
-```tsx
-import { LexicalComposer } from '@lexical/react/LexicalComposer';
-import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
-import { AutoFocusPlugin } from '@lexical/react/LexicalAutoFocusPlugin';
-import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import { ListNode, ListItemNode } from '@lexical/list';
-import { CodeNode } from '@lexical/code';
-
-const editorConfig = {
-  namespace: 'MyEditor',
-  nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, CodeNode],
-  onError: (error: Error) => console.error(error),
-  theme: { /* custom theme classes */ },
-};
-
-function LexicalEditor() {
-  return (
-    <LexicalComposer initialConfig={editorConfig}>
-      <RichTextPlugin
-        contentEditable={<ContentEditable className="prose" />}
-        placeholder={<div className="text-gray-400">Start writing...</div>}
-        ErrorBoundary={LexicalErrorBoundary}
-      />
-      <HistoryPlugin />
-      <AutoFocusPlugin />
-    </LexicalComposer>
-  );
-}
-```
+> **Code Blueprint #2** (`tsx`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 #### 4. Content Serialization Patterns
 - **JSON** (Tiptap/Lexical): Store editor state as JSON for exact restoration.
@@ -173,24 +90,12 @@ function LexicalEditor() {
    - Autosave listeners on editor updates MUST be debounced ($\ge 300\text{ms}$) to prevent database flooding, and MUST handle optimistic concurrency or merge conflicts via CRDTs (Yjs) in collaborative modes.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `rich-text-editor-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `multimodal-spatial-video-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `rich-text-editor-expert` with `ephemeral-generative-ui-architect`, `visual-ui-auditor`, `website-design-cloner`, `anti-slop` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Reject generic AI UI templates: enforce 5-state interactive contracts, `tabular-nums`, crisp 1px borders, and multimodal `vibes visual-audit` verification before disk write.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec rich-text-editor-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | 100% DOMPurify sanitization on rendered HTML (0 XSS vectors), 0 inlined base64 images in storage, autosave debounce >= 300ms; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

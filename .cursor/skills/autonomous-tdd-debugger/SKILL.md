@@ -2,7 +2,7 @@
 name: autonomous-tdd-debugger
 description: "Autonomous TDD test runner, stack trace analysis, and code self-heal / Runner tes TDD otonom, analisis stack trace, dan self-healing kode."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -16,7 +16,7 @@ version: "4.8.0"
 ## English
 
 ### Orchestration & Integration
-- **Test Frameworks & E2E**: `e2e-testing-expert`, `property-mutation-testing-expert`, `accessibility-testing-expert`
+- **Test Frameworks & E2E**: `e2e-testing-expert`, `property-mutation-testing-expert`, `global-a11y-i18n-expert`
 - **Quality Gates & Anti-Slop**: `anti-slop`, `ai-code-review-autonomous`, `zero-tech-debt-auditor`
 - **Formal Verification & Contracts**: `formal-spec-z3-verifier`, `spec-driven-development-expert`
 - **Error Resilience & Healing**: `error-resilience-expert`, `self-healing-cloud-orchestrator`, `living-codebase-ast-graph`
@@ -34,82 +34,11 @@ Transforms the AI agent from a passive code generator into an active, autonomous
 
 ### Autonomous Self-Healing Loop (5-Step Protocol)
 
-```
-┌────────────────────────────────────────────────────────┐
-│ 1. EXECUTE TEST RUNNER                                 │
-│    Run `vitest run`, `cargo test`, `pytest`, or `go test`│
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 2. PARSE STACK TRACE & FILTER NOISE                   │
-│    Extract failing file, line number, expected vs actual│
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 3. AST BLAST-RADIUS CHECK                              │
-│    Locate caller functions; isolate logic from tests   │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 4. APPLY PRECISION PATCH                               │
-│    Fix production implementation; NEVER mock fakes     │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 5. RE-RUN & VERIFY (Max 5 Iterations)                  │
-│    Exit Code 0? ──► [YES] Complete & Report Artifact   │
-│                 └──► [NO]  Loop back to Step 2         │
-└────────────────────────────────────────────────────────┘
-```
+> **Code Blueprint #1** (`text`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Self-Healing Script Example (TypeScript / Vitest)
 
-```typescript
-// scripts/tdd-runner.mjs
-import { execSync } from 'node:child_process';
-import path from 'node:path';
-
-export function runTDDLoop(testPattern = '', maxAttempts = 5): boolean {
-  console.log(`[TDD-Debugger] Starting autonomous test cycle (Limit: ${maxAttempts} attempts)...`);
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    console.log(`\n--- Attempt ${attempt} of ${maxAttempts} ---`);
-    try {
-      const output = execSync(`npx vitest run ${testPattern} --reporter=verbose`, {
-        encoding: 'utf8',
-        stdio: 'pipe',
-      });
-      console.log('✅ All tests passed successfully!');
-      return true;
-    } catch (err: any) {
-      const stdout = err.stdout?.toString() || '';
-      const stderr = err.stderr?.toString() || '';
-      const combined = stdout + '\n' + stderr;
-
-      // Extract failing test location
-      const frameMatch = combined.match(/(?:FAIL|Error:)\s+(.*?):(\d+):(\d+)/) ||
-                         combined.match(/at\s+(.*?):(\d+):(\d+)/);
-
-      if (frameMatch) {
-        const [, file, line] = frameMatch;
-        console.warn(`[TDD-Debugger] Failure detected at ${path.basename(file)}:${line}`);
-      } else {
-        console.warn('[TDD-Debugger] Test failure detected. Analyzing raw output...');
-      }
-
-      if (attempt === maxAttempts) {
-        console.error('❌ Reached maximum self-healing attempts. Circuit breaker tripped.');
-        return false;
-      }
-    }
-  }
-  return false;
-}
-```
+> **Code Blueprint #2** (`typescript`, 40 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Non-Negotiable Agent Constraints
 1. **Zero-Human Intervention**: NEVER ask the user *"Please run this and tell me the error"*. You possess `run_command`—execute it directly in the terminal, read stdout/stderr, and iterate until green.
@@ -122,28 +51,7 @@ export function runTDDLoop(testPattern = '', maxAttempts = 5): boolean {
 ---
 
 #### Stack Trace Frame Parser & Fault Localizer (TypeScript)
-```typescript
-export interface StackFrameLocation {
-  filePath: string;
-  lineNumber: number;
-  columnNumber: number;
-  functionName: string;
-}
-
-export function parseTopFailingFrame(stackTrace: string): StackFrameLocation | null {
-  const frameRegex = /ats+(?:([^s(]+)s+()?([^s():]+:d+:d+))?/;
-  const match = stackTrace.match(frameRegex);
-  if (!match) {
-    return null;
-  }
-  const fnName = match[1] ?? 'anonymous';
-  const parts = match[2].split(':');
-  const col = Number(parts.pop());
-  const line = Number(parts.pop());
-  const filePath = parts.join(':');
-  return { filePath, lineNumber: line, columnNumber: col, functionName: fnName };
-}
-```
+> **Code Blueprint #3** (`typescript`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ### Hard Guardrails (Declarative Invariants)
 1. **Strict Prohibition of Test Skipping or Tautological Assertions**:
@@ -155,20 +63,8 @@ export function parseTopFailingFrame(stackTrace: string): StackFrameLocation | n
 4. **Strict Production Patching Without Fake Mocks**:
    - Fixes must patch genuine production code logic. Replacing production databases or services with hardcoded fake mocks in production code paths is forbidden.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Grok 4.7 High Fast`, `Claude Sonnet 5.5 High`, `Gemini 4 Pro`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6`; `Grok 4.7` -> `Grok 4.6 High Fast` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec autonomous-tdd-debugger <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_critic_validate`, `vibes_self_heal`, `vibes_eval_sandbox`, `vibes_verify_invariants` |
-| **NFR & Anti-Slop Invariants** | Zero OWASP Top 10 vectors, 0 hardcoded secrets, >= 90% branch coverage on domain logic, 0 Anti-Slop violations; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

@@ -2,7 +2,7 @@
 name: micro-frontend-architect
 description: "Micro-frontends with Webpack & Vite Module Federation / Arsitektur micro-frontend dengan Webpack & Vite Module Federation."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -61,253 +61,42 @@ Production-grade guidance for decomposing large enterprise frontend monoliths in
 #### 1. Vite / Module Federation 2.0 Config with Strict Singletons
 Always configure `singleton: true` on stateful libraries (`react`, `react-dom`, `react-router`, `@tanstack/react-query`) so two runtime copies never collide:
 
-```typescript
-// apps/host-shell/vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { federation } from '@module-federation/vite';
-
-export default defineConfig({
-  plugins: [
-    react(),
-    federation({
-      name: 'host_shell',
-      remotes: {
-        billing_remote: {
-          type: 'module',
-          name: 'billing_remote',
-          entry: process.env.VITE_BILLING_REMOTE_URL ?? 'http://localhost:5001/mf-manifest.json',
-        },
-      },
-      shared: {
-        react: { singleton: true, requiredVersion: '^19.0.0' },
-        'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
-        '@tanstack/react-query': { singleton: true, requiredVersion: '^5.0.0' },
-      },
-    }),
-  ],
-  build: {
-    target: 'chrome115',
-  },
-});
-```
+> **Code Blueprint #1** (`typescript`, 28 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### 2. Resilient Remote Loader with Fault-Isolated Error Boundary
 A remote micro-frontend deployment or CDN outage must never crash the Host Shell. Wrap every remote import in a dedicated Error Boundary + Suspense fallback:
 
-```tsx
-// apps/host-shell/src/components/RemoteSlot.tsx
-import React, { Component, Suspense, type ReactNode } from 'react';
-
-interface RemoteSlotProps {
-  remoteName: string;
-  children: ReactNode;
-}
-
-interface RemoteSlotState {
-  hasError: boolean;
-  errorMessage: string | null;
-}
-
-export class RemoteSlot extends Component<RemoteSlotProps, RemoteSlotState> {
-  state: RemoteSlotState = { hasError: false, errorMessage: null };
-
-  static getDerivedStateFromError(error: Error): RemoteSlotState {
-    return { hasError: true, errorMessage: error.message };
-  }
-
-  private handleRetry = () => {
-    this.setState({ hasError: false, errorMessage: null });
-  };
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <section
-          role="alert"
-          className="rounded-xl border border-neutral-800 bg-neutral-950 p-6 text-neutral-200"
-        >
-          <p className="text-xs font-mono uppercase tracking-wider text-amber-400">
-            Module Unavailable: {this.props.remoteName}
-          </p>
-          <p className="mt-1 text-sm text-neutral-400">
-            This micro-application failed to load ({this.state.errorMessage}). Other workspace modules remain active.
-          </p>
-          <button
-            type="button"
-            onClick={this.handleRetry}
-            className="mt-4 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-neutral-100 hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-          >
-            Reload Module
-          </button>
-        </section>
-      );
-    }
-
-    return (
-      <Suspense
-        fallback={
-          <div className="h-48 w-full animate-pulse rounded-xl border border-neutral-800 bg-neutral-900/50" />
-        }
-      >
-        {this.props.children}
-      </Suspense>
-    );
-  }
-}
-```
+> **Code Blueprint #2** (`tsx`, 59 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### 3. Typed Cross-MFE Event Bus (Zero Coupled State)
 Avoid sharing global Redux/Zustand stores across team boundaries. Use a typed contract over native DOM `CustomEvent`:
 
-```typescript
-// packages/mfe-contracts/src/event-bus.ts
-export interface MfeEventMap {
-  'mfe:cart:item-added': { sku: string; quantity: number; priceMinor: number };
-  'mfe:auth:tenant-switched': { tenantId: string; role: 'admin' | 'member' };
-}
-
-export function emitMfeEvent<K extends keyof MfeEventMap>(
-  eventName: K,
-  payload: MfeEventMap[K]
-): void {
-  window.dispatchEvent(new CustomEvent(eventName, { detail: payload }));
-}
-
-export function onMfeEvent<K extends keyof MfeEventMap>(
-  eventName: K,
-  handler: (payload: MfeEventMap[K]) => void
-): () => void {
-  const listener = (event: Event) => {
-    const customEvent = event as CustomEvent<MfeEventMap[K]>;
-    handler(customEvent.detail);
-  };
-  window.addEventListener(eventName, listener);
-  return () => window.removeEventListener(eventName, listener);
-}
-```
+> **Code Blueprint #5** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 ---
 
 #### 4. Dynamic Runtime Remote Registry & Health-Checked Loader (`@module-federation/enhanced/runtime`)
 Register and load remote micro-frontends dynamically at runtime based on tenant feature flags with automatic fallback if a remote CDN is unreachable:
 
-```typescript
-// apps/host-shell/src/federation/runtime-loader.ts
-export interface RemoteManifestEntry {
-  readonly name: string;
-  readonly entryUrl: string;
-  readonly fallbackUrl?: string;
-}
-
-export async function verifyAndResolveRemoteEntry(entry: RemoteManifestEntry, timeoutMs = 2500): Promise<string> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(entry.entryUrl, {
-      method: 'HEAD',
-      signal: controller.signal,
-    });
-    if (response.ok) {
-      return entry.entryUrl;
-    }
-    if (entry.fallbackUrl) {
-      return entry.fallbackUrl;
-    }
-    throw new Error(`Remote ${entry.name} returned HTTP ${response.status}`);
-  } catch (err) {
-    if (entry.fallbackUrl) {
-      return entry.fallbackUrl;
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-```
+> **Code Blueprint #3** (`typescript`, 32 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
 #### 5. CSS Cascade Layer (`@layer`) Isolation Contract Between Host & Remotes
 Prevent remote micro-frontend utility classes from clobbering host shell navigation or modal z-index stacking contexts by enforcing explicit `@layer` priority order:
 
-```css
-/* apps/host-shell/src/styles/layers.css */
-@layer reset, design-tokens, mfe-analytics, mfe-billing, host-shell, host-overlays;
-
-@layer design-tokens {
-  :root {
-    --surface-bg: #090a0f;
-    --surface-border: #1e2029;
-    --text-primary: #f3f4f6;
-  }
-}
-
-@layer host-shell {
-  .host-GlobalHeader {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    border-bottom: 1px solid var(--surface-border);
-    background-color: var(--surface-bg);
-  }
-}
-```
+> **Code Blueprint #6** (`css`, 20 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
 ---
 
 #### 6. Web Component Shadow DOM Bridge for Framework-Agnostic Remotes
 Mount a Vue 3 or SolidJS remote micro-app inside a React 19 Host Shell with strict Shadow DOM style encapsulation and lifecycle cleanup:
 
-```typescript
-// packages/mfe-bridge/src/shadow-mount.ts
-export interface MicroAppLifecycle {
-  mount: (container: HTMLElement, props: Record<string, unknown>) => void;
-  unmount: (container: HTMLElement) => void;
-}
-
-export function registerMicroAppCustomElement(
-  tagName: string,
-  lifecycle: MicroAppLifecycle,
-  scopedCssText: string
-): void {
-  if (customElements.get(tagName)) return;
-
-  class MicroAppElement extends HTMLElement {
-    private mountRoot: HTMLDivElement | null = null;
-
-    connectedCallback(): void {
-      const shadow = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
-      shadow.innerHTML = '';
-
-      const styleEl = document.createElement('style');
-      styleEl.textContent = scopedCssText;
-      shadow.appendChild(styleEl);
-
-      this.mountRoot = document.createElement('div');
-      shadow.appendChild(this.mountRoot);
-
-      lifecycle.mount(this.mountRoot, {
-        tenantId: this.getAttribute('data-tenant-id') ?? '',
-      });
-    }
-
-    disconnectedCallback(): void {
-      if (this.mountRoot) {
-        lifecycle.unmount(this.mountRoot);
-        this.mountRoot = null;
-      }
-    }
-  }
-
-  customElements.define(tagName, MicroAppElement);
-}
-```
+> **Code Blueprint #4** (`typescript`, 42 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ---
 
@@ -317,20 +106,8 @@ export function registerMicroAppCustomElement(
 - [ ] Cross-MFE communication uses URL search params or a typed `CustomEvent` contract rather than coupled global state.
 - [ ] CSS rules are scoped via CSS Modules, Tailwind prefix/layers (`@layer mfe-billing`), or Shadow DOM to prevent style bleed.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec micro-frontend-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

@@ -22,6 +22,7 @@ import readline from 'readline';
 import { fileURLToPath } from 'url';
 
 import { ECOSYSTEM_META } from '../scripts/lib/metadata.mjs';
+import { resolveSkillAlias } from '../scripts/lib/domain-catalog.mjs';
 import { loadEngine, getLoadedEngines, resetLoadedEnginesForTest } from '../scripts/mcp/lazy-engines.mjs';
 import {
   TOOLS,
@@ -351,13 +352,17 @@ export async function handleRpcRequest(request) {
         const res = await executeSwarm(taskDescription, { reasoningProfile });
         contentText = JSON.stringify(res, null, 2);
       } else if (name === 'vibes_get_skill') {
-        const skillName = args?.skillName?.trim();
-        if (!skillName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(skillName)) {
+        const rawSkillName = args?.skillName?.trim();
+        if (!rawSkillName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawSkillName)) {
           throw new Error("Invalid 'skillName': must be a valid kebab-case skill identifier.");
         }
+        const { canonical: skillName, aliased, original } = resolveSkillAlias(rawSkillName);
         if (args?.mode === 'compact') {
           const { getSkillCompactSlice } = await loadEngine('skill-dispatcher');
           const slice = await getSkillCompactSlice(skillName);
+          if (aliased && slice && typeof slice === 'object') {
+            slice.resolvedFromAlias = original;
+          }
           contentText = JSON.stringify(slice, null, 2);
         } else {
           const skillPath = path.resolve(SKILLS_DIR, skillName, 'SKILL.md');
@@ -365,13 +370,14 @@ export async function handleRpcRequest(request) {
             throw new Error('Path traversal is prohibited.');
           }
           const content = await fs.readFile(skillPath, 'utf8');
+          const aliasBanner = aliased ? `<!-- Resolved legacy skill alias '${original}' -> canonical skill '${skillName}' -->\n` : '';
           if (args?.lang && args.lang !== 'full') {
             const { extractLanguageSection } = await import('../scripts/skill-rules-engine.mjs');
-            contentText = extractLanguageSection(content, args.lang, {
+            contentText = aliasBanner + extractLanguageSection(content, args.lang, {
               stripBoilerplate: Boolean(args?.stripBoilerplate)
             });
           } else {
-            contentText = content;
+            contentText = aliasBanner + content;
           }
         }
       } else if (name === 'vibes_list_skills') {
@@ -427,10 +433,11 @@ export async function handleRpcRequest(request) {
           : allItems;
         contentText = JSON.stringify({ total: list.length, ...(domainFilter ? { domain: domainFilter } : {}), skills: list }, null, 2);
       } else if (name === 'vibes_inject_skill') {
-        const sName = args?.skillName?.trim();
-        if (!sName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(sName)) {
+        const rawSkillName = args?.skillName?.trim();
+        if (!rawSkillName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawSkillName)) {
           throw new Error("Argument 'skillName' must be a valid kebab-case skill identifier.");
         }
+        const { canonical: sName, aliased, original } = resolveSkillAlias(rawSkillName);
         const sourceDir = path.resolve(SKILLS_DIR, sName);
         if (!sourceDir.startsWith(SKILLS_DIR + path.sep)) {
           throw new Error('Path traversal is prohibited.');
@@ -439,7 +446,12 @@ export async function handleRpcRequest(request) {
         const targetDir = path.resolve(targetBaseDir, sName);
         await fs.mkdir(targetBaseDir, { recursive: true });
         await fs.cp(sourceDir, targetDir, { recursive: true });
-        contentText = JSON.stringify({ success: true, message: `Skill '${sName}' injected successfully into ${targetDir}` }, null, 2);
+        contentText = JSON.stringify({
+          success: true,
+          skill: sName,
+          ...(aliased ? { resolvedFromAlias: original } : {}),
+          message: `Skill '${sName}' injected successfully into ${targetDir}`
+        }, null, 2);
       } else if (name === 'vibes_batch') {
         const calls = args?.calls;
         if (!Array.isArray(calls) || calls.length === 0) {

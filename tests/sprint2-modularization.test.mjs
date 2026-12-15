@@ -27,8 +27,9 @@ import {
   SKILL_GUARD_RULES as ENGINE_GUARD_RULES,
   evaluateContextualSkillGuards
 } from '../scripts/skill-rules-engine.mjs';
-import { DOMAIN_CATEGORIES, SKILL_DOMAIN_MAP, NATIVE_AGENTS } from '../scripts/lib/domain-catalog.mjs';
-import { extractSkillCode, inspectSkillCapabilities } from '../scripts/skill-dispatcher.mjs';
+import { DOMAIN_CATEGORIES, SKILL_DOMAIN_MAP, SKILL_ALIASES, resolveSkillAlias, getDomainSkillMap, NATIVE_AGENTS } from '../scripts/lib/domain-catalog.mjs';
+import { ECOSYSTEM_META } from '../scripts/lib/metadata.mjs';
+import { extractSkillCode, inspectSkillCapabilities, dispatchSkillAction } from '../scripts/skill-dispatcher.mjs';
 
 describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-2 Compression', () => {
   beforeEach(() => {
@@ -68,7 +69,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
     assert.equal(typeof startSseServer, 'function');
   });
 
-  it('Modular scripts/rules/*.mjs preserves all 183 skill rules and contextual guardrails', async () => {
+  it('Modular scripts/rules/*.mjs preserves all canonical skill rules and contextual guardrails', async () => {
     const unionCount =
       Object.keys(FRONTEND_GUARD_RULES).length +
       Object.keys(BACKEND_GUARD_RULES).length +
@@ -77,7 +78,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
       Object.keys(DATA_CLOUD_FINTECH_GUARD_RULES).length;
 
     assert.equal(Object.keys(SKILL_GUARD_RULES).length, unionCount);
-    assert.ok(Object.keys(SKILL_GUARD_RULES).length >= 183);
+    assert.equal(Object.keys(SKILL_GUARD_RULES).length, ECOSYSTEM_META.skillCount);
     assert.strictEqual(SKILL_GUARD_RULES, ENGINE_GUARD_RULES);
     assert.deepEqual(Object.keys(RULE_DOMAINS).sort(), [
       'ai-mcp',
@@ -98,10 +99,50 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
   it('scripts/lib/domain-catalog.mjs serves unified domain categories, skill map, and 9 native subagents', () => {
     assert.equal(Object.keys(DOMAIN_CATEGORIES).length, 6);
     assert.equal(NATIVE_AGENTS.length, 9);
-    assert.ok(Object.keys(SKILL_DOMAIN_MAP).length >= 183);
+    assert.equal(Object.keys(SKILL_DOMAIN_MAP).length, ECOSYSTEM_META.skillCount);
     assert.equal(SKILL_DOMAIN_MAP['senior-frontend'], 'frontend');
     assert.equal(SKILL_DOMAIN_MAP['doku-payment-gateway'], 'saas');
     assert.equal(SKILL_DOMAIN_MAP['reverse-engineer-anything'], 'security');
+
+    const grouped = getDomainSkillMap();
+    const totalGrouped = Object.values(grouped).reduce((sum, arr) => sum + arr.length, 0);
+    assert.equal(totalGrouped, ECOSYSTEM_META.skillCount);
+  });
+
+  it('Backward-compatible SKILL_ALIASES resolve merged skills across MCP and SaaT dispatcher', async () => {
+    assert.equal(Object.keys(SKILL_ALIASES).length, 23);
+    assert.deepEqual(resolveSkillAlias('coderabbit'), {
+      canonical: 'ai-code-review-autonomous',
+      aliased: true,
+      original: 'coderabbit'
+    });
+    assert.deepEqual(resolveSkillAlias('senior-frontend'), {
+      canonical: 'senior-frontend',
+      aliased: false,
+      original: 'senior-frontend'
+    });
+
+    const mcpGet = await handleRpcRequest({
+      jsonrpc: '2.0',
+      id: 42,
+      method: 'tools/call',
+      params: {
+        name: 'vibes_get_skill',
+        arguments: { skillName: 'coderabbit', mode: 'compact' }
+      }
+    });
+    assert.equal(Boolean(mcpGet.error), false);
+    const slice = JSON.parse(mcpGet.result.content[0].text);
+    assert.equal(slice.skill, 'ai-code-review-autonomous');
+    assert.equal(slice.resolvedFromAlias, 'coderabbit');
+
+    const dispatchRes = await dispatchSkillAction({
+      skill: 'github-actions-expert',
+      action: 'blueprint'
+    });
+    assert.equal(dispatchRes.status, 'success');
+    assert.equal(dispatchRes.skill, 'ci-cd-devops-architect');
+    assert.equal(dispatchRes.resolvedFromAlias, 'github-actions-expert');
   });
 
   it('Tier-2 Progressive Disclosure offloads heavy blueprints while preserving full blueprint extraction', async () => {

@@ -2,7 +2,7 @@
 name: docker-container-expert
 description: "Production Docker containerization, BuildKit, distroless, and Compose / Kontainerisasi Docker produksi, BuildKit, distroless, dan Compose."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Docker Container Expert (Production Standard 2026)
@@ -16,7 +16,7 @@ version: "4.8.0"
 
 ### Orchestration & Integration
 - **Upstream & Lifecycle**: `zero-to-prod-orchestrator` (Phase 7 containerization), `brainstorming`, `session-memory-manager`.
-- **CI/CD & Cloud Runtime**: `ci-cd-devops-architect` (K8s & deployment pipelines), `github-actions-expert` (BuildKit actions & registry push), `cloud-hosting-expert` (container runtime hosts).
+- **CI/CD & Cloud Runtime**: `ci-cd-devops-architect` (K8s & deployment pipelines) (BuildKit actions & registry push), `cloud-hosting-expert` (container runtime hosts).
 - **Backend & Database Runtimes**: `js-backend-expert` (Node/Bun/Deno), `python-programming-expert`, `go-programming-expert`, `rust-programming-expert`, `database-orm-expert` (Postgres/Redis services).
 - **Security & Hardening**: `production-ready-hardener` (distroless & nonroot audit), `zero-trust-secret-vault` (build secret mounts).
 - **Cross-Domain Synergy & Subagent Swarm Integration**: `kubernetes-gitops-platform-expert`, `sbom-supply-chain-security-expert`
@@ -54,186 +54,19 @@ Enterprise guide for building ultra-lean, hardened, and reproducible container i
 
 #### Pattern 1: Production Multi-Stage Distroless Node.js Dockerfile (`Dockerfile`)
 
-```dockerfile
-# syntax=docker/dockerfile:1.7
-# Stage 1: Dependency resolution and compilation
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-# Enable pnpm deterministically via corepack
-RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
-
-# Layer caching: copy package manifests first
-COPY package.json pnpm-lock.yaml ./
-
-# Install dependencies using persistent BuildKit cache mount
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
-
-# Copy application source code
-COPY . .
-
-# Build production bundle and prune development dependencies
-RUN pnpm run build && pnpm prune --prod
-
-# Stage 2: Minimal hardened production runner (Zero Shell, Zero Package Manager)
-FROM gcr.io/distroless/nodejs22-debian12:nonroot AS runner
-WORKDIR /app
-
-# Run strictly as unprivileged user (UID 65532)
-USER nonroot
-
-# Copy build artifacts and production dependencies with nonroot ownership
-COPY --from=builder --chown=nonroot:nonroot /app/node_modules ./node_modules
-COPY --from=builder --chown=nonroot:nonroot /app/dist ./dist
-COPY --from=builder --chown=nonroot:nonroot /app/package.json ./package.json
-
-ENV NODE_ENV=production
-ENV PORT=3000
-
-EXPOSE 3000
-
-# Execute Node.js directly (no shell wrapper)
-CMD ["dist/index.js"]
-```
+> **Code Blueprint #1** (`dockerfile`, 40 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ---
 
 #### Pattern 2: Ultra-Minimal Static Go/Rust Binary Container (`Dockerfile.go`)
 
-```dockerfile
-# syntax=docker/dockerfile:1.7
-# Stage 1: Compile static binary
-FROM golang:1.24-alpine AS builder
-WORKDIR /src
-
-RUN apk add --no-cache ca-certificates tzdata
-
-COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod \
-    go mod download
-
-COPY . .
-
-# Compile static binary without CGO dependency
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -ldflags="-w -s" -o /bin/server ./cmd/server
-
-# Stage 2: Scratch container (Zero attack surface, < 15MB total size)
-FROM scratch
-WORKDIR /app
-
-# Import SSL root certificates and timezone data from builder
-COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
-COPY --from=builder /bin/server /app/server
-
-# Run as non-root user ID
-USER 65532:65532
-
-EXPOSE 8080
-
-ENTRYPOINT ["/app/server"]
-```
+> **Code Blueprint #2** (`dockerfile`, 34 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ---
 
 #### Pattern 3: Production-Grade Multi-Service `compose.yaml`
 
-```yaml
-services:
-  database:
-    image: postgres:17-alpine
-    container_name: production_db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: app_production
-      POSTGRES_USER: app_admin
-      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-    secrets:
-      - db_password
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks:
-      - internal_backend
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U app_admin -d app_production"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 2048M
-        reservations:
-          cpus: '0.5'
-          memory: 512M
-
-  cache:
-    image: redis:7-alpine
-    container_name: production_cache
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "cache_secure_token"]
-    volumes:
-      - redisdata:/data
-    networks:
-      - internal_backend
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "cache_secure_token", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 3
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: production_api
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_URL: postgresql://app_admin:secret@database:5432/app_production
-      REDIS_URL: redis://:cache_secure_token@cache:6379
-    ports:
-      - "3000:3000"
-    networks:
-      - internal_backend
-      - public_ingress
-    depends_on:
-      database:
-        condition: service_healthy
-      cache:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          cpus: '1.5'
-          memory: 1024M
-
-networks:
-  internal_backend:
-    internal: true
-  public_ingress:
-    driver: bridge
-
-volumes:
-  pgdata:
-  redisdata:
-
-secrets:
-  db_password:
-    file: ./secrets/db_password.txt
-```
+> **Code Blueprint #3** (`yaml`, 90 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
 ---
 
@@ -258,44 +91,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
 #### Pattern 5: PID 1 `SIGTERM` Graceful Drain Handler for Containerized Node.js/Bun Services (TypeScript)
 When Docker or Kubernetes stops a container, it sends `SIGTERM` followed by `SIGKILL` after the grace period (`stop_grace_period: 30s`). Always trap `SIGTERM` to stop accepting new connections, drain in-flight HTTP requests, and close DB pools cleanly:
 
-```typescript
-// src/runtime/container-graceful-shutdown.ts
-import type { Server } from 'node:http';
-
-export interface GracefulShutdownDeps {
-  readonly server: Server;
-  readonly closeDatabasePool: () => Promise<void>;
-  readonly drainTimeoutMs?: number;
-}
-
-export function registerContainerSignalHandlers(deps: GracefulShutdownDeps): void {
-  const timeoutMs = deps.drainTimeoutMs ?? 25_000;
-  let isShuttingDown = false;
-
-  const handleSignal = async (signal: NodeJS.Signals) => {
-    if (isShuttingDown) return;
-    isShuttingDown = true;
-
-    const forceExitTimer = setTimeout(() => {
-      process.exit(1);
-    }, timeoutMs);
-    forceExitTimer.unref();
-
-    try {
-      await new Promise<void>((resolve, reject) => {
-        deps.server.close((err) => (err ? reject(err) : resolve()));
-      });
-      await deps.closeDatabasePool();
-      process.exit(0);
-    } catch {
-      process.exit(1);
-    }
-  };
-
-  process.once('SIGTERM', () => void handleSignal('SIGTERM'));
-  process.once('SIGINT', () => void handleSignal('SIGINT'));
-}
-```
+> **Code Blueprint #4** (`typescript`, 36 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Zero Root Containers**: Every production `Dockerfile` must declare a non-root `USER` (`nonroot`, `node`, or `65532:65532`) before `CMD`/`ENTRYPOINT`.
@@ -305,24 +101,12 @@ export function registerContainerSignalHandlers(deps: GracefulShutdownDeps): voi
 - **Health-Gated Compose Dependencies**: Multi-container `compose.yaml` files must gate application startup on `condition: service_healthy` and isolate databases inside `internal: true` networks.
 
 ### Blue-Ocean Synergy & Anti-Commodity Protocol
-- **Mandatory Blue-Ocean Pairing**: Always compose `docker-container-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `adaptive-model-cascade` so commodity boilerplate is elevated into verified, self-healing production architecture.
+- **Mandatory Blue-Ocean Pairing**: Always compose `docker-container-expert` with `sbom-supply-chain-security-expert`, `self-healing-cloud-orchestrator`, `zero-trust-secret-vault`, `llm-finops-router` so commodity boilerplate is elevated into verified, self-healing production architecture.
 - **Anti-Commodity Mandate**: Go beyond basic Docker/CI YAML: mandate rootless distroless builds, CycloneDX SBOM attestation, zero-trust secret rotation, and self-healing telemetry loops.
 - **Pre-Disk Gate**: Run `vibes verify-gate` and `vibes skill auto-diff --json` to inject <350-token slices and eliminate placeholder slop.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Grok 4.7 High Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec docker-container-expert <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 ### Executable Verification Script

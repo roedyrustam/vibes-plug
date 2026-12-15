@@ -2,7 +2,7 @@
 name: ephemeral-generative-ui-architect
 description: "Ephemeral generative UI streaming with React 19 RSC & Vercel AI SDK / Streaming UI generatif efemeral dengan React 19 RSC & Vercel AI SDK."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Ephemeral Generative UI Architect (2026 Sovereign Edition)
@@ -26,7 +26,7 @@ Traditional web applications render pre-compiled, static templates. Even modern 
 ### Orchestration & Integration
 - **Upstream AI Models & Transports**: `ai-llm-integration-expert`, `frontier-ai-models-expert`, `gemini-agent-booster`, `vercel-ai-sdk-expert`.
 - **Frontend Presentation & Layout**: `senior-frontend`, `nextjs-app-router-expert`, `design-system-architect`, `tailwind-expert`, `modern-css-native-expert`.
-- **Sovereign Quality & Anti-Slop**: `anti-slop`, `visual-ui-auditor`, `ui-ux-pro-max`, `structured-output-contracts`.
+- **Sovereign Quality & Anti-Slop**: `anti-slop`, `visual-ui-auditor`, `ui-ux-pro-max`, `ai-prompt-engineering-expert`.
 - **Emotional & Cognitive Adaptation**: `affective-computing-emotion-ai`, `voice-ai-realtime-agent`.
 - **Lifecycle & Security**: `prompt-injection-firewall`, `session-memory-manager`, `zero-to-prod-orchestrator`.
 
@@ -34,22 +34,7 @@ Traditional web applications render pre-compiled, static templates. Even modern 
 
 ### Core Architectural Topologies (The 5 Pillars)
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                   TOPOLOGY FLOW: EPHEMERAL GENERATIVE UI              │
-├────────────────────────────────────────────────────────────────────────┤
-│ 1. LLM Tool Call ──► 2. Optimistic Skeleton (<WidgetSkeleton />)       │
-│                      │                                                 │
-│                      ▼                                                 │
-│ 3. Progressive StreamableValue ──► 4. Fully Hydrated Interactive RSC   │
-│                                    │                                   │
-│                                    ▼                                   │
-│ 5. User Interaction (Click/Slider) ──► 6. Typed Server Action Feedback │
-│                                    │                                   │
-│                                    ▼                                   │
-│                                7. Next LLM Reasoning Turn (No Reload)  │
-└────────────────────────────────────────────────────────────────────────┘
-```
+> **Code Blueprint #5** (`text`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
 #### 1. Progressive Server-Streamed RSC (`createStreamableUI` + React 19)
 The server intercepts LLM tool invocations and immediately yields an optimistic skeleton to the client. As data resolves in parallel, streamable values pipe live numbers into the client, resolving to the full interactive component.
@@ -136,20 +121,8 @@ All ephemeral components must strictly comply with **Anti-Slop Pillar 7**:
 - **Hydration Readiness**: Complete client interactive readiness $\le 450\text{ms}$.
 - **Layout Shift Ceiling**: Zero layout shift during stream completion (CLS $\le 0.02$).
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec ephemeral-generative-ui-architect <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
-
 ---
 
 <a name="bahasa-indonesia"></a>

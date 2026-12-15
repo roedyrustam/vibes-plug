@@ -1,6 +1,6 @@
 /**
  * Data, Cloud, DevOps & FinTech Guardrails
- * Domain-scoped deterministic AST/Regex guardrails (44 skills).
+ * Domain-scoped deterministic AST/Regex guardrails (40 skills).
  */
 export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
   'database-orm-expert': [
@@ -33,6 +33,20 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'HMAC-SHA512 Used on Non-SNAP DOKU Checkout Endpoint (/checkout/v1/payment)',
       regex: /\/checkout\/v1\/payment[\s\S]{0,300}?createHmac\s*\(\s*['"]sha512['"]/i,
       remediation: 'Non-SNAP DOKU Checkout (/checkout/v1/payment) requires HMAC-SHA256 (HMACSHA256=...), whereas SNAP BI Direct APIs require HMAC-SHA512.'
+    },
+    {
+      id: 'DOKU_MCP_HARDCODED_SECRET_KEY',
+      severity: 'ERROR',
+      name: 'DOKU Secret Key Literal Hardcoded in MCP Server Code',
+      regex: /(?:DOKU_SECRET_KEY|secretKey)\s*=\s*['"](?:SK-[a-zA-Z0-9_-]{10,}|[a-zA-Z0-9]{24,})['"]/,
+      remediation: 'Never hardcode DOKU Secret Keys in MCP tool source code; load exclusively from process.env.DOKU_SECRET_KEY.'
+    },
+    {
+      id: 'DOKU_MCP_DIGEST_ON_GET_REQUEST',
+      severity: 'ERROR',
+      name: 'Digest Header Included on DOKU GET Transaction Status Request',
+      regex: /headers\s*:\s*generateNonSnapHeaders\s*\([^)]*,\s*(?:true|body|payload)\s*\)[\s\S]{0,100}?method\s*:\s*['"]GET['"]/i,
+      remediation: 'Do not generate or attach a Digest header on GET requests (/orders/v1/status); doing so produces 401 Signature Mismatch.'
     }
   ],
   'double-entry-ledger-fintech-expert': [
@@ -235,6 +249,20 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Static Long-Lived Cloud Access Keys Used in GitHub Actions',
       regex: /\baws-secret-access-key\s*:\s*\$\{\{\s*secrets\./,
       remediation: 'Replace static cloud access keys with keyless OIDC federation (role-to-assume + permissions: id-token: write).'
+    },
+    {
+      id: 'GITHUB_ACTIONS_SECRET_INTERPOLATION_IN_RUN',
+      severity: 'ERROR',
+      name: 'Repository Secret Interpolated Directly Into Shell Script Run Block',
+      regex: /run\s*:\s*[\s\S]{0,100}?\$\{\{\s*secrets\.[A-Z0-9_]+\s*\}\}/,
+      remediation: 'Do not interpolate secrets directly into run shell scripts (${{ secrets.X }}); pass them as environment variables (env: X: ${{ secrets.X }}) to prevent command injection and leakage.'
+    },
+    {
+      id: 'GITHUB_ACTIONS_WRITE_ALL_PERMISSIONS',
+      severity: 'ERROR',
+      name: 'Overly Permissive "write-all" Permission Block in GitHub Actions Workflow',
+      regex: /permissions\s*:\s*['"]?write-all['"]?/,
+      remediation: 'Do not use "permissions: write-all"; enforce the principle of least privilege by explicitly declaring only required scopes (e.g. contents: read).'
     }
   ],
   'feature-flag-analytics-expert': [
@@ -324,6 +352,20 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Web Data Extraction Without Strict Zod Schema Validation',
       regex: /await\s+page\.extract\s*\(\s*\{(?![\s\S]{0,150}?\bschema\b)[\s\S]{0,150}?instruction\s*:/,
       remediation: 'Provide a strict Zod schema in page.extract({ instruction, schema: z.object(...) }) to ensure structured type-safe extraction.'
+    },
+    {
+      id: 'SCRAPER_UNBOUNDED_PROMISE_ALL',
+      severity: 'ERROR',
+      name: 'Unbounded Promise.all Scraping Queue Lacking Concurrency Throttling',
+      regex: /Promise\.all\s*\(\s*(?:urls|links|targets|pages)\.map\s*\(\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:scrape|fetch|crawl|crawler\.arun)\s*\(/,
+      remediation: 'Replace unbounded Promise.all with a throttled queue (e.g. p-limit, async.queue, or concurrency pool <= 5) to prevent socket exhaustion and anti-bot bans.'
+    },
+    {
+      id: 'SCRAPER_DEFAULT_AUTOMATION_USER_AGENT',
+      severity: 'WARN',
+      name: 'Unmasked Default Automation User-Agent or Raw Requests',
+      regex: /(?:headers\s*:\s*\{[\s\S]{0,80}?['"]User-Agent['"]\s*:\s*['"](?:axios|python-requests|node-fetch)[\s\S]{0,30}?['"]|\buserAgent\s*:\s*['"](?:HeadlessChrome|Playwright|Puppeteer)[\s\S]{0,30}?['"])/,
+      remediation: 'Mask scraper user-agent headers with modern browser fingerprints or use stealth plugins (Crawl4AI / playwright-stealth) to prevent anti-bot detection.'
     }
   ],
   'ecommerce-expert': [
@@ -454,22 +496,6 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       remediation: 'PostGIS ST_MakePoint requires (longitude, latitude) order (X, Y). Swap arguments to ST_MakePoint(lng, lat).'
     }
   ],
-  'github-actions-expert': [
-    {
-      id: 'GITHUB_ACTIONS_SECRET_INTERPOLATION_IN_RUN',
-      severity: 'ERROR',
-      name: 'Repository Secret Interpolated Directly Into Shell Script Run Block',
-      regex: /run\s*:\s*[\s\S]{0,100}?\$\{\{\s*secrets\.[A-Z0-9_]+\s*\}\}/,
-      remediation: 'Do not interpolate secrets directly into run shell scripts (${{ secrets.X }}); pass them as environment variables (env: X: ${{ secrets.X }}) to prevent command injection and leakage.'
-    },
-    {
-      id: 'GITHUB_ACTIONS_WRITE_ALL_PERMISSIONS',
-      severity: 'ERROR',
-      name: 'Overly Permissive "write-all" Permission Block in GitHub Actions Workflow',
-      regex: /permissions\s*:\s*['"]?write-all['"]?/,
-      remediation: 'Do not use "permissions: write-all"; enforce the principle of least privilege by explicitly declaring only required scopes (e.g. contents: read).'
-    }
-  ],
   'headless-cms-expert': [
     {
       id: 'HEADLESS_CMS_UNPROTECTED_REVALIDATE_ROUTE',
@@ -484,6 +510,20 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Open Redirect Vulnerability in CMS Draft Mode Enablement Route',
       regex: /draftMode\(\)\.enable\(\);[\s\S]{0,100}?redirect\s*\(\s*(?:req\.url|searchParams\.get\(['"]redirect['"]\))\s*\)/,
       remediation: 'Sanitize preview redirect destinations to relative internal paths (e.g. redirect(`/posts/${slug}`)) to prevent open-redirect vulnerabilities.'
+    },
+    {
+      id: 'WP_HEADLESS_EXPOSED_APP_PASSWORD',
+      severity: 'ERROR',
+      name: 'WordPress Application Password Exposed to Public Frontend Bundle',
+      regex: /\b(?:NEXT_PUBLIC_|VITE_|PUBLIC_)(?:WORDPRESS_)?(?:APP_PASSWORD|AUTH_SECRET|ADMIN_TOKEN|APPLICATION_PASSWORD)\b/,
+      remediation: 'Never prefix WordPress application passwords or admin secrets with NEXT_PUBLIC_ or VITE_; store credentials strictly in server-only environment variables.'
+    },
+    {
+      id: 'WP_HEADLESS_UNAUTHENTICATED_WEBHOOK_REVALIDATION',
+      severity: 'WARN',
+      name: 'Unauthenticated WordPress On-Demand Revalidation Webhook Handler',
+      regex: /(?:export\s+(?:async\s+)?function\s+POST|app\.post)\s*\([^)]*\)[\s\S]{0,120}?(?:revalidateTag|revalidatePath)\s*\([\s\S]{0,60}?(?!\b(?:secret|token|signature|crypto\.timingSafeEqual)\b)/,
+      remediation: 'Verify WordPress webhook signatures or shared secret tokens before triggering on-demand cache revalidation (revalidateTag / revalidatePath) to prevent cache invalidation DoS.'
     }
   ],
   'payment-gateway-expert': [
@@ -598,22 +638,6 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       remediation: 'Do not use SQLite in production n8n environments; configure PostgreSQL (DB_TYPE=postgresdb) with Redis BullMQ Queue Mode for high concurrency.'
     }
   ],
-  'proactive-background-watcher': [
-    {
-      id: 'PROACTIVE_WATCHER_BLOCKING_SHELL_SLEEP',
-      severity: 'ERROR',
-      name: 'Blocking Shell Sleep Command Used for Agent Waiting Instead of Schedule Tool',
-      regex: /\b(?:sleep\s+\d+|Start-Sleep\s+-(?:Seconds|s)\s+\d+)\b/,
-      remediation: 'Never use blocking shell sleep commands to wait for background tasks; schedule an asynchronous timer via the schedule tool and let the reactive wakeup resume turn.'
-    },
-    {
-      id: 'PROACTIVE_WATCHER_UNBOUNDED_CRON_WITHOUT_DAEMON',
-      severity: 'WARN',
-      name: 'Recurring Cron Schedule Configured Without MaxIterations or IsDaemon Flag',
-      regex: /schedule\s*\(\s*\{[\s\S]{0,120}?CronExpression(?![\s\S]{0,120}?\b(?:MaxIterations|IsDaemon)\b)[\s\S]{0,120}?\}\s*\)/,
-      remediation: 'Always specify either a finite MaxIterations bound or explicitly set IsDaemon: true when scheduling recurring cron jobs to prevent runaway background tasks.'
-    }
-  ],
   'self-healing-cloud-orchestrator': [
     {
       id: 'SELF_HEALING_DIRECT_MAIN_BRANCH_HOTFIX',
@@ -628,6 +652,20 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Automated Hotfix Pushed to Remote Without Prior Local Test Execution',
       regex: /git\s+push\s+origin\s+hotfix(?![\s\S]{0,200}?\b(?:npm\s+test|vitest|pytest)\b)/,
       remediation: 'Always execute and verify the local test suite (npm test / Vitest) before pushing automated hotfix branches to remote repositories.'
+    },
+    {
+      id: 'PROACTIVE_WATCHER_BLOCKING_SHELL_SLEEP',
+      severity: 'ERROR',
+      name: 'Blocking Shell Sleep Command Used for Agent Waiting Instead of Schedule Tool',
+      regex: /\b(?:sleep\s+\d+|Start-Sleep\s+-(?:Seconds|s)\s+\d+)\b/,
+      remediation: 'Never use blocking shell sleep commands to wait for background tasks; schedule an asynchronous timer via the schedule tool and let the reactive wakeup resume turn.'
+    },
+    {
+      id: 'PROACTIVE_WATCHER_UNBOUNDED_CRON_WITHOUT_DAEMON',
+      severity: 'WARN',
+      name: 'Recurring Cron Schedule Configured Without MaxIterations or IsDaemon Flag',
+      regex: /schedule\s*\(\s*\{[\s\S]{0,120}?CronExpression(?![\s\S]{0,120}?\b(?:MaxIterations|IsDaemon)\b)[\s\S]{0,120}?\}\s*\)/,
+      remediation: 'Always specify either a finite MaxIterations bound or explicitly set IsDaemon: true when scheduling recurring cron jobs to prevent runaway background tasks.'
     }
   ],
   'brainstorming': [
@@ -678,22 +716,6 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       remediation: 'Keep session handoff checkpoints ultra-compact (<300 tokens / 1500 characters) to avoid bloating subsequent agent context windows.'
     }
   ],
-  'web-scraper': [
-    {
-      id: 'SCRAPER_UNBOUNDED_PROMISE_ALL',
-      severity: 'ERROR',
-      name: 'Unbounded Promise.all Scraping Queue Lacking Concurrency Throttling',
-      regex: /Promise\.all\s*\(\s*(?:urls|links|targets|pages)\.map\s*\(\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:scrape|fetch|crawl|crawler\.arun)\s*\(/,
-      remediation: 'Replace unbounded Promise.all with a throttled queue (e.g. p-limit, async.queue, or concurrency pool <= 5) to prevent socket exhaustion and anti-bot bans.'
-    },
-    {
-      id: 'SCRAPER_DEFAULT_AUTOMATION_USER_AGENT',
-      severity: 'WARN',
-      name: 'Unmasked Default Automation User-Agent or Raw Requests',
-      regex: /(?:headers\s*:\s*\{[\s\S]{0,80}?['"]User-Agent['"]\s*:\s*['"](?:axios|python-requests|node-fetch)[\s\S]{0,30}?['"]|\buserAgent\s*:\s*['"](?:HeadlessChrome|Playwright|Puppeteer)[\s\S]{0,30}?['"])/,
-      remediation: 'Mask scraper user-agent headers with modern browser fingerprints or use stealth plugins (Crawl4AI / playwright-stealth) to prevent anti-bot detection.'
-    }
-  ],
   'website-design-cloner': [
     {
       id: 'DESIGN_CLONER_HARDCODED_PIXEL_CONTAINER',
@@ -715,22 +737,34 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       name: 'Raw Unmaintained CMS/Vendor DOM Wrapper Dump Instead of Clean Archetype Re-Authoring',
       regex: /class(?:Name)?\s*=\s*['"][^'"]*?\b(?:cms-block-wrap-[a-z0-9_-]+|wp-block-group__inner-container|elementor-element-[a-z0-9]+|sqs-block-content)\b/i,
       remediation: 'Follow Stardust Re-Authoring Invariant: never copy-paste raw source vendor DOM wrappers or legacy CMS classes; re-author clean semantic components from lifted DESIGN.json tokens.'
-    }
-  ],
-  'wordpress-headless-expert': [
-    {
-      id: 'WP_HEADLESS_EXPOSED_APP_PASSWORD',
-      severity: 'ERROR',
-      name: 'WordPress Application Password Exposed to Public Frontend Bundle',
-      regex: /\b(?:NEXT_PUBLIC_|VITE_|PUBLIC_)(?:WORDPRESS_)?(?:APP_PASSWORD|AUTH_SECRET|ADMIN_TOKEN|APPLICATION_PASSWORD)\b/,
-      remediation: 'Never prefix WordPress application passwords or admin secrets with NEXT_PUBLIC_ or VITE_; store credentials strictly in server-only environment variables.'
     },
     {
-      id: 'WP_HEADLESS_UNAUTHENTICATED_WEBHOOK_REVALIDATION',
+      id: 'SCREENSHOT_TO_CODE_LOREM_IPSUM_SLOP',
+      severity: 'ERROR',
+      name: 'AI Slop Dummy Placeholder Text Generated in Visual Component',
+      regex: /\b(?:Lorem\s+ipsum|lorem\s+ipsum|Sample\s+Text|Insert\s+Text\s+Here|placeholder\s+title)\b/i,
+      remediation: 'Never output generic placeholder dummy copy in generated UI components; faithfully extract and render the real text and tabular data from the mockup.'
+    },
+    {
+      id: 'SCREENSHOT_TO_CODE_HARDCODED_VIEWPORT_WIDTH',
       severity: 'WARN',
-      name: 'Unauthenticated WordPress On-Demand Revalidation Webhook Handler',
-      regex: /(?:export\s+(?:async\s+)?function\s+POST|app\.post)\s*\([^)]*\)[\s\S]{0,120}?(?:revalidateTag|revalidatePath)\s*\([\s\S]{0,60}?(?!\b(?:secret|token|signature|crypto\.timingSafeEqual)\b)/,
-      remediation: 'Verify WordPress webhook signatures or shared secret tokens before triggering on-demand cache revalidation (revalidateTag / revalidatePath) to prevent cache invalidation DoS.'
+      name: 'Rigid Hardcoded Viewport Width Used Instead of Responsive Container',
+      regex: /style\s*=\s*\{\{\s*width\s*:\s*['"](?:1440|1920|1280)px['"]\s*\}\}|class(?:Name)?\s*=\s*['"][^'"]*w-\[(?:1440|1920|1280)px\][^'"]*['"]/,
+      remediation: 'Avoid hardcoded pixel desktop container widths; use fluid responsive classes (w-full max-w-7xl mx-auto) and container queries (@container).'
+    },
+    {
+      id: 'VIDEO_CLONER_HARDCODED_EASE_IN_OUT_OVERRIDE',
+      severity: 'WARN',
+      name: 'Generic easeInOut Timing Used on Cloned Spatial Motion Component',
+      regex: /transition\s*:\s*\{\s*ease\s*:\s*['"]easeInOut['"]\s*,\s*duration\s*:\s*\d+(?:\.\d+)?\s*\}/,
+      remediation: 'Use physical harmonic spring parameters ({ type: "spring", stiffness, damping, mass }) fitted from video keyframes instead of generic easeInOut transitions.'
+    },
+    {
+      id: 'VIDEO_CLONER_MISSING_REDUCED_MOTION_GUARD',
+      severity: 'WARN',
+      name: 'Framer Motion Spring Component Missing Accessibility Reduced-Motion Guard',
+      regex: /<motion\.[a-z0-9]+\b(?![\s\S]{0,250}?\b(?:useReducedMotion|prefers-reduced-motion|shouldReduceMotion)\b)[\s\S]{0,150}?animate\s*=\s*\{/,
+      remediation: 'Wrap motion animations in a reduced-motion check (useReducedMotion()) to respect user accessibility preferences (WCAG 2.2 AA).'
     }
   ],
   'zero-to-prod-orchestrator': [

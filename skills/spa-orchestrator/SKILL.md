@@ -1,8 +1,8 @@
 ---
 name: spa-orchestrator
-description: "Single-Page Application (SPA) architecture and client state flows / Arsitektur Single-Page Application (SPA) dan aliran state klien."
+description: "Single-Page (SPA) & Multi-Page (MPA) client architecture, TanStack Router, multi-entry asset bundling, and Hono RPC / Arsitektur SPA & MPA, TanStack Router, bundling multi-entri, dan alur state klien."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 
 ---
 
@@ -42,24 +42,7 @@ Structured orchestration guide for building modern Single-Page Applications (SPA
 - Deploying a SPA to Cloudflare Pages, Vercel, or a CDN.
 
 ### SPA vs SSR vs MPA — Decision Guide
-```
-Choose SPA when:
-✅ Highly interactive app (dashboard, editor, admin panel)
-✅ Rich client-side state that persists across navigation
-✅ Auth-gated app (SEO is not a primary concern)
-✅ Already have a separate backend API
-
-Choose SSR (Next.js) when:
-✅ SEO is critical (marketing pages, public content)
-✅ Fast initial page load for unauthenticated users
-✅ Mixed app: some public pages + some gated app pages
-
-Choose MPA (Astro, Django, Laravel) when:
-✅ Mostly static content, minimal interactivity
-✅ SEO is the primary concern
-✅ Small team that wants to avoid JS complexity
-  → see mpa-orchestrator skill
-```
+> **Code Blueprint #2** (`text`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-2).
 
 ### Recommended SPA Stack (2026)
 
@@ -92,192 +75,32 @@ src/routes/
     login.tsx         # /login
 ```
 
-```typescript
-// src/routes/__root.tsx
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
-import type { QueryClient } from '@tanstack/react-query';
+> **Code Blueprint #3** (`typescript`, 17 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-3).
 
-interface RouterContext {
-  queryClient: QueryClient;
-  auth: { user: User | null; isAuthenticated: boolean };
-}
-
-export const Route = createRootRouteWithContext<RouterContext>()({
-  component: () => (
-    <div>
-      <Navbar />
-      <Outlet />
-    </div>
-  ),
-});
-```
-
-```typescript
-// src/routes/_auth/dashboard.tsx — protected route with data preloading
-import { createFileRoute, redirect } from '@tanstack/react-router';
-import { workspacesQueryOptions } from '@/queries/workspaces';
-
-export const Route = createFileRoute('/_auth/dashboard')({
-  // Runs before render — redirect if not authenticated
-  beforeLoad: ({ context }) => {
-    if (!context.auth.isAuthenticated) {
-      throw redirect({ to: '/login' });
-    }
-  },
-  // Prefetch data in loader — no loading state on initial render
-  loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(workspacesQueryOptions()),
-  component: DashboardPage,
-});
-
-function DashboardPage() {
-  // Data is already available — no loading state
-  const { data: workspaces } = useSuspenseQuery(workspacesQueryOptions());
-  return <WorkspaceList workspaces={workspaces} />;
-}
-```
+> **Code Blueprint #4** (`typescript`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-4).
 
 ### State Management Architecture
 
-```
-State Layers:
-┌─────────────────────────────────────┐
-│  Server State (TanStack Query v5)   │  ← API data, cached, auto-refetch
-│  workspaces, users, projects, etc.  │
-├─────────────────────────────────────┤
-│  Client State (Zustand)             │  ← UI state, sidebar open, theme
-│  modals, filters, UI preferences    │
-├─────────────────────────────────────┤
-│  Form State (React Hook Form)       │  ← Active form inputs, validation
-│  Scoped to individual forms         │
-├─────────────────────────────────────┤
-│  URL State (TanStack Router)        │  ← Shareable page state
-│  search params, active tab, page #  │
-└─────────────────────────────────────┘
-```
+> **Code Blueprint #5** (`text`, 14 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-5).
 
-```typescript
-// URL State — persist filter state in URL (shareable)
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { z } from 'zod';
-
-const searchSchema = z.object({
-  page: z.number().int().positive().default(1).catch(1),
-  search: z.string().default('').catch(''),
-  status: z.enum(['all', 'active', 'archived']).default('all').catch('all'),
-});
-
-export const Route = createFileRoute('/_auth/projects')({
-  validateSearch: searchSchema,
-  component: ProjectsPage,
-});
-
-function ProjectsPage() {
-  const { page, search, status } = Route.useSearch();
-  const navigate = useNavigate({ from: Route.fullPath });
-
-  const setSearch = (q: string) =>
-    navigate({ search: (prev) => ({ ...prev, search: q, page: 1 }) });
-
-  return (
-    <div>
-      <SearchInput value={search} onChange={setSearch} />
-      <ProjectList page={page} search={search} status={status} />
-    </div>
-  );
-}
-```
+> **Code Blueprint #1** (`typescript`, 29 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-1).
 
 ### Hono RPC — Decoupled Type-Safe API
 
-```typescript
-// apps/api/src/index.ts — backend Hono app
-import { Hono } from 'hono';
-import { zValidator } from '@hono/zod-validator';
+> **Code Blueprint #6** (`typescript`, 24 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-6).
 
-const workspacesRoute = new Hono()
-  .get('/', async (c) => {
-    const user = c.get('user');
-    const workspaces = await db.workspace.findMany({
-      where: { members: { some: { userId: user.id } } },
-    });
-    return c.json(workspaces);
-  })
-  .post('/', zValidator('json', CreateWorkspaceSchema), async (c) => {
-    const data = c.req.valid('json');
-    const workspace = await db.workspace.create({ data });
-    return c.json(workspace, 201);
-  });
-
-const app = new Hono()
-  .use('*', authMiddleware)
-  .route('/workspaces', workspacesRoute);
-
-export type AppType = typeof app;
-export default app;
-```
-
-```typescript
-// apps/web/src/lib/api.ts — type-safe client
-import { hc } from 'hono/client';
-import type { AppType } from '@myapp/api';
-
-export const api = hc<AppType>(import.meta.env.VITE_API_URL);
-
-// TanStack Query integration
-export const workspacesQueryOptions = () =>
-  queryOptions({
-    queryKey: ['workspaces'],
-    queryFn: async () => {
-      const res = await api.workspaces.$get();
-      return res.json(); // Fully typed!
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-```
+> **Code Blueprint #7** (`typescript`, 16 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-7).
 
 ### Build & Deployment
 
-```typescript
-// vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
-
-export default defineConfig({
-  plugins: [
-    TanStackRouterVite(), // Auto-generates route tree
-    react(),
-  ],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-query': ['@tanstack/react-query'],
-          'vendor-router': ['@tanstack/react-router'],
-        },
-      },
-    },
-  },
-});
-```
+> **Code Blueprint #8** (`typescript`, 22 lines): See full production template in [references/blueprints.md](references/blueprints.md#blueprint-8).
 
 **Deployment target**: Cloudflare Pages or Vercel for CDN-served static SPA. Backend API deployed separately to Railway/Fly.io.
 
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec spa-orchestrator <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_ast_query`, `vibes_compile_cache`, `vibes_optimize_budget`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | P99 API Gateway Latency < 85ms, OpenAPI 3.1 / TypeSpec strict schema parity, RFC 9457 Problem Details error contracts, Idempotency-Key enforcement; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
 
 ---
-
-
----
+### Consolidated MPA & Multi-Entry Orchestration
+Includes multi-page Vite/Rollup entry orchestration, minimal island hydration, and progressive asset loading — see [references/mpa-orchestrator.md](references/mpa-orchestrator.md).
 
 ---
 

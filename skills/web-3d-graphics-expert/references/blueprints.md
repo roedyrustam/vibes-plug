@@ -264,3 +264,26 @@ export function mountSharedGL(canvas: HTMLCanvasElement): () => void {
   };
 }
 ```
+
+<a name="blueprint-4"></a>
+## Blueprint 4: Blueprint 4
+
+```typescript
+import * as THREE from 'three/webgpu';
+
+export function createDeterministicLoop(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  const FIXED_DT = 1 / 60;
+  let accumulator = 0;
+  let last = performance.now();
+  renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    accumulator = Math.min(accumulator + (now - last) / 1000, 0.1);
+    last = now;
+    while (accumulator >= FIXED_DT) {
+      scene.userData.stepPhysics?.(FIXED_DT);
+      accumulator -= FIXED_DT;
+    }
+    renderer.render(scene, camera);
+  });
+}
+```

@@ -1,8 +1,8 @@
 ---
 name: website-design-cloner
-description: "Reverse-engineer website designs, layout structures, and design tokens / Rekayasa balik desain website, struktur layout, dan token desain."
+description: "Reverse-engineer live websites, UI screenshots/Figma mockups, and spatial motion videos into clean production code & design tokens / Rekayasa balik desain website, screenshot/Figma, dan video animasi UI menjadi kode produksi."
 author: "Roedy Rustam"
-version: "4.8.0"
+version: "5.2.0"
 ---
 
 # Website Design Cloner & Reverse Engineering Expert (2026 Edition)
@@ -14,6 +14,7 @@ version: "4.8.0"
 <a name="english"></a>
 ## English
 
+
 ### Orchestration & Integration
 Connects and orchestrates with relevant domain skills:
 - **`modern-web-guidance`**: Evaluates modern CSS and HTML standards to replace deprecated target patterns during cloning.
@@ -23,10 +24,15 @@ Connects and orchestrates with relevant domain skills:
 - **`ui-ux-pro-max`**: Standardizes typography scales, optical tracking, and 60-30-10 color balance.
 - **`anti-slop`**: Cleanses cloned components of div-soup wrappers and missing interactive states.
 - **`brainstorming`**, **`zero-to-prod-orchestrator`**, **`session-memory-manager`**: Continuous lifecycle orchestration.
-- **Cross-Domain Synergy & Subagent Swarm Integration**: `screenshot-to-code-expert`, `multimodal-spatial-video-cloner`, `web-scraper`
+- **Cross-Domain Synergy & Subagent Swarm Integration**: `browser-automation-expert`
+
 
 ### Description
 `website-design-cloner` is an advanced enterprise-grade website reverse engineering, modernization, and migration skill. Incorporating the **Adobe Stardust** multi-page pipeline architecture, it enables AI agents to crawl target website URLs, extract the complete consolidated **Brand Surface** (`PRODUCT.md`, `DESIGN.md`, `DESIGN.json`), deconstruct dynamic surfaces, manage an explicit **Inconsistency Register**, and synthesize clean, modular, semantic code (Tailwind CSS v4, React 19, Next.js 16, HTML5/Vanilla CSS) across two distinct execution flows: **Replica (Same-Design Replatform)** and **Redesign / Uplift**.
+
+
+### Deep Patterns, Recipes & Checklists (Progressive Disclosure)
+Complete multi-section architecture guides, extended tables, and verification checklists live in [references/deep-guide.md](references/deep-guide.md) (and runnable templates in [references/blueprints.md](references/blueprints.md)).
 
 ### Hard Guardrails (Declarative Invariants)
 - **Fluid Responsive Container Invariant**: Hardcoding static desktop pixel widths (e.g. `style={{ width: '1280px' }}`, `style={{ width: '1440px' }}`, or fixed desktop dimensions without responsive breakpoints) is strictly prohibited; layouts must use modern Tailwind `max-w-*`, fluid clamp, or container query units.
@@ -39,10 +45,12 @@ Connects and orchestrates with relevant domain skills:
 - **60-30-10 OKLCH Design Token Contract**: Cloned color palettes must map into semantic Tailwind CSS v4 `@theme` tokens using perceptual OKLCH color values; uncoordinated raw inline hex codes scattered across cloned components are banned.
 - **Interactive 5-State Element Contract**: All cloned interactive elements (buttons, nav links, inputs) must implement all 5 states (`default`, `hover`, `focus-visible`, `active`, `disabled`) with compliant WCAG 2.2 contrast ($\ge 4.5:1$).
 
+
 ### Non-Functional Requirements (NFR Contract)
 - **Visual Layout Fidelity**: Structural similarity index (SSIM) $\ge 0.95$ against reference layout across 375px, 768px, and 1440px viewports, with pixel diff $\le 1.5\%$ achieved within max 3 calibration passes.
 - **Content Parity Ledger**: 100% verbatim copy preservation (0 dropped headings, 0 broken link targets).
 - **Anti-Slop Cleanliness**: Zero placeholder lorem-ipsum or broken dummy links in synthesized production components.
+
 
 ### Trigger Conditions
 - Replicating or cloning a website layout, landing page, or web application directly from a target URL.
@@ -52,232 +60,9 @@ Connects and orchestrates with relevant domain skills:
 
 ---
 
-### 5-Step Enterprise Reverse Engineering & Modernization Methodology
 
-```mermaid
-graph TD
-    A["Target URL / Multi-Page Seed"] --> B["Phase 1: Multi-Page Extraction & Brand Surface (extract)"]
-    B --> C{"Migration Topology Decision"}
-    C -->|"Keep Design (Replica)"| D["Phase 2A: Replica Spec & Inconsistency Register"]
-    C -->|"Redesign / Modernize"| E["Phase 2B: Direct Target Spec & Brand Direction"]
-    D --> F["Phase 3: Clean Archetype Re-Authoring (prototype/replica)"]
-    E --> F
-    F --> G["Phase 4: Dual-Probe Measured Gate (diff: pixel + structural)"]
-    G --> H["Phase 5: Dynamic Surface Triage & Site Rollout (migrate/rollout)"]
-```
-
-#### Phase 1: Multi-Page Extraction & Brand Surface Capture (`extract`)
-1. **Capped Multi-Page Crawling**: Rather than analyzing an isolated single page, crawl a representative sample (`--cap 5` to `8` pages) covering the Home page plus core Information Architecture (IA) pillars (e.g. catalog, detail page, about, contact, blog template) using Playwright or Firecrawl.
-2. **Brand Surface Consolidation**: Aggregate across sampled pages into standard specifications under `cloner/current/`:
-   - `PRODUCT.md`: Business value proposition, target audiences, key user flows, and content structure.
-   - `DESIGN.md`: Visual voice, typography hierarchy, elevation/shadow scale, border radii, and spatial rhythm.
-   - `DESIGN.json`: Machine-readable tokens (OKLCH color palette, font stacks, spacing multipliers, breakpoint steps).
-   - `inventory.json`: Discovered pages, slugs, archetype mappings, and content metrics.
-3. **Pre-Flight Cookie & Consent Dismissal**: Automatically clear modal overlays, consent dialogs, and sticky floating banners before viewport captures.
-
-#### Phase 2: Topology Selection & The Inconsistency Register
-Choose one of two non-overlapping migration flows:
-
-| Dimension | Flow A: Same-Design Migration (Replica) | Flow B: Redesign / Modernization (Direct) |
-|---|---|---|
-| **Core Intent** | Re-platform website keeping existing visual design near pixel-perfect. | Refresh aesthetic, modernize UX, and eliminate design debt. |
-| **Design Source** | Mechanical promotion of the captured Brand Surface spec. | Target spec resolved from user intent in `cloner/direction.md`. |
-| **Taste Decisions** | Strictly forbidden. All decisions are measurement-policy calls. | Applied through modern design systems and 60-30-10 OKLCH tokens. |
-| **Deviation Control** | Every permitted delta must exist in `cloner/inconsistency-register.json`. | Measured against target redesign acceptance criteria. |
-| **Prototyping Step** | Recreates key archetypes as clean semantic code with lifted CSS values. | Renders interactive redesigned prototypes with before/after diffs. |
-
-##### The Inconsistency Register Contract (`cloner/inconsistency-register.json`)
-When executing a Replica migration, never "fix" or "improve" design inconsistencies silently. Log all intentional deviations:
-```json
-{
-  "site": "https://example.com",
-  "inconsistencies": [
-    {
-      "id": "INC-01",
-      "target": "header > .nav-cta",
-      "issue": "Primary CTA uses ungrounded 2018 pill radius with blurry drop shadow",
-      "disposition": "align-to-theme",
-      "resolution": "Use standard rounded-xl with crisp 1px neutral border",
-      "approvedBy": "migration-policy"
-    }
-  ]
-}
-```
-
-#### Phase 3: Clean Archetype Re-Authoring (No DOM Copying!)
-- **Strict Anti-DOM-Copy Rule**: Never dump raw scraped DOM trees or port 10,000-line vendor CSS files into React components. Raw DOM contains bloated CMS wrappers, stale tracking tags, and brittle class hierarchies.
-- **Semantic Re-Authoring**: Re-author clean, modern semantic HTML5 and React 19 / Tailwind v4 components using:
-  1. The verbatim extracted text copy from Phase 1.
-  2. Tokens lifted directly into Tailwind v4 `@theme`.
-  3. Semantic landmark components (`HeaderNav`, `HeroSection`, `FeatureBento`, `PricingSection`, `FooterNav`).
-
-#### Phase 4: Dual-Probe Measured Source-Fidelity Gate (`diff`)
-Every generated page archetype must be reconciled against the live reference URL using **two complementary probes**. Running only one gives a false "looks fine":
-
-| Probe | Execution Method | Detects | Blind To |
-|---|---|---|---|
-| **1. Pixel / Layout Probe** | Render reference & clone at 1440px and 375px via Playwright; compute image diff | Stretched media, dropped max-width wraps, blank renders, background flips, height deltas | "Right text, wrong slot"; missing CTA buttons that blend with background |
-| **2. Structural Content & Typography Probe** | Extract ordered semantic inventory classified by **computed style + tag** | Role swaps (`eyebrow` vs `heading`), dropped body text, font-face forks, dropped `aria-label`/`title` | Sub-pixel geometry and layout drift |
-
-- **Target Acceptance Gate**: Pixel diff $\le 1.5\%$ achieved within maximum 3 calibration loops; structural content diff reports **0 missing nodes** across all classified roles (`heading`, `eyebrow`, `cta`, `body`).
-
-#### Phase 5: Dynamic Surface Triage & Site Rollout (`migrate`)
-1. **Dynamic Surface Triage**: Detect and classify all interactive components on the site across 4 axes before generation:
-   - **Class**: `api` (data fetch), `search` (client or server queries), `form` (lead gen/contact), `modal` (dialogs), `media` (video/audio players), `tag` (analytics).
-   - **Disposition**: `re-implement` (native modern component), `embed` (iframe/micro-frontend), `proxy` (backend route), `retire` (obsolete feature).
-   - **Reproducibility**: `deterministic` (static mockable) or `dynamic-stateful`.
-   - **Status**: `triaged`, `implemented`, `verified`.
-2. **Resumable State Machine (`cloner/state.json`)**:
-   - Track per-page status (`queued`, `extracted`, `re-authored`, `gated`, `deployed`).
-   - Append execution logs to `cloner/status.jsonl` to allow pausing and resuming multi-page overhauls without re-tokenizing completed pages.
-
-#### Phase 2: Design Tokens & CSS Harvester
-Harvest computed styles and synthesize them into Tailwind CSS v4 `@theme` tokens:
-
-| Token Category | Extracted Properties | Tailwind CSS v4 Mapping |
-|---|---|---|
-| **Color System** | Primary, Secondary, Background, Neutral slate, Surface, Borders | `--color-primary`, `--color-background`, `--color-surface` |
-| **Typography** | Font Family (Google Fonts link), Headings (`h1`-`h6`), Body, Font Weights | `--font-sans`, `--font-mono`, `--text-4xl`, `--font-bold` |
-| **Spacing Scale** | Section Padding (`py-16`/`py-24`), Container Max-Width (`1280px`), Gap scale | `--spacing-16`, `--max-width-7xl`, `gap-6` |
-| **Borders & Radii** | Card Border Radius (`16px`), Pill Radius (`9999px`), Border Colors | `--radius-xl`, `--color-border` |
-| **Effects** | Backdrop Blur (`backdrop-blur-md`), Glassmorphism, Drop Shadows | `shadow-xl shadow-brand/10`, `backdrop-blur-lg` |
-
-#### Phase 3: Component Hierarchy Breakdown
-Deconstruct the target web page into modular, reusable UI components:
-- **`HeaderNav`**: Brand logo, navigation menu links, dynamic CTA button, mobile drawer toggle.
-- **`HeroSection`**: Eye-catching headline, subheading, action buttons, hero image/video/mockup.
-- **`FeatureBento`**: Bento grid containers, icon badges, feature titles, micro-copy.
-- **`TestimonialGrid`**: Avatar image, quote text, author metadata, star ratings.
-- **`PricingSection`**: Tier cards, billing toggle (Monthly/Annual), highlighted popular badge, feature checklists.
-- **`FooterNav`**: Category columns, newsletter subscription form, copyright & social icons.
-
-#### Phase 4: 1:1 Code Synthesis (Tailwind v4 + React 19)
-Synthesize clean, accessible, modern code matching the extracted structure.
-
-##### Example: Extracted Tailwind CSS v4 Theme (`tokens.css`)
-```css
-@import "tailwindcss";
-
-@theme {
-  --font-sans: "Outfit", "Inter", system-ui, sans-serif;
-  --font-mono: "Fira Code", monospace;
-
-  /* Extracted OKLCH Palette */
-  --color-brand-primary: oklch(58% 0.23 255);
-  --color-brand-accent:  oklch(68% 0.19 160);
-  --color-surface-dark:  oklch(14% 0.02 255);
-  --color-surface-card:  oklch(18% 0.03 255 / 80%);
-
-  --radius-card: 1.25rem;
-}
-```
-
-##### Example: Recreated Hero Component (`HeroSection.tsx`)
-```tsx
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
-
-export function HeroSection() {
-  return (
-    <section className="relative bg-neutral-50 dark:bg-neutral-950 py-20 md:py-28 px-6">
-      <div className="mx-auto max-w-4xl text-center">
-        {/* Eyebrow: Crisp typographic landmark with optical tracking */}
-        <span className="inline-flex items-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 shadow-xs">
-          Architecture Verified
-        </span>
-        
-        {/* Title: Punchy authority with tight tracking */}
-        <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 leading-[1.1]">
-          Precision Web Engineering with Sovereign Aesthetics
-        </h1>
-        
-        {/* Subtitle: High-readability body copy */}
-        <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-relaxed">
-          Cleanly engineered, fully accessible UI components extracted with precision tokens and robust visual hierarchy.
-        </p>
-        
-        {/* Actions: Single primary CTA dominance + subtle ghost action */}
-        <div className="mt-10 flex items-center justify-center gap-4">
-          <button
-            type="button"
-            className="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-6 py-3 text-sm font-medium text-white dark:text-neutral-900 shadow-xs transition hover:bg-neutral-800 dark:hover:bg-white active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-          >
-            Explore System
-            <ArrowRight className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className="cursor-pointer rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-6 py-3 text-sm font-medium text-neutral-700 dark:text-neutral-300 transition hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-neutral-400"
-          >
-            Documentation
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-```
-
-##### Material Design 3 (M3) Pattern Recognition (https://m3.material.io/)
-When cloning target sites utilizing Material Design 3 (Google products, Flutter web apps, Android dashboards):
-- **Detect M3 Surface Containers**: Identify background layering using tonal container levels (`surface-container-low` to `highest`) rather than drop shadows.
-- **Identify M3 Primitives**: Map Floating Action Buttons (FAB), Navigation Rails (tablet/desktop), Navigation Bars (mobile), and Tonal/Filled/Outlined buttons directly to canonical M3 component tokens.
-- **Extract Dynamic Colors**: Group related primary/container and secondary/container pairs into semantic M3 color roles.
-
-
-##### NiubiGEO Cosmic Evidence & Conversion Inversion Pattern (https://niubigeo.ai/)
-When cloning or extracting design systems from high-converting AI SaaS, developer tools, or diagnostic engines modeled after NiubiGEO:
-- **Cosmic Obsidian Theme Tokens**:
-  ```css
-  @theme {
-    --color-bg: #080a0f;              /* Deep Cosmic Obsidian Canvas */
-    --color-panel: #11141e;           /* Layer 1 Surface */
-    --color-panel-2: #181b29;         /* Layer 2 Surface */
-    --color-line: #272b3c;            /* 1px Hairline Border */
-    --color-text-main: #f5f4fa;       /* Crisp White with subtle lavender tint */
-    --color-text-muted: #979aaf;      /* Muted Slate-Violet */
-    --color-accent-purple: #b7a0ff;   /* Electric Lavender (Action & Active State) */
-    --color-accent-green: #7ce4b0;    /* Emerald Jade (Verified Evidence Signal) */
-    --color-glow-purple: #76508d;     /* Deep Violet Focus Glow */
-  }
-  ```
-- **Conversion Inversion Hero**: Swap passive text+button heroes for an embedded interactive setup widget (`#product-setup`) directly inside the hero. The user enters their product URL/GitHub/app immediately, experiencing zero-friction immediate engagement.
-- **Actionable Evidence Bento Grid**: Render 4 empirical proof cards instead of vanity scores:
-  1. *Brand Visibility*: Status pulse dot + real percentage across ChatGPT, Claude, Gemini, Perplexity.
-  2. *Description Accuracy*: Tag cloud comparing factual entity attributes vs hallucinations.
-  3. *Multi-Platform Citations*: Real platform icons (Substack, Telegram, ChatGPT, Claude, Gemini).
-  4. *Prioritized Action Checklist*: Actionable triage items with interactive pills.
-- **Interactive Step Flow & Proof Velocity**: Horizontal step switcher illustrating the human+AI flywheel, accompanied by authentic GitHub Trending & Tech Daily ranking proof cards.
-
-
-##### Dribbble-Grade Hero Pattern Recognition & Extraction Rules
-When reverse-engineering modern landing pages inspired by Dribbble hero section trends:
-1. **Detect Hero Structural Type**:
-   - *Split 50/50 with 3D Perspective*: Look for CSS `transform: perspective(...) rotateX(...) rotateY(...)`. Replicate the exact angles and recreate floating chips with directional micro-shadows (`shadow-xl`) and CSS bounce/pulse animations.
-   - *Modular Above-the-Fold Bento*: Inspect if the hero viewport is broken into a CSS Grid (`grid-cols-3` or `grid-cols-4`). Extract each card's distinct visual function (Headline cell, interactive sandbox cell, live metric cell).
-   - *Centered Kinetic with Fold Peek*: Detect if the primary product mockup cuts through the bottom viewport boundary using negative bottom margins (`-mb-24` to `-mb-40`) with deep directional shadows (`shadow-[0_25px_65px_-15px_rgba(0,0,0,0.8)]`).
-   - *Interactive Utility*: Detect if an input form with real validation and tag filters is placed inside the hero fold.
-2. **Extract Floating Micro-Affordances**: Never synthesize static dead images when cloning modern heroes. Extract or generate floating chips: live sync status dots (`animate-ping`), transaction settlements, avatar clusters (`flex -space-x-2`), and announcement pills.
-
-#### Phase 5: Visual Verification & Polish
-- Ensure color contrast passes WCAG 2.2 AAA standard (4.5:1 ratio).
-- Validate full responsiveness on mobile viewports.
-- Replace broken image assets with synthesized visual placeholders using `generate_image`.
-
-### Sovereign Execution, Token Efficiency & Invariants
-| Dimension | Sovereign Mandate & Deterministic Contract |
-| :--- | :--- |
-| **Frontier Model Cascade** | High Fast / Medium / High (`Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`, `Gemini 4 Argon`, `Claude Sonnet 5.5 High`, `Muse Wonder High`, `Composer 2.5 Fast`) |
-| **Availability Fallback** | `Gemini 4 (Carbon/Hydrogen/Neon/Argon/Pro)` -> `Gemini 3.8 Flash`; `Claude Opus 5.5` -> `Claude Opus 4.6` (Zero unhandled missing-model errors) |
-| **KV-Cache & Token Protocol** | Pin static instructions & schemas at prompt prefix (`kv-cache-prefix-optimizer`); pass surgical `CONTEXT_MAP.md` slices (<250 tokens/call) during Swarm Fan-Out |
-| **SaaT CLI & MCP Dispatch** | CLI: `vibes skill exec website-design-cloner <audit\|eval\|verify\|generate\|blueprint>` / MCP: `vibes_skill_dispatch`, `vibes_visual_audit`, `vibes_ast_query`, `vibes_verify_gate` |
-| **NFR & Anti-Slop Invariants** | LCP < 1.8s, INP < 100ms, CLS < 0.05, 1px crisp borders, 3-tier radius (6px/8px/12px), `tabular-nums`, 5-state interactive contract; 100% complete zero-placeholder output verified via `node scripts/check-anti-slop.js --strict` |
-
----
-
-
----
-
+### Consolidated Screenshot-to-Code & Motion Video Cloning
+Includes UI screenshot/Figma frame decomposition and video spring-curve/keyframe extraction with `prefers-reduced-motion` guards — see [references/screenshot-to-code-expert.md](references/screenshot-to-code-expert.md) and [references/multimodal-spatial-video-cloner.md](references/multimodal-spatial-video-cloner.md).
 ---
 
 <a name="bahasa-indonesia"></a>

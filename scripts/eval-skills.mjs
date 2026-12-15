@@ -34,7 +34,7 @@ const EVAL_SCENARIOS = [
   {
     id: 'ai-mcp-swarm',
     prompt: 'Create an MCP v1.x server with A2A agent card and adaptive model cascade routing',
-    expectedSkills: ['mcp-server-architect', 'a2a-agent-protocol-expert', 'adaptive-model-cascade']
+    expectedSkills: ['mcp-server-architect', 'a2a-agent-protocol-expert', 'llm-finops-router']
   },
   {
     id: 'reverse-security',
@@ -203,7 +203,8 @@ const SYNONYM_MAP = {
   argocd: ['kubernetes', 'gitops'],
   sbom: ['supply-chain', 'cyclonedx'],
   wgsl: ['glsl', 'shader', 'webgpu'],
-  expo: ['mobile-expo', 'react-native']
+  expo: ['mobile-expo', 'react-native'],
+  cascade: ['llm-finops-router', 'adaptive', 'routing']
 };
 
 function expandPromptTokens(rawTokens) {

@@ -307,3 +307,77 @@ export async function settleDokuPaymentAtomically(
   return { settled: true, reason: 'SETTLED' };
 }
 ```
+
+<a name="blueprint-5"></a>
+## Blueprint 5: Response Body Highlights
+
+```json
+{
+  "message": ["SUCCESS"],
+  "response": {
+    "order": {
+      "amount": "150000",
+      "invoice_number": "INV-20261003-0001",
+      "session_id": "5f6304ca900144c7a4fcf802ad6c0898"
+    },
+    "payment": {
+      "url": "https://sandbox.doku.com/checkout-link-v2/5f6304ca900144c7a4fcf802ad6c0898...",
+      "token_id": "5f6304ca900144c7a4fcf802ad6c08982024...",
+      "payment_due_date": 60,
+      "expired_date": "20261003104531"
+    }
+  }
+}
+```
+
+<a name="blueprint-6"></a>
+## Blueprint 6: Approach A: Modal Overlay (Pop-Up Mode)
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Mandatory for responsive modal scaling -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://sandbox.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"></script>
+</head>
+<body>
+  <button id="pay-button" class="btn-primary">Pay with DOKU</button>
+
+  <script>
+    document.getElementById('pay-button').addEventListener('click', async () => {
+      // 1. Fetch payment URL from your backend
+      const res = await fetch('/api/checkout/initiate', { method: 'POST' });
+      const data = await res.json();
+
+      // 2. Open DOKU Checkout modal overlay
+      if (data.paymentUrl) {
+        window.loadJokulCheckout(data.paymentUrl);
+      }
+    });
+  </script>
+</body>
+</html>
+```
+
+<a name="blueprint-7"></a>
+## Blueprint 7: Blueprint 7
+
+```typescript
+export function generateSnapTransactionalSignature(
+  method: string,
+  endpointPath: string,
+  accessToken: string,
+  timestamp: string,
+  clientSecret: string,
+  body?: object
+): string {
+  let bodyHash = '';
+  if (body && ['POST', 'PUT', 'PATCH'].includes(method.toUpperCase())) {
+    bodyHash = crypto.createHash('sha256').update(JSON.stringify(body), 'utf8').digest('hex').toLowerCase();
+  }
+
+  const stringToSign = `${method.toUpperCase()}:${endpointPath}:${accessToken}:${bodyHash}:${timestamp}`;
+  return crypto.createHmac('sha512', clientSecret).update(stringToSign, 'utf8').digest('base64');
+}
+```
