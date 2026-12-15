@@ -1,4 +1,4 @@
-# Product Hunt Launch Kit – VibesPlug Pro (v5.1.0)
+# Product Hunt Launch Kit – VibesPlug Pro (v5.1.1)
 
 A complete, high-converting launch asset package for launching VibesPlug Pro on Product Hunt.
 

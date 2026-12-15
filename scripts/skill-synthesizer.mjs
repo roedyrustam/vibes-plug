@@ -12,7 +12,7 @@
  *   vibes learn <skill-name> [--from-repo <dir>] [--category <domain>]
  * 
  * @author Roedy Rustam
- * @version 5.1.0
+ * @version 5.1.1
  */
 
 import fs from 'node:fs/promises';

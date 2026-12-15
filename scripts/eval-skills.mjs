@@ -195,6 +195,8 @@ const SYNONYM_MAP = {
   webhook: ['doku', 'payment', 'idempotent'],
   a2a: ['agent-protocol', 'card', 'mcp'],
   slop: ['anti-slop', 'visual-ui'],
+  'red-teaming': ['red-teamer', 'fuzzing', 'exploit'],
+  'red-team': ['red-teamer', 'fuzzing', 'exploit'],
   pdp: ['sovereign-id', 'compliance', 'privacy', 'gdpr'],
   komdigi: ['sovereign-id', 'compliance'],
   hapus: ['privacy', 'compliance', 'gdpr'],

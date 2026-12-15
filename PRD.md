@@ -1,6 +1,6 @@
 # 📋 Product Requirements Document (PRD): Skill-as-a-Tool (SaaT) Engine
 **Product**: `vibes-plug` Skill Supercharger & Tool Execution Engine  
-**Version**: 5.1.0  
+**Version**: 5.1.1  
 **Status**: APPROVED ARCHITECTURE  
 **Target Release**: Q4 2026  
 

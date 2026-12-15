@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-dispatcher.mjs
- * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine (v5.1.0)
+ * Universal Skill-as-a-Tool (SaaT) Execution Dispatcher & Pipeline Chain Engine (v5.1.1)
  *
  * Bridges all 183 declarative skills in `skills/` with deterministic runtime execution
  * across 8 specialized domain adapters (database, frontend, api, security, tdd, ai-mcp,

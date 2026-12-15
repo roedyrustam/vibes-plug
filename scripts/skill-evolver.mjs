@@ -8,7 +8,7 @@
  * (Antigravity, Claude Code, Cursor, Codex, Windsurf) with 0 placeholders.
  * 
  * @author Roedy Rustam
- * @version 5.1.0
+ * @version 5.1.1
  */
 
 import fs from 'node:fs/promises';

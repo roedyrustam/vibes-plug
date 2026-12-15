@@ -19,7 +19,7 @@
  *   vibes bridge [status|sync|bundle]
  * 
  * @author Roedy Rustam
- * @version 5.1.0
+ * @version 5.1.1
  */
 
 import fs from 'node:fs/promises';

@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS tenants (
 CREATE TABLE IF NOT EXISTS skill_registry (
     skill_id VARCHAR(128) PRIMARY KEY,
     domain VARCHAR(64) NOT NULL,
-    version VARCHAR(32) NOT NULL DEFAULT '5.1.0',
+    version VARCHAR(32) NOT NULL DEFAULT '5.1.1',
     capabilities JSONB NOT NULL DEFAULT '[]'::jsonb,
     is_tool_backed BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

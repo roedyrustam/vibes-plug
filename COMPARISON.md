@@ -4,7 +4,7 @@
 
 **How does VibesPlug Pro compare to other AI coding agent tools?**
 
-*Last updated: December 2026 • v5.1.0 (183 Skills)*
+*Last updated: December 2026 • v5.1.1 (183 Skills)*
 </div>
 
 ---

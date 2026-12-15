@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Vibes-Plug KV-Cache Prefix Compiler (2026 Edition - v5.1.0)
+ * Vibes-Plug KV-Cache Prefix Compiler (2026 Edition - v5.1.1)
  *
  * Enforces byte-deterministic instruction prefixes across all frontier models:
  * - Google Gemini (Context Caching & TTFT reduction)

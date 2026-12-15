@@ -117,7 +117,7 @@ export function runVerifySync() {
     'index.js'
   ];
 
-  const staleVersions = ['4.8.0', '4.9.0', '5.0.0'].filter((v) => v !== meta.version);
+  const staleVersions = ['4.8.0', '4.9.0', '5.0.0', '5.1.0'].filter((v) => v !== meta.version);
   const staleCounts = [178, 179].filter((c) => c !== meta.skillCount);
 
   for (const rel of guardedFiles) {

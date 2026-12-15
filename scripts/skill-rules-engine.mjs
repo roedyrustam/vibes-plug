@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * scripts/skill-rules-engine.mjs
- * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v5.1.0)
+ * Sovereign Fine-Grained Skill Rules Engine & Contextual Auto-Router (v5.1.1)
  *
  * Bridges declarative knowledge across all 183 skills with:
  * 1. Per-Skill Deterministic AST/Regex Guardrails (React 19, Next.js 16, Vue 3.5, Svelte 5,

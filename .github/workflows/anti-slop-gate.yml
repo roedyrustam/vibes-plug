@@ -98,7 +98,7 @@ jobs:
         if: runner.os != 'Windows'
 
       - name: Run Full CLI, Studio, Security & Engine Test Suite
-        run: node --test scripts/test-cli.mjs tests/sprint1-security-hooks.test.mjs tests/sprint2-modularization.test.mjs tests/sprint3-real-engines.test.mjs
+        run: node --test --test-concurrency=1 scripts/test-cli.mjs tests/sprint1-security-hooks.test.mjs tests/sprint2-modularization.test.mjs tests/sprint3-real-engines.test.mjs
 
       - name: Run Autonomous CI Healer Diagnostics on Failure
         if: failure()

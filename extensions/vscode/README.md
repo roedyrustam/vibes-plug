@@ -31,9 +31,9 @@ cd extensions/vscode
 vsce package
 
 # 3. Install in VSCode / Cursor
-code --install-extension vibes-plug-companion-5.1.0.vsix
+code --install-extension vibes-plug-companion-5.1.1.vsix
 # or in Cursor:
-cursor --install-extension vibes-plug-companion-5.1.0.vsix
+cursor --install-extension vibes-plug-companion-5.1.1.vsix
 ```
 
 ### Option B: Local Development / Debugging

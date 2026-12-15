@@ -1,8 +1,8 @@
 {
-  "schema": "vibes-skill-slices/v5.1.0",
-  "version": "5.1.0",
-  "compiledAt": "2026-12-15T04:39:56.333Z",
-  "contentDigest": "91054754769d986b8a0235c7cdcd59e5a45b9717712232eb7e8afc219c14aaf9",
+  "schema": "vibes-skill-slices/v5.1.1",
+  "version": "5.1.1",
+  "compiledAt": "2026-12-15T04:53:46.910Z",
+  "contentDigest": "3424d6ddf8eb4c4840d1d79c9b2203292633c9ff3e291d6c3bfe589f3cf433b3",
   "totalSkills": 183,
   "totalCodeBlueprints": 1004,
   "domains": {
@@ -233,8 +233,8 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 610777,
-    "compiledSlicesTokensApprox": 138540,
+    "fullRegistryTokensApprox": 610788,
+    "compiledSlicesTokensApprox": 138546,
     "avgTokensPerSlice": 757,
     "tokenReductionPercent": "77%"
   },
@@ -2399,7 +2399,7 @@
       "skill": "autonomous-red-teamer",
       "version": "4.8.0",
       "domain": "testing-security",
-      "description": "Dynamic security fuzzing, exploit generation (XSS, SQLi), and patches",
+      "description": "Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches",
       "actions": [
         "fuzz",
         "audit",

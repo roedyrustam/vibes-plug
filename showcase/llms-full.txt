@@ -4,7 +4,7 @@
 > Official Website: https://vibes-plug.vercel.app/
 > GitHub: https://github.com/roedyrustam/vibes-plug
 > Author: Roedy Rustam
-> Version: 5.1.0
+> Version: 5.1.1
 
 ---
 
@@ -326,8 +326,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `autonomous-red-teamer` (v4.8.0)
 - **Native Prompt Trigger**: `@autonomous-red-teamer`
-- **English Summary**: Dynamic security fuzzing, exploit generation (XSS, SQLi), and patches
-- **Indonesian Summary**: Fuzzing keamanan dinamis, eksploitasi (XSS, SQLi), dan patch otomatis.
+- **English Summary**: Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches
+- **Indonesian Summary**: Red-teaming keamanan otonom, fuzzing dinamis, eksploitasi (XSS, SQLi), dan patch otomatis.
 - **Tags**: #autonomous, #red, #teamer, #security
 - **Repository Path**: [`skills/autonomous-red-teamer/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/autonomous-red-teamer/SKILL.md)
 

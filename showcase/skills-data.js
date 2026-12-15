@@ -472,8 +472,8 @@ export const SKILLS_DATA = [
     "version": "4.8.0",
     "author": "Roedy Rustam",
     "trigger": "@autonomous-red-teamer",
-    "summaryEn": "Dynamic security fuzzing, exploit generation (XSS, SQLi), and patches",
-    "summaryId": "Fuzzing keamanan dinamis, eksploitasi (XSS, SQLi), dan patch otomatis.",
+    "summaryEn": "Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches",
+    "summaryId": "Red-teaming keamanan otonom, fuzzing dinamis, eksploitasi (XSS, SQLi), dan patch otomatis.",
     "tags": [
       "autonomous",
       "red",

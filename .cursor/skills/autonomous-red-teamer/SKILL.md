@@ -1,6 +1,6 @@
 ---
 name: autonomous-red-teamer
-description: "Dynamic security fuzzing, exploit generation (XSS, SQLi), and patches / Fuzzing keamanan dinamis, eksploitasi (XSS, SQLi), dan patch otomatis."
+description: "Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches / Red-teaming keamanan otonom, fuzzing dinamis, eksploitasi (XSS, SQLi), dan patch otomatis."
 author: "Roedy Rustam"
 version: "4.8.0"
 

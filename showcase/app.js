@@ -784,7 +784,7 @@ Enforce deep reasoning prior to code generation:
   trae: {
     file: '.traerules',
     code: `# Trae IDE Universal Bridge
-ecosystem: vibes-plug-v5.1.0
+ecosystem: vibes-plug-v5.1.1
 skills_total: ${SKILLS_DATA.length}
 orchestrator: zero-to-prod-orchestrator
 quality_gate: sovereign-anti-slop-strict
@@ -1112,7 +1112,7 @@ export function initShowcase() {
 
   // Welcome terminal line
   appendTerminalLine(`
-<span class="term-badge term-badge-cyan">VIBES-PLUG v5.1.0</span> Sovereign AI Agent Swarm & Skill Ecosystem
+<span class="term-badge term-badge-cyan">VIBES-PLUG v5.1.1</span> Sovereign AI Agent Swarm & Skill Ecosystem
 Type '<span class="term-cmd">help</span>' or click any preset badge above to simulate real agent workflows.
 `);
 }

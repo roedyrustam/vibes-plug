@@ -1,6 +1,6 @@
 # Vibes-Plug Skills Catalog (183 Skills)
 
-*Universal AI Agent Swarm Architecture (v5.1.0)*
+*Universal AI Agent Swarm Architecture (v5.1.1)*
 
 | Skill Name | Version | Description |
 | :--- | :---: | :--- |
@@ -30,7 +30,7 @@
 | `async-queue-temporal-expert` | `4.8.0` | Async queues & durable sagas: BullMQ v5, Trigger.dev, and Temporal.io / Antrean async & workflow tahan-gagal: BullMQ, Trigger.dev, Temporal. |
 | `authentication-identity-expert` | `4.8.0` | Authentication, authorization (RBAC/ABAC), OAuth2, Clerk, and Auth.js / Autentikasi, otorisasi (RBAC/ABAC), OAuth2, Clerk, dan Auth.js. |
 | `autonomous-api-drift-healer` | `4.8.0` | Autonomous API schema drift detection and breaking change healing / Deteksi drift skema API otonom dan perbaikan breaking change. |
-| `autonomous-red-teamer` | `4.8.0` | Dynamic security fuzzing, exploit generation (XSS, SQLi), and patches / Fuzzing keamanan dinamis, eksploitasi (XSS, SQLi), dan patch otomatis. |
+| `autonomous-red-teamer` | `4.8.0` | Autonomous security red-teaming, dynamic fuzzing, exploit generation (XSS, SQLi), and patches / Red-teaming keamanan otonom, fuzzing dinamis, eksploitasi (XSS, SQLi), dan patch otomatis. |
 | `autonomous-tdd-debugger` | `4.8.0` | Autonomous TDD test runner, stack trace analysis, and code self-heal / Runner tes TDD otonom, analisis stack trace, dan self-healing kode. |
 | `biome-linter-formatter-expert` | `4.8.0` | Biome Rust linter & formatter, ESLint/Prettier migration, and tooling / Linter & formatter Biome Rust, migrasi ESLint/Prettier, dan tooling. |
 | `blockchain-web3-expert` | `4.8.0` | Web3 and dApp integration: viem, wagmi v2, ethers.js, and contracts / Integrasi Web3 dan dApp: viem, wagmi v2, ethers.js, dan smart contracts. |

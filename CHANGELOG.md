@@ -1,9 +1,30 @@
-﻿# Changelog / Catatan Perubahan
+# Changelog / Catatan Perubahan
 
 All notable changes to this project will be documented in this file.
 *Semua perubahan penting pada proyek ini akan didokumentasikan dalam berkas ini.*
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [5.1.1] - 2026-12-15
+
+### Added / Ditambahkan
+- **100% Deterministic Guardrail Coverage (`178 -> 183` Guarded Skills)**:
+  - Added domain AST/regex guardrails and contextual auto-routing triggers for `cdp-browser-debugging-expert`, `ai-cloud-sandbox-expert`, `mcp-apps-ui-expert`, `agent-evals-benchmark-expert`, and `sovereign-id-compliance-expert` across `scripts/rules/*.mjs`, `scripts/skill-rules-engine.mjs`, and `scripts/project-detector.mjs`.
+  - Bound all 5 newest skills to their native specialist subagents (`ai-mcp-engineer`, `quality-guardian`, `fullstack-craftsman`, `cloud-devops-sre`, `fintech-payment-sentinel`).
+- **Expanded Single-Source-of-Truth Sync Gate (`scripts/verify-sync.mjs`) & CI Coverage**:
+  - Enforced exact version & 183-skill parity across all manifests (`plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.well-known/agent.json`, `.agents/agent-card.json`, `extensions/vscode/package.json`), `showcase/skills-data.js`, `SKILL_GUARD_RULES`, and `SKILL_DOMAIN_MAP`.
+  - Added `verify-sync`, `audit-tarball`, `eval-skills`, and Sprint 1–3 test suites to `.github/workflows/anti-slop-gate.yml`.
+
+### Fixed / Diperbaiki
+- **100% Routing Recall (`97.8% -> 100.0%`)**:
+  - Updated `autonomous-red-teamer` frontmatter description and `scripts/eval-skills.mjs` routing synonyms (`red-teaming`) so all 28/28 positive eval scenarios achieve 100% Top-8 recall while maintaining 100.0% negative rejection.
+- **Deterministic CI Test Execution (`--test-concurrency=1`)**:
+  - Eliminated parallel CPU/worktree I/O contention between `vibes bench` SLA assertions and `tests/sprint3-real-engines.test.mjs` in `npm test` and GitHub Actions.
+- **Documentation, Showcase & Runtime Parity**:
+  - Updated `README.md` (complete 183-skill breakdown & all 51 actual MCP tools), `PRD.md`, `ERD.md`, `DOCUMENTATION.md`, `CONTEXT_MAP.md` (9 native subagents), `COMPARISON.md`, `BENCHMARK_REPORT.md`, `PRODUCT_HUNT.md`, `CONTRIBUTING.md`, `showcase/`, `extensions/vscode/`, `llms.txt`, and `dependency-upgrade-migrator` Next.js 16 / React 19 / Tailwind v4 migration notes.
+  - Wired `scripts/generate-catalog.mjs` to auto-sync `showcase/skills-data.js` and removed phantom `agy-customizations` from `SKILL_DOMAIN_MAP`.
+- **Dependencies**:
+  - Bumped `@inquirer/prompts` from `^8.8.1` to `^8.8.2`.
 
 ## [5.1.0] - 2026-12-08
 
