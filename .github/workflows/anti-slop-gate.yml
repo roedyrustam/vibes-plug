@@ -33,7 +33,7 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Validate 183 Skills Ecosystem, Sync Gate & Routing Evals
+      - name: Validate 160 Skills Ecosystem, Sync Gate & Routing Evals
         run: |
           node scripts/verify-sync.mjs
           node scripts/audit-graph.mjs
@@ -41,6 +41,8 @@ jobs:
           node scripts/verify-skill-snippets.mjs
           node scripts/audit-tarball.mjs
           node scripts/eval-skills.mjs
+          node scripts/eval-ab.mjs --mode=offline
+          node scripts/check-ecosystem-freshness.mjs --offline
 
       - name: Run Sovereign Anti-Slop Strict Audit (Zero Slop Standard)
         run: node scripts/check-anti-slop.js --strict

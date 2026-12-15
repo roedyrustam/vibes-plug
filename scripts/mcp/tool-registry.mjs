@@ -96,6 +96,11 @@ export const TOOLS = [
           enum: ['full', 'compact'],
           description: 'Optional retrieval mode: full (SKILL.md) or compact (<350-token pre-compiled micro-slice).'
         },
+        tier: {
+          type: 'string',
+          enum: ['reasoning', 'balanced', 'fast'],
+          description: 'Optional model-adaptive payload shaping tier: reasoning (ultra-lean ~130-200t delta invariants), balanced (compact slice), or fast (slice + primary blueprint + checklist).'
+        },
         lang: {
           type: 'string',
           enum: ['full', 'en', 'id'],
@@ -144,8 +149,12 @@ export const TOOLS = [
       properties: {
         action: {
           type: 'string',
-          enum: ['record', 'query', 'prune', 'checkpoint', 'list'],
-          description: 'Memory action to perform.'
+          enum: ['record', 'query', 'prune', 'checkpoint', 'list', 'promote-rule'],
+          description: 'Memory action to perform (including promote-rule to add a declarative rule to .vibes/local-rules.json).'
+        },
+        rule: {
+          type: 'object',
+          description: 'Declarative local guardrail rule { id, name, pattern, flags, severity, remediation, extensions } for action: promote-rule.'
         },
         text: {
           type: 'string',
@@ -681,6 +690,15 @@ export const TOOLS = [
         apply: {
           type: 'boolean',
           description: 'Whether to automatically install recommended skills to .agents/skills/ in target directory (default: false).'
+        },
+        writeProfile: {
+          type: 'boolean',
+          description: 'Whether to write a lean .vibesrc.json dynamic workspace profile locking 10-18 active skills.'
+        },
+        tier: {
+          type: 'string',
+          enum: ['reasoning', 'balanced', 'fast'],
+          description: 'Target model tier written into .vibesrc.json when writeProfile is true.'
         }
       }
     }
@@ -716,13 +734,29 @@ export const TOOLS = [
       properties: {
         action: {
           type: 'string',
-          enum: ['status', 'list', 'set'],
-          description: 'Action: status (current profile), list (available profiles & token savings), set (switch active profile).'
+          enum: ['status', 'list', 'set', 'auto'],
+          description: 'Action: status (current profile), list (available profiles & token savings), set (switch active profile), auto (recommend/switch profile from filePath/prompt/code context).'
         },
         profile: {
           type: 'string',
           enum: ['core', 'frontend', 'backend', 'security', 'ai-mcp', 'full'],
           description: 'Target profile to activate (when action: set).'
+        },
+        filePath: {
+          type: 'string',
+          description: 'File path hint used by action: auto (e.g. migration.sql, Button.tsx, Dockerfile).'
+        },
+        prompt: {
+          type: 'string',
+          description: 'Task prompt hint used by action: auto.'
+        },
+        code: {
+          type: 'string',
+          description: 'Optional code snippet hint used by action: auto.'
+        },
+        apply: {
+          type: 'boolean',
+          description: 'When action: auto, whether to immediately activate the recommended profile and emit tools/list_changed (default: true).'
         }
       },
       required: ['action']
@@ -1174,6 +1208,46 @@ export function getFilteredTools(profileName = currentActiveProfile) {
   }
   const allowed = new Set(profile.tools);
   return TOOLS.filter(t => allowed.has(t.name));
+}
+
+/**
+ * Deterministically recommends the optimal MCP tool profile for active file/prompt/code context.
+ * @param {{ filePath?: string, prompt?: string, code?: string }} [context]
+ * @returns {{ profile: string, reason: string }}
+ */
+export function recommendToolProfileForContext({ filePath = '', prompt = '', code = '' } = {}) {
+  const f = String(filePath || '').toLowerCase();
+  const p = String(prompt || '').toLowerCase();
+  const c = String(code || '').toLowerCase();
+  const combined = `${f}\n${p}\n${c}`;
+
+  if (
+    /dockerfile|docker-compose|compose\.yaml|\.github\/workflows|\.fga$|sandbox|webauthn|passkey|uu\s*pdp|security\s*audit|red\s*team|ssrf|sbom|cosign/.test(combined)
+  ) {
+    return { profile: 'security', reason: 'Detected security, DevOps/CI-CD, FGA, passkeys, or supply-chain audit context.' };
+  }
+
+  if (
+    /@modelcontextprotocol|mcp|swarm|agent\s*eval|promptfoo|deepeval|kv-cache|llm\s*router|a2a\s*card|speculative\s*consensus/.test(combined)
+  ) {
+    return { profile: 'ai-mcp', reason: 'Detected MCP, multi-agent swarm, evaluation, or LLM orchestration context.' };
+  }
+
+  if (
+    /\.(sql|prisma|go|rs|py)$/.test(f) ||
+    /\b(create\s+table|alter\s+table|row\s+level\s+security|drizzle|prisma|postgres|supabase|sqlc|axum|fastapi|migration)\b/.test(combined)
+  ) {
+    return { profile: 'backend', reason: 'Detected SQL, database schema, migration, or backend systems context.' };
+  }
+
+  if (
+    /\.(tsx|jsx|vue|svelte|astro|css|html)$/.test(f) ||
+    /\b(react|next\.?js|tailwind|wcag|a11y|component|visual\s*ui|css\s*@theme)\b/.test(combined)
+  ) {
+    return { profile: 'frontend', reason: 'Detected UI component, CSS, Next.js/React, or accessibility context.' };
+  }
+
+  return { profile: 'core', reason: 'General workspace task matched ultra-lean core substrate.' };
 }
 
 export const MCP_RESOURCES = [

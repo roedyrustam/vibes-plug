@@ -285,11 +285,17 @@ async function main() {
   const args = process.argv.slice(2);
   let targetDir = process.cwd();
   let apply = false;
+  let initProfile = false;
+  let tier = 'balanced';
   let jsonOutput = false;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--apply') {
       apply = true;
+    } else if (args[i] === '--init') {
+      initProfile = true;
+    } else if (args[i].startsWith('--tier=')) {
+      tier = args[i].split('=')[1] || 'balanced';
     } else if (args[i] === '--json') {
       jsonOutput = true;
     } else if (!args[i].startsWith('-')) {
@@ -298,6 +304,13 @@ async function main() {
   }
 
   const result = await detectProjectStack(targetDir);
+
+  if (initProfile) {
+    const { generateWorkspaceProfile, writeWorkspaceProfile } = await import('./lib/workspace-profile.mjs');
+    const profile = await generateWorkspaceProfile(targetDir, { tier });
+    const rcPath = await writeWorkspaceProfile(targetDir, profile);
+    result.workspaceProfile = { written: true, path: rcPath, profile };
+  }
 
   if (apply) {
     const installResult = await applyDetectedSkills(targetDir, result.recommendedSkills);
@@ -326,6 +339,10 @@ async function main() {
   console.log('\nRecommended Skill Bundle:');
   for (const s of result.recommendedSkills) {
     console.log(`  ✅ \x1b[32m${s}\x1b[0m`);
+  }
+
+  if (initProfile && result.workspaceProfile) {
+    console.log(`\n📌 Generated Workspace Profile: ${result.workspaceProfile.path} (${result.workspaceProfile.profile.activeSkills.length} active skills, toolProfile=${result.workspaceProfile.profile.toolProfile}, tier=${result.workspaceProfile.profile.modelTier})`);
   }
 
   if (apply && result.installation) {

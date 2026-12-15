@@ -8,7 +8,7 @@ export const DATA_CLOUD_FINTECH_GUARD_RULES = Object.freeze({
       id: 'DB_MISSING_RLS_ON_TABLE',
       severity: 'ERROR',
       name: 'PostgreSQL Table Created Without Row Level Security',
-      regex: /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+[\w."]+[\s\S]+?;(?![\s\S]*ENABLE\s+ROW\s+LEVEL\s+SECURITY)/i,
+      regex: /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+[\w."]+[^;]+;(?![\s\S]*ENABLE\s+ROW\s+LEVEL\s+SECURITY)/i,
       remediation: 'Enable Row Level Security (ALTER TABLE <name> ENABLE ROW LEVEL SECURITY;) and define tenant isolation policies.'
     },
     {

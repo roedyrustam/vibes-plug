@@ -1653,6 +1653,8 @@ Commands:
   stats [--json]            Unified cockpit summary (FinOps, KV-Cache, Routing Recall, Memory & Supply-Chain)
   bench [--json]            Run the 7-engine performance benchmark suite & regression fuzzer
   bench:skills [--json]     Evaluate domain routing recall & skill-slice token compression
+  eval:ab [--mode=offline|live] [--tier=reasoning|balanced|fast] [--json] Run A/B outcome benchmark (Baseline vs Vibes-Plug)
+  freshness [--offline] [--markdown] [--json] Check npm & framework version freshness across tracked skills
   budget <task|file> [--json] Dynamic token budget optimizer & multi-provider complexity scorer
   drift [skill] [--json]    Automated Skill Health & Framework Drift Monitor (2026 Gold Standard)
   monitor [--once] [--json] Interactive terminal cockpit & live swarm telemetry monitor
@@ -1696,7 +1698,11 @@ Commands:
   docs [markdown|json|llms] Export catalog or compile LLMO (llms.txt) specifications
   studio [--port <n>]       Launch local web Studio Cockpit dashboard (visual ${ECOSYSTEM_META.skillCount}-skill explorer)
   showcase [--port <n>]     Launch public Web Showcase with interactive skill explorer & terminal simulator
-  detect [dir] [--apply]    Smart Project Stack Detector: auto-detect frameworks & recommend skill bundle
+  detect [dir] [--apply] [--init] Smart Project Stack Detector & .vibesrc.json profile initializer
+  profile [init|status|sync|prune] [--tier=reasoning|balanced|fast] Manage dynamic workspace profile (.vibesrc.json)
+  guard:promote --id=<id> --name="<n>" --pattern="<re>" --remediation="<fix>" Promote bug fix to .vibes/local-rules.json
+  guard:list [--json]       List active project-local guardrail rules
+  guard:remove <id>         Remove a project-local guardrail rule
   evolve <name> [options]   Autonomous Skill & Codex Evolver: synthesize skills & multi-platform codex rules
   telemetry [status|enable|disable] View or toggle anonymous usage telemetry
   help                      Show this help menu
@@ -2373,6 +2379,87 @@ Platform Eligibility & Economics:
   Opt-out      : Run \`vibes telemetry disable\` or set \`DO_NOT_TRACK=1\`
 `);
     }
+    break;
+  }
+  case 'eval:ab': {
+    rl.close();
+    const { spawnSync } = await import('child_process');
+    const child = spawnSync(process.execPath, [path.join(PLUGIN_ROOT, 'scripts', 'eval-ab.mjs'), ...args.slice(1)], { stdio: 'inherit', cwd: PLUGIN_ROOT });
+    process.exit(child.status ?? 0);
+    break;
+  }
+  case 'freshness': {
+    rl.close();
+    const { spawnSync } = await import('child_process');
+    const child = spawnSync(process.execPath, [path.join(PLUGIN_ROOT, 'scripts', 'check-ecosystem-freshness.mjs'), ...args.slice(1)], { stdio: 'inherit', cwd: PLUGIN_ROOT });
+    process.exit(child.status ?? 0);
+    break;
+  }
+  case 'profile': {
+    rl.close();
+    const sub = (args[1] && !args[1].startsWith('-')) ? args[1].toLowerCase() : 'status';
+    const isJson = args.includes('--json');
+    const tierFlag = args.find((a) => a.startsWith('--tier='))?.split('=')[1];
+    const targetDir = process.cwd();
+    const {
+      loadWorkspaceProfile,
+      generateWorkspaceProfile,
+      writeWorkspaceProfile,
+      syncWorkspaceProfileWithGitDiff
+    } = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'lib', 'workspace-profile.mjs')).href);
+
+    if (sub === 'init') {
+      const profile = await generateWorkspaceProfile(targetDir, { tier: tierFlag || 'balanced' });
+      const rcPath = await writeWorkspaceProfile(targetDir, profile);
+      console.log(isJson ? JSON.stringify({ success: true, path: rcPath, profile }, null, 2) : `✅ Initialized .vibesrc.json at ${rcPath} (${profile.activeSkills.length} active skills, tier=${profile.modelTier}, toolProfile=${profile.toolProfile})`);
+    } else if (sub === 'sync' || sub === 'prune') {
+      const syncRes = await syncWorkspaceProfileWithGitDiff(targetDir, { tier: tierFlag });
+      console.log(isJson ? JSON.stringify({ success: true, ...syncRes }, null, 2) : `✅ Synced .vibesrc.json: +${syncRes.added.length} added, -${syncRes.pruned.length} pruned (${syncRes.activeSkills.length} active skills, toolProfile=${syncRes.toolProfile})`);
+    } else {
+      const existing = await loadWorkspaceProfile(targetDir);
+      if (isJson) {
+        console.log(JSON.stringify({ exists: Boolean(existing), profile: existing }, null, 2));
+      } else if (!existing) {
+        console.log('ℹ️  No .vibesrc.json found in current directory. Run `vibes profile init` to create one.');
+      } else {
+        console.log(`📌 Workspace Profile (.vibesrc.json): ${existing.activeSkills?.length || 0} active skills | tier=${existing.modelTier} | toolProfile=${existing.toolProfile}`);
+      }
+    }
+    break;
+  }
+  case 'guard:promote': {
+    rl.close();
+    const isJson = args.includes('--json');
+    const getArgVal = (prefix) => args.find((a) => a.startsWith(prefix))?.slice(prefix.length) || '';
+    const { promoteLocalGuardRule } = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'lib', 'local-guardrails.mjs')).href);
+    const res = await promoteLocalGuardRule({
+      id: getArgVal('--id='),
+      name: getArgVal('--name='),
+      pattern: getArgVal('--pattern='),
+      flags: getArgVal('--flags='),
+      severity: getArgVal('--severity=') || 'ERROR',
+      remediation: getArgVal('--remediation='),
+      extensions: getArgVal('--ext='),
+      skill: getArgVal('--skill=') || 'local-project'
+    }, process.cwd());
+    console.log(isJson ? JSON.stringify(res, null, 2) : `✅ Promoted local guardrail [${res.rule.id}] (${res.totalLocalRules} total rule(s)) -> ${res.rulesFile}`);
+    break;
+  }
+  case 'guard:list': {
+    rl.close();
+    const isJson = args.includes('--json');
+    const { listLocalGuardRules } = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'lib', 'local-guardrails.mjs')).href);
+    const rules = await listLocalGuardRules(process.cwd());
+    console.log(isJson ? JSON.stringify({ count: rules.length, rules }, null, 2) : `🛡️  Local Guardrail Rules (${rules.length}):\n` + rules.map((r) => `  • [${r.severity}] ${r.id}: ${r.name}`).join('\n'));
+    break;
+  }
+  case 'guard:remove': {
+    rl.close();
+    const isJson = args.includes('--json');
+    const ruleId = args[1];
+    const { removeLocalGuardRule } = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'lib', 'local-guardrails.mjs')).href);
+    const res = await removeLocalGuardRule(ruleId, process.cwd());
+    console.log(isJson ? JSON.stringify(res, null, 2) : (res.removed ? `✅ Removed local guardrail [${res.id}]` : `ℹ️  Rule [${res.id}] not found`));
     break;
   }
   default:

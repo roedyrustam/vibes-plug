@@ -45,7 +45,12 @@ vibes-plug/
 │   ├── mcp-server.mjs              # FastMCP server exposing vibes_* tools & vibes_skill_dispatch
 │   └── vibes.mjs                   # CLI interface (init, doctor, skill exec/chain/slice, test, guard)
 ├── scripts/
-│   ├── skill-dispatcher.mjs        # Universal SaaT runtime & Autonomous Skill Composition Chains
+│   ├── skill-dispatcher.mjs        # Universal SaaT runtime, model-adaptive tier shaping & verifier runner
+│   ├── lib/
+│   │   ├── workspace-profile.mjs   # Zero-config .vibesrc.json workspace profile & git-diff auto-prune
+│   │   └── local-guardrails.mjs    # Project-local declarative guardrails (.vibes/local-rules.json)
+│   ├── eval-ab.mjs                 # A/B outcome benchmark (Baseline vs Vibes-Plug across 12 2026 traps)
+│   ├── check-ecosystem-freshness.mjs # 30-package npm & framework drift monitor (--offline/--markdown)
 │   ├── supercharge-all-skills.mjs  # Sovereign Skill Supercharger across all 160 skills
 │   ├── compile-skill-slices.mjs    # Pre-compiles <350-token micro-slices to .skill-slices.json
 │   ├── verify-skill-snippets.mjs   # Executable code-block smoke tester across 1,000+ blueprints

@@ -14,6 +14,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { loadLocalGuardRulesSync, evaluateLocalGuardRules } from './lib/local-guardrails.mjs';
+import { loadWorkspaceProfileSync } from './lib/workspace-profile.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -160,8 +162,33 @@ export function buildSkillCatalogIndex(forceRefresh = false) {
   return index;
 }
 
+/**
+ * Lightweight regex heuristic recommending a contextual MCP tool profile for hook hints.
+ */
+export function recommendProfileHint({ filePath = '', prompt = '' } = {}) {
+  const combined = `${filePath}\n${prompt}`.toLowerCase();
+  if (/dockerfile|docker-compose|\.github\/workflows|\.fga$|webauthn|passkey|security\s*audit|uu\s*pdp|sbom/.test(combined)) {
+    return 'security';
+  }
+  if (/\bmcp\b|swarm|agent\s*eval|promptfoo|kv-cache|llm\s*router|a2a/.test(combined)) {
+    return 'ai-mcp';
+  }
+  if (/\.(sql|prisma|go|rs|py)$/i.test(filePath) || /\b(sql|migration|rls|postgres|supabase|drizzle|prisma|axum|fastapi)\b/.test(combined)) {
+    return 'backend';
+  }
+  if (/\.(tsx|jsx|vue|svelte|astro|css)$/i.test(filePath) || /\b(react|next\.?js|tailwind|wcag|component|ui\/ux)\b/.test(combined)) {
+    return 'frontend';
+  }
+  return null;
+}
+
 export function matchPromptSkills(promptText = '', options = {}) {
   const limit = typeof options.limit === 'number' && options.limit > 0 ? options.limit : 3;
+  const workspaceSkills = new Set(
+    Array.isArray(options.workspaceSkills)
+      ? options.workspaceSkills
+      : (loadWorkspaceProfileSync(options.cwd || process.cwd())?.activeSkills || [])
+  );
   const scores = new Map();
   const addScore = (skillName, delta) => {
     scores.set(skillName, (scores.get(skillName) || 0) + delta);
@@ -195,6 +222,13 @@ export function matchPromptSkills(promptText = '', options = {}) {
     }
   }
 
+  // Tie-breaker boost for active skills pinned in `.vibesrc.json`
+  for (const [skillName, score] of scores.entries()) {
+    if (score > 0 && workspaceSkills.has(skillName)) {
+      scores.set(skillName, score + 3);
+    }
+  }
+
   return [...scores.entries()]
     .filter(([, score]) => score >= 4)
     .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
@@ -202,28 +236,36 @@ export function matchPromptSkills(promptText = '', options = {}) {
     .map(([skillName]) => skillName);
 }
 
-export function fastAuditEditedFile(filePath) {
+export function fastAuditEditedFile(filePath, cwd = process.cwd()) {
   const violations = [];
   if (!filePath || !fs.existsSync(filePath)) return violations;
   const ext = path.extname(filePath).toLowerCase();
-  if (!['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.sql', '.py', '.go', '.rs'].includes(ext)) {
-    return violations;
-  }
   const content = fs.readFileSync(filePath, 'utf8');
   if (content.length > 250_000) return violations;
 
-  if (/\/\/\s*TODO\b|\/\/\s*\.\.\.\s*rest\b/i.test(content)) {
-    violations.push('Anti-Slop Pillar 2: placeholder or truncated code comment detected');
+  if (['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.sql', '.py', '.go', '.rs'].includes(ext)) {
+    if (/\/\/\s*TODO\b|\/\/\s*\.\.\.\s*rest\b/i.test(content)) {
+      violations.push('Anti-Slop Pillar 2: placeholder or truncated code comment detected');
+    }
+    if (/catch\s*\([^)]*\)\s*\{\s*\}/.test(content)) {
+      violations.push('Anti-Slop Pillar 5: silent empty catch block detected');
+    }
+    if (ext === '.sql' && /CREATE\s+POLICY[\s\S]{0,160}USING\s*\(\s*true\s*\)/i.test(content) && !/--\s*allow-public-policy/i.test(content)) {
+      violations.push('RLS Guardrail: permissive `USING (true)` policy without `-- allow-public-policy`');
+    }
+    if (['.tsx', '.jsx'].includes(ext) && /dangerouslySetInnerHTML/.test(content)) {
+      violations.push('Security Guardrail: `dangerouslySetInnerHTML` detected — verify sanitization');
+    }
   }
-  if (/catch\s*\([^)]*\)\s*\{\s*\}/.test(content)) {
-    violations.push('Anti-Slop Pillar 5: silent empty catch block detected');
+
+  const localRules = loadLocalGuardRulesSync(cwd);
+  if (localRules.length > 0) {
+    const localEval = evaluateLocalGuardRules({ code: content, filePath, cwd, rules: localRules });
+    for (const f of localEval.findings) {
+      violations.push(`Local Guardrail [${f.ruleId}]: ${f.name} — ${f.remediation}`);
+    }
   }
-  if (ext === '.sql' && /CREATE\s+POLICY[\s\S]{0,160}USING\s*\(\s*true\s*\)/i.test(content) && !/--\s*allow-public-policy/i.test(content)) {
-    violations.push('RLS Guardrail: permissive `USING (true)` policy without `-- allow-public-policy`');
-  }
-  if (['.tsx', '.jsx'].includes(ext) && /dangerouslySetInnerHTML/.test(content)) {
-    violations.push('Security Guardrail: `dangerouslySetInnerHTML` detected — verify sanitization');
-  }
+
   return violations;
 }
 
@@ -231,7 +273,12 @@ async function run() {
   const payload = await readStdin();
 
   if (action === 'session-start') {
-    const runtimeMemoryDir = resolveRuntimeMemoryDir(payload.cwd || process.cwd());
+    const cwd = payload.cwd || process.cwd();
+    const runtimeMemoryDir = resolveRuntimeMemoryDir(cwd);
+    const workspaceProfile = loadWorkspaceProfileSync(cwd);
+    const profileSuffix = workspaceProfile
+      ? ` Active workspace profile: ${workspaceProfile.activeSkills?.length || 0} skills, tier=${workspaceProfile.modelTier || 'balanced'}, toolProfile=${workspaceProfile.toolProfile || 'core'}.`
+      : '';
     const bbPath = path.join(runtimeMemoryDir, 'blackboard_state.json');
     let blackboard = { entries: {}, auto_swarm: true, updatedAt: new Date().toISOString() };
     try {
@@ -254,7 +301,7 @@ async function run() {
       injectSteps: [
         {
           systemMessage: {
-            systemMessage: `[Vibes-Plug Pro v${ECOSYSTEM_META.version}] ⚡ Autonomous Multi-Agent Swarm Mode is ACTIVATED. Operating as Swarm Director across ${ECOSYSTEM_META.skillCount} skills and ${ECOSYSTEM_META.subagentCount} specialized subagents (Fullstack Craftsman, Quality Guardian, Swarm Architect, Data RAG Architect, FinTech Payment Sentinel, Cloud DevOps SRE, AI MCP Engineer, Mobile Spatial Craftsman, Reverse Security Auditor). Autonomous task decomposition, parallel execution, and continuous quality gating are fully enabled.`
+            systemMessage: `[Vibes-Plug Pro v${ECOSYSTEM_META.version}] ⚡ Autonomous Multi-Agent Swarm Mode is ACTIVATED. Operating as Swarm Director across ${ECOSYSTEM_META.skillCount} skills and ${ECOSYSTEM_META.subagentCount} specialized subagents (Fullstack Craftsman, Quality Guardian, Swarm Architect, Data RAG Architect, FinTech Payment Sentinel, Cloud DevOps SRE, AI MCP Engineer, Mobile Spatial Craftsman, Reverse Security Auditor). Autonomous task decomposition, parallel execution, and continuous quality gating are fully enabled.${profileSuffix}`
           }
         }
       ]
@@ -264,14 +311,25 @@ async function run() {
   }
 
   if (action === 'prompt-submit') {
+    const cwd = payload.cwd || process.cwd();
     const promptText = String(payload.prompt || payload.userMessage || payload.message || '');
-    const skills = matchPromptSkills(promptText);
+    const workspaceProfile = loadWorkspaceProfileSync(cwd);
+    const rawTier = process.env.VIBES_MODEL_TIER || workspaceProfile?.modelTier || 'balanced';
+    const modelTier = ['reasoning', 'balanced', 'fast'].includes(rawTier) ? rawTier : 'balanced';
+    const skills = matchPromptSkills(promptText, {
+      cwd,
+      workspaceSkills: workspaceProfile?.activeSkills
+    });
+    const profileHint = recommendProfileHint({ prompt: promptText });
     if (skills.length > 0) {
+      const profileSuffix = profileHint
+        ? ` MCP profile hint: vibes_tool_profile(action="set", profile="${profileHint}").`
+        : '';
       process.stdout.write(JSON.stringify({
         injectSteps: [
           {
             systemMessage: {
-              systemMessage: `[Vibes-Plug Router] Matched domain skills for this turn: ${skills.join(', ')}. Use vibes_get_skill (mode="compact") or vibes_skill_dispatch for surgical rules.`
+              systemMessage: `[Vibes-Plug Router] Matched domain skills for this turn: ${skills.join(', ')}. Use vibes_get_skill (mode="compact", tier="${modelTier}") or vibes_skill_dispatch for surgical rules.${profileSuffix}`
             }
           }
         ]
@@ -283,17 +341,20 @@ async function run() {
   }
 
   if (action === 'post-tool-use') {
+    const cwd = payload.cwd || process.cwd();
     const toolName = String(payload.toolName || payload.tool_name || '');
     const input = payload.toolInput || payload.tool_input || {};
     const filePath = input.Path || input.path || input.file_path || input.TargetFile || '';
     if (/^(write_file|edit_file|Write|Edit|MultiEdit|replace_file_content)$/i.test(toolName) && filePath) {
-      const violations = fastAuditEditedFile(filePath);
+      const violations = fastAuditEditedFile(filePath, cwd);
+      const profileHint = recommendProfileHint({ filePath });
       if (violations.length > 0) {
+        const hintSuffix = profileHint ? ` Recommended MCP profile: ${profileHint}.` : '';
         process.stdout.write(JSON.stringify({
           injectSteps: [
             {
               systemMessage: {
-                systemMessage: `[Vibes-Plug Guardrail] ${path.basename(filePath)} flagged ${violations.length} issue(s): ${violations.join('; ')}. Fix before continuing.`
+                systemMessage: `[Vibes-Plug Guardrail] ${path.basename(filePath)} flagged ${violations.length} issue(s): ${violations.join('; ')}. Fix before continuing.${hintSuffix}`
               }
             }
           ]

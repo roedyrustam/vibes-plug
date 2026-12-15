@@ -30,7 +30,8 @@ import {
   MCP_RESOURCES,
   getActiveProfile,
   setActiveProfile,
-  getFilteredTools
+  getFilteredTools,
+  recommendToolProfileForContext
 } from '../scripts/mcp/tool-registry.mjs';
 import {
   isLoopbackHost,
@@ -40,6 +41,13 @@ import {
   createSseServer
 } from '../scripts/mcp/transport-http.mjs';
 
+export function createToolsListChangedNotification() {
+  return {
+    jsonrpc: '2.0',
+    method: 'notifications/tools/list_changed'
+  };
+}
+
 export {
   TOOLS,
   TOOL_PROFILES,
@@ -47,6 +55,7 @@ export {
   getActiveProfile,
   setActiveProfile,
   getFilteredTools,
+  recommendToolProfileForContext,
   isLoopbackHost,
   isAllowedHostHeader,
   isAuthorizedBearer,
@@ -63,8 +72,13 @@ const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 let skillsCatalogCache = null;
 
 // JSON-RPC Transport Handler over stdio, Streamable HTTP (/mcp), or SSE
-export async function handleRpcRequest(request) {
+export async function handleRpcRequest(request, options = {}) {
   const { id, method, params } = request;
+  const emitNotification = (notification) => {
+    if (typeof options?.onNotification === 'function') {
+      options.onNotification(notification);
+    }
+  };
 
   if (method === 'initialize') {
     return {
@@ -341,6 +355,11 @@ export async function handleRpcRequest(request) {
         } else if (action === 'list') {
           const mem = await loadMemory();
           contentText = JSON.stringify(mem, null, 2);
+        } else if (action === 'promote-rule') {
+          if (!args?.rule) throw new Error("Argument 'rule' object is required for action 'promote-rule'.");
+          const { promoteLocalGuardRule } = await import('../scripts/lib/local-guardrails.mjs');
+          const res = await promoteLocalGuardRule(args.rule, process.cwd());
+          contentText = JSON.stringify(res, null, 2);
         } else {
           throw new Error(`Unknown memory action: ${action}`);
         }
@@ -357,7 +376,14 @@ export async function handleRpcRequest(request) {
           throw new Error("Invalid 'skillName': must be a valid kebab-case skill identifier.");
         }
         const { canonical: skillName, aliased, original } = resolveSkillAlias(rawSkillName);
-        if (args?.mode === 'compact') {
+        if (args?.tier) {
+          const { getSkillShapedPayload } = await loadEngine('skill-dispatcher');
+          const shaped = await getSkillShapedPayload(skillName, { tier: args.tier });
+          if (aliased && shaped && typeof shaped === 'object') {
+            shaped.resolvedFromAlias = original;
+          }
+          contentText = JSON.stringify(shaped, null, 2);
+        } else if (args?.mode === 'compact') {
           const { getSkillCompactSlice } = await loadEngine('skill-dispatcher');
           const slice = await getSkillCompactSlice(skillName);
           if (aliased && slice && typeof slice === 'object') {
@@ -682,6 +708,12 @@ export async function handleRpcRequest(request) {
         if (apply) {
           outcome.installation = await applyDetectedSkills(targetDir, outcome.recommendedSkills);
         }
+        if (args?.writeProfile) {
+          const { generateWorkspaceProfile, writeWorkspaceProfile } = await import('../scripts/lib/workspace-profile.mjs');
+          const profile = await generateWorkspaceProfile(targetDir, { tier: args?.tier });
+          const rcPath = await writeWorkspaceProfile(targetDir, profile);
+          outcome.workspaceProfile = { written: true, path: rcPath, profile };
+        }
         contentText = JSON.stringify(outcome, null, 2);
       } else if (name === 'vibes_skill_dispatch') {
         const { dispatchSkillAction, dispatchSkillChain } = await loadEngine('skill-dispatcher');
@@ -728,19 +760,54 @@ export async function handleRpcRequest(request) {
           if (!profile) {
             throw new Error("Parameter 'profile' is required for action 'set'. Valid: " + Object.keys(TOOL_PROFILES).join(', '));
           }
+          const prevProfile = getActiveProfile();
           const res = setActiveProfile(profile);
           if (!res.success) {
             throw new Error(res.error);
           }
+          const profileChanged = prevProfile !== res.profile;
+          if (profileChanged) {
+            emitNotification(createToolsListChangedNotification());
+          }
           contentText = JSON.stringify({
             success: true,
             message: `Activated MCP tool profile '${res.profile}' (${res.profileInfo.name}). Context masking is now active.`,
+            previousProfile: prevProfile,
             activeProfile: res.profile,
+            profileChanged,
+            notificationEmitted: profileChanged,
             toolCount: getFilteredTools(res.profile).length,
             tools: getFilteredTools(res.profile).map(t => t.name)
           }, null, 2);
+        } else if (action === 'auto') {
+          const rec = recommendToolProfileForContext({
+            filePath: args?.filePath,
+            prompt: args?.prompt,
+            code: args?.code
+          });
+          const prevProfile = getActiveProfile();
+          const shouldApply = args?.apply !== false;
+          let profileChanged = false;
+          if (shouldApply && rec.profile !== prevProfile) {
+            setActiveProfile(rec.profile);
+            profileChanged = true;
+            emitNotification(createToolsListChangedNotification());
+          }
+          const current = getActiveProfile();
+          contentText = JSON.stringify({
+            success: true,
+            recommendedProfile: rec.profile,
+            reason: rec.reason,
+            previousProfile: prevProfile,
+            activeProfile: current,
+            applied: shouldApply,
+            profileChanged,
+            notificationEmitted: profileChanged,
+            toolCount: getFilteredTools(current).length,
+            tools: getFilteredTools(current).map(t => t.name)
+          }, null, 2);
         } else {
-          throw new Error(`Unknown action '${action}'. Valid: status, list, set`);
+          throw new Error(`Unknown action '${action}'. Valid: status, list, set, auto`);
         }
       } else if (name === 'vibes_gemini_cache') {
         const targetDir = args?.targetDir || process.cwd();
@@ -895,9 +962,15 @@ export function startStdioServer() {
 
     try {
       const request = JSON.parse(trimmed);
-      const response = await handleRpcRequest(request);
+      const pendingNotifications = [];
+      const response = await handleRpcRequest(request, {
+        onNotification: (n) => pendingNotifications.push(n)
+      });
       if (response) {
         process.stdout.write(JSON.stringify(response) + '\n');
+      }
+      for (const notif of pendingNotifications) {
+        process.stdout.write(JSON.stringify(notif) + '\n');
       }
     } catch (e) {
       process.stderr.write(`[MCP Error] Failed to parse input: ${e.message}\n`);

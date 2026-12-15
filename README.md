@@ -17,7 +17,7 @@
   <a href="https://github.com/roedyrustam/vibes-plug/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
   <a href="https://github.com/roedyrustam/vibes-plug/actions/workflows/plugin-security-scan.yml"><img src="https://img.shields.io/badge/Plugin_Trust-Verified-22c55e?style=for-the-badge&logo=shieldsdotio&labelColor=0d1117" alt="Plugin Trust Score" /></a>
   <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Security_Policy-Active-f59e0b?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
-  <a href="https://twitter.com/intent/tweet?text=Turn%20any%20IDE%20into%20a%20183-agent%20autonomous%20software%20studio%20with%20VibesPlug!%20%F0%9F%9A%80%20https%3A%2F%2Fgithub.com%2Froedyrustam%2Fvibes-plug%20%23VibeCoding%20%23AIAgents"><img src="https://img.shields.io/badge/Share%20on-X-000000?style=for-the-badge&logo=x&labelColor=0d1117" alt="Share on X" /></a>
+  <a href="https://twitter.com/intent/tweet?text=Turn%20any%20IDE%20into%20a%20160-agent%20autonomous%20software%20studio%20with%20VibesPlug!%20%F0%9F%9A%80%20https%3A%2F%2Fgithub.com%2Froedyrustam%2Fvibes-plug%20%23VibeCoding%20%23AIAgents"><img src="https://img.shields.io/badge/Share%20on-X-000000?style=for-the-badge&logo=x&labelColor=0d1117" alt="Share on X" /></a>
 </p>
 
 <p align="center">
@@ -134,6 +134,9 @@ Every skill in VibesPlug is backed by deterministic execution and active guardra
 - **Contextual File & Intent Auto-Router (`vibes skill exec auto verify --file=<path>`)**: Automatically matches file extensions (`.rs`, `.go`, `.py`, `.vue`, `.svelte`, `.tsx`, `Dockerfile`, `.sql`, `.wgsl`) and import signatures to the appropriate domain skills and executes their guardrails inside `vibes_verify_gate`.
 - **Language-Segmented Skill Loading (`--lang=en|id`)**: Loads only the English or Bahasa Indonesia section of any `SKILL.md` (with optional boilerplate stripping), cutting context window consumption by **45–55%** with zero loss of technical blueprints.
 - **Smart AST-Aware Blueprint Slicing**: Extracts complete function/component signatures and indexes all 1,004 code blocks by Markdown section headings (`--query=<keyword>`).
+- **Model-Adaptive Skill Shaping (`--tier=reasoning|balanced|fast`)**: Tailors `vibes_get_skill` & `vibes skill slice` payloads to the active model tier (~220t Micro-Delta Invariants for reasoning models vs compact slice + primary blueprint + checklist for fast/edge models).
+- **30 Standalone Executable Domain Verifiers & Comment-Aware Guards**: `stripCodeComments()` eliminates false positives in comments/URLs, while `vibes skill exec <skill> verify --file=<path>` executes standalone `skills/*/scripts/*audit.mjs` verifiers across 30 critical stacks.
+- **Dynamic Workspace Profile (`.vibesrc.json`), Local Guardrails & Dynamic MCP Switching**: Pin 10–18 active skills via `vibes profile init|sync`, promote repo bugs into `.vibes/local-rules.json` via `vibes guard:promote`, benchmark pass@1 lift via `npm run eval:ab`, verify 30-framework freshness via `npm run freshness`, and auto-switch MCP tool profiles (`vibes_tool_profile(action="auto")` emitting `notifications/tools/list_changed`).
 
 ### 🔬 Reverse Engineering & Binary Analysis (REA Unified Skill)
 VibesPlug integrates the unified **REA (`reverse-engineer-anything`)** suite for evidence-backed binary, firmware, managed/Electron, and runtime inspection:

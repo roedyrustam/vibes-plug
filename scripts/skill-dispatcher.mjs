@@ -8,6 +8,7 @@
  * cloud-devops, mobile-spatial), Autonomous Skill Composition Chains, and live FinOps telemetry.
  */
 
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -215,6 +216,31 @@ export function resolveSkillAdapter(skillName) {
 }
 
 /**
+ * Auto-discovers a standalone executable verifier script inside `skills/<canonical>/scripts/`.
+ * @param {string} skillName
+ * @returns {string|null}
+ */
+export function discoverSkillVerifierScript(skillName) {
+  const canonical = resolveSkillAlias(skillName).canonical;
+  const scriptsDir = path.join(SKILLS_DIR, canonical, 'scripts');
+  try {
+    if (!fsSync.existsSync(scriptsDir)) return null;
+    const files = fsSync.readdirSync(scriptsDir)
+      .filter((f) => /(?:audit|verify|check|lint)\.mjs$/i.test(f))
+      .sort((a, b) => {
+        const aGeneric = /^audit\.mjs$/i.test(a) ? 1 : 0;
+        const bGeneric = /^audit\.mjs$/i.test(b) ? 1 : 0;
+        return aGeneric - bGeneric || a.localeCompare(b);
+      });
+    if (files.length === 0) return null;
+    return `skills/${canonical}/scripts/${files[0]}`;
+  } catch (err) {
+    void err;
+    return null;
+  }
+}
+
+/**
  * Retrieves a pre-compiled compact micro-slice (<350 tokens) for a skill
  * @param {string} skillName
  * @returns {Promise<Object|null>}
@@ -231,6 +257,79 @@ export async function getSkillCompactSlice(skillName) {
     // Fallback to dynamic extraction if .skill-slices.json not yet compiled
   }
   return inspectSkillCapabilities(canonical);
+}
+
+/**
+ * Shapes skill context payload based on target model capability tier:
+ * - reasoning: ultra-lean Micro-Delta Invariant Card (~120-210t) for frontier thinking models
+ * - balanced: pre-compiled compact slice (<350t)
+ * - fast: compact slice + primary code blueprint + declarative checklist for fast/edge SLMs
+ * @param {string} skillName
+ * @param {{ tier?: 'reasoning'|'balanced'|'fast' }} [options]
+ * @returns {Promise<Object>}
+ */
+export async function getSkillShapedPayload(skillName, options = {}) {
+  const canonical = resolveSkillAlias(skillName).canonical;
+  const rawTier = String(options.tier || 'balanced').toLowerCase().trim();
+  const tier = ['reasoning', 'balanced', 'fast'].includes(rawTier) ? rawTier : 'balanced';
+  const verifierScript = discoverSkillVerifierScript(canonical);
+
+  if (tier === 'reasoning') {
+    const [rulesProfile, slice] = await Promise.all([
+      extractDeclarativeRulesFromSkill(canonical),
+      getSkillCompactSlice(canonical)
+    ]);
+    const compactCard = {
+      skill: canonical,
+      tier: 'reasoning',
+      version: slice?.version || ECOSYSTEM_META.version,
+      domain: slice?.domain || resolveSkillAdapter(canonical).domain,
+      nfrContract: String(rulesProfile.nfrContract || '').slice(0, 90),
+      antiPatterns: (rulesProfile.astGuardRules || []).slice(0, 3).map((r) => ({
+        id: r.id,
+        severity: r.severity,
+        rule: String(r.name || '').slice(0, 70),
+        fix: String(r.remediation || '').slice(0, 80)
+      })),
+      topMandates: (rulesProfile.declarativeMandates || []).slice(0, 3).map((m) => String(m.rule || '').slice(0, 60)),
+      ...(verifierScript ? { verifierScript } : {})
+    };
+    const serializedLen = JSON.stringify(compactCard).length;
+    return {
+      ...compactCard,
+      estimatedTokens: Math.ceil(serializedLen / 4)
+    };
+  }
+
+  const baseSlice = await getSkillCompactSlice(canonical);
+  if (tier === 'balanced') {
+    return {
+      ...baseSlice,
+      tier: 'balanced',
+      ...(verifierScript ? { verifierScript } : {})
+    };
+  }
+
+  const [codeRes, rulesProfile] = await Promise.all([
+    extractSkillCode(canonical, { index: 0 }),
+    extractDeclarativeRulesFromSkill(canonical)
+  ]);
+  const firstBlock = codeRes.blocks?.[0];
+  const cappedBlueprint = firstBlock
+    ? {
+        title: firstBlock.title,
+        language: firstBlock.language,
+        code: firstBlock.code.split(/\r?\n/).slice(0, 45).join('\n')
+      }
+    : null;
+
+  return {
+    ...baseSlice,
+    tier: 'fast',
+    ...(verifierScript ? { verifierScript } : {}),
+    primaryBlueprint: cappedBlueprint,
+    checklist: (rulesProfile.declarativeMandates || []).slice(0, 6)
+  };
 }
 
 /**
@@ -341,6 +440,7 @@ export async function inspectSkillCapabilities(skillName) {
 
   const adapter = resolveSkillAdapter(canonical);
   const rulesProfile = await extractDeclarativeRulesFromSkill(canonical, content);
+  const verifierScript = discoverSkillVerifierScript(canonical);
 
   return {
     skill: canonical,
@@ -348,6 +448,7 @@ export async function inspectSkillCapabilities(skillName) {
     description: descMatch ? descMatch[1].trim() : '',
     domain: adapter.domain,
     supportedActions: [...new Set([...adapter.supportedActions, 'blueprint', 'slice', 'extract-code', 'rules', 'read', 'health', 'budget'])],
+    verifierScript,
     guardRulesCount: rulesProfile.astGuardRulesCount + rulesProfile.declarativeMandatesCount,
     nfrContract: rulesProfile.nfrContract,
     codeBlueprintsCount: codeBlocks.length,
@@ -458,7 +559,9 @@ export async function dispatchSkillAction(request = {}) {
     let result;
 
     if (action === 'slice' || action === 'compact') {
-      result = await getSkillCompactSlice(skill);
+      result = payload.tier
+        ? await getSkillShapedPayload(skill, { tier: payload.tier })
+        : await getSkillCompactSlice(skill);
     } else if (action === 'blueprint' || action === 'capabilities' || action === 'info') {
       result = await inspectSkillCapabilities(skill);
     } else if (action === 'extract-code' || action === 'code') {
@@ -518,6 +621,29 @@ export async function dispatchSkillAction(request = {}) {
         filePath: payload.filePath,
         prompt: payload.prompt
       });
+      let executableVerifier = null;
+      if ((action === 'verify' || action === 'audit') && payload.filePath) {
+        const verifierRel = discoverSkillVerifierScript(skill);
+        const targetAbs = path.resolve(process.cwd(), String(payload.filePath));
+        if (verifierRel && fsSync.existsSync(targetAbs)) {
+          const verifierAbs = path.join(PLUGIN_ROOT, verifierRel);
+          try {
+            const { stdout } = await execFileAsync(process.execPath, [verifierAbs, targetAbs, '--json'], { timeout: 10_000 });
+            executableVerifier = { script: verifierRel, ...JSON.parse(stdout || '{}') };
+          } catch (execErr) {
+            const rawOut = String(execErr.stdout || '').trim();
+            if (rawOut.startsWith('{')) {
+              try {
+                executableVerifier = { script: verifierRel, ...JSON.parse(rawOut) };
+              } catch (parseErr) {
+                executableVerifier = { script: verifierRel, status: 'ERROR', error: parseErr.message };
+              }
+            } else {
+              executableVerifier = { script: verifierRel, status: 'ERROR', error: execErr.message };
+            }
+          }
+        }
+      }
       result = {
         domain: adapter.domain,
         skillVersion: capabilities.version,
@@ -525,6 +651,7 @@ export async function dispatchSkillAction(request = {}) {
         connectedSkills: capabilities.connectedSkills.slice(0, 6),
         nfrContract: rulesProfile.nfrContract,
         declarativeMandates: rulesProfile.declarativeMandates.slice(0, 4),
+        ...(executableVerifier ? { executableVerifier } : {}),
         skillGuards: {
           rulesEvaluated: skillGuards.rulesEvaluated,
           passed: skillGuards.passed,
@@ -726,6 +853,7 @@ if (isMain) {
   const payloadFlag = rawArgs.find(a => a.startsWith('--payload='))?.slice('--payload='.length);
   const fileFlag = rawArgs.find(a => a.startsWith('--file='))?.slice('--file='.length);
   const langFlag = rawArgs.find(a => a.startsWith('--lang='))?.slice('--lang='.length) || rawArgs.find(a => a.startsWith('--language='))?.slice('--language='.length);
+  const tierFlag = rawArgs.find(a => a.startsWith('--tier='))?.slice('--tier='.length);
   const indexFlag = rawArgs.find(a => a.startsWith('--index='))?.slice('--index='.length);
 
   if (!firstPositional || rawArgs.includes('--help') || rawArgs.includes('-h')) {
@@ -777,6 +905,7 @@ Available Skill Chains:
   }
   if (fileFlag) parsedPayload.filePath = fileFlag;
   if (langFlag) parsedPayload.language = langFlag;
+  if (tierFlag) parsedPayload.tier = tierFlag;
   if (indexFlag !== undefined) parsedPayload.index = Number(indexFlag);
 
   if (firstPositional === 'auto-diff') {

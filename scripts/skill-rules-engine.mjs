@@ -24,6 +24,7 @@ const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 
 import { SKILL_GUARD_RULES, RULE_DOMAINS } from './rules/index.mjs';
 import { resolveSkillAlias } from './lib/domain-catalog.mjs';
+import { loadLocalGuardRules, evaluateLocalGuardRules } from './lib/local-guardrails.mjs';
 
 export { SKILL_GUARD_RULES, RULE_DOMAINS };
 /**
@@ -193,16 +194,134 @@ export async function extractDeclarativeRulesFromSkill(skillName, rawContent = n
 }
 
 /**
+ * Strips source comments while preserving string literals and newline offsets
+ * so URLs inside strings (`https://...`) stay intact and commented-out code
+ * does not trigger false-positive AST/regex guardrails.
+ * @param {string} code
+ * @param {string} [filePath='']
+ * @returns {string}
+ */
+export function stripCodeComments(code = '', filePath = '') {
+  const src = String(code || '');
+  if (!src) return '';
+
+  const lowerPath = String(filePath || '').toLowerCase();
+  const baseName = path.basename(lowerPath);
+  const ext = path.extname(lowerPath);
+  const supportsHashComment =
+    ['.py', '.yaml', '.yml', '.sh', '.bash', '.toml', '.rb'].includes(ext) ||
+    baseName.startsWith('dockerfile') ||
+    baseName === '.env';
+  const supportsSqlDashComment = ext === '.sql';
+
+  let out = '';
+  let i = 0;
+  const len = src.length;
+
+  while (i < len) {
+    const ch = src[i];
+    const next = i + 1 < len ? src[i + 1] : '';
+
+    // Preserve single/double/template string literals untouched
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const cur = src[i];
+        out += cur;
+        if (cur === '\\' && i + 1 < len) {
+          out += src[i + 1];
+          i += 2;
+          continue;
+        }
+        i++;
+        if (cur === quote) break;
+      }
+      continue;
+    }
+
+    // C-style line comment: // ...
+    if (ch === '/' && next === '/' && !supportsHashComment && !supportsSqlDashComment) {
+      out += '  ';
+      i += 2;
+      while (i < len && src[i] !== '\n' && src[i] !== '\r') {
+        out += ' ';
+        i++;
+      }
+      continue;
+    }
+
+    // Block comment: /* ... */
+    if (ch === '/' && next === '*') {
+      out += '  ';
+      i += 2;
+      while (i < len) {
+        if (src[i] === '*' && i + 1 < len && src[i + 1] === '/') {
+          out += '  ';
+          i += 2;
+          break;
+        }
+        out += src[i] === '\n' || src[i] === '\r' ? src[i] : ' ';
+        i++;
+      }
+      continue;
+    }
+
+    // Hash line comment for Python/YAML/Dockerfile
+    if (supportsHashComment && ch === '#') {
+      out += ' ';
+      i++;
+      while (i < len && src[i] !== '\n' && src[i] !== '\r') {
+        out += ' ';
+        i++;
+      }
+      continue;
+    }
+
+    // SQL line comment: -- ...
+    if (supportsSqlDashComment && ch === '-' && next === '-') {
+      out += '  ';
+      i += 2;
+      while (i < len && src[i] !== '\n' && src[i] !== '\r') {
+        out += ' ';
+        i++;
+      }
+      continue;
+    }
+
+    out += ch;
+    i++;
+  }
+
+  return out;
+}
+
+function ruleTargetsComments(rule) {
+  if (rule.matchComments === true) return true;
+  if (/TODO|FIXME|PLACEHOLDER|COMMENT|ALLOW_PUBLIC/i.test(rule.id || '')) return true;
+  const src = rule.regex?.source || '';
+  return src.includes('\\/\\/') || src.includes('<!-') || src.includes('--\\s*');
+}
+
+/**
  * Evaluates code against specific skill guardrails (or auto-matched contextual skills)
+ * and project-local declarative rules in `.vibes/local-rules.json`.
  * @param {Object} params
  * @param {string} [params.skill]
  * @param {string} [params.code]
  * @param {string} [params.filePath]
  * @param {string} [params.prompt]
+ * @param {boolean} [params.stripComments=true]
+ * @param {string} [params.cwd]
  * @returns {Promise<Object>}
  */
 export async function evaluateContextualSkillGuards(params = {}) {
   const code = String(params.code || '');
+  const useCommentStripping = params.stripComments !== false;
+  const sanitizedCode = useCommentStripping ? stripCodeComments(code, params.filePath) : code;
+  const cwd = params.cwd || process.cwd();
+
   const resolvedSkill = params.skill ? resolveSkillAlias(params.skill).canonical : null;
   const targetSkills = resolvedSkill
     ? [resolvedSkill, ...matchSkillsForTarget(params).filter((s) => s !== resolvedSkill)]
@@ -216,16 +335,32 @@ export async function evaluateContextualSkillGuards(params = {}) {
     for (const rule of rules) {
       if (checkedRuleIds.has(rule.id)) continue;
       checkedRuleIds.add(rule.id);
-      if (code && rule.regex.test(code)) {
-        findings.push({
-          skill: skillName,
-          ruleId: rule.id,
-          severity: rule.severity,
-          name: rule.name,
-          remediation: rule.remediation
-        });
+      const hay = ruleTargetsComments(rule) ? code : sanitizedCode;
+      if (hay && rule.regex) {
+        rule.regex.lastIndex = 0;
+        if (rule.regex.test(hay)) {
+          findings.push({
+            skill: skillName,
+            ruleId: rule.id,
+            severity: rule.severity,
+            name: rule.name,
+            remediation: rule.remediation,
+            source: 'built-in-guard'
+          });
+        }
       }
     }
+  }
+
+  const localRules = await loadLocalGuardRules(cwd);
+  const localEval = evaluateLocalGuardRules({
+    code: sanitizedCode,
+    filePath: params.filePath || '',
+    cwd,
+    rules: localRules
+  });
+  for (const localFinding of localEval.findings) {
+    findings.push(localFinding);
   }
 
   const errorCount = findings.filter((f) => f.severity === 'ERROR').length;
@@ -233,7 +368,9 @@ export async function evaluateContextualSkillGuards(params = {}) {
 
   return {
     matchedSkills: targetSkills,
-    rulesEvaluated: checkedRuleIds.size,
+    rulesEvaluated: checkedRuleIds.size + localEval.rulesEvaluated,
+    localRulesEvaluated: localEval.rulesEvaluated,
+    commentStrippingActive: useCommentStripping,
     passed: errorCount === 0,
     errorCount,
     warnCount,

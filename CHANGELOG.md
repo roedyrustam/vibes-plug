@@ -7,6 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [5.2.0] - 2026-12-16
 
+### Added (Frontier Platform Optimization) / Ditambahkan
+- **Model-Adaptive Skill Shaping (`tier: reasoning | balanced | fast`)**:
+  - `getSkillShapedPayload()` in `scripts/skill-dispatcher.mjs`, `vibes_get_skill(tier=...)` in `bin/mcp-server.mjs`, `vibes skill slice <skill> --tier=...`, and `scripts/hook-handler.mjs` (`VIBES_MODEL_TIER` / `.vibesrc.json`) dynamically tailor payload depth: ultra-lean Micro-Delta Invariants (~180–260t) for reasoning models vs compact slice + primary blueprint + checklist for fast/edge models.
+- **Comment-Aware Guardrail Engine & 12 New Standalone Executable Verifiers (`18 -> 30` Scripts)**:
+  - Added single-pass string-preserving `stripCodeComments()` in `scripts/skill-rules-engine.mjs` eliminating false positives in commented-out code and URLs, plus auto-execution of `skills/*/scripts/*audit.mjs` inside `vibes skill exec <skill> verify --file=<path>`.
+  - Added 12 domain verifier scripts: `tailwind-v4-audit.mjs`, `gha-oidc-audit.mjs`, `webhook-security-audit.mjs`, `openfga-audit.mjs`, `a11y-static-audit.mjs`, `prompt-firewall-audit.mjs`, `api-security-audit.mjs`, `go-safety-audit.mjs`, `python-safety-audit.mjs`, `ledger-audit.mjs`, `webauthn-audit.mjs`, and `react19-audit.mjs`.
+- **A/B Outcome Benchmark Harness (`npm run eval:ab`, `vibes eval:ab`)**:
+  - Added `scripts/eval-ab.mjs` grading Baseline vs Vibes-Plug across 12 canonical late-2026 coding traps (Next.js 16 async `params`, Tailwind v4, Supabase RLS, DOKU/HMAC `timingSafeEqual`, Axum 0.8 `{id}`, MCP stdio hygiene, React 19 `useActionState`, Immutable Ledger `BIGINT`, SHA-pinned GitHub Actions, UU PDP PII, Pydantic v2, WebAuthn) in both offline deterministic CI mode and multi-provider live mode.
+- **Zero-Config Dynamic Workspace Profile (`.vibesrc.json`) & Auto-Prune**:
+  - Added `scripts/lib/workspace-profile.mjs` and `vibes profile [init|status|sync|prune]` / `vibes detect --init` / `vibes_detect_stack(writeProfile=true)` to pin an active 10–18 skill subset and auto-sync with `git diff`.
+- **Contextual Dynamic MCP Tool-Switching (`notifications/tools/list_changed`)**:
+  - Added `recommendToolProfileForContext()` in `scripts/mcp/tool-registry.mjs`, `vibes_tool_profile(action="auto")` emitting MCP `notifications/tools/list_changed` in `bin/mcp-server.mjs`, and contextual profile hints in `scripts/hook-handler.mjs`.
+- **Automated Ecosystem Freshness Pipeline (`npm run freshness`)**:
+  - Added `scripts/check-ecosystem-freshness.mjs` tracking 30 core frameworks/SDKs (`--offline`, `--json`, `--markdown`) and scheduled weekly GitHub Actions workflow `.github/workflows/ecosystem-freshness.yml`.
+- **Project-Local Guardrails & Episodic Learning (`vibes guard:promote`)**:
+  - Added declarative JSON guardrail store `scripts/lib/local-guardrails.mjs` (`.vibes/local-rules.json`), `vibes guard:promote|list|remove`, MCP `vibes_memory(action="promote-rule")`, and instant enforcement in `evaluateContextualSkillGuards()` and `PostToolUse` hooks.
+
 ### Changed & Optimized / Diubah & Dioptimalkan
 - **Zero-Overlap Skill Consolidation (`183 -> 160` Canonical Skills) with Backward-Compatible `SKILL_ALIASES`**:
   - Merged 23 overlapping skill pairs into 19 enriched canonical targets with zero knowledge or guardrail loss (archiving deep guides/references into `skills/<target>/references/`):
