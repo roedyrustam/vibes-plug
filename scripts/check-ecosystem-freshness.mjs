@@ -22,23 +22,23 @@ export const ECOSYSTEM_WATCHLIST = Object.freeze([
   { pkg: 'tailwindcss', skill: 'tailwind-expert', trackedMajor: 4, label: 'Tailwind CSS' },
   { pkg: '@modelcontextprotocol/sdk', skill: 'mcp-server-architect', trackedMajor: 1, label: 'MCP SDK' },
   { pkg: 'drizzle-orm', skill: 'database-orm-expert', trackedMajor: 0, label: 'Drizzle ORM' },
-  { pkg: 'prisma', skill: 'database-orm-expert', trackedMajor: 6, label: 'Prisma ORM' },
-  { pkg: 'hono', skill: 'js-backend-expert', trackedMajor: 4, label: 'Hono' },
+  { pkg: 'prisma', skill: 'database-orm-expert', trackedMajor: 7, label: 'Prisma ORM' },
+  { pkg: 'hono', skill: 'js-backend-expert', trackedMajor: 5, label: 'Hono' },
   { pkg: 'vite', skill: 'spa-orchestrator', trackedMajor: 8, label: 'Vite' },
   { pkg: 'astro', skill: 'astro-framework-expert', trackedMajor: 7, label: 'Astro' },
   { pkg: 'svelte', skill: 'svelte-sveltekit-expert', trackedMajor: 5, label: 'Svelte' },
   { pkg: 'nuxt', skill: 'vue-frontend-expert', trackedMajor: 4, label: 'Nuxt' },
   { pkg: '@angular/core', skill: 'angular-expert', trackedMajor: 22, label: 'Angular' },
   { pkg: 'solid-js', skill: 'solidjs-expert', trackedMajor: 2, label: 'SolidJS' },
-  { pkg: 'typescript', skill: 'typescript-expert', trackedMajor: 5, label: 'TypeScript' },
+  { pkg: 'typescript', skill: 'typescript-expert', trackedMajor: 7, label: 'TypeScript' },
   { pkg: '@biomejs/biome', skill: 'biome-linter-formatter-expert', trackedMajor: 2, label: 'Biome' },
   { pkg: '@playwright/test', skill: 'e2e-testing-expert', trackedMajor: 1, label: 'Playwright' },
-  { pkg: 'vitest', skill: 'e2e-testing-expert', trackedMajor: 3, label: 'Vitest' },
-  { pkg: 'zod', skill: 'form-validation-expert', trackedMajor: 3, label: 'Zod' },
-  { pkg: 'ai', skill: 'vercel-ai-sdk-expert', trackedMajor: 4, label: 'Vercel AI SDK' },
-  { pkg: 'expo', skill: 'mobile-expo-expert', trackedMajor: 53, label: 'Expo SDK' },
+  { pkg: 'vitest', skill: 'e2e-testing-expert', trackedMajor: 5, label: 'Vitest' },
+  { pkg: 'zod', skill: 'form-validation-expert', trackedMajor: 4, label: 'Zod' },
+  { pkg: 'ai', skill: 'vercel-ai-sdk-expert', trackedMajor: 7, label: 'Vercel AI SDK' },
+  { pkg: 'expo', skill: 'mobile-expo-expert', trackedMajor: 58, label: 'Expo SDK' },
   { pkg: '@supabase/supabase-js', skill: 'supabase-security-expert', trackedMajor: 2, label: 'Supabase JS' },
-  { pkg: 'stripe', skill: 'payment-gateway-expert', trackedMajor: 18, label: 'Stripe SDK' },
+  { pkg: 'stripe', skill: 'payment-gateway-expert', trackedMajor: 23, label: 'Stripe SDK' },
   { pkg: 'fastify', skill: 'js-backend-expert', trackedMajor: 5, label: 'Fastify' },
   { pkg: 'express', skill: 'js-backend-expert', trackedMajor: 5, label: 'Express' },
   { pkg: '@tanstack/react-query', skill: 'tanstack-query-expert', trackedMajor: 5, label: 'TanStack Query' },
@@ -46,7 +46,7 @@ export const ECOSYSTEM_WATCHLIST = Object.freeze([
   { pkg: 'yjs', skill: 'realtime-collaboration-expert', trackedMajor: 13, label: 'Yjs CRDT' },
   { pkg: '@openfga/sdk', skill: 'fga-rebac-authorization-expert', trackedMajor: 0, label: 'OpenFGA SDK' },
   { pkg: 'htmx.org', skill: 'htmx-hypermedia-expert', trackedMajor: 2, label: 'HTMX' },
-  { pkg: '@simplewebauthn/server', skill: 'passkeys-webauthn-identity-expert', trackedMajor: 13, label: 'SimpleWebAuthn' }
+  { pkg: '@simplewebauthn/server', skill: 'passkeys-webauthn-identity-expert', trackedMajor: 14, label: 'SimpleWebAuthn' }
 ]);
 
 export function parseMajorVersion(semverStr = '') {
@@ -130,12 +130,16 @@ export async function checkEcosystemFreshness(options = {}) {
       const npmRes = await fetchNpmLatest(entry.pkg, fetchImpl, timeoutMs);
       const latestMajor = npmRes.latestVersion ? parseMajorVersion(npmRes.latestVersion) : null;
 
+      const isPrerelease = /-(?:alpha|beta|rc|canary|dev|next)\b/i.test(String(npmRes.latestVersion || ''));
+
       let status = 'UP_TO_DATE';
       if (!skillExists) {
         status = 'MISSING_SKILL';
       } else if (!npmRes.ok || latestMajor === null) {
         status = 'UNREACHABLE';
         unreachable.push(entry.pkg);
+      } else if (latestMajor > entry.trackedMajor && isPrerelease) {
+        status = 'PRERELEASE_AVAILABLE';
       } else if (latestMajor > entry.trackedMajor) {
         status = 'DRIFT_DETECTED';
         drifted.push({

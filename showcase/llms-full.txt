@@ -526,8 +526,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `typescript-expert` (v5.2.0)
 - **Native Prompt Trigger**: `@typescript-expert`
-- **English Summary**: TypeScript 5.8+ type system, strict types, generics, and branded types
-- **Indonesian Summary**: Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types.
+- **English Summary**: TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types
+- **Indonesian Summary**: Sistem tipe TypeScript 5.8–7.x, tipe strict, generics, dan branded types.
 - **Tags**: #typescript, #backend
 - **Repository Path**: [`skills/typescript-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/typescript-expert/SKILL.md)
 
@@ -607,8 +607,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `e2e-testing-expert` (v5.2.0)
 - **Native Prompt Trigger**: `@e2e-testing-expert`
-- **English Summary**: End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+
-- **Indonesian Summary**: Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3+.
+- **English Summary**: End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x
+- **Indonesian Summary**: Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3–5.x.
 - **Tags**: #e2e, #testing, #security
 - **Repository Path**: [`skills/e2e-testing-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/e2e-testing-expert/SKILL.md)
 
@@ -807,8 +807,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `form-validation-expert` (v5.2.0)
 - **Native Prompt Trigger**: `@form-validation-expert`
-- **English Summary**: Form validation with React Hook Form, Zod, and server actions
-- **Indonesian Summary**: Validasi formulir dengan React Hook Form, Zod, dan server actions.
+- **English Summary**: Form validation with React Hook Form, Zod v4, and server actions
+- **Indonesian Summary**: Validasi formulir dengan React Hook Form, Zod v4, dan server actions.
 - **Tags**: #form, #validation, #frontend
 - **Repository Path**: [`skills/form-validation-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/form-validation-expert/SKILL.md)
 
@@ -849,8 +849,8 @@ Every skill operates under the Sovereign Anti-Slop Directive, enforcing 100% com
 
 #### `mobile-expo-expert` (v5.2.0)
 - **Native Prompt Trigger**: `@mobile-expo-expert`
-- **English Summary**: React Native & Expo SDK 53+ cross-platform mobile app development
-- **Indonesian Summary**: Pengembangan aplikasi mobile React Native & Expo SDK 53+.
+- **English Summary**: React Native & Expo SDK 53–58 cross-platform mobile app development
+- **Indonesian Summary**: Pengembangan aplikasi mobile React Native & Expo SDK 53–58.
 - **Tags**: #mobile, #expo, #frontend
 - **Repository Path**: [`skills/mobile-expo-expert/SKILL.md`](https://github.com/roedyrustam/vibes-plug/blob/main/skills/mobile-expo-expert/SKILL.md)
 

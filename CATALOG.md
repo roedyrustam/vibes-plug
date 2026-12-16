@@ -58,7 +58,7 @@
 | `domain-driven-design-expert` | `5.2.0` | Domain-Driven Design (DDD), aggregates, bounded contexts, and CQRS / Desain Berbasis Domain (DDD), aggregate, bounded context, dan CQRS. |
 | `double-entry-ledger-fintech-expert` | `5.2.0` | Immutable double-entry ledgers, TigerBeetle, and balance reconciliation / Buku besar double-entry permanen, TigerBeetle, dan rekonsiliasi saldo. |
 | `durable-agent-execution-expert` | `5.2.0` | Durable agent execution, Temporal AI workflows, and state replay / Eksekusi agen AI tahan-gagal, workflow Temporal, dan replay state. |
-| `e2e-testing-expert` | `5.2.0` | End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+ / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3+. |
+| `e2e-testing-expert` | `5.2.0` | End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3–5.x. |
 | `ecommerce-expert` | `5.2.0` | E-commerce architecture, product catalogs, cart, and checkout UX / Arsitektur e-commerce, katalog produk, keranjang, dan checkout UX. |
 | `email-notification-expert` | `5.2.0` | Transactional email (Resend), React Email, and notification pipelines / Email transaksional (Resend), React Email, dan pipeline notifikasi. |
 | `ephemeral-generative-ui-architect` | `5.2.0` | Ephemeral generative UI streaming with React 19 RSC & Vercel AI SDK / Streaming UI generatif efemeral dengan React 19 RSC & Vercel AI SDK. |
@@ -69,7 +69,7 @@
 | `file-upload-media-expert` | `5.2.0` | File uploads (S3, R2, Supabase), presigned URLs, and media pipelines / Upload file (S3, R2, Supabase), presigned URL, dan pipeline media. |
 | `firebase-security-expert` | `5.2.0` | Firebase security rules, authentication audit, and App Check / Audit keamanan Firebase rules, autentikasi, dan konfigurasi App Check. |
 | `flutter-dart-expert` | `5.2.0` | Flutter 3.27+ and Dart 3.7+ cross-platform apps and Riverpod 3 / Aplikasi lintas platform Flutter 3.27+, Dart 3.7+, dan Riverpod 3. |
-| `form-validation-expert` | `5.2.0` | Form validation with React Hook Form, Zod, and server actions / Validasi formulir dengan React Hook Form, Zod, dan server actions. |
+| `form-validation-expert` | `5.2.0` | Form validation with React Hook Form, Zod v4, and server actions / Validasi formulir dengan React Hook Form, Zod v4, dan server actions. |
 | `formal-spec-z3-verifier` | `5.2.0` | Formal verification with Z3 SMT, Lean 4 theorem proving, TLA+, and Dafny mathematical invariant gating / Verifikasi formal dengan Z3 SMT, pembuktian teorema Lean 4, TLA+, dan gerbang invarian matematika Dafny. |
 | `frontier-ai-models-expert` | `5.2.0` | Frontier AI models orchestration (Grok 4.7, Gemini 4, Claude 5.5) / Orkestrasi model AI frontier (Grok 4.7, Gemini 4, Claude 5.5). |
 | `fullstack-expert` | `5.2.0` | Polyglot fullstack development: TypeScript, Python, Go, and Rust / Pengembangan fullstack polyglot: TypeScript, Python, Go, dan Rust. |
@@ -96,7 +96,7 @@
 | `mcp-sampling-critic` | `5.2.0` | MCP client sampling and critic-in-the-loop multi-model consensus / Sampling MCP client dan validasi konsensus multi-model AI. |
 | `mcp-server-architect` | `5.2.0` | Model Context Protocol (MCP v1.x) server design in TS and Python / Merancang server Model Context Protocol (MCP v1.x) TS dan Python. |
 | `micro-frontend-architect` | `5.2.0` | Micro-frontends with Webpack & Vite Module Federation / Arsitektur micro-frontend dengan Webpack & Vite Module Federation. |
-| `mobile-expo-expert` | `5.2.0` | React Native & Expo SDK 53+ cross-platform mobile app development / Pengembangan aplikasi mobile React Native & Expo SDK 53+. |
+| `mobile-expo-expert` | `5.2.0` | React Native & Expo SDK 53–58 cross-platform mobile app development / Pengembangan aplikasi mobile React Native & Expo SDK 53–58. |
 | `modern-css-native-expert` | `5.2.0` | Native CSS 2026: Anchor Positioning, View Transitions 2, @starting-style / Fitur CSS native: Anchor Positioning, View Transitions 2. |
 | `monorepo-architect` | `5.2.0` | Scalable monorepo architecture with Turborepo and pnpm workspaces / Arsitektur monorepo skalabel dengan Turborepo dan pnpm workspaces. |
 | `multi-agent-orchestration` | `5.2.0` | Multi-agent systems, swarm patterns, and agentic memory coordination / Sistem multi-agen, pola swarm, dan koordinasi memori agen. |
@@ -148,7 +148,7 @@
 | `tanstack-query-expert` | `5.2.0` | TanStack Query v5, useSuspenseQuery, SSR hydration, and cache invalidation / Manajemen state server TanStack Query v5 dan hidrasi SSR. |
 | `tauri-expert` | `5.2.0` | Tauri 2.x cross-platform desktop & mobile apps with Rust 1.90+ / Aplikasi desktop & mobile Tauri 2.x dengan Rust 1.90+ dan IPC. |
 | `test-time-compute-optimizer` | `5.2.0` | Dynamic test-time compute allocation, thinking budget orchestration, and reasoning token optimization across Gemini 4, Claude 5.5, Grok 4.7 & o3 / Alokasi komputasi test-time dinamis, orkestrasi thinking budget, dan optimasi token penalaran. |
-| `typescript-expert` | `5.2.0` | TypeScript 5.8+ type system, strict types, generics, and branded types / Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types. |
+| `typescript-expert` | `5.2.0` | TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types / Sistem tipe TypeScript 5.8–7.x, tipe strict, generics, dan branded types. |
 | `ui-ux-pro-max` | `5.2.0` | Comprehensive UI/UX design guide and BM25 search engine for 11 stacks / Panduan desain UI/UX komprehensif dan mesin pencari BM25 11 stack. |
 | `vector-db-rag-expert` | `5.2.0` | High-performance Vector DBs, Deep RAG, pgvector HNSW, and re-ranking / Vector DB performa tinggi, Deep RAG, pgvector HNSW, dan re-ranking. |
 | `vercel-ai-sdk-expert` | `5.2.0` | Vercel AI SDK Core/UI, streaming structured data, and tool calling / Vercel AI SDK Core/UI, streaming data terstruktur, dan tool calling. |

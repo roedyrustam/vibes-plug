@@ -35,6 +35,7 @@
     ".cache-prefix.json",
     ".skill-slices.json",
     "scripts",
+    "!scripts/test-cli.mjs",
     "skills",
     "!**/__pycache__/**",
     "!**/*.pyc",

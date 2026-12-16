@@ -21,13 +21,13 @@ When addressing specific technical domains in Cursor, look up and read the corre
 | `desktop-electron-expert` | Electron 33+ desktop apps, IPC security, multi-window, and packaging |
 | `ephemeral-generative-ui-architect` | Ephemeral generative UI streaming with React 19 RSC & Vercel AI SDK |
 | `flutter-dart-expert` | Flutter 3.27+ and Dart 3.7+ cross-platform apps and Riverpod 3 |
-| `form-validation-expert` | Form validation with React Hook Form, Zod, and server actions |
+| `form-validation-expert` | Form validation with React Hook Form, Zod v4, and server actions |
 | `global-a11y-i18n-expert` | Web accessibility (WCAG 2.2), automated axe-core & Playwright a11y testing, and internationalization (i18n/RTL) |
 | `glsl-shader-expert` | Web shaders: TSL, WebGPU WGSL, and WebGL GLSL in Three.js |
 | `hig` | Human Interface Guidelines (HIG): Hierarchy, Harmony, Consistency, Apple HIG 2026 & Material 3 |
 | `htmx-hypermedia-expert` | HTMX 2.0+ hypermedia-driven apps and modern HTML-over-the-wire |
 | `micro-frontend-architect` | Micro-frontends with Webpack & Vite Module Federation |
-| `mobile-expo-expert` | React Native & Expo SDK 53+ cross-platform mobile app development |
+| `mobile-expo-expert` | React Native & Expo SDK 53–58 cross-platform mobile app development |
 | `modern-css-native-expert` | Native CSS 2026: Anchor Positioning, View Transitions 2, @starting-style |
 | `nextjs-app-router-expert` | Next.js 16+ (latest) App Router: Turbopack, Cache Components, proxy.ts, RSC, Server Actions, and React Compiler |
 | `performance-web-vitals` | Web performance optimization: Core Web Vitals (LCP, INP, CLS) |
@@ -73,7 +73,7 @@ When addressing specific technical domains in Cursor, look up and read the corre
 | `rust-programming-expert` | Rust 2024 |
 | `scalability-clean-code` | Clean code architecture, SOLID principles, and system scalability |
 | `spec-driven-development-expert` | Spec-Driven Development: TypeSpec, OpenAPI 3.1, Swagger UI, Orval/openapi-fetch typed codegen, and contract testing |
-| `typescript-expert` | TypeScript 5.8+ type system, strict types, generics, and branded types |
+| `typescript-expert` | TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types |
 | `wasm-edge-computing-expert` | WebAssembly (WASM), WASI Preview 2, Cloudflare edge computing, and ephemeral WASM sandboxes for untrusted code |
 | `web-game-engine-expert` | Modern web game development: Three.js, Babylon.js, ECS, and physics |
 
@@ -145,7 +145,7 @@ When addressing specific technical domains in Cursor, look up and read the corre
 | `autonomous-tdd-debugger` | Autonomous TDD test runner, stack trace analysis, and code self-heal |
 | `biome-linter-formatter-expert` | Biome Rust linter & formatter, ESLint/Prettier migration, and tooling |
 | `compliance-gdpr-privacy-expert` | Data privacy compliance: GDPR, CCPA, PDPA, and privacy-by-design |
-| `e2e-testing-expert` | End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+ |
+| `e2e-testing-expert` | End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x |
 | `error-resilience-expert` | Error resilience, circuit breakers, retries, and graceful degradation |
 | `fga-rebac-authorization-expert` | Fine-grained ReBAC authorization (OpenFGA, SpiceDB) and permissions |
 | `firebase-security-expert` | Firebase security rules, authentication audit, and App Check |

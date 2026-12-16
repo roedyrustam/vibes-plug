@@ -304,6 +304,140 @@ function ruleTargetsComments(rule) {
   return src.includes('\\/\\/') || src.includes('<!-') || src.includes('--\\s*');
 }
 
+function extractBalancedBraceBlock(src, openBraceIdx) {
+  let depth = 0;
+  for (let i = openBraceIdx; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const q = ch;
+      i++;
+      while (i < src.length) {
+        if (src[i] === '\\') { i += 2; continue; }
+        if (src[i] === q) break;
+        i++;
+      }
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return src.slice(openBraceIdx, i + 1);
+    }
+  }
+  return '';
+}
+
+function splitSqlStatements(sql) {
+  const stmts = [];
+  let cur = '';
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i];
+    if (ch === "'" || ch === '"') {
+      const q = ch;
+      cur += ch;
+      i++;
+      while (i < sql.length) {
+        cur += sql[i];
+        if (sql[i] === q) {
+          if (sql[i + 1] === q) { cur += sql[i + 1]; i += 2; continue; }
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '$' && /^\$[a-zA-Z0-9_]*\$/.test(sql.slice(i))) {
+      const tagMatch = sql.slice(i).match(/^\$[a-zA-Z0-9_]*\$/);
+      const tag = tagMatch[0];
+      const endIdx = sql.indexOf(tag, i + tag.length);
+      if (endIdx !== -1) {
+        cur += sql.slice(i, endIdx + tag.length);
+        i = endIdx + tag.length - 1;
+        continue;
+      }
+    }
+    if (ch === ';') {
+      if (cur.trim()) stmts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) stmts.push(cur.trim());
+  return stmts;
+}
+
+/**
+ * Performs structural brace-balanced & SQL-statement AST analysis to catch multi-table RLS gaps
+ * and async handlers missing await without naive regex cross-statement bleed.
+ */
+export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
+  const src = String(sanitizedCode || '');
+  const ext = path.extname(String(filePath || '')).toLowerCase();
+  const findings = [];
+  let sqlTablesChecked = 0;
+  let tsFunctionsChecked = 0;
+
+  if (ext === '.sql' || /\bCREATE\s+TABLE\b/i.test(src)) {
+    const stmts = splitSqlStatements(src);
+    const createdTables = [];
+    const rlsEnabledTables = new Set();
+    for (const stmt of stmts) {
+      const createMatch = stmt.match(/\bCREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+([\w."`]+)/i);
+      if (createMatch) {
+        const tblName = createMatch[1].replace(/["`]/g, '').toLowerCase();
+        createdTables.push(tblName);
+      }
+      const rlsMatch = stmt.match(/\bALTER\s+TABLE\s+(?:ONLY\s+)?([\w."`]+)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i);
+      if (rlsMatch) {
+        rlsEnabledTables.add(rlsMatch[1].replace(/["`]/g, '').toLowerCase());
+      }
+    }
+    sqlTablesChecked = createdTables.length;
+    if (createdTables.length > 1) {
+      for (const tbl of createdTables) {
+        if (!rlsEnabledTables.has(tbl)) {
+          findings.push({
+            skill: 'supabase-security-expert',
+            ruleId: 'AST_SQL_TABLE_WITHOUT_RLS',
+            severity: 'WARN',
+            name: `SQL Table '${tbl}' Lacks Per-Table ENABLE ROW LEVEL SECURITY`,
+            remediation: `Add \`ALTER TABLE ${tbl} ENABLE ROW LEVEL SECURITY;\` and tenant policies.`,
+            source: 'structural-ast'
+          });
+        }
+      }
+    }
+  }
+
+  if (['.ts', '.tsx', '.js', '.mjs'].includes(ext) && /\basync\s+function\b/.test(src)) {
+    const fnRegex = /\bexport\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|\w*Action)\s*\([^)]*\)(?:\s*:\s*[^\{]+)?\s*\{/g;
+    let m;
+    while ((m = fnRegex.exec(src)) !== null) {
+      tsFunctionsChecked++;
+      const braceIdx = src.indexOf('{', m.index + m[0].length - 1);
+      const body = extractBalancedBraceBlock(src, braceIdx);
+      if (body && body.length > 12 && !/\bawait\b/.test(body) && !/\breturn\s+new\s+Promise\b/.test(body)) {
+        findings.push({
+          skill: 'nextjs-app-router-expert',
+          ruleId: 'AST_ASYNC_HANDLER_WITHOUT_AWAIT',
+          severity: 'WARN',
+          name: `Async Export '${m[1]}' Contains No 'await' Expression`,
+          remediation: 'Verify whether async params, request payload parsing, or DB operations need `await`, or remove `async`.',
+          source: 'structural-ast'
+        });
+      }
+    }
+  }
+
+  return {
+    engine: 'structural-ast',
+    sqlTablesChecked,
+    tsFunctionsChecked,
+    findings
+  };
+}
+
 /**
  * Evaluates code against specific skill guardrails (or auto-matched contextual skills)
  * and project-local declarative rules in `.vibes/local-rules.json`.
@@ -352,6 +486,11 @@ export async function evaluateContextualSkillGuards(params = {}) {
     }
   }
 
+  const astAnalysis = analyzeCodeAstStructure(sanitizedCode, params.filePath || '');
+  for (const astFinding of astAnalysis.findings) {
+    findings.push(astFinding);
+  }
+
   const localRules = await loadLocalGuardRules(cwd);
   const localEval = evaluateLocalGuardRules({
     code: sanitizedCode,
@@ -371,6 +510,11 @@ export async function evaluateContextualSkillGuards(params = {}) {
     rulesEvaluated: checkedRuleIds.size + localEval.rulesEvaluated,
     localRulesEvaluated: localEval.rulesEvaluated,
     commentStrippingActive: useCommentStripping,
+    astAnalysis: {
+      engine: astAnalysis.engine,
+      sqlTablesChecked: astAnalysis.sqlTablesChecked,
+      tsFunctionsChecked: astAnalysis.tsFunctionsChecked
+    },
     passed: errorCount === 0,
     errorCount,
     warnCount,

@@ -31,7 +31,7 @@ Production-grade guide for building AI applications using the **Vercel AI SDK (C
 - Integrating conversational chat, streaming completions, or generative UI in React 19 / Next.js 16.
 - Implementing structured data extraction using `generateObject` or `streamObject` with Zod schemas.
 - Building autonomous multi-step tool-calling loops on Next.js Route Handlers or Server Actions.
-- Switching seamlessly across frontier providers (Claude Sonnet 5.5 / Fable 5.1, Gemini 4 Argon / Pro, OpenAI GPT-5.6 Sol, Grok 4.7, Ollama).
+- Switching cleanly across LLM providers (Claude Opus/Sonnet 4, Gemini 2.5 Pro/Flash, OpenAI GPT-4.1/o3, Ollama).
 - Building streaming data channels with custom metadata, tool status indicators, and citations.
 
 ### Vercel AI SDK Architecture (Core vs UI)

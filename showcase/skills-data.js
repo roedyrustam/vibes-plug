@@ -964,8 +964,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@e2e-testing-expert",
-    "summaryEn": "End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+",
-    "summaryId": "Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3+.",
+    "summaryEn": "End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x",
+    "summaryId": "Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3–5.x.",
     "tags": [
       "e2e",
       "testing",
@@ -1155,8 +1155,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@form-validation-expert",
-    "summaryEn": "Form validation with React Hook Form, Zod, and server actions",
-    "summaryId": "Validasi formulir dengan React Hook Form, Zod, dan server actions.",
+    "summaryEn": "Form validation with React Hook Form, Zod v4, and server actions",
+    "summaryId": "Validasi formulir dengan React Hook Form, Zod v4, dan server actions.",
     "tags": [
       "form",
       "validation",
@@ -1628,8 +1628,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@mobile-expo-expert",
-    "summaryEn": "React Native & Expo SDK 53+ cross-platform mobile app development",
-    "summaryId": "Pengembangan aplikasi mobile React Native & Expo SDK 53+.",
+    "summaryEn": "React Native & Expo SDK 53–58 cross-platform mobile app development",
+    "summaryId": "Pengembangan aplikasi mobile React Native & Expo SDK 53–58.",
     "tags": [
       "mobile",
       "expo",
@@ -2537,8 +2537,8 @@ export const SKILLS_DATA = [
     "version": "5.2.0",
     "author": "Roedy Rustam",
     "trigger": "@typescript-expert",
-    "summaryEn": "TypeScript 5.8+ type system, strict types, generics, and branded types",
-    "summaryId": "Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types.",
+    "summaryEn": "TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types",
+    "summaryId": "Sistem tipe TypeScript 5.8–7.x, tipe strict, generics, dan branded types.",
     "tags": [
       "typescript",
       "backend"

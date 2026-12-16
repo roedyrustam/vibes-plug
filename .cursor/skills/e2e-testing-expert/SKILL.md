@@ -1,12 +1,12 @@
 ---
 name: e2e-testing-expert
-description: "End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+ / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3+."
+description: "End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3–5.x."
 author: "Roedy Rustam"
 version: "5.2.0"
 
 ---
 
-# E2E Testing Expert (Playwright 1.50+ & Vitest 3 Standard)
+# E2E Testing Expert (Playwright 1.50+ & Vitest 5.x Standard)
 
 [English](#english) | [Bahasa Indonesia](#bahasa-indonesia)
 
@@ -23,7 +23,7 @@ version: "5.2.0"
 - **Lifecycle & Governance**: `brainstorming`, `zero-to-prod-orchestrator`, `session-memory-manager`
 
 ### Description
-Production-grade guide for automated browser and component testing using **Playwright 1.50+** and **Vitest 3+**. Covers virtual clock manipulation with `page.clock`, semantic accessibility assertions with `toMatchAriaSnapshot`, type-safe composable fixtures, dynamic UI banner interception (`page.addLocatorHandler`), session state reuse (`storageState`), and CI matrix sharding.
+Production-grade guide for automated browser and component testing using **Playwright 1.50+** and **Vitest 5.x**. Covers virtual clock manipulation with `page.clock`, semantic accessibility assertions with `toMatchAriaSnapshot`, type-safe composable fixtures, dynamic UI banner interception (`page.addLocatorHandler`), session state reuse (`storageState`), and CI matrix sharding.
 
 ### Trigger Conditions
 - Writing End-to-End (E2E) browser test suites for Next.js 16, React 19, or Svelte 5 applications.

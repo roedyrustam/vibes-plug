@@ -6,14 +6,10 @@ import path from 'node:path';
 
 import { getSkillShapedPayload, dispatchSkillAction, discoverSkillVerifierScript } from '../scripts/skill-dispatcher.mjs';
 import { stripCodeComments, evaluateContextualSkillGuards } from '../scripts/skill-rules-engine.mjs';
-import {
-  promoteLocalGuardRule,
-  removeLocalGuardRule,
-  listLocalGuardRules,
-  validateLocalRuleInput
-} from '../scripts/lib/local-guardrails.mjs';
-import { execFile } from 'node:child_process';
+import { promoteLocalGuardRule, removeLocalGuardRule, listLocalGuardRules, validateLocalRuleInput } from '../scripts/lib/local-guardrails.mjs';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import readline from 'node:readline';
 import { getTelemetryConfig, setTelemetryEnabled } from '../scripts/telemetry.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -376,5 +372,86 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     ]);
     assert.match(dryRunOut, /Dry-run preview/);
     assert.match(dryRunOut, /Claude Code/);
+  });
+
+  it('Structural AST Analyzer & Real Spawned Stdio MCP Server Process E2E', async () => {
+    // 1. Multi-table SQL RLS gap & async route without await detected by structural AST pass
+    const multiSql = [
+      'CREATE TABLE public.accounts (id UUID PRIMARY KEY);',
+      'ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;',
+      'CREATE TABLE public.audit_logs (id UUID PRIMARY KEY);'
+    ].join('\n');
+    const sqlAstRes = await evaluateContextualSkillGuards({
+      skill: 'supabase-security-expert',
+      filePath: 'migrations/002.sql',
+      code: multiSql
+    });
+    assert.equal(sqlAstRes.astAnalysis.engine, 'structural-ast');
+    assert.equal(sqlAstRes.astAnalysis.sqlTablesChecked, 2);
+    assert.ok(sqlAstRes.findings.some((f) => f.ruleId === 'AST_SQL_TABLE_WITHOUT_RLS' && f.name.includes('public.audit_logs')));
+
+    const tsHandler = 'export async function GET(req: Request) { return Response.json({ status: "ok" }); }';
+    const tsAstRes = await evaluateContextualSkillGuards({
+      skill: 'nextjs-app-router-expert',
+      filePath: 'src/app/api/health/route.ts',
+      code: tsHandler
+    });
+    assert.equal(tsAstRes.astAnalysis.tsFunctionsChecked, 1);
+    assert.ok(tsAstRes.findings.some((f) => f.ruleId === 'AST_ASYNC_HANDLER_WITHOUT_AWAIT'));
+
+    // 2. Real spawned stdio MCP process E2E (initialize -> tools/list -> auto-switch -> list_changed)
+    const child = spawn(process.execPath, [path.join('bin', 'mcp-server.mjs'), '--profile', 'core'], {
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+    try {
+      const messages = [];
+      const rl = readline.createInterface({ input: child.stdout });
+      rl.on('line', (line) => {
+        const trimmed = line.trim();
+        if (trimmed) messages.push(JSON.parse(trimmed));
+      });
+
+      const waitForCount = (count, timeoutMs = 4000) => new Promise((resolve, reject) => {
+        const started = Date.now();
+        const timer = setInterval(() => {
+          if (messages.length >= count) {
+            clearInterval(timer);
+            resolve();
+          } else if (Date.now() - started > timeoutMs) {
+            clearInterval(timer);
+            reject(new Error(`Timed out waiting for ${count} stdio MCP frames (got ${messages.length})`));
+          }
+        }, 15);
+      });
+
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }) + '\n');
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }) + '\n');
+      child.stdin.write(JSON.stringify({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'vibes_tool_profile', arguments: { action: 'auto', filePath: 'db/001.sql', apply: true } }
+      }) + '\n');
+      await waitForCount(4);
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/list', params: {} }) + '\n');
+
+      await waitForCount(5);
+      assert.equal(messages[0].id, 1);
+      assert.equal(messages[0].result.protocolVersion, '2025-03-26');
+      assert.equal(messages[1].id, 2);
+      assert.equal(messages[1].result.tools.length, 9);
+      assert.equal(messages[2].id, 3);
+      assert.equal(messages[3].method, 'notifications/tools/list_changed');
+      assert.equal(messages[4].id, 4);
+      assert.equal(messages[4].result._meta.activeProfile, 'backend');
+      assert.ok(messages[4].result.tools.some((t) => t.name === 'vibes_eval_sql'));
+    } finally {
+      child.kill();
+    }
+
+    // 3. Modularized CLI pack & doctor smoke check
+    const { stdout: packOut } = await execFileAsync(process.execPath, [path.join('bin', 'vibes.mjs'), 'pack', 'list']);
+    assert.match(packOut, /fullstack/);
+    assert.match(packOut, /fintech-id/);
   });
 });

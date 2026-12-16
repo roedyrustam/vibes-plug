@@ -1,8 +1,8 @@
 {
   "schema": "vibes-skill-slices/v5.2.0",
   "version": "5.2.0",
-  "compiledAt": "2026-12-15T19:26:44.207Z",
-  "contentDigest": "e830fe7133ff8d810cb174e4d6f7a5ba8e1b6350d4ec7eab2369599cba49d604",
+  "compiledAt": "2026-12-15T19:53:57.398Z",
+  "contentDigest": "4facb30cc31965229ef0167ba11705076a8d2e27a57cfe0eaf0758cafa54e57b",
   "totalSkills": 160,
   "totalCodeBlueprints": 890,
   "domains": {
@@ -210,8 +210,8 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 267431,
-    "compiledSlicesTokensApprox": 52698,
+    "fullRegistryTokensApprox": 267441,
+    "compiledSlicesTokensApprox": 52709,
     "avgTokensPerSlice": 329,
     "tokenReductionPercent": "80%"
   },
@@ -3681,7 +3681,7 @@
       "skill": "e2e-testing-expert",
       "version": "5.2.0",
       "domain": "testing-security",
-      "description": "End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+",
+      "description": "End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x",
       "supportedActions": [
         "verify",
         "audit",
@@ -4398,7 +4398,7 @@
       "skill": "form-validation-expert",
       "version": "5.2.0",
       "domain": "frontend",
-      "description": "Form validation with React Hook Form, Zod, and server actions",
+      "description": "Form validation with React Hook Form, Zod v4, and server actions",
       "supportedActions": [
         "audit",
         "verify",
@@ -6077,7 +6077,7 @@
       "skill": "mobile-expo-expert",
       "version": "5.2.0",
       "domain": "mobile-desktop",
-      "description": "React Native & Expo SDK 53+ cross-platform mobile app development",
+      "description": "React Native & Expo SDK 53–58 cross-platform mobile app development",
       "supportedActions": [
         "audit",
         "verify",
@@ -9367,7 +9367,7 @@
       "skill": "typescript-expert",
       "version": "5.2.0",
       "domain": "testing-security",
-      "description": "TypeScript 5.8+ type system, strict types, generics, and branded types",
+      "description": "TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types",
       "supportedActions": [
         "verify",
         "audit",

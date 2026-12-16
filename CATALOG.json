@@ -327,7 +327,7 @@
     },
     {
       "name": "e2e-testing-expert",
-      "description": "End-to-end testing with Playwright 1.50+, fixtures, and Vitest 3+ / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3+.",
+      "description": "End-to-end & component testing with Playwright 1.50+, fixtures, and Vitest 3–5.x / Pengujian E2E dengan Playwright 1.50+, fixtures, dan Vitest 3–5.x.",
       "version": "5.2.0",
       "author": "Roedy Rustam"
     },
@@ -393,7 +393,7 @@
     },
     {
       "name": "form-validation-expert",
-      "description": "Form validation with React Hook Form, Zod, and server actions / Validasi formulir dengan React Hook Form, Zod, dan server actions.",
+      "description": "Form validation with React Hook Form, Zod v4, and server actions / Validasi formulir dengan React Hook Form, Zod v4, dan server actions.",
       "version": "5.2.0",
       "author": "Roedy Rustam"
     },
@@ -555,7 +555,7 @@
     },
     {
       "name": "mobile-expo-expert",
-      "description": "React Native & Expo SDK 53+ cross-platform mobile app development / Pengembangan aplikasi mobile React Native & Expo SDK 53+.",
+      "description": "React Native & Expo SDK 53–58 cross-platform mobile app development / Pengembangan aplikasi mobile React Native & Expo SDK 53–58.",
       "version": "5.2.0",
       "author": "Roedy Rustam"
     },
@@ -867,7 +867,7 @@
     },
     {
       "name": "typescript-expert",
-      "description": "TypeScript 5.8+ type system, strict types, generics, and branded types / Sistem tipe TypeScript 5.8+, tipe strict, generics, dan branded types.",
+      "description": "TypeScript 5.8–7.x strict type system, generics, isolated declarations, and branded types / Sistem tipe TypeScript 5.8–7.x, tipe strict, generics, dan branded types.",
       "version": "5.2.0",
       "author": "Roedy Rustam"
     },
