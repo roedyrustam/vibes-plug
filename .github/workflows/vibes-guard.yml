@@ -1,0 +1,44 @@
+name: Vibes-Plug Deterministic Guardrails Gate
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: 'Target directory to audit'
+        required: false
+        type: string
+        default: '.'
+      strict:
+        description: 'Fail on warnings as well as errors'
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bin/**'
+      - 'scripts/**'
+      - 'skills/**'
+      - 'tests/**'
+      - 'action.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  vibes-guard:
+    name: Anti-Slop & Structural AST Guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Run Vibes-Plug Deterministic Guardrails Action
+        uses: ./
+        with:
+          target: ${{ inputs.target || '.' }}
+          strict: ${{ inputs.strict == false && 'false' || 'true' }}
+          run-anti-slop: 'true'
+          run-ast-guards: 'true'

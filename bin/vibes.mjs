@@ -561,6 +561,14 @@ switch (command) {
     }
     break;
   }
+  case 'guard:init': {
+    const isJson = args.includes('--json');
+    const preset = args[1] && !args[1].startsWith('-') ? args[1] : 'saas';
+    const { initTeamGuardrails } = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'scripts', 'lib', 'local-guardrails.mjs')).href);
+    const res = await initTeamGuardrails(preset, process.cwd());
+    console.log(isJson ? JSON.stringify(res, null, 2) : `✅ Initialized team guardrail preset '${res.preset}' (+${res.added} added, ${res.totalLocalRules} total) -> ${res.rulesFile}`);
+    break;
+  }
   case 'guard:promote': {
     const isJson = args.includes('--json');
     const getArgVal = (prefix) => args.find((a) => a.startsWith(prefix))?.slice(prefix.length) || '';

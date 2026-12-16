@@ -410,20 +410,92 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
     }
   }
 
-  if (['.ts', '.tsx', '.js', '.mjs'].includes(ext) && /\basync\s+function\b/.test(src)) {
-    const fnRegex = /\bexport\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|\w*Action)\s*\([^)]*\)(?:\s*:\s*[^\{]+)?\s*\{/g;
-    let m;
-    while ((m = fnRegex.exec(src)) !== null) {
+  if (['.ts', '.tsx', '.js', '.jsx', '.mjs'].includes(ext)) {
+    // 1. Async Route/Action handlers missing await
+    if (/\basync\s+function\b/.test(src)) {
+      const fnRegex = /\bexport\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|\w*Action)\s*\([^)]*\)(?:\s*:\s*[^\{]+)?\s*\{/g;
+      let m;
+      while ((m = fnRegex.exec(src)) !== null) {
+        tsFunctionsChecked++;
+        const braceIdx = src.indexOf('{', m.index + m[0].length - 1);
+        const body = extractBalancedBraceBlock(src, braceIdx);
+        if (body && body.length > 12 && !/\bawait\b/.test(body) && !/\breturn\s+new\s+Promise\b/.test(body)) {
+          findings.push({
+            skill: 'nextjs-app-router-expert',
+            ruleId: 'AST_ASYNC_HANDLER_WITHOUT_AWAIT',
+            severity: 'WARN',
+            name: `Async Export '${m[1]}' Contains No 'await' Expression`,
+            remediation: 'Verify whether async params, request payload parsing, or DB operations need `await`, or remove `async`.',
+            source: 'structural-ast'
+          });
+        }
+      }
+    }
+
+    // 2. Next.js 16+ synchronous params/searchParams access without await or React.use()
+    const nextFnRegex = /\bexport\s+(?:default\s+)?(?:async\s+)?function\s+(Page|Layout|GET|POST|PUT|PATCH|DELETE|generateMetadata)\s*\(([^)]*)\)(?:\s*:\s*[^\{]+)?\s*\{/g;
+    let nm;
+    while ((nm = nextFnRegex.exec(src)) !== null) {
+      const paramList = nm[2] || '';
+      const hasParamsDestructure = /\b(params|searchParams)\b/.test(paramList);
+      if (!hasParamsDestructure) continue;
       tsFunctionsChecked++;
-      const braceIdx = src.indexOf('{', m.index + m[0].length - 1);
+      const braceIdx = src.indexOf('{', nm.index + nm[0].length - 1);
       const body = extractBalancedBraceBlock(src, braceIdx);
-      if (body && body.length > 12 && !/\bawait\b/.test(body) && !/\breturn\s+new\s+Promise\b/.test(body)) {
+      if (!body) continue;
+      for (const propName of ['params', 'searchParams']) {
+        if (!new RegExp(`\\b${propName}\\b`).test(paramList)) continue;
+        const syncAccess = new RegExp(`\\b${propName}\\.[a-zA-Z_$][\\w$]*`).test(body);
+        const awaitedOrUsed = new RegExp(`(?:\\bawait\\s+${propName}\\b|\\buse\\(\\s*${propName}\\s*\\))`).test(body);
+        if (syncAccess && !awaitedOrUsed) {
+          findings.push({
+            skill: 'nextjs-app-router-expert',
+            ruleId: 'AST_NEXTJS_SYNC_PARAMS_ACCESS',
+            severity: 'ERROR',
+            name: `Synchronous '${propName}' Access in Next.js Export '${nm[1]}'`,
+            remediation: `Next.js 16+ makes \`${propName}\` a Promise. Use \`const resolved = await ${propName};\` (or \`React.use(${propName})\` in Client Components) before reading properties.`,
+            source: 'structural-ast'
+          });
+        }
+      }
+    }
+
+    // 3. React Rules of Hooks: hooks called inside conditional or loop blocks
+    const reactHookRegex = /\b(useState|useEffect|useMemo|useCallback|useRef|useContext|useReducer|useActionState|useOptimistic|useTransition)\s*\(/;
+    if (reactHookRegex.test(src)) {
+      const ctrlRegex = /\b(if|for|while)\s*\([^)]*\)\s*\{/g;
+      let cm;
+      while ((cm = ctrlRegex.exec(src)) !== null) {
+        const braceIdx = src.indexOf('{', cm.index + cm[0].length - 1);
+        const block = extractBalancedBraceBlock(src, braceIdx);
+        if (!block) continue;
+        // Strip nested component/function declarations inside the block to avoid false positives
+        const blockWithoutNestedFns = block.replace(/(?:function\s+\w*\s*\([^)]*\)|const\s+\w+\s*=\s*\([^)]*\)\s*=>)\s*\{[\s\S]*?\}/g, '');
+        const hookMatch = blockWithoutNestedFns.match(reactHookRegex);
+        if (hookMatch) {
+          findings.push({
+            skill: 'senior-frontend',
+            ruleId: 'AST_REACT_HOOK_IN_CONDITIONAL',
+            severity: 'ERROR',
+            name: `React Hook '${hookMatch[1]}()' Called Inside '${cm[1]}' Block`,
+            remediation: `Move \`${hookMatch[1]}()\` to the top level of your React component or custom hook so hook call order remains deterministic across renders.`,
+            source: 'structural-ast'
+          });
+        }
+      }
+    }
+
+    // 4. Raw SQL template-literal interpolation passed to .query()/.execute()/.$queryRawUnsafe()
+    const rawSqlCallRegex = /\.(?:query|execute|\$queryRawUnsafe|\$executeRawUnsafe)\s*\(\s*`([^`]*\$\{[^}]+\}[^`]*)`/gi;
+    let sm;
+    while ((sm = rawSqlCallRegex.exec(src)) !== null) {
+      if (/\b(?:SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)\b/i.test(sm[1])) {
         findings.push({
-          skill: 'nextjs-app-router-expert',
-          ruleId: 'AST_ASYNC_HANDLER_WITHOUT_AWAIT',
-          severity: 'WARN',
-          name: `Async Export '${m[1]}' Contains No 'await' Expression`,
-          remediation: 'Verify whether async params, request payload parsing, or DB operations need `await`, or remove `async`.',
+          skill: 'database-orm-expert',
+          ruleId: 'AST_RAW_SQL_INTERPOLATION',
+          severity: 'ERROR',
+          name: 'Unparameterized SQL Template Interpolation in Database Query Call',
+          remediation: 'Use parameterized placeholders (`$1`, `?`) or tagged template literals (`sql\\`...\\`` / Prisma `$queryRaw`) instead of interpolating `${...}` into `.query()` / `.execute()`.',
           source: 'structural-ast'
         });
       }

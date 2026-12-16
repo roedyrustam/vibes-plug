@@ -454,4 +454,54 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     assert.match(packOut, /fullstack/);
     assert.match(packOut, /fintech-id/);
   });
+
+  it('Pillar 1 & 2: Expanded Structural AST Checks, Team Guardrail Presets & GitHub Action CI Gate', async () => {
+    const { analyzeCodeAstStructure } = await import('../scripts/skill-rules-engine.mjs');
+    const { initTeamGuardrails, evaluateLocalGuardRules } = await import('../scripts/lib/local-guardrails.mjs');
+
+    // 1. Next.js 16 sync params detection vs clean awaited params
+    const badNextPage = `export default async function Page({ params }: { params: Promise<{ id: string }> }) {\n  return <div>{params.id}</div>;\n}`;
+    const goodNextPage = `export default async function Page({ params }: { params: Promise<{ id: string }> }) {\n  const { id } = await params;\n  return <div>{id}</div>;\n}`;
+    assert.ok(analyzeCodeAstStructure(badNextPage, 'app/items/[id]/page.tsx').findings.some((f) => f.ruleId === 'AST_NEXTJS_SYNC_PARAMS_ACCESS'));
+    assert.equal(analyzeCodeAstStructure(goodNextPage, 'app/items/[id]/page.tsx').findings.some((f) => f.ruleId === 'AST_NEXTJS_SYNC_PARAMS_ACCESS'), false);
+
+    // 2. React hook inside conditional block vs clean top-level hook
+    const badHook = `export function Counter({ enabled }: { enabled: boolean }) {\n  if (enabled) {\n    const [n, setN] = useState(0);\n    return <button onClick={() => setN(n + 1)}>{n}</button>;\n  }\n  return null;\n}`;
+    const goodHook = `export function Counter({ enabled }: { enabled: boolean }) {\n  const [n, setN] = useState(0);\n  if (!enabled) return null;\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}`;
+    assert.ok(analyzeCodeAstStructure(badHook, 'components/Counter.tsx').findings.some((f) => f.ruleId === 'AST_REACT_HOOK_IN_CONDITIONAL'));
+    assert.equal(analyzeCodeAstStructure(goodHook, 'components/Counter.tsx').findings.some((f) => f.ruleId === 'AST_REACT_HOOK_IN_CONDITIONAL'), false);
+
+    // 3. Raw SQL template interpolation vs safe tagged template / parameterized query
+    const badSql = 'const rows = await db.query(`SELECT * FROM users WHERE id = ${userId}`);';
+    const safeTaggedSql = 'const rows = await sql`SELECT * FROM users WHERE id = ${userId}`;';
+    assert.ok(analyzeCodeAstStructure(badSql, 'src/repo.ts').findings.some((f) => f.ruleId === 'AST_RAW_SQL_INTERPOLATION'));
+    assert.equal(analyzeCodeAstStructure(safeTaggedSql, 'src/repo.ts').findings.some((f) => f.ruleId === 'AST_RAW_SQL_INTERPOLATION'), false);
+
+    // 4. Team guardrail presets (.vibes/local-rules.json)
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vibes-team-preset-'));
+    try {
+      const presetRes = await initTeamGuardrails('fintech', tmpDir);
+      assert.equal(presetRes.success, true);
+      assert.equal(presetRes.preset, 'fintech');
+      assert.ok(presetRes.totalLocalRules >= 3);
+
+      const evalBadHmac = evaluateLocalGuardRules({
+        code: 'if (signatureHeader === expectedDigest) return true;',
+        filePath: 'src/webhook.ts',
+        cwd: tmpDir
+      });
+      assert.ok(evalBadHmac.findings.some((f) => f.ruleId === 'LOCAL_NO_NAIVE_HMAC_COMPARE'));
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+
+    // 5. Reusable GitHub Action & workflow files exist and are properly configured
+    const actionYaml = await fs.readFile(path.join(process.cwd(), 'action.yml'), 'utf8');
+    const workflowYaml = await fs.readFile(path.join(process.cwd(), '.github', 'workflows', 'vibes-guard.yml'), 'utf8');
+    assert.match(actionYaml, /using:\s*'composite'/);
+    assert.match(actionYaml, /check-anti-slop\.js/);
+    assert.match(actionYaml, /evaluateContextualSkillGuards/);
+    assert.match(workflowYaml, /workflow_call:/);
+    assert.match(workflowYaml, /contents:\s*read/);
+  });
 });

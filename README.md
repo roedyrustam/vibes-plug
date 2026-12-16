@@ -1,12 +1,12 @@
 <div align="center">
   <img src="./logo.jpg" alt="VibesPlug Logo" width="220" style="border-radius: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
 
-# ⚡ VibesPlug v5.2.0 — 160-Skill Engineering Library, Guardrails & MCP Server
+# ⚡ VibesPlug v5.2.0 — Deterministic AI Engineering Policy, Verifiers & Cross-IDE MCP Server
 
-**Deterministic guardrails, 30 executable domain verifiers, and lazy-loaded MCP tools across major AI IDEs.**  
-*160 Domain Skills • 385 Guardrails • 95.8% Per-Task Token Savings (`--profile core`)*
+**Executable guardrails, 30 standalone domain verifiers, structural AST checks, and lazy-loaded MCP tools across Antigravity, Cursor, Claude Code, Windsurf, and Codex.**  
+*10–18 Active Skills via `vibes pack` / `.vibesrc.json` (160 Available) • 385+ Guardrails • 95.8% Per-Task Token Savings*
 
-<sub>Cross-IDE Rules (`AGENTS.md` / `.claude/rules/` / `.cursor/rules/` / `.codex/rules/`) • 9 Specialist Subagents • Stdio & Loopback SSE MCP Server</sub>
+<sub>Cross-IDE Rules (`AGENTS.md` / `.claude/rules/` / `.cursor/rules/` / `.codex/rules/`) • 9 Specialist Subagents • Stdio & Loopback SSE MCP Server • Reusable GitHub Action</sub>
 
 <p align="center">
   <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Web_Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
@@ -37,19 +37,45 @@
 
 <br />
 
-### ⚡ Recommended Installation (Dry-Run & Package Install)
+### ⚡ 30-Second Lean-First Quick Start (No Bloat)
+
+Install only the **10–18 skills matching your stack** instead of loading all 160:
 
 ```bash
-# Recommended: Preview targets without writing to disk first
+# 1. Auto-detect your workspace stack and install focused domain pack(s)
+npx vibes-plug pack smart --install
+
+# 2. Pin an active workspace profile (.vibesrc.json) & verify environment
+npx vibes-plug profile init
+npx vibes-plug doctor
+
+# 3. Run deterministic guardrails & Anti-Slop strict gate
+npx vibes-plug guard
+```
+
+**Cross-IDE Setup & Dry-Run Preview:**
+
+```bash
+# Preview IDE rule targets without writing to disk first
 npx vibes-plug --all --dry-run
 
-# Apply configuration for your IDE / project
-npx vibes-plug init
+# Apply configuration for a specific IDE or project
 npx vibes-plug --claude --project .
-
-# Or install directly via GitHub:
-npx github:roedyrustam/vibes-plug --all --dry-run
 ```
+
+**Add as a 3-Line GitHub Actions PR Gate (`.github/workflows/ci.yml`):**
+
+```yaml
+- uses: roedyrustam/vibes-plug@main
+  with:
+    strict: 'true'
+```
+
+**Verified Reproducible Benchmarks (Run Locally Anytime):**
+- `npm run eval:ab` — **12/12 (100%)** deterministic pass@1 trap coverage (`~225t` avg reasoning-tier delta).
+- `npm run freshness` — **30/30** core frameworks/SDKs verified live against npm (`0` drift).
+- `npm run bench:skills` — **100.0%** Top-8 routing recall, **100.0%** negative probe rejection, **95.8%** per-task token savings.
+- `npm run audit:tarball` — **2.98 MB** tarball, **0** lifecycle hooks, **0** forbidden artifacts.
 
 > **Optional Local Shell Installers** *(inspect source before running; excluded from the npm tarball)*:
 > - Linux / macOS / WSL: [`install.sh`](install.sh)

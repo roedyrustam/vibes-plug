@@ -1,0 +1,103 @@
+name: 'Vibes-Plug Deterministic Guardrails Gate'
+description: 'Run deterministic Anti-Slop, structural AST, 30 domain verifiers, and team-shared .vibes/local-rules.json checks on Pull Requests.'
+author: 'Roedy Rustam'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  target:
+    description: 'Directory or file path to audit (defaults to repository root ".")'
+    required: false
+    default: '.'
+  strict:
+    description: 'Fail CI on warnings as well as errors ("true" or "false")'
+    required: false
+    default: 'true'
+  run-anti-slop:
+    description: 'Run deterministic Anti-Slop static gate ("true" or "false")'
+    required: false
+    default: 'true'
+  run-ast-guards:
+    description: 'Run contextual skill, structural AST, and .vibes/local-rules.json checks on changed files ("true" or "false")'
+    required: false
+    default: 'true'
+  node-version:
+    description: 'Node.js version to use when running Vibes-Plug checks'
+    required: false
+    default: '22'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run Deterministic Anti-Slop Gate
+      if: ${{ inputs.run-anti-slop == 'true' }}
+      shell: bash
+      run: |
+        STRICT_FLAG=""
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          STRICT_FLAG="--strict"
+        fi
+        node "${{ github.action_path }}/scripts/check-anti-slop.js" "${{ inputs.target }}" $STRICT_FLAG
+
+    - name: Run Contextual AST & Team Local-Rules Guardrails on Changed Files
+      if: ${{ inputs.run-ast-guards == 'true' }}
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        STRICT_MODE: ${{ inputs.strict }}
+      run: |
+        node --input-type=module <<'EOF'
+        import fs from 'node:fs/promises';
+        import path from 'node:path';
+        import { execFileSync } from 'node:child_process';
+        import { pathToFileURL } from 'node:url';
+
+        const actionPath = process.env.ACTION_PATH;
+        const strictMode = process.env.STRICT_MODE === 'true';
+        const { evaluateContextualSkillGuards } = await import(
+          pathToFileURL(path.join(actionPath, 'scripts', 'skill-rules-engine.mjs')).href
+        );
+
+        let files = [];
+        try {
+          const out = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', 'HEAD~1', 'HEAD'], { encoding: 'utf8' });
+          files = out.split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
+        } catch {
+          files = [];
+        }
+
+        const supportedExts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.sql', '.py', '.go', '.rs', '.vue', '.svelte', '.prisma', '.yml', '.yaml']);
+        let errorCount = 0;
+        let warnCount = 0;
+
+        for (const relPath of files) {
+          if (!supportedExts.has(path.extname(relPath).toLowerCase())) continue;
+          let code;
+          try {
+            code = await fs.readFile(relPath, 'utf8');
+          } catch {
+            continue;
+          }
+          const report = evaluateContextualSkillGuards({ code, filePath: relPath, cwd: process.cwd() });
+          for (const finding of report.findings || []) {
+            if (finding.severity === 'ERROR') {
+              errorCount++;
+              console.error(`::error file=${relPath}::[${finding.ruleId}] ${finding.name} — ${finding.remediation}`);
+            } else if (finding.severity === 'WARN') {
+              warnCount++;
+              console.warn(`::warning file=${relPath}::[${finding.ruleId}] ${finding.name} — ${finding.remediation}`);
+            }
+          }
+        }
+
+        console.log(`Vibes-Plug AST & Local Guardrails: ${files.length} changed file(s) scanned | ${errorCount} error(s) | ${warnCount} warning(s)`);
+        if (errorCount > 0 || (strictMode && warnCount > 0)) {
+          process.exit(1);
+        }
+        EOF
