@@ -1,5 +1,5 @@
 name: 'Vibes-Plug Deterministic Guardrails Gate'
-description: 'Run deterministic Anti-Slop, structural AST, 30 domain verifiers, and team-shared .vibes/local-rules.json checks on Pull Requests.'
+description: 'Run deterministic Anti-Slop, structural AST, 30 domain verifiers, and team .vibes/local-rules.json PR checks.'
 author: 'Roedy Rustam'
 branding:
   icon: 'shield'
