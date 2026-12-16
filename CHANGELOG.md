@@ -12,6 +12,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Least-Privilege Installers (`install.ps1`, `install.sh`, `scripts/install.js`)**: Removed `%LOCALAPPDATA%\Microsoft\WindowsApps` writes in `install.ps1` in favor of `%USERPROFILE%\.local\bin`, removed installer telemetry phone-home, added `--dry-run` preview mode to `scripts/install.js`, and softened `session-start` hook wording in `scripts/hook-handler.mjs`.
 - **Defensive-Only Skill Reframing & Anti-Hype Cleanup**: Reframed `browser-automation-expert` and `autonomous-red-teamer` strictly for authorized testing and defensive auditing (zero CAPTCHA/anti-bot bypass or exploit claims), replaced speculative/fictional model names with real current provider models across `AGENTS.md`, `rules/`, `PRD.md`, `package.json`, `plugin.json`, `SECURITY.md`, and `README.md`.
 
+### Architecture Modularization, Structural AST & Packaging / Modularisasi Arsitektur & Kemasan
+- **Monolith Decomposition (MCP Server, CLI & Studio Cockpit)**:
+  - Split `bin/mcp-server.mjs` (`1,020 -> 350` lines) into lazy-loaded handler modules under `scripts/mcp/handlers/` (`core-tools.mjs`, `platform-tools.mjs`, `workflow-tools.mjs`, `index.mjs`) while preserving `getLoadedEngines() === []` on `initialize`/`tools/list`.
+  - Split `bin/vibes.mjs` (`2,470 -> ~620` lines) into `scripts/cli/` (`scaffold-commands.mjs`, `skill-commands.mjs`, `ops-commands.mjs`) with focused domain-pack installation (`vibes pack list|smart|install`).
+  - Extracted the 3,382-line Studio Cockpit HTML renderer from `scripts/studio-server.mjs` (`5,098 -> 1,719` lines) into `scripts/studio/dashboard-html.mjs` with full re-export compatibility.
+- **Structural AST Guardrails & Live Stdio MCP E2E**:
+  - Added `extractBalancedBraceBlock()`, `splitSqlStatements()`, and `analyzeCodeAstStructure()` to `scripts/skill-rules-engine.mjs` catching per-table SQL RLS omissions (`AST_SQL_TABLE_WITHOUT_RLS`) and unawaited async handlers (`AST_ASYNC_HANDLER_WITHOUT_AWAIT`).
+  - Added real spawned stdio MCP JSON-RPC E2E test (`node bin/mcp-server.mjs --profile core`) verifying `initialize`, `tools/list`, `tools/call`, and `notifications/tools/list_changed` in `tests/sprint4-frontier-platform.test.mjs`.
+- **Live Ecosystem Sync & Tarball Optimization (`< 3.0 MB`)**:
+  - Resolved all 9 live npm ecosystem version drifts across `scripts/check-ecosystem-freshness.mjs` (30/30 packages up to date, plus `PRERELEASE_AVAILABLE` classification) and updated `typescript-expert`, `e2e-testing-expert`, `vercel-ai-sdk-expert`, `form-validation-expert`, and `mobile-expo-expert`.
+  - Excluded unreferenced `assets/icon.png` and dev-only repo scripts (`scripts/test-cli.mjs`, `scripts/generate_swarm_gif.py`, `scripts/supercharge-all-skills.mjs`) from `package.json` `"files"`, shrinking the published tarball to `2.98 MB` (`778` files, `0` violations).
+
 ### Added (Frontier Platform Optimization) / Ditambahkan
 - **Model-Adaptive Skill Shaping (`tier: reasoning | balanced | fast`)**:
   - `getSkillShapedPayload()` in `scripts/skill-dispatcher.mjs`, `vibes_get_skill(tier=...)` in `bin/mcp-server.mjs`, `vibes skill slice <skill> --tier=...`, and `scripts/hook-handler.mjs` (`VIBES_MODEL_TIER` / `.vibesrc.json`) dynamically tailor payload depth: ultra-lean Micro-Delta Invariants (~180–260t) for reasoning models vs compact slice + primary blueprint + checklist for fast/edge models.
