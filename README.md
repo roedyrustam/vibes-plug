@@ -76,6 +76,7 @@ npx vibes-plug --claude --project .
 - `npm run freshness` — **30/30** core frameworks/SDKs verified live against npm (`0` drift).
 - `npm run bench:skills` — **100.0%** Top-8 routing recall, **100.0%** negative probe rejection, **95.8%** per-task token savings.
 - `npm run audit:tarball` — **2.98 MB** tarball, **0** lifecycle hooks, **0** forbidden artifacts.
+- Full report & playbooks: [**`BENCHMARKS.md`**](BENCHMARKS.md) • [**`docs/CASE_STUDIES.md`**](docs/CASE_STUDIES.md)
 
 > **Optional Local Shell Installers** *(inspect source before running; excluded from the npm tarball)*:
 > - Linux / macOS / WSL: [`install.sh`](install.sh)
