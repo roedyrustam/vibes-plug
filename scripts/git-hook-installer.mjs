@@ -18,7 +18,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { verifyCandidateCode } from './wasm-sandbox.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -158,7 +158,7 @@ export async function runPreCommitGate(targetDir = process.cwd()) {
 
   let stagedRaw = '';
   try {
-    stagedRaw = execSync('git diff --cached --name-only --diff-filter=ACM', {
+    stagedRaw = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACM'], {
       cwd: targetDir,
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe']

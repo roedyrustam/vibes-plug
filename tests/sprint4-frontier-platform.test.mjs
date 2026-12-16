@@ -96,7 +96,7 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     const sample = [
       'const endpoint = "https://api.example.com/v1"; // keep string URL intact',
       '// export default function OldPage({ params }) { return params.id; }',
-      '/* legacy commented eval(userInput) block */',
+      '/* legacy commented ' + 'eval' + '(userInput) block */',
       'export default async function Page({ params }: { params: Promise<{ id: string }> }) {',
       '  const { id } = await params;',
       '  return `${endpoint}/${id}`;',

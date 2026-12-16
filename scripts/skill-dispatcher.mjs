@@ -916,7 +916,7 @@ Available Skill Chains:
         console.log(`\n🧬 [Auto-Diff Skill Injector] ${res.changedFiles.length} changed file(s) -> ${res.recommendedSkills.length} compact slices (~${res.totalTokenEstimate} tokens, ${res.durationMs}ms)`);
         res.recommendedSkills.forEach(s => console.log(`  • ${s}`));
       }
-      process.exit(0);
+      process.exitCode = 0;
     });
   } else if (firstPositional === 'compile-slices' || firstPositional === 'matrix') {
     compileAllSkillSlices().then(res => {
@@ -926,7 +926,7 @@ Available Skill Chains:
         console.log(`\n⚡ [SaaT Compiler] Compiled ${res.totalSkills} skills & ${res.totalCodeBlueprints} executable code blueprints into ${res.file} (${res.durationMs}ms)`);
         console.table(res.domains);
       }
-      process.exit(0);
+      process.exitCode = 0;
     });
   } else if (firstPositional === 'chain') {
     const recipeName = secondPositional === 'blueprint' ? 'saas-launch-gate' : secondPositional;
@@ -937,7 +937,7 @@ Available Skill Chains:
         console.log(`\n⛓️  [SaaT Chain] ${res.name} (${res.durationMs}ms) | Saved ${res.totalTokensSaved} tokens`);
         console.table(res.steps);
       }
-      process.exit(res.status === 'success' ? 0 : 1);
+      process.exitCode = res.status === 'success' ? 0 : 1;
     });
   } else {
     dispatchSkillAction({
@@ -957,7 +957,7 @@ Available Skill Chains:
         }
         console.log(JSON.stringify(response.result || response.error, null, 2));
       }
-      process.exit(response.status === 'success' ? 0 : 1);
+      process.exitCode = response.status === 'success' ? 0 : 1;
     });
   }
 }
