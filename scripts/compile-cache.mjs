@@ -194,10 +194,16 @@ export async function compileCache(options = {}) {
     entryFiles.map(async (entry) => {
       try {
         const content = await fs.readFile(entry.path, 'utf8');
-        const hasUniversal = content.includes('Universal') || content.includes('Universal Compatibility');
-        const hasPrimary = content.includes('PRIMARY TRIGGER') || content.includes('Pemicu Utama');
+        const hasUniversal = content.includes('Universal Compatibility') || content.includes('Universal');
+        const hasRouting = content.includes('Multi-Agent Delegation') || content.includes('Skill Routing') || content.includes('PRIMARY TRIGGER') || content.includes('Pemicu Utama');
         const hasAntiSlop = content.includes('Anti-Slop') || content.includes('anti-slop');
-        const status = hasUniversal && hasPrimary && hasAntiSlop ? '✅ Synchronized' : '⚠️ Drift detected';
+        const hasVersion = content.includes(ECOSYSTEM_META.version);
+        const missing = [];
+        if (!hasUniversal) missing.push('universal');
+        if (!hasRouting) missing.push('routing');
+        if (!hasAntiSlop) missing.push('anti-slop');
+        if (!hasVersion) missing.push(`v${ECOSYSTEM_META.version}`);
+        const status = missing.length === 0 ? '✅ Synchronized' : `⚠️ Drift detected (missing: ${missing.join(', ')})`;
         return `    • ${entry.name.padEnd(16)}: ${status}`;
       } catch (e) {
         return `    • ${entry.name.padEnd(16)}: ❌ Missing (${e.message})`;

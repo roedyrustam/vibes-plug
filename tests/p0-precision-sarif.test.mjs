@@ -212,12 +212,21 @@ test('Safe auto-fixer is deterministic, produces unified diffs, and is idempoten
   const twFix2 = applySafeAutoFixes(twFix1.code, 'src/app.css', []);
   assert.equal(twFix2.changed, false);
 
-  // Pydantic v1 .dict() -> .model_dump()
-  const pyBefore = `from pydantic import BaseModel\nclass User(BaseModel):\n    name: str\npayload = User(name="a").dict()\n`;
+  // Pydantic v1 .dict() -> .model_dump() and .parse_obj() -> .model_validate()
+  const pyBefore = `from pydantic import BaseModel\nclass User(BaseModel):\n    name: str\npayload = User.parse_obj({"name": "a"}).dict()\n`;
   const pyFix1 = applySafeAutoFixes(pyBefore, 'app/schemas.py', []);
   assert.equal(pyFix1.changed, true);
+  assert.ok(pyFix1.code.includes('.model_validate('));
   assert.ok(pyFix1.code.includes('.model_dump()'));
   assert.equal(applySafeAutoFixes(pyFix1.code, 'app/schemas.py', []).changed, false);
+
+  // React 19 useFormState -> useActionState
+  const r19Before = `import { useFormState } from 'react-dom';\nexport function Form(action: any) { return useFormState(action, null); }\n`;
+  const r19Fix1 = applySafeAutoFixes(r19Before, 'app/Form.tsx', []);
+  assert.equal(r19Fix1.changed, true);
+  assert.ok(r19Fix1.code.includes("from 'react'"));
+  assert.ok(r19Fix1.code.includes('useActionState('));
+  assert.equal(applySafeAutoFixes(r19Fix1.code, 'app/Form.tsx', []).changed, false);
 
   // SQL missing RLS auto-fix
   const sqlBefore = `CREATE TABLE public.orders (id uuid);\nCREATE TABLE public.invoices (id uuid);\nALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;\n`;

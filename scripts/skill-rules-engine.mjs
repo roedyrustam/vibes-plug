@@ -25,6 +25,7 @@ const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 import { SKILL_GUARD_RULES, RULE_DOMAINS } from './rules/index.mjs';
 import { resolveSkillAlias } from './lib/domain-catalog.mjs';
 import { loadLocalGuardRules, evaluateLocalGuardRules } from './lib/local-guardrails.mjs';
+import { analyzeWithTypeScriptAst } from './lib/ast-parser.mjs';
 
 export { SKILL_GUARD_RULES, RULE_DOMAINS };
 /**
@@ -459,6 +460,18 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
   }
 
   if (['.ts', '.tsx', '.js', '.jsx', '.mjs'].includes(ext)) {
+    const tsAstResult = analyzeWithTypeScriptAst(src, filePath);
+    if (tsAstResult) {
+      tsFunctionsChecked = tsAstResult.tsFunctionsChecked;
+      findings.push(...tsAstResult.findings);
+      return {
+        engine: tsAstResult.engine,
+        sqlTablesChecked,
+        tsFunctionsChecked,
+        findings
+      };
+    }
+
     // 1. Async Route/Action handlers missing await
     if (/\basync\s+function\b/.test(src)) {
       const fnRegex = /\bexport\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|\w*Action)\s*\([^)]*\)(?:\s*:\s*[^\{]+)?\s*\{/g;

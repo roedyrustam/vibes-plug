@@ -86,7 +86,7 @@ export function applySafeAutoFixes(code, filePath = '', findings = []) {
     }
   }
 
-  // 2. Pydantic v1 `.dict(...)` -> `.model_dump(...)` when Pydantic is present
+  // 2. Pydantic v1 `.dict(...)` -> `.model_dump(...)` and `.parse_obj(...)` -> `.model_validate(...)`
   if (ext === '.py' && /\b(?:from\s+pydantic|import\s+pydantic|BaseModel)\b/.test(updated)) {
     const dictRegex = /\.dict\s*\(/g;
     if (dictRegex.test(updated)) {
@@ -94,6 +94,28 @@ export function applySafeAutoFixes(code, filePath = '', findings = []) {
       appliedFixes.push({
         ruleId: 'PYDANTIC_V1_DICT',
         description: 'Replaced deprecated Pydantic v1 `.dict()` calls with `.model_dump()`'
+      });
+    }
+    const parseObjRegex = /\.parse_obj\s*\(/g;
+    if (parseObjRegex.test(updated)) {
+      updated = updated.replace(parseObjRegex, '.model_validate(');
+      appliedFixes.push({
+        ruleId: 'PYDANTIC_V1_PARSE_OBJ',
+        description: 'Replaced deprecated Pydantic v1 `.parse_obj()` calls with `.model_validate()`'
+      });
+    }
+  }
+
+  // 2b. React 19: `useFormState` -> `useActionState` (skip if `useActionState` is already referenced)
+  if (['.ts', '.tsx', '.js', '.jsx'].includes(ext) && /\buseFormState\b/.test(updated) && !/\buseActionState\b/.test(updated)) {
+    const nextReact = updated
+      .replace(/import\s*\{([^}]*)\buseFormState\b([^}]*)\}\s*from\s*['"]react-dom['"]/g, "import {$1useActionState$2} from 'react'")
+      .replace(/\buseFormState\b/g, 'useActionState');
+    if (nextReact !== updated) {
+      updated = nextReact;
+      appliedFixes.push({
+        ruleId: 'REACT19_USE_FORM_STATE',
+        description: 'Renamed deprecated `useFormState` to React 19 `useActionState`'
       });
     }
   }
