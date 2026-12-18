@@ -1,31 +1,63 @@
 <div align="center">
-  <img src="./logo.jpg" alt="VibesPlug Logo" width="220" style="border-radius: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
+  <img src="./logo.jpg" alt="VibesPlug Logo" width="140" style="border-radius: 18px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
 
-# ⚡ VibesPlug v5.2.0 — Deterministic AI Engineering Policy, Verifiers & Cross-IDE MCP Server
+# ⚡ VibesPlug v5.2.1
 
-**Executable guardrails, 30 standalone domain verifiers, structural AST checks, and lazy-loaded MCP tools across Antigravity, Cursor, Claude Code, Windsurf, and Codex.**  
-*10–18 Active Skills via `vibes pack` / `.vibesrc.json` (160 Available) • 385+ Guardrails • 95.8% Per-Task Token Savings*
+**Stop shipping AI slop. Add deterministic guardrails to any AI IDE in 30 seconds.**
 
-<sub>Cross-IDE Rules (`AGENTS.md` / `.claude/rules/` / `.cursor/rules/` / `.codex/rules/`) • 9 Specialist Subagents • Stdio & Loopback SSE MCP Server • Reusable GitHub Action</sub>
+Executable AST checks, 30 standalone domain verifiers, SARIF v2.1.0 PR gates, and safe auto-fixes across **Antigravity, Cursor, Claude Code, Windsurf, and Codex** — loading only the **10–18 skills** matching your stack (not all 160).
 
 <p align="center">
-  <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Web_Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/stargazers"><img src="https://img.shields.io/github/stars/roedyrustam/vibes-plug?style=for-the-badge&logo=github&color=FFD700&labelColor=0d1117" alt="GitHub Stars" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/network/members"><img src="https://img.shields.io/github/forks/roedyrustam/vibes-plug?style=for-the-badge&logo=github&color=58a6ff&labelColor=0d1117" alt="GitHub Forks" /></a>
+  <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
   <a href="https://www.npmjs.com/package/vibes-plug"><img src="https://img.shields.io/npm/v/vibes-plug?style=for-the-badge&logo=npm&color=ef4444&labelColor=0d1117" alt="NPM Version" /></a>
-  <a href="https://www.npmjs.com/package/vibes-plug"><img src="https://img.shields.io/npm/dt/vibes-plug?style=for-the-badge&logo=npm&color=10b981&labelColor=0d1117" alt="NPM Downloads" /></a>
+  <a href="https://github.com/roedyrustam/vibes-plug/stargazers"><img src="https://img.shields.io/github/stars/roedyrustam/vibes-plug?style=for-the-badge&logo=github&color=FFD700&labelColor=0d1117" alt="GitHub Stars" /></a>
   <a href="https://github.com/roedyrustam/vibes-plug/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/actions/workflows/plugin-security-scan.yml"><img src="https://img.shields.io/badge/Plugin_Trust-Verified-22c55e?style=for-the-badge&logo=shieldsdotio&labelColor=0d1117" alt="Plugin Trust Score" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Security_Policy-Active-f59e0b?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
-  <a href="https://twitter.com/intent/tweet?text=Turn%20any%20IDE%20into%20a%20160-agent%20autonomous%20software%20studio%20with%20VibesPlug!%20%F0%9F%9A%80%20https%3A%2F%2Fgithub.com%2Froedyrustam%2Fvibes-plug%20%23VibeCoding%20%23AIAgents"><img src="https://img.shields.io/badge/Share%20on-X-000000?style=for-the-badge&logo=x&labelColor=0d1117" alt="Share on X" /></a>
+  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Telemetry-Off_by_Default-22c55e?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/roedyrustam/vibes-plug">⭐ <b>Star this repo</b></a> to support the project & help it trend!
-</p>
-
-[🇬🇧 English](#english) | [🇮🇩 Bahasa Indonesia](#bahasa-indonesia) | [🇨🇳 中文 (Mandarin)](#mandarin) | [🇩🇪 Deutsch (German)](#german) | [🇯🇵 日本語 (Japanese)](#japanese) | [📈 Star History](#star-history)
+[🇬🇧 English](#english) | [🇮🇩 Bahasa Indonesia](#bahasa-indonesia) | [🇨🇳 中文](#mandarin) | [🇩🇪 Deutsch](#german) | [🇯🇵 日本語](#japanese) | [📊 Benchmarks](BENCHMARKS.md) | [⭐ Star](https://github.com/roedyrustam/vibes-plug)
 </div>
+
+---
+
+### ⚡ Try It in 30 Seconds
+
+```bash
+# 1. Detect your stack and install only 10–18 relevant skills (95.8% fewer tokens)
+npx vibes-plug pack smart --install
+
+# 2. Run deterministic guardrails & Anti-Slop strict gate (or emit SARIF v2.1.0)
+npx vibes-plug guard
+npx vibes-plug guard --format=sarif --sarif-out=reports/vibes-guard.sarif
+
+# 3. Preview safe auto-fixes as a unified diff before writing to disk
+npx vibes-plug fix src/app.css
+```
+
+**Drop into GitHub Actions as a PR Gate (`.github/workflows/ci.yml`):**
+
+```yaml
+- uses: roedyrustam/vibes-plug@main
+  with:
+    strict: 'true'
+    sarif-out: 'reports/vibes-guard.sarif'
+```
+
+<details>
+<summary><b>More setup options (Cross-IDE dry-run, shell installers & benchmarks)</b></summary>
+
+```bash
+npx vibes-plug profile init      # pin .vibesrc.json profile
+npx vibes-plug doctor            # verify local setup
+npx vibes-plug --all --dry-run   # preview IDE rule targets without writing
+npx vibes-plug --claude --project .
+```
+
+- **Local verification:** `npm run test:p0` (`30/30` P0, action E2E & negative verifier tests) • `npm run eval:ab` (`12/12`) • `npm run freshness` (`30/30`) • `npm run audit:tarball` (`2.99 MB`, `0` lifecycle hooks)
+- **Full reports:** [`BENCHMARKS.md`](BENCHMARKS.md) • [`docs/CASE_STUDIES.md`](docs/CASE_STUDIES.md) • [`SECURITY.md`](SECURITY.md)
+- **Optional shell installers:** [`install.sh`](install.sh) (Linux/macOS/WSL) • [`install.ps1`](install.ps1) (Windows PowerShell)
+
+</details>
 
 ---
 
@@ -35,61 +67,11 @@
   <img src="./vibes-swarm-demo.gif" alt="VibesPlug Swarm Demo" width="95%" style="border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.5);" />
 </div>
 
-<br />
-
-### ⚡ 30-Second Lean-First Quick Start (No Bloat)
-
-Install only the **10–18 skills matching your stack** instead of loading all 160:
-
-```bash
-# 1. Auto-detect your workspace stack and install focused domain pack(s)
-npx vibes-plug pack smart --install
-
-# 2. Pin an active workspace profile (.vibesrc.json) & verify environment
-npx vibes-plug profile init
-npx vibes-plug doctor
-
-# 3. Run deterministic guardrails & Anti-Slop strict gate (or emit SARIF / preview safe fixes)
-npx vibes-plug guard
-npx vibes-plug guard --format=sarif --sarif-out=reports/vibes-guard.sarif
-npx vibes-plug fix src/app.css # preview unified diff (add --write to apply)
-```
-
-**Cross-IDE Setup & Dry-Run Preview:**
-
-```bash
-# Preview IDE rule targets without writing to disk first
-npx vibes-plug --all --dry-run
-
-# Apply configuration for a specific IDE or project
-npx vibes-plug --claude --project .
-```
-
-**Add as a GitHub Actions PR Gate with optional SARIF output (`.github/workflows/ci.yml`):**
-
-```yaml
-- uses: roedyrustam/vibes-plug@main
-  with:
-    strict: 'true'
-    sarif-out: 'reports/vibes-guard.sarif'
-```
-
-**Verified Reproducible Benchmarks (Run Locally Anytime):**
-- `npm run eval:ab` — **12/12 (100%)** deterministic pass@1 trap coverage (`~225t` avg reasoning-tier delta).
-- `npm run freshness` — **30/30** core frameworks/SDKs verified live against npm (`0` drift).
-- `npm run bench:skills` — **100.0%** Top-8 routing recall, **100.0%** negative probe rejection, **95.8%** per-task token savings.
-- `npm run audit:tarball` — **2.98 MB** tarball, **0** lifecycle hooks, **0** forbidden artifacts.
-- Full report & playbooks: [**`BENCHMARKS.md`**](BENCHMARKS.md) • [**`docs/CASE_STUDIES.md`**](docs/CASE_STUDIES.md)
-
-> **Optional Local Shell Installers** *(inspect source before running; excluded from the npm tarball)*:
-> - Linux / macOS / WSL: [`install.sh`](install.sh)
-> - Windows PowerShell (`%USERPROFILE%\.local\bin`): [`install.ps1`](install.ps1)
-
 ---
 
 ### 🔒 Security & Transparency
 
-- **Strictly Opt-In Telemetry**: Disabled by default (`enabled: false`), performs zero silent writes, and sends zero events unless explicitly enabled via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
+- **Strictly Opt-In Telemetry**: Disabled by default (`enabled: false`), zero silent writes, zero events unless explicitly enabled via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
 - **Zero npm Lifecycle Scripts**: No `preinstall` / `postinstall` scripts; continuously audited by `npm run audit:tarball`.
 - **Least-Privilege Local Services**: MCP SSE and Studio Cockpit bind strictly to loopback (`127.0.0.1`) with Origin/Host checks. Full policy in [`SECURITY.md`](SECURITY.md).
 
