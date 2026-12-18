@@ -15,6 +15,15 @@ import { auditRustSource } from '../skills/rust-programming-expert/scripts/rust-
 import { auditPaymentWebhookSource } from '../skills/payment-gateway-expert/scripts/webhook-security-audit.mjs';
 import { auditOpenFgaSource } from '../skills/fga-rebac-authorization-expert/scripts/openfga-audit.mjs';
 import { auditWebAuthnSource } from '../skills/passkeys-webauthn-identity-expert/scripts/webauthn-audit.mjs';
+import { auditSandboxPolicy } from '../skills/ai-cloud-sandbox-expert/scripts/sandbox-policy-audit.mjs';
+import { auditApiSecuritySource } from '../skills/js-backend-expert/scripts/api-security-audit.mjs';
+import { auditK8sManifest } from '../skills/kubernetes-gitops-platform-expert/scripts/k8s-manifest-audit.mjs';
+import { auditMcpAppUi } from '../skills/mcp-apps-ui-expert/scripts/mcp-app-ui-audit.mjs';
+import { auditPromptFirewallSource } from '../skills/prompt-injection-firewall/scripts/prompt-firewall-audit.mjs';
+import { auditPdpProject } from '../skills/sovereign-id-compliance-expert/scripts/pdp-audit.mjs';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 
 test('next16-audit: zero false positives on clean Next.js 16 async page & proxy.ts', () => {
   const cleanPage = `
@@ -204,4 +213,106 @@ export const verify = (opts: any) => verifyAuthenticationResponse({
 });
 `;
   assert.equal(normalizeVerifierFindings(auditWebAuthnSource(cleanWebAuthn, 'auth.ts')).length, 0);
+});
+
+test('sandbox-policy-audit: zero false positives on scoped timeout & safe egress allowlist', () => {
+  const cleanSandbox = `
+const egressAllowlist = ['api.github.com'];
+const sandbox = await Sandbox.create({ envs: { TOKEN: scopedToken }, timeoutMs: 30000 });
+`;
+  assert.equal(normalizeVerifierFindings(auditSandboxPolicy(cleanSandbox, 'sandbox.ts')).length, 0);
+  const badSandbox = `const egressAllowlist = ['169.254.169.254'];`;
+  assert.ok(normalizeVerifierFindings(auditSandboxPolicy(badSandbox, 'sandbox.ts')).some((f) => f.ruleId === 'SBX-001'));
+});
+
+test('api-security-audit: zero false positives on strict CORS, parameterized SQL, and Zod validation', () => {
+  const cleanApi = `
+const corsConfig = { origin: 'https://app.example.com', credentials: true };
+export async function findUser(db: any, id: string, req: any) {
+  const parsed = UserSchema.parse(req.body);
+  await db.create(parsed);
+  return db.query('SELECT id FROM users WHERE id = $1', [id]);
+}
+`;
+  assert.equal(normalizeVerifierFindings(auditApiSecuritySource(cleanApi, 'server.ts')).length, 0);
+  const badApi = `const cors = { origin: '*', credentials: true };`;
+  assert.ok(normalizeVerifierFindings(auditApiSecuritySource(badApi, 'server.ts')).some((f) => f.ruleId === 'API-001'));
+});
+
+test('k8s-manifest-audit: zero false positives on pinned non-root Deployment manifest', () => {
+  const cleanK8s = `
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: api
+          image: ghcr.io/org/api:1.4.2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+`;
+  assert.equal(normalizeVerifierFindings(auditK8sManifest(cleanK8s, 'deploy.yaml')).length, 0);
+  const badK8s = `apiVersion: v1\nkind: Secret\nstringData:\n  token: abc\n`;
+  assert.ok(normalizeVerifierFindings(auditK8sManifest(badK8s, 'secret.yaml')).some((f) => f.ruleId === 'K8S-001'));
+});
+
+test('mcp-app-ui-audit: zero false positives on compact self-contained XSS-safe UI', () => {
+  const cleanUi = `
+<style>:root { color-scheme: light dark; }</style>
+<div id="status"></div>
+<script>
+const el = document.getElementById('status');
+if (el) el.textContent = 'Ready';
+</script>
+`;
+  assert.equal(normalizeVerifierFindings(auditMcpAppUi(cleanUi, 'widget.html')).length, 0);
+  const badUi = `<script src="https://cdn.example.com/lib.js"></script>`;
+  assert.ok(normalizeVerifierFindings(auditMcpAppUi(badUi, 'widget.html')).some((f) => f.ruleId === 'MCPUI-002'));
+});
+
+test('prompt-firewall-audit: zero false positives on delimited roles and SSRF-validated fetch', () => {
+  const cleanAgent = `
+const messages = [
+  { role: 'system', content: 'You are a helpful assistant.' },
+  { role: 'user', content: userInput }
+];
+export async function safeFetch(url: string) {
+  if (!isPrivateIp(url) && allowedHosts.includes(new URL(url).hostname)) {
+    return fetch(url);
+  }
+  throw new Error('Blocked');
+}
+`;
+  assert.equal(normalizeVerifierFindings(auditPromptFirewallSource(cleanAgent, 'agent.ts')).length, 0);
+  const badAgent = `const x = eval(llmOutput);`;
+  assert.ok(normalizeVerifierFindings(auditPromptFirewallSource(badAgent, 'agent.ts')).some((f) => f.ruleId === 'PIF-002'));
+});
+
+test('pdp-audit: passes compliant project with legal trio and zero raw PII logs', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vibes-pdp-clean-'));
+  try {
+    await fs.mkdir(path.join(tmpDir, 'app', 'privacy'), { recursive: true });
+    await fs.mkdir(path.join(tmpDir, 'app', 'terms'), { recursive: true });
+    await fs.mkdir(path.join(tmpDir, 'app', 'delete-account'), { recursive: true });
+    await fs.writeFile(path.join(tmpDir, 'app', 'privacy', 'page.tsx'), 'export default function P() { return null; }');
+    await fs.writeFile(path.join(tmpDir, 'app', 'terms', 'page.tsx'), 'export default function T() { return null; }');
+    await fs.writeFile(path.join(tmpDir, 'app', 'delete-account', 'page.tsx'), 'export default function D() { return null; }');
+    const res = auditPdpProject(tmpDir);
+    assert.equal(res.legalTrio.privacy, true);
+    assert.equal(res.legalTrio.terms, true);
+    assert.equal(res.legalTrio.deleteAccount, true);
+    assert.equal(res.piiLogFindings.length, 0);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
 });
