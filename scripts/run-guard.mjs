@@ -8,10 +8,11 @@
  * concurrently with millisecond telemetry.
  *
  * Usage:
- *   node scripts/run-guard.mjs [--fast] [--json]
- *   vibes guard [--fast] [--json]
+ *   node scripts/run-guard.mjs [--fast] [--json] [--format=text|json|sarif|github] [--sarif-out=<path>]
+ *   vibes guard [--fast] [--json] [--format=text|json|sarif|github] [--sarif-out=<path>]
  */
 
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -19,6 +20,7 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { compileCache } from './compile-cache.mjs';
 import { compileSkillSlices } from './compile-skill-slices.mjs';
+import { guardReportToFindings, toGithubAnnotations, toSarifReport } from './lib/sarif-reporter.mjs';
 
 const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
@@ -116,12 +118,33 @@ export async function runGuard(options = {}) {
 async function main() {
   const args = process.argv.slice(2);
   const fast = args.includes('--fast');
-  const isJson = args.includes('--json');
+  const formatArg = args.find((a) => a.startsWith('--format='));
+  const format = formatArg
+    ? formatArg.slice('--format='.length).trim().toLowerCase()
+    : (args.includes('--json') ? 'json' : 'text');
+  const sarifOutArg = args.find((a) => a.startsWith('--sarif-out='));
+  const sarifOutPath = sarifOutArg ? sarifOutArg.slice('--sarif-out='.length).trim() : '';
 
   const report = await runGuard({ fast });
+  const normalizedFindings = guardReportToFindings(report);
 
-  if (isJson) {
+  if (sarifOutPath) {
+    const resolvedOut = path.resolve(process.cwd(), sarifOutPath);
+    await fs.mkdir(path.dirname(resolvedOut), { recursive: true });
+    await fs.writeFile(resolvedOut, `${JSON.stringify(toSarifReport(normalizedFindings), null, 2)}\n`, 'utf8');
+  }
+
+  if (format === 'json') {
     console.log(JSON.stringify(report, null, 2));
+  } else if (format === 'sarif') {
+    console.log(JSON.stringify(toSarifReport(normalizedFindings), null, 2));
+  } else if (format === 'github') {
+    const annotations = toGithubAnnotations(normalizedFindings);
+    if (annotations) {
+      console.log(annotations);
+    } else {
+      console.log(`::notice title=Vibes-Plug Guard::All ${report.passedCount}/${report.totalGates} guard gates passed in ${(report.totalDurationMs / 1000).toFixed(2)}s`);
+    }
   } else {
     console.log(`\n🛡️  Vibes-Plug Sovereign Guard (${report.mode.toUpperCase()} MODE)`);
     console.log('------------------------------------------------------------');

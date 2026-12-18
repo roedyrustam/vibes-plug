@@ -367,6 +367,41 @@ function splitSqlStatements(sql) {
   return stmts;
 }
 
+function getLineNumberFromIndex(src, index) {
+  if (!src || index <= 0) return 1;
+  let line = 1;
+  const limit = Math.min(index, src.length);
+  for (let i = 0; i < limit; i++) {
+    if (src.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
+function normalizeSqlTableName(rawName = '') {
+  const cleaned = String(rawName || '').replace(/["`]/g, '').trim().toLowerCase();
+  const parts = cleaned.split('.');
+  return parts.length > 1 ? parts[parts.length - 1] : cleaned;
+}
+
+function stripNestedFunctionBlocks(block) {
+  const fnHeaderRegex = /(?:function\s*\w*\s*\([^)]*\)|(?:const|let|var)\s+\w+\s*=\s*(?:async\s*)?(?:\([^)]*\)|[a-zA-Z_$][\w$]*)\s*=>)\s*\{/g;
+  let out = '';
+  let cursor = 0;
+  let m;
+  while ((m = fnHeaderRegex.exec(block)) !== null) {
+    if (m.index < cursor) continue;
+    const openIdx = block.indexOf('{', m.index + m[0].length - 1);
+    const nestedBody = extractBalancedBraceBlock(block, openIdx);
+    if (!nestedBody) continue;
+    out += block.slice(cursor, openIdx);
+    out += '{ }';
+    cursor = openIdx + nestedBody.length;
+    fnHeaderRegex.lastIndex = cursor;
+  }
+  out += block.slice(cursor);
+  return out;
+}
+
 /**
  * Performs structural brace-balanced & SQL-statement AST analysis to catch multi-table RLS gaps
  * and async handlers missing await without naive regex cross-statement bleed.
@@ -382,27 +417,40 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
     const stmts = splitSqlStatements(src);
     const createdTables = [];
     const rlsEnabledTables = new Set();
+    let searchPos = 0;
     for (const stmt of stmts) {
+      const stmtIdx = src.indexOf(stmt, searchPos);
+      const stmtLine = stmtIdx >= 0 ? getLineNumberFromIndex(src, stmtIdx) : 1;
+      if (stmtIdx >= 0) searchPos = stmtIdx + stmt.length;
+
       const createMatch = stmt.match(/\bCREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+([\w."`]+)/i);
       if (createMatch) {
-        const tblName = createMatch[1].replace(/["`]/g, '').toLowerCase();
-        createdTables.push(tblName);
+        const displayName = createMatch[1].replace(/["`]/g, '').toLowerCase();
+        createdTables.push({
+          displayName,
+          canonicalName: normalizeSqlTableName(displayName),
+          line: stmtLine
+        });
       }
       const rlsMatch = stmt.match(/\bALTER\s+TABLE\s+(?:ONLY\s+)?([\w."`]+)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i);
       if (rlsMatch) {
-        rlsEnabledTables.add(rlsMatch[1].replace(/["`]/g, '').toLowerCase());
+        const rawTarget = rlsMatch[1].replace(/["`]/g, '').toLowerCase();
+        rlsEnabledTables.add(rawTarget);
+        rlsEnabledTables.add(normalizeSqlTableName(rawTarget));
       }
     }
     sqlTablesChecked = createdTables.length;
     if (createdTables.length > 1) {
       for (const tbl of createdTables) {
-        if (!rlsEnabledTables.has(tbl)) {
+        if (!rlsEnabledTables.has(tbl.displayName) && !rlsEnabledTables.has(tbl.canonicalName)) {
           findings.push({
             skill: 'supabase-security-expert',
             ruleId: 'AST_SQL_TABLE_WITHOUT_RLS',
             severity: 'WARN',
-            name: `SQL Table '${tbl}' Lacks Per-Table ENABLE ROW LEVEL SECURITY`,
-            remediation: `Add \`ALTER TABLE ${tbl} ENABLE ROW LEVEL SECURITY;\` and tenant policies.`,
+            name: `SQL Table '${tbl.displayName}' Lacks Per-Table ENABLE ROW LEVEL SECURITY`,
+            remediation: `Add \`ALTER TABLE ${tbl.displayName} ENABLE ROW LEVEL SECURITY;\` and tenant policies.`,
+            filePath: filePath || undefined,
+            line: tbl.line,
             source: 'structural-ast'
           });
         }
@@ -426,6 +474,8 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
             severity: 'WARN',
             name: `Async Export '${m[1]}' Contains No 'await' Expression`,
             remediation: 'Verify whether async params, request payload parsing, or DB operations need `await`, or remove `async`.',
+            filePath: filePath || undefined,
+            line: getLineNumberFromIndex(src, m.index),
             source: 'structural-ast'
           });
         }
@@ -445,7 +495,7 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
       if (!body) continue;
       for (const propName of ['params', 'searchParams']) {
         if (!new RegExp(`\\b${propName}\\b`).test(paramList)) continue;
-        const syncAccess = new RegExp(`\\b${propName}\\.[a-zA-Z_$][\\w$]*`).test(body);
+        const syncAccess = new RegExp(`\\b${propName}\\.[a-zA-Z_$][\\w$]*`).exec(body);
         const awaitedOrUsed = new RegExp(`(?:\\bawait\\s+${propName}\\b|\\buse\\(\\s*${propName}\\s*\\))`).test(body);
         if (syncAccess && !awaitedOrUsed) {
           findings.push({
@@ -454,6 +504,8 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
             severity: 'ERROR',
             name: `Synchronous '${propName}' Access in Next.js Export '${nm[1]}'`,
             remediation: `Next.js 16+ makes \`${propName}\` a Promise. Use \`const resolved = await ${propName};\` (or \`React.use(${propName})\` in Client Components) before reading properties.`,
+            filePath: filePath || undefined,
+            line: getLineNumberFromIndex(src, braceIdx + syncAccess.index),
             source: 'structural-ast'
           });
         }
@@ -469,8 +521,7 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
         const braceIdx = src.indexOf('{', cm.index + cm[0].length - 1);
         const block = extractBalancedBraceBlock(src, braceIdx);
         if (!block) continue;
-        // Strip nested component/function declarations inside the block to avoid false positives
-        const blockWithoutNestedFns = block.replace(/(?:function\s+\w*\s*\([^)]*\)|const\s+\w+\s*=\s*\([^)]*\)\s*=>)\s*\{[\s\S]*?\}/g, '');
+        const blockWithoutNestedFns = stripNestedFunctionBlocks(block);
         const hookMatch = blockWithoutNestedFns.match(reactHookRegex);
         if (hookMatch) {
           findings.push({
@@ -479,6 +530,8 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
             severity: 'ERROR',
             name: `React Hook '${hookMatch[1]}()' Called Inside '${cm[1]}' Block`,
             remediation: `Move \`${hookMatch[1]}()\` to the top level of your React component or custom hook so hook call order remains deterministic across renders.`,
+            filePath: filePath || undefined,
+            line: getLineNumberFromIndex(src, cm.index),
             source: 'structural-ast'
           });
         }
@@ -496,6 +549,8 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
           severity: 'ERROR',
           name: 'Unparameterized SQL Template Interpolation in Database Query Call',
           remediation: 'Use parameterized placeholders (`$1`, `?`) or tagged template literals (`sql\\`...\\`` / Prisma `$queryRaw`) instead of interpolating `${...}` into `.query()` / `.execute()`.',
+          filePath: filePath || undefined,
+          line: getLineNumberFromIndex(src, sm.index),
           source: 'structural-ast'
         });
       }
@@ -544,13 +599,16 @@ export async function evaluateContextualSkillGuards(params = {}) {
       const hay = ruleTargetsComments(rule) ? code : sanitizedCode;
       if (hay && rule.regex) {
         rule.regex.lastIndex = 0;
-        if (rule.regex.test(hay)) {
+        const match = rule.regex.exec(hay);
+        if (match) {
           findings.push({
             skill: skillName,
             ruleId: rule.id,
             severity: rule.severity,
             name: rule.name,
             remediation: rule.remediation,
+            filePath: params.filePath || undefined,
+            line: getLineNumberFromIndex(hay, match.index),
             source: 'built-in-guard'
           });
         }
