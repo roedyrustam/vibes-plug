@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   toSarifReport,
   guardReportToFindings,
+  normalizeVerifierFindings,
   toGithubAnnotations,
   SARIF_VERSION,
   SARIF_SCHEMA_URI
@@ -228,4 +229,25 @@ test('Safe auto-fixer is deterministic, produces unified diffs, and is idempoten
 
   // Unified diff returns empty string when unchanged
   assert.equal(formatUnifiedDiff('a.ts', 'const x = 1;', 'const x = 1;'), '');
+});
+
+test('normalizeVerifierFindings unifies array and object verifier outputs for SARIF', () => {
+  const fromArray = normalizeVerifierFindings([
+    { rule: 'NEXT16-003', severity: 'MEDIUM', file: 'middleware.ts', message: 'Use proxy.ts' }
+  ]);
+  assert.equal(fromArray.length, 1);
+  assert.equal(fromArray[0].ruleId, 'NEXT16-003');
+  assert.equal(fromArray[0].filePath, 'middleware.ts');
+
+  const fromObject = normalizeVerifierFindings({
+    createdTables: ['secrets'],
+    rlsEnabledTables: [],
+    findings: [{ rule: 'RLS-001', severity: 'HIGH', file: '002.sql', message: 'Missing RLS' }]
+  });
+  assert.equal(fromObject.length, 1);
+  assert.equal(fromObject[0].ruleId, 'RLS-001');
+
+  const sarif = toSarifReport([...fromArray, ...fromObject]);
+  assert.equal(sarif.runs[0].results.length, 2);
+  assert.equal(sarif.runs[0].tool.driver.rules.length, 2);
 });

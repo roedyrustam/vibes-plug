@@ -189,6 +189,32 @@ export function guardReportToFindings(report = {}) {
 }
 
 /**
+ * Normalizes output from any standalone verifier (either an array of findings
+ * or an object containing a `findings` array such as `auditRlsSql()`).
+ * @param {Array<Object>|{ findings?: Array<Object> }} rawResult
+ * @param {Object} [defaults]
+ * @returns {Array<Object>}
+ */
+export function normalizeVerifierFindings(rawResult, defaults = {}) {
+  const list = Array.isArray(rawResult)
+    ? rawResult
+    : (Array.isArray(rawResult?.findings) ? rawResult.findings : []);
+
+  return list
+    .filter((item) => item && typeof item === 'object')
+    .map((item) => ({
+      ruleId: item.ruleId || item.rule || item.id || defaults.ruleId || 'VIBES_VERIFIER',
+      severity: item.severity || defaults.severity || 'WARN',
+      name: item.name || item.title || item.message || item.rule || 'Verifier finding',
+      remediation: item.remediation || (item.name && item.message ? item.message : ''),
+      filePath: item.filePath || item.file || defaults.filePath || 'workspace',
+      line: Number.isInteger(item.line) && item.line > 0 ? item.line : 1,
+      skill: item.skill || defaults.skill,
+      source: item.source || defaults.source || 'standalone-verifier'
+    }));
+}
+
+/**
  * Formats findings as GitHub Actions workflow command annotations.
  * @param {Array<Object>} findings
  * @returns {string}
