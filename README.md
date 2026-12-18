@@ -49,8 +49,10 @@ npx vibes-plug pack smart --install
 npx vibes-plug profile init
 npx vibes-plug doctor
 
-# 3. Run deterministic guardrails & Anti-Slop strict gate
+# 3. Run deterministic guardrails & Anti-Slop strict gate (or emit SARIF / preview safe fixes)
 npx vibes-plug guard
+npx vibes-plug guard --format=sarif --sarif-out=reports/vibes-guard.sarif
+npx vibes-plug fix src/app.css # preview unified diff (add --write to apply)
 ```
 
 **Cross-IDE Setup & Dry-Run Preview:**
@@ -63,12 +65,13 @@ npx vibes-plug --all --dry-run
 npx vibes-plug --claude --project .
 ```
 
-**Add as a 3-Line GitHub Actions PR Gate (`.github/workflows/ci.yml`):**
+**Add as a GitHub Actions PR Gate with optional SARIF output (`.github/workflows/ci.yml`):**
 
 ```yaml
 - uses: roedyrustam/vibes-plug@main
   with:
     strict: 'true'
+    sarif-out: 'reports/vibes-guard.sarif'
 ```
 
 **Verified Reproducible Benchmarks (Run Locally Anytime):**

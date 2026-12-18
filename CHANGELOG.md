@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added / Ditambahkan
+- **SARIF v2.1.0 & GitHub Actions Annotations (`scripts/lib/sarif-reporter.mjs`)**: Added zero-dependency `toSarifReport()`, `guardReportToFindings()`, `normalizeVerifierFindings()`, and `toGithubAnnotations()`. Wired `--format=sarif`, `--format=github`, and `--sarif-out=<path>` into `scripts/run-guard.mjs` and `action.yml`.
+- **Safe Deterministic Auto-Fixer (`scripts/lib/guard-autofix.mjs`, `vibes fix`)**: Added conservative, idempotent auto-fixes (Tailwind v3 → v4 `@import "tailwindcss";`, Pydantic v1 `.dict()` → `.model_dump()`, and missing SQL `ENABLE ROW LEVEL SECURITY`) with unified diff preview (`vibes fix <file> [--write] [--json]`).
+- **Action E2E & Negative Verifier Tests (`npm run test:p0`)**: Added `tests/action-e2e.test.mjs`, `tests/p0-precision-sarif.test.mjs`, and `tests/verifiers-negative.test.mjs`, wired into `package.json` `"test"`.
+
+### Fixed / Diperbaiki
+- **`action.yml` Silent Pass Bug**: Added missing `await` before `evaluateContextualSkillGuards()` so PR checks enforce AST and local guardrails instead of returning `0` findings.
+- **AST Precision & Exact Line Numbers (`scripts/skill-rules-engine.mjs`)**: Added `filePath` and 1-based `line` tracking on findings, schema-qualified SQL table normalization (`public.tenants` ↔ `tenants`), and brace-balanced nested function stripping for `AST_REACT_HOOK_IN_CONDITIONAL`.
+
 ## [5.2.0] - 2026-12-16
 
 ### Security & Trust Hardening / Keamanan & Kredibilitas
