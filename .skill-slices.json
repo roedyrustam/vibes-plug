@@ -1,6 +1,6 @@
 {
-  "schema": "vibes-skill-slices/v5.2.0",
-  "version": "5.2.0",
+  "schema": "vibes-skill-slices/v5.2.1",
+  "version": "5.2.1",
   "compiledAt": "2026-12-15T19:53:57.398Z",
   "contentDigest": "4facb30cc31965229ef0167ba11705076a8d2e27a57cfe0eaf0758cafa54e57b",
   "totalSkills": 160,

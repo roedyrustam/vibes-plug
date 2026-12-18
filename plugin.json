@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vibes-plug",
   "displayName": "Vibes-Plug: Autonomous AI Swarm",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "description": "Cross-IDE engineering skills, deterministic guardrails, executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex.",
   "logo": "assets/logo.svg",
   "icon": "assets/logo.svg",
