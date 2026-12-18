@@ -94,6 +94,6 @@ function main() {
   if (highCount > 0) process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('rust-safety-audit.mjs')) {
+if (process.argv[1] && (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('rust-safety-audit.mjs'))) {
   main();
 }

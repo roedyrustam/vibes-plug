@@ -60,7 +60,16 @@ export function auditPdpProject(projectRoot) {
   }
 
   const missingRoutes = Object.entries(legalTrio).filter(([, ok]) => !ok).map(([k]) => k);
-  return { legalTrio, missingRoutes, piiLogFindings };
+  const findings = [
+    ...missingRoutes.map((route) => ({
+      severity: 'MEDIUM',
+      rule: 'PDP-LEGAL-TRIO',
+      file: route,
+      message: `Missing required legal compliance route: ${route}`
+    })),
+    ...piiLogFindings
+  ];
+  return { legalTrio, missingRoutes, piiLogFindings, findings };
 }
 
 function main() {
@@ -81,6 +90,6 @@ function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('pdp-audit.mjs')) {
+if (process.argv[1] && (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('pdp-audit.mjs'))) {
   main();
 }

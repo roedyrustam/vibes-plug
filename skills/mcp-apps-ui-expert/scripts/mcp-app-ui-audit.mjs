@@ -84,6 +84,6 @@ function main() {
   if (highCount > 0) process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('mcp-app-ui-audit.mjs')) {
+if (process.argv[1] && (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('mcp-app-ui-audit.mjs'))) {
   main();
 }

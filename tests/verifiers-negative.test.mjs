@@ -312,6 +312,7 @@ test('pdp-audit: passes compliant project with legal trio and zero raw PII logs'
     assert.equal(res.legalTrio.terms, true);
     assert.equal(res.legalTrio.deleteAccount, true);
     assert.equal(res.piiLogFindings.length, 0);
+    assert.equal(normalizeVerifierFindings(res).length, 0);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
