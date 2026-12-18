@@ -20,43 +20,43 @@ font_console = ImageFont.truetype('C:\\Windows\\Fonts\\consola.ttf', 11)
 CARDS = [
     {
         "num": "01",
-        "title": "Ideation & PRD",
-        "skills": "brainstorming\nprd-architect",
+        "title": "Stack Pack",
+        "skills": "10–18 active skills\n95.8% fewer tokens",
         "color": (6, 182, 212),       # Cyan
         "hex": "#06b6d4",
-        "msg": "[Phase 1/5] Swarm Director: Synthesizing PRD.md, ERD & Architecture Matrix...",
+        "msg": "$ npx vibes-plug pack smart --install  ->  Pinned 14 stack skills (.vibesrc.json)",
     },
     {
         "num": "02",
-        "title": "UI/UX & Design",
-        "skills": "senior-frontend\ntailwind-v4 • hig",
+        "title": "AST Engine",
+        "skills": "TS Compiler API\nline-accurate checks",
         "color": (168, 85, 247),     # Purple
         "hex": "#a855f7",
-        "msg": "[Phase 2/5] Frontend Swarm: Scaffolding Tailwind v4, M3 tokens & glassmorphic UI...",
+        "msg": "$ vibes guard  ->  AST caught unawaited Next.js 16 params at page.tsx:2",
     },
     {
         "num": "03",
-        "title": "Backend & DB",
-        "skills": "js-backend • go\nmcp-architect",
+        "title": "30 Verifiers",
+        "skills": "20/20 negative tests\n0 false positives",
         "color": (59, 130, 246),      # Blue
         "hex": "#3b82f6",
-        "msg": "[Phase 3/5] Backend Swarm: Provisioning Hono/Bun APIs & Model Context Protocol...",
+        "msg": "$ npm run test:p0  ->  RLS, HMAC, Docker, K8s, WebAuthn & PDP checks verified",
     },
     {
         "num": "04",
-        "title": "Frontier AI & Voice",
-        "skills": "voice-ai • graph-rag\nvector-db • evals",
+        "title": "Safe Auto-Fix",
+        "skills": "vibes fix --write\nunified diff preview",
         "color": (236, 72, 153),     # Pink / Magenta
         "hex": "#ec4899",
-        "msg": "[Phase 4/5] AI Swarm: Ultra-low latency Voice (<300ms) & Neo4j GraphRAG active...",
+        "msg": "$ vibes fix src/app.css  ->  -@tailwind directives  ->  +@import \"tailwindcss\";",
     },
     {
         "num": "05",
-        "title": "Hardening & Prod",
-        "skills": "zero-to-prod\nproduction-hardener",
+        "title": "PR Gate & CI",
+        "skills": "SARIF v2.1.0 output\n122/122 tests pass",
         "color": (16, 185, 129),     # Emerald Green
         "hex": "#10b981",
-        "msg": "[Phase 5/5] QA Auditor: Running Zero-to-Prod gates — 178 Skills Certified (9 Subagents, 100%)",
+        "msg": "$ vibes guard --format=sarif  ->  0 errors • 0 anti-slop • 2.99 MB clean tarball",
     },
 ]
 
@@ -119,15 +119,15 @@ for frame_idx in range(NUM_FRAMES):
     # Title & icon
     draw_lightning(draw, START_X + 2, 20, '#38bdf8')
     draw.text((START_X + 20, 18), 'VIBES PLUG', fill='#38bdf8', font=font_title)
-    draw.text((START_X + 135, 21), '— Universal Agentic Swarm Workflow (2026 Edition)', fill='#94a3b8', font=font_subtitle)
+    draw.text((START_X + 135, 21), '— Deterministic AI Guardrails & Cross-IDE MCP (2026)', fill='#94a3b8', font=font_subtitle)
 
-    # Active Skills & Subagents Badge
-    badge_text = '178 SKILLS • 9 AGENTS'
-    badge_w, badge_h = 166, 24
+    # Active Skills & Version Badge
+    badge_text = 'v5.2.1 • 160 SKILLS'
+    badge_w, badge_h = 152, 24
     badge_x = START_X + TOTAL_CARDS_W - badge_w
     badge_y = 17
     draw.rounded_rectangle([badge_x, badge_y, badge_x + badge_w, badge_y + badge_h], radius=6, fill='#6d28d9', outline='#8b5cf6', width=1)
-    draw.text((badge_x + 12, badge_y + 4), badge_text, fill='#ffffff', font=font_badge)
+    draw.text((badge_x + 14, badge_y + 4), badge_text, fill='#ffffff', font=font_badge)
 
     # Determine active phase (0 to 4)
     phase_idx = min(frame_idx // 10, 4)
@@ -185,8 +185,8 @@ for frame_idx in range(NUM_FRAMES):
     # Main node box
     draw.rounded_rectangle([dir_x1, dir_y1, dir_x2, dir_y2], radius=12, fill='#111827', outline='#8b5cf6', width=2)
     # Icon and Title
-    draw.text((dir_x1 + 18, dir_y1 + 14), 'SWARM DIRECTOR', fill='#f8fafc', font=font_director_title)
-    draw.text((dir_x1 + 18, dir_y1 + 36), 'AGY • Claude Code • Cursor', fill='#c084fc', font=font_director_sub)
+    draw.text((dir_x1 + 18, dir_y1 + 14), 'VIBESGUARD v5.2.1', fill='#f8fafc', font=font_director_title)
+    draw.text((dir_x1 + 18, dir_y1 + 36), 'AGY • Claude • Cursor • Codex', fill='#c084fc', font=font_director_sub)
     # Pulsing status dot with margin
     dot_col = '#10b981' if (frame_idx % 6 < 4) else '#059669'
     draw.ellipse([dir_x2 - 20, dir_y1 + 15, dir_x2 - 12, dir_y1 + 23], fill=dot_col)
