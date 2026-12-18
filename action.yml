@@ -22,6 +22,10 @@ inputs:
     description: 'Run contextual skill, structural AST, and .vibes/local-rules.json checks on changed files ("true" or "false")'
     required: false
     default: 'true'
+  sarif-out:
+    description: 'Optional output path to write a SARIF v2.1.0 report (e.g., "vibes-guard.sarif")'
+    required: false
+    default: ''
   node-version:
     description: 'Node.js version to use when running Vibes-Plug checks'
     required: false
@@ -51,6 +55,7 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         STRICT_MODE: ${{ inputs.strict }}
+        SARIF_OUT: ${{ inputs.sarif-out }}
       run: |
         node --input-type=module <<'EOF'
         import fs from 'node:fs/promises';
@@ -60,8 +65,12 @@ runs:
 
         const actionPath = process.env.ACTION_PATH;
         const strictMode = process.env.STRICT_MODE === 'true';
+        const sarifOut = (process.env.SARIF_OUT || '').trim();
         const { evaluateContextualSkillGuards } = await import(
           pathToFileURL(path.join(actionPath, 'scripts', 'skill-rules-engine.mjs')).href
+        );
+        const { toSarifReport, toGithubAnnotations } = await import(
+          pathToFileURL(path.join(actionPath, 'scripts', 'lib', 'sarif-reporter.mjs')).href
         );
 
         let files = [];
@@ -72,9 +81,10 @@ runs:
           files = [];
         }
 
-        const supportedExts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.sql', '.py', '.go', '.rs', '.vue', '.svelte', '.prisma', '.yml', '.yaml']);
+        const supportedExts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.sql', '.py', '.go', '.rs', '.vue', '.svelte', '.prisma', '.yml', '.yaml', '.css']);
         let errorCount = 0;
         let warnCount = 0;
+        const allFindings = [];
 
         for (const relPath of files) {
           if (!supportedExts.has(path.extname(relPath).toLowerCase())) continue;
@@ -84,16 +94,26 @@ runs:
           } catch {
             continue;
           }
-          const report = evaluateContextualSkillGuards({ code, filePath: relPath, cwd: process.cwd() });
+          const report = await evaluateContextualSkillGuards({ code, filePath: relPath, cwd: process.cwd() });
           for (const finding of report.findings || []) {
+            allFindings.push({ ...finding, filePath: finding.filePath || relPath });
             if (finding.severity === 'ERROR') {
               errorCount++;
-              console.error(`::error file=${relPath}::[${finding.ruleId}] ${finding.name} — ${finding.remediation}`);
             } else if (finding.severity === 'WARN') {
               warnCount++;
-              console.warn(`::warning file=${relPath}::[${finding.ruleId}] ${finding.name} — ${finding.remediation}`);
             }
           }
+        }
+
+        if (allFindings.length > 0) {
+          console.log(toGithubAnnotations(allFindings));
+        }
+
+        if (sarifOut) {
+          const resolvedSarif = path.resolve(process.cwd(), sarifOut);
+          await fs.mkdir(path.dirname(resolvedSarif), { recursive: true });
+          await fs.writeFile(resolvedSarif, `${JSON.stringify(toSarifReport(allFindings), null, 2)}\n`, 'utf8');
+          console.log(`Vibes-Plug SARIF v2.1.0 report written to ${sarifOut}`);
         }
 
         console.log(`Vibes-Plug AST & Local Guardrails: ${files.length} changed file(s) scanned | ${errorCount} error(s) | ${warnCount} warning(s)`);

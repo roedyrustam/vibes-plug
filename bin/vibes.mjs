@@ -172,6 +172,46 @@ switch (command) {
   case 'guard':
     runScriptSync('scripts/run-guard.mjs', args.slice(1), PLUGIN_ROOT);
     break;
+  case 'fix': {
+    const fixArgs = args.slice(1);
+    const targetFile = fixArgs.find((a) => !a.startsWith('-'));
+    const writeMode = fixArgs.includes('--write') || fixArgs.includes('-w');
+    const jsonMode = fixArgs.includes('--json');
+    if (!targetFile) {
+      console.error('Usage: vibes fix <file> [--write] [--patch] [--json]');
+      process.exit(1);
+    }
+    const resolvedTarget = path.resolve(process.cwd(), targetFile);
+    const originalCode = await fs.readFile(resolvedTarget, 'utf8');
+    const { evaluateContextualSkillGuards } = await import('../scripts/skill-rules-engine.mjs');
+    const { applySafeAutoFixes } = await import('../scripts/lib/guard-autofix.mjs');
+    const evalReport = await evaluateContextualSkillGuards({
+      code: originalCode,
+      filePath: resolvedTarget,
+      cwd: process.cwd()
+    });
+    const fixResult = applySafeAutoFixes(originalCode, targetFile, evalReport.findings);
+    if (writeMode && fixResult.changed) {
+      await fs.writeFile(resolvedTarget, fixResult.code, 'utf8');
+    }
+    if (jsonMode) {
+      console.log(JSON.stringify({
+        file: targetFile,
+        written: writeMode && fixResult.changed,
+        changed: fixResult.changed,
+        appliedFixes: fixResult.appliedFixes,
+        diff: fixResult.diff
+      }, null, 2));
+    } else if (!fixResult.changed) {
+      console.log(`✅ No safe auto-fixes needed for ${targetFile}`);
+    } else {
+      console.log(fixResult.diff);
+      console.log(writeMode
+        ? `\n✅ Applied ${fixResult.appliedFixes.length} safe fix(es) to ${targetFile}`
+        : `\nℹ️  Preview only. Re-run with --write to apply ${fixResult.appliedFixes.length} safe fix(es).`);
+    }
+    break;
+  }
   case 'cache': {
     if (args[1] === 'compile') {
       const { compileCache } = await import('../scripts/compile-cache.mjs');
