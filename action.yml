@@ -26,6 +26,10 @@ inputs:
     description: 'Optional output path to write a SARIF v2.1.0 report (e.g., "vibes-guard.sarif")'
     required: false
     default: ''
+  base-ref:
+    description: 'Optional Git base ref or SHA for multi-commit PR diffs (defaults to pull_request.base.sha or HEAD~1)'
+    required: false
+    default: ''
   node-version:
     description: 'Node.js version to use when running Vibes-Plug checks'
     required: false
@@ -56,6 +60,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         STRICT_MODE: ${{ inputs.strict }}
         SARIF_OUT: ${{ inputs.sarif-out }}
+        BASE_REF: ${{ inputs.base-ref || github.event.pull_request.base.sha }}
       run: |
         node --input-type=module <<'EOF'
         import fs from 'node:fs/promises';
@@ -74,11 +79,16 @@ runs:
         );
 
         let files = [];
-        try {
-          const out = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', 'HEAD~1', 'HEAD'], { encoding: 'utf8' });
-          files = out.split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
-        } catch {
-          files = [];
+        const baseRef = (process.env.BASE_REF || '').trim();
+        const diffCandidates = baseRef ? [baseRef, 'HEAD~1'] : ['HEAD~1'];
+        for (const candidate of diffCandidates) {
+          try {
+            const out = execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', candidate, 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+            files = out.split(/\r?\n/).map((f) => f.trim()).filter(Boolean);
+            break;
+          } catch {
+            // Try next fallback ref (e.g. shallow clone)
+          }
         }
 
         const supportedExts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.sql', '.py', '.go', '.rs', '.vue', '.svelte', '.prisma', '.yml', '.yaml', '.css']);

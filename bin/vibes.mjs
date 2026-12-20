@@ -170,7 +170,7 @@ switch (command) {
     break;
   }
   case 'guard':
-    runScriptSync('scripts/run-guard.mjs', args.slice(1), PLUGIN_ROOT);
+    runScriptSync('scripts/run-guard.mjs', args.slice(1), process.cwd());
     break;
   case 'fix': {
     const fixArgs = args.slice(1);

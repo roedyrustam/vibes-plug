@@ -407,7 +407,7 @@ function stripNestedFunctionBlocks(block) {
  * Performs structural brace-balanced & SQL-statement AST analysis to catch multi-table RLS gaps
  * and async handlers missing await without naive regex cross-statement bleed.
  */
-export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
+export function analyzeCodeAstStructure(sanitizedCode, filePath = '', cwd = '') {
   const src = String(sanitizedCode || '');
   const ext = path.extname(String(filePath || '')).toLowerCase();
   const findings = [];
@@ -460,7 +460,7 @@ export function analyzeCodeAstStructure(sanitizedCode, filePath = '') {
   }
 
   if (['.ts', '.tsx', '.js', '.jsx', '.mjs'].includes(ext)) {
-    const tsAstResult = analyzeWithTypeScriptAst(src, filePath);
+    const tsAstResult = analyzeWithTypeScriptAst(src, filePath, cwd);
     if (tsAstResult) {
       tsFunctionsChecked = tsAstResult.tsFunctionsChecked;
       findings.push(...tsAstResult.findings);
@@ -629,7 +629,7 @@ export async function evaluateContextualSkillGuards(params = {}) {
     }
   }
 
-  const astAnalysis = analyzeCodeAstStructure(sanitizedCode, params.filePath || '');
+  const astAnalysis = analyzeCodeAstStructure(sanitizedCode, params.filePath || '', params.cwd || '');
   for (const astFinding of astAnalysis.findings) {
     findings.push(astFinding);
   }

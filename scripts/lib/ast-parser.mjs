@@ -13,26 +13,47 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
-let cachedTs;
-let tsLoadAttempted = false;
+let cachedTsByCwd = new Map();
+let cachedLocalTs;
+let localTsLoadAttempted = false;
 
-export function loadOptionalTypeScript() {
-  if (tsLoadAttempted) return cachedTs;
-  tsLoadAttempted = true;
-  try {
-    cachedTs = require('typescript');
-  } catch {
-    cachedTs = null;
+/**
+ * Resolves the optional `typescript` compiler API from a consumer workspace (`cwd`)
+ * first, then falls back to Vibes-Plug's own module resolution path.
+ * @param {string} [cwd='']
+ */
+export function loadOptionalTypeScript(cwd = '') {
+  const normalizedCwd = cwd ? path.resolve(String(cwd)) : '';
+  if (normalizedCwd) {
+    if (cachedTsByCwd.has(normalizedCwd)) {
+      return cachedTsByCwd.get(normalizedCwd);
+    }
+    try {
+      const consumerRequire = createRequire(path.join(normalizedCwd, 'package.json'));
+      const consumerTs = consumerRequire('typescript');
+      cachedTsByCwd.set(normalizedCwd, consumerTs);
+      return consumerTs;
+    } catch {
+      cachedTsByCwd.set(normalizedCwd, null);
+    }
   }
-  return cachedTs;
+  if (localTsLoadAttempted) return cachedLocalTs;
+  localTsLoadAttempted = true;
+  try {
+    cachedLocalTs = require('typescript');
+  } catch {
+    cachedLocalTs = null;
+  }
+  return cachedLocalTs;
 }
 
 /**
  * Returns metadata about the active AST parsing backend.
+ * @param {string} [cwd='']
  * @returns {{ engine: 'typescript-compiler'|'structural-ast', available: boolean, version: string|null }}
  */
-export function getAstEngineInfo() {
-  const ts = loadOptionalTypeScript();
+export function getAstEngineInfo(cwd = '') {
+  const ts = loadOptionalTypeScript(cwd);
   if (ts && typeof ts.createSourceFile === 'function') {
     return {
       engine: 'typescript-compiler',
@@ -55,12 +76,13 @@ export function getAstEngineInfo() {
  * Returns `null` if `typescript` is not installed or the extension is unsupported.
  * @param {string} code
  * @param {string} filePath
+ * @param {string} [cwd='']
  * @returns {{ engine: 'typescript-compiler', tsFunctionsChecked: number, findings: Array<Object> } | null}
  */
-export function analyzeWithTypeScriptAst(code, filePath = '') {
+export function analyzeWithTypeScriptAst(code, filePath = '', cwd = '') {
   const ext = path.extname(String(filePath || '')).toLowerCase();
   if (!['.ts', '.tsx', '.js', '.jsx', '.mjs', '.mts'].includes(ext)) return null;
-  const ts = loadOptionalTypeScript();
+  const ts = loadOptionalTypeScript(cwd);
   if (!ts || typeof ts.createSourceFile !== 'function') return null;
 
   const scriptKind = ext === '.tsx'

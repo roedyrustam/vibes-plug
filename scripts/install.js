@@ -311,6 +311,19 @@ function installForKiro(projectDir) {
 // --- CLI ---
 function main() {
     const args = process.argv.slice(2);
+    if (args.length > 0 && !args[0].startsWith('-')) {
+        const { spawnSync } = require('child_process');
+        const vibesCli = path.join(PLUGIN_ROOT, 'bin', 'vibes.mjs');
+        const result = spawnSync(process.execPath, [vibesCli, ...args], {
+            stdio: 'inherit',
+            cwd: process.cwd()
+        });
+        if (result.error) {
+            console.error(`❌ Failed to invoke vibes CLI: ${result.error.message}`);
+            process.exit(1);
+        }
+        process.exit(typeof result.status === 'number' ? result.status : 0);
+    }
     const helpFlag = args.includes('--help') || args.includes('-h');
     const allFlag = args.includes('--all');
     const agyFlag = args.includes('--antigravity') || args.includes('--agy');
