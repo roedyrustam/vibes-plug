@@ -218,11 +218,6 @@ export function applySafeAutoFixes(code, filePath = '', findings = []) {
   // 2b. React 19: `useFormState` -> `useActionState` (skip if `useActionState` is already referenced)
   //     Preserves comments and string literals byte-for-byte.
   if (['.ts', '.tsx', '.js', '.jsx'].includes(ext) && /\buseFormState\b/.test(updated) && !/\buseActionState\b/.test(updated)) {
-    const importNormalized = updated.replace(
-      /^(\s*import\s*\{)([^}]*\buseFormState\b[^}]*)(\}\s*from\s*['"]react-dom['"])/gm,
-      "$1$2} from 'react'".replace('}', '') // keep group structure clear below
-    );
-    void importNormalized;
     const withReactImport = updated.replace(
       /^(\s*import\s*\{)([^}]*\buseFormState\b[^}]*)(\}\s*from\s*)['"]react-dom['"]/gm,
       (_, open, specifiers, fromKw) => `${open}${specifiers.replace(/\buseFormState\b/g, 'useActionState')}${fromKw}'react'`
