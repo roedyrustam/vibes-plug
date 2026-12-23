@@ -3,7 +3,7 @@
   "name": "vibes-plug-swarm-master",
   "description": "Universal 160-Skill Autonomous Multi-Agent Swarm & SaaT Superintelligence Substrate",
   "url": "http://localhost:3888",
-  "version": "5.2.1",
+  "version": "6.0.0",
   "protocolVersion": "1.0.0",
   "capabilities": {
     "streaming": true,
@@ -317,5 +317,5 @@
     "rpcEndpoint": "http://localhost:3888/api/mcp/execute",
     "totalTools": 51
   },
-  "timestamp": "2026-12-15T04:53:45.106Z"
+  "timestamp": "2026-12-23T18:08:59.908Z"
 }

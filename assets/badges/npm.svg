@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="118" height="28" role="img" aria-label="NPM: v5.2.1">
-  <title>NPM: v5.2.1</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="28" role="img" aria-label="NPM: v6.0.0">
+  <title>NPM: v6.0.0</title>
   <clipPath id="r"><rect width="118" height="28" rx="4" fill="#fff"/></clipPath>
   <g clip-path="url(#r)">
     <rect width="50" height="28" fill="#0d1117"/>
@@ -7,6 +7,6 @@
   </g>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.5" letter-spacing="0.6">
     <text x="25" y="18" fill="#e2e8f0" font-weight="600">NPM</text>
-    <text x="84" y="18" fill="#fff" font-weight="700">v5.2.1</text>
+    <text x="84" y="18" fill="#fff" font-weight="700">v6.0.0</text>
   </g>
 </svg>

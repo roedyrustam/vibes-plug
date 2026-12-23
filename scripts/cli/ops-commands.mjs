@@ -59,6 +59,7 @@ export async function runVersion(pluginRoot, action, type) {
       { path: pluginJsonPath, from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: path.join(pluginRoot, 'gemini-extension.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: path.join(pluginRoot, '.codex-plugin', 'plugin.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
+      { path: path.join(pluginRoot, '.claude-plugin', 'plugin.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: path.join(pluginRoot, '.cursor-plugin', 'plugin.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: vivesMjsPath, from: `CLI (v${current})`, to: `CLI (v${next})` },
       { path: path.join(pluginRoot, 'cli', 'mcp-server.mjs'), from: `v${current}`, to: `v${next}` },

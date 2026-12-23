@@ -20,6 +20,7 @@ export function runVerifySync() {
     'gemini-extension.json',
     '.codex-plugin/plugin.json',
     '.cursor-plugin/plugin.json',
+    '.claude-plugin/plugin.json',
     '.well-known/agent.json',
     '.agents/agent-card.json',
     'extensions/vscode/package.json'

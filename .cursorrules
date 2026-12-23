@@ -1,4 +1,4 @@
-# Core Rule for Vibes-Plug Agents (v5.2.1)
+# Core Rule for Vibes-Plug Agents (v6.0.0)
 
 > **Universal Compatibility**: Shared core directives across Antigravity (`rules/AGENTS.md`), Claude Code (`CLAUDE.md`), Cursor (`.cursorrules`), OpenAI Codex (`CODEX.md`), Windsurf, Cline, Trae, Kimi, and Kiro. Skill authoring spec lives in `docs/SKILL_STANDARD.md`.
 

@@ -1,4 +1,4 @@
-# Vibes-Plug Reliability & Verification Benchmarks (`v5.2.1`)
+# Vibes-Plug Reliability & Verification Benchmarks (`v6.0.0`)
 
 **20 Core Deterministic Verifiers — < 2% False Positive, UU PDP Ready, Vendor-Agnostic PR Gate.**
 

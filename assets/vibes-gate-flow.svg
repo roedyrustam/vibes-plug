@@ -10,7 +10,7 @@
     </linearGradient>
   </defs>
   <rect width="960" height="270" rx="14" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
-  <text x="40" y="42" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="700" letter-spacing="1">VIBES-PLUG v5.2.1 — DETERMINISTIC CROSS-IDE PR GATE</text>
+  <text x="40" y="42" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="700" letter-spacing="1">VIBES-PLUG v6.0.0 — DETERMINISTIC CROSS-IDE PR GATE</text>
   <text x="40" y="64" fill="#94a3b8" font-family="system-ui,-apple-system,sans-serif" font-size="12">20 Core Deterministic Verifiers  •  &lt; 2% False Positive Budget  •  UU PDP Ready  •  Zero Vendor Lock-In</text>
 
   <!-- Step 1 -->

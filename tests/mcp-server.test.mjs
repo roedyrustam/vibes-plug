@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { TOOLS, TOOL_PROFILES, handleRpcRequest } from '../cli/mcp-server.mjs';
 
 test('MCP JSON-RPC Server Contract Suite', async (t) => {
-  await t.test('handles initialize handshake with v5.2.1 metadata', async () => {
+  await t.test('handles initialize handshake with v6.0.0 metadata', async () => {
     const res = await handleRpcRequest({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.id, 1);
     assert.equal(res.result.serverInfo.name, 'vibes-plug-mcp');
-    assert.equal(res.result.serverInfo.version, '5.2.1');
+    assert.equal(res.result.serverInfo.version, '6.0.0');
     assert.equal(res.result.protocolVersion, '2025-03-26');
     assert.ok(res.result.capabilities.tools);
     assert.ok(res.result.capabilities.resources);

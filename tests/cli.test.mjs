@@ -16,9 +16,9 @@ test('Vibes-Plug CLI & Doctor Contract Suite', async (t) => {
     assert.match(stdout, /mcp/i);
   });
 
-  await t.test('reports synchronized v5.2.1 version', async () => {
+  await t.test('reports synchronized v6.0.0 version', async () => {
     const { stdout } = await execFileAsync(process.execPath, [CLI_PATH, 'version', 'current'], { timeout: 10000 });
-    assert.match(stdout, /5\.2\.1/);
+    assert.match(stdout, /6\.0\.0/);
   });
 
   await t.test('runs detect --help cleanly', async () => {
@@ -29,7 +29,7 @@ test('Vibes-Plug CLI & Doctor Contract Suite', async (t) => {
   await t.test('exits cleanly with valid JSON from doctor --json', async () => {
     const { stdout } = await execFileAsync(process.execPath, [DOCTOR_PATH, '--json'], { timeout: 20000 });
     const report = JSON.parse(stdout);
-    assert.equal(report.version, '5.2.1');
+    assert.equal(report.version, '6.0.0');
     assert.equal(report.totalSkills, 160);
     assert.equal(report.totalSubagents, 9);
     assert.equal(report.passed, true);

@@ -1,6 +1,6 @@
 {
   "name": "vibes-plug",
-  "version": "5.2.1",
+  "version": "6.0.0",
   "description": "Cross-IDE AI engineering skills, deterministic guardrails, 30 executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Claude Code, Cursor, Windsurf, and Codex.",
   "icon": "assets/logo.png",
   "main": "index.js",

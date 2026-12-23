@@ -122,7 +122,7 @@ for frame_idx in range(NUM_FRAMES):
     draw.text((START_X + 135, 21), '— Deterministic AI Guardrails & Cross-IDE MCP (2026)', fill='#94a3b8', font=font_subtitle)
 
     # Active Skills & Version Badge
-    badge_text = 'v5.2.1 • 160 SKILLS'
+    badge_text = 'v6.0.0 • 160 SKILLS'
     badge_w, badge_h = 152, 24
     badge_x = START_X + TOTAL_CARDS_W - badge_w
     badge_y = 17
@@ -185,7 +185,7 @@ for frame_idx in range(NUM_FRAMES):
     # Main node box
     draw.rounded_rectangle([dir_x1, dir_y1, dir_x2, dir_y2], radius=12, fill='#111827', outline='#8b5cf6', width=2)
     # Icon and Title
-    draw.text((dir_x1 + 18, dir_y1 + 14), 'VIBESGUARD v5.2.1', fill='#f8fafc', font=font_director_title)
+    draw.text((dir_x1 + 18, dir_y1 + 14), 'VIBESGUARD v6.0.0', fill='#f8fafc', font=font_director_title)
     draw.text((dir_x1 + 18, dir_y1 + 36), 'AGY • Claude • Cursor • Codex', fill='#c084fc', font=font_director_sub)
     # Pulsing status dot with margin
     dot_col = '#10b981' if (frame_idx % 6 < 4) else '#059669'

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./assets/logo.png" alt="VibesPlug Logo" width="140" style="border-radius: 18px; margin-bottom: 12px;" />
 
-# ⚡ VibesPlug v5.2.1
+# ⚡ VibesPlug v6.0.0
 
 **20 Core Deterministic Verifiers — < 2% False Positive, UU PDP Ready, Vendor-Agnostic PR Gate.**
 

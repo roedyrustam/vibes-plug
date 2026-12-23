@@ -43,7 +43,7 @@ test('Studio Server P0/P1 Security & Integrity Suite', async (t) => {
     assert.equal(statusRes.status, 200);
     const status = JSON.parse(statusRes.body);
     assert.equal(status.totalSkills, 160);
-    assert.equal(status.version, '5.2.1');
+    assert.equal(status.version, '6.0.0');
 
     const graphRes = await sendRawRequest({ port, path: '/api/graph/skills' });
     assert.equal(graphRes.status, 200);
@@ -328,7 +328,7 @@ test('Studio Server P0/P1 Security & Integrity Suite', async (t) => {
   await t.test('exports consistent dual-entry metadata via index.mjs', async () => {
     const esm = await import('../index.mjs');
     assert.equal(esm.name, 'vibes-plug');
-    assert.equal(esm.version, '5.2.1');
-    assert.equal(esm.default.version, '5.2.1');
+    assert.equal(esm.version, '6.0.0');
+    assert.equal(esm.default.version, '6.0.0');
   });
 });
