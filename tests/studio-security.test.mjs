@@ -291,6 +291,40 @@ test('Studio Server P0/P1 Security & Integrity Suite', async (t) => {
     assert.equal(unknownRes.status, 404);
   });
 
+  await t.test('enforces per-IP rate limiting on mutating endpoints with 429 and Retry-After', async () => {
+    const rlPort = 49323;
+    const rl = await startQuietServer({
+      port: rlPort,
+      host: '127.0.0.1',
+      noOpen: true,
+      rateLimit: { windowMs: 60_000, max: 3 }
+    });
+    try {
+      for (let i = 1; i <= 3; i++) {
+        const res = await sendRawRequest({
+          port: rlPort,
+          method: 'POST',
+          path: '/api/swarm/broadcast',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `ping-${i}` })
+        });
+        assert.equal(res.status, 200);
+      }
+      const blocked = await sendRawRequest({
+        port: rlPort,
+        method: 'POST',
+        path: '/api/swarm/broadcast',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'ping-4' })
+      });
+      assert.equal(blocked.status, 429);
+      assert.ok(Number(blocked.headers['retry-after']) >= 1);
+      assert.equal(JSON.parse(blocked.body).error.code, 'RATE_LIMITED');
+    } finally {
+      rl.server.close();
+    }
+  });
+
   await t.test('exports consistent dual-entry metadata via index.mjs', async () => {
     const esm = await import('../index.mjs');
     assert.equal(esm.name, 'vibes-plug');

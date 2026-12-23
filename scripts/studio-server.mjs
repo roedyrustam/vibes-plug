@@ -32,6 +32,7 @@ import {
   resolveAllowedOrigin,
   isAuthorizedStudioRequest,
   formatErrorResponse,
+  createRateLimiter,
   SECURITY_HEADERS
 } from './studio/http-utils.mjs';
 
@@ -51,6 +52,9 @@ export async function startStudioServer(options = {}) {
   const host = options.host || process.env.VIBES_HOST || '0.0.0.0';
   const noOpen = options.noOpen || false;
   const readOnly = Boolean(options.readOnly || process.env.VIBES_READ_ONLY === '1');
+  const rateLimitMax = Number(options.rateLimit?.max ?? process.env.VIBES_RATE_LIMIT_MAX) || 120;
+  const rateLimitWindowMs = Number(options.rateLimit?.windowMs) || 60_000;
+  const checkMutateRateLimit = createRateLimiter({ windowMs: rateLimitWindowMs, max: rateLimitMax });
   const sseClients = new Map();
 
   const server = http.createServer(async (req, res) => {
@@ -112,6 +116,17 @@ export async function startStudioServer(options = {}) {
     if (readOnly && isMutatingPath(req.method, pathname)) {
       rejectReadOnly();
       return;
+    }
+
+    if (isMutatingPath(req.method, pathname)) {
+      const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const clientIp = forwarded || req.socket?.remoteAddress || 'unknown';
+      const rateResult = checkMutateRateLimit(clientIp);
+      if (!rateResult.allowed) {
+        res.setHeader('Retry-After', String(rateResult.retryAfterSec));
+        sendError(429, `Too many mutating requests. Retry in ${rateResult.retryAfterSec}s.`, 'RATE_LIMITED');
+        return;
+      }
     }
 
     const ctx = {

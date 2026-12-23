@@ -17,6 +17,7 @@ export function inferErrorCode(statusCode = 500) {
   if (statusCode === 403) return 'FORBIDDEN';
   if (statusCode === 404) return 'NOT_FOUND';
   if (statusCode === 413) return 'PAYLOAD_TOO_LARGE';
+  if (statusCode === 429) return 'RATE_LIMITED';
   return 'INTERNAL_ERROR';
 }
 
@@ -170,4 +171,36 @@ export function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
       reject(err);
     });
   });
+}
+
+export function createRateLimiter({ windowMs = 60_000, max = 120, maxKeys = 2000 } = {}) {
+  const hits = new Map();
+
+  function prune(now) {
+    if (hits.size < maxKeys) return;
+    for (const [key, entry] of hits) {
+      if (entry.resetAt <= now) hits.delete(key);
+    }
+  }
+
+  return function checkLimit(ipKey) {
+    const key = String(ipKey || 'unknown');
+    const now = Date.now();
+    prune(now);
+
+    let entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + windowMs };
+      hits.set(key, entry);
+    }
+
+    entry.count += 1;
+    const allowed = entry.count <= max;
+    const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    return {
+      allowed,
+      remaining: Math.max(0, max - entry.count),
+      retryAfterSec
+    };
+  };
 }

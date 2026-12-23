@@ -50,7 +50,10 @@ test('Studio Modular Static Assets, Security Headers & Mutating Routes Suite', a
     assert.equal(htmlRes.headers['referrer-policy'], 'no-referrer');
     assert.equal(htmlRes.headers['x-frame-options'], undefined);
     assert.match(htmlRes.body, /href="\/studio\/styles\.css"/);
-    assert.match(htmlRes.body, /src="\/studio\/app\.js"/);
+    const jsModules = ['core.js', 'arsenal.js', 'ops.js', 'ecosystem.js', 'live.js'];
+    for (const file of jsModules) {
+      assert.match(htmlRes.body, new RegExp(`src="/studio/js/${file.replace('.', '\\.')}"`));
+    }
     assert.match(htmlRes.body, /id="readonly-banner"/);
     assert.match(htmlRes.body, /id="auth-modal"/);
     assert.doesNotMatch(htmlRes.body, /\{\{VIBES_PORT\}\}/);
@@ -67,12 +70,17 @@ test('Studio Modular Static Assets, Security Headers & Mutating Routes Suite', a
     assert.match(cssRes.headers['content-type'] || '', /text\/css/);
     assert.equal(cssRes.headers['x-content-type-options'], 'nosniff');
 
-    const jsRes = await sendRequest({ port, reqPath: '/studio/app.js' });
-    assert.equal(jsRes.status, 200);
-    assert.match(jsRes.headers['content-type'] || '', /application\/javascript/);
-    assert.match(jsRes.body, /studioAuthenticatedFetch/);
+    for (const file of jsModules) {
+      const jsRes = await sendRequest({ port, reqPath: `/studio/js/${file}` });
+      assert.equal(jsRes.status, 200, `${file} should return 200`);
+      assert.match(jsRes.headers['content-type'] || '', /application\/javascript/);
+      assert.equal(jsRes.headers['x-content-type-options'], 'nosniff');
+      if (file === 'core.js') {
+        assert.match(jsRes.body, /studioAuthenticatedFetch/);
+      }
+    }
 
-    const traversal = await sendRequest({ port, reqPath: '/studio/..%2fpackage.json' });
+    const traversal = await sendRequest({ port, reqPath: '/studio/js/..%2f..%2fpackage.json' });
     assert.ok(traversal.status === 400 || traversal.status === 404);
     assert.doesNotMatch(traversal.body, /"vibes-plug"/);
   });
