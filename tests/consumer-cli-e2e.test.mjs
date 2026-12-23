@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PLUGIN_ROOT = path.resolve(__dirname, '..');
 const INSTALL_BIN = path.join(PLUGIN_ROOT, 'scripts', 'install.js');
-const VIBES_BIN = path.join(PLUGIN_ROOT, 'bin', 'vibes.mjs');
+const VIBES_BIN = path.join(PLUGIN_ROOT, 'cli', 'vibes.mjs');
 
 test('npx vibes-plug (install.js) forwards guard subcommand to consumer repo and emits SARIF 2.1.0', async () => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vibes-consumer-dirty-'));

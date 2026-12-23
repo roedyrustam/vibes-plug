@@ -18,7 +18,7 @@ import {
   isAuthorizedBearer,
   createSlidingWindowRateLimiter,
   startSseServer
-} from '../bin/mcp-server.mjs';
+} from '../cli/mcp-server.mjs';
 import { runVerifySync } from '../scripts/verify-sync.mjs';
 import { validatePackedFiles } from '../scripts/audit-tarball.mjs';
 

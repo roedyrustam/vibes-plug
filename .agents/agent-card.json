@@ -312,7 +312,7 @@
     }
   ],
   "mcpBridge": {
-    "stdio": "node bin/mcp-server.mjs",
+    "stdio": "node cli/mcp-server.mjs",
     "sseEndpoint": "http://localhost:3888/sse",
     "rpcEndpoint": "http://localhost:3888/api/mcp/execute",
     "totalTools": 51

@@ -4,7 +4,7 @@
     "vibes-plug-tools": {
       "type": "stdio",
       "command": "node",
-      "args": ["${PLUGIN_ROOT}/bin/mcp-server.mjs", "--profile", "core"],
+      "args": ["${PLUGIN_ROOT}/cli/mcp-server.mjs", "--profile", "core"],
       "cwd": "${PLUGIN_ROOT}"
     }
   }

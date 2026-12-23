@@ -17,7 +17,7 @@ The architecture operates across three synchronized execution tiers:
                   ┌─────────────────┴─────────────────┐
                   ▼                                   ▼
         [1. FastMCP Interface]              [2. CLI Tool Engine]
-         (bin/mcp-server.mjs)                 (bin/vibes.mjs)
+         (cli/mcp-server.mjs)                 (cli/vibes.mjs)
                   │                                   │
                   └─────────────────┬─────────────────┘
                                     ▼

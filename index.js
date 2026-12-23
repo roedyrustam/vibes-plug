@@ -17,5 +17,5 @@ module.exports = {
   skillsPath: path.resolve(__dirname, 'skills'),
   agentsPath: path.resolve(__dirname, 'agents'),
   scriptsPath: path.resolve(__dirname, 'scripts'),
-  mcpServerPath: path.resolve(__dirname, 'bin', 'mcp-server.mjs'),
+  mcpServerPath: path.resolve(__dirname, 'cli', 'mcp-server.mjs'),
 };

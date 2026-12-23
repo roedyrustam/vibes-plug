@@ -86,7 +86,7 @@ jobs:
           if [[ "${LOCAL_VERSION}" == "${PUBLISHED_VERSION}" ]]; then
             if [[ "${IS_BRANCH_PUSH}" == "true" || "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
               echo "Version v${LOCAL_VERSION} is already published on npm. Auto-bumping (${BUMP_TYPE})..."
-              node bin/vibes.mjs version bump "${BUMP_TYPE}"
+              node cli/vibes.mjs version bump "${BUMP_TYPE}"
               NEW_VERSION=$(node -p "require('./package.json').version")
               git add -A
               git commit -m "chore(release): v${NEW_VERSION} [skip ci]"
@@ -115,7 +115,7 @@ jobs:
 
       - name: Package VS Code & Cursor VSIX Extension
         run: |
-          node bin/vibes.mjs package:vscode
+          node cli/vibes.mjs package:vscode
           cd extensions/vscode
           sha256sum *.vsix > checksums.sha256
           cat checksums.sha256

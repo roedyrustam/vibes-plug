@@ -29,7 +29,7 @@ The **Skill-as-a-Tool (SaaT) Engine** bridges declarative skill knowledge with d
 ### FR-02: Native MCP Skill Bridge (`vibes_skill_dispatch`)
 - **User Story**: As an AI coding agent or Frontier LLM (Gemini 2.5 Pro, Claude Sonnet 4 / Opus 4, GPT-4.1 / o3), I want to invoke skill actions directly via FastMCP with strict JSON schema validation.
 - **Acceptance Criteria**:
-  - Exposed via `bin/mcp-server.mjs`.
+  - Exposed via `cli/mcp-server.mjs`.
   - Dynamically routes to domain execution engines (SQL validator, AST queries, security scans, token generators, TDD debugger).
   - Completes within <250ms for local AST/in-memory tasks.
 

@@ -114,7 +114,7 @@ function copyMcpOutput() {
 const TOOL_SAMPLES = {
   vibes_list_skills: '{}',
   vibes_get_skill: '{\n  "skillName": "senior-frontend"\n}',
-  vibes_ast_query: '{\n  "action": "symbols",\n  "filePath": "bin/vibes.mjs"\n}',
+  vibes_ast_query: '{\n  "action": "symbols",\n  "filePath": "cli/vibes.mjs"\n}',
   vibes_eval_sql: '{\n  "sql": "CREATE TABLE users (id UUID PRIMARY KEY, email TEXT NOT NULL);"\n}',
   vibes_arbitrate_code: '{\n  "candidates": [\n    { "id": "A", "label": "Draft A", "code": "export const add = (a: number, b: number): number => a + b;" }\n  ]\n}',
   vibes_verify_invariants: '{\n  "typeScriptCode": "type Status = \"idle\" | \"running\" | \"done\";"\n}',

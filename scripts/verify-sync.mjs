@@ -114,7 +114,7 @@ export function runVerifySync() {
   }
 
   const guardedFiles = [
-    'bin/mcp-server.mjs',
+    'cli/mcp-server.mjs',
     'scripts/hook-handler.mjs',
     'sidecars/swarm-cockpit/server.mjs',
     'scripts/audit-graph.mjs',

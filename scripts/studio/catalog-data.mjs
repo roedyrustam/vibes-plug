@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOOLS as MCP_TOOLS } from '../../bin/mcp-server.mjs';
+import { TOOLS as MCP_TOOLS } from '../../cli/mcp-server.mjs';
 import { DOMAIN_CATEGORIES, SKILL_DOMAIN_MAP } from '../lib/domain-catalog.mjs';
 import { ECOSYSTEM_META } from '../lib/metadata.mjs';
 

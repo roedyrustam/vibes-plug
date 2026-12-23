@@ -59,15 +59,15 @@ jobs:
 
       - name: Verify CLI Help, Version & Commands
         run: |
-          node bin/vibes.mjs help
-          node bin/vibes.mjs version current
-          node bin/vibes.mjs detect --help
+          node cli/vibes.mjs help
+          node cli/vibes.mjs version current
+          node cli/vibes.mjs detect --help
 
       - name: Run Performance Benchmark Suite (7 SLAs)
         run: node scripts/benchmark-suite.mjs
 
       - name: Package VS Code & Cursor Companion Extension (.vsix)
-        run: node bin/vibes.mjs package:vscode
+        run: node cli/vibes.mjs package:vscode
 
       - name: Upload VSIX Extension Artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

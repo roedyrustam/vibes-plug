@@ -64,7 +64,7 @@ try {
 $binDir = Join-Path $env:USERPROFILE ".local\bin"
 if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force | Out-Null }
 $cmdWrapper = Join-Path $binDir "vibes.cmd"
-$cliTarget = Join-Path $targetDir "bin\vibes.mjs"
+$cliTarget = Join-Path $targetDir "cli\vibes.mjs"
 
 $cmdContent = "@echo off`r`nnode `"$cliTarget`" %*`r`n"
 try {

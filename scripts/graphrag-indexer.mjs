@@ -464,7 +464,7 @@ export async function hybridSearch(query, options = {}) {
       vectorScore: Number(normVector.toFixed(4)),
       context: {
         fileSiblingSymbols: fileStats.symbolCount,
-        category: doc.file.startsWith('scripts') ? 'core-engine' : doc.file.startsWith('bin') ? 'cli-interface' : 'source-module'
+        category: doc.file.startsWith('scripts') ? 'core-engine' : doc.file.startsWith('cli') ? 'cli-interface' : 'source-module'
       }
     };
   });

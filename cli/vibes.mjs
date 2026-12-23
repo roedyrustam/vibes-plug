@@ -165,7 +165,7 @@ switch (command) {
       runScriptSync('scripts/mcp-setup.mjs', args.slice(2), PLUGIN_ROOT, false);
       break;
     }
-    const child = spawn(process.execPath, [path.join(PLUGIN_ROOT, 'bin', 'mcp-server.mjs'), ...args.slice(1)], { stdio: 'inherit' });
+    const child = spawn(process.execPath, [path.join(PLUGIN_ROOT, 'cli', 'mcp-server.mjs'), ...args.slice(1)], { stdio: 'inherit' });
     child.on('exit', (code) => process.exit(code || 0));
     break;
   }

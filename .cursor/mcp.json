@@ -3,7 +3,7 @@
     "vibes-plug-tools": {
       "command": "node",
       "args": [
-        "bin/mcp-server.mjs"
+        "cli/mcp-server.mjs"
       ]
     },
     "xerj": {

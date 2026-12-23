@@ -21,7 +21,7 @@ export const pluginRoot = path.resolve(__dirname);
 export const skillsPath = path.resolve(__dirname, 'skills');
 export const agentsPath = path.resolve(__dirname, 'agents');
 export const scriptsPath = path.resolve(__dirname, 'scripts');
-export const mcpServerPath = path.resolve(__dirname, 'bin', 'mcp-server.mjs');
+export const mcpServerPath = path.resolve(__dirname, 'cli', 'mcp-server.mjs');
 
 export default {
   name,

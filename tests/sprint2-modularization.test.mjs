@@ -11,7 +11,7 @@ import {
   resetLoadedEnginesForTest,
   startSseServer,
   isLoopbackHost
-} from '../bin/mcp-server.mjs';
+} from '../cli/mcp-server.mjs';
 import { TOOLS as REGISTRY_TOOLS, TOOL_PROFILES as REGISTRY_PROFILES } from '../scripts/mcp/tool-registry.mjs';
 import { isLoopbackHost as transportIsLoopbackHost } from '../scripts/mcp/transport-http.mjs';
 import {
@@ -61,7 +61,7 @@ describe('Sprint 2: Modularization, Lazy MCP Loading, Domain Unification & Tier-
     assert.deepEqual(loaded, ['ast-query']);
   });
 
-  it('bin/mcp-server.mjs cleanly re-exports modular registry and HTTP transport primitives', () => {
+  it('cli/mcp-server.mjs cleanly re-exports modular registry and HTTP transport primitives', () => {
     assert.equal(TOOLS.length, 51);
     assert.strictEqual(TOOLS, REGISTRY_TOOLS);
     assert.strictEqual(TOOL_PROFILES, REGISTRY_PROFILES);

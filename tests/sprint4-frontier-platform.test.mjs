@@ -26,7 +26,7 @@ import {
   getActiveProfile,
   setActiveProfile,
   recommendToolProfileForContext
-} from '../bin/mcp-server.mjs';
+} from '../cli/mcp-server.mjs';
 import { runAbBenchmark } from '../scripts/eval-ab.mjs';
 import { checkEcosystemFreshness, parseMajorVersion } from '../scripts/check-ecosystem-freshness.mjs';
 
@@ -400,7 +400,7 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     assert.ok(tsAstRes.findings.some((f) => f.ruleId === 'AST_ASYNC_HANDLER_WITHOUT_AWAIT'));
 
     // 2. Real spawned stdio MCP process E2E (initialize -> tools/list -> auto-switch -> list_changed)
-    const child = spawn(process.execPath, [path.join('bin', 'mcp-server.mjs'), '--profile', 'core'], {
+    const child = spawn(process.execPath, [path.join('cli', 'mcp-server.mjs'), '--profile', 'core'], {
       stdio: ['pipe', 'pipe', 'pipe']
     });
     try {
@@ -450,7 +450,7 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
     }
 
     // 3. Modularized CLI pack & doctor smoke check
-    const { stdout: packOut } = await execFileAsync(process.execPath, [path.join('bin', 'vibes.mjs'), 'pack', 'list']);
+    const { stdout: packOut } = await execFileAsync(process.execPath, [path.join('cli', 'vibes.mjs'), 'pack', 'list']);
     assert.match(packOut, /fullstack/);
     assert.match(packOut, /fintech-id/);
   });

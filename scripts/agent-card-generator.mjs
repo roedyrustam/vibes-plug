@@ -101,7 +101,7 @@ export async function generateA2ACard(options = {}) {
     subagents,
     skills: a2aSkills,
     mcpBridge: {
-      stdio: 'node bin/mcp-server.mjs',
+      stdio: 'node cli/mcp-server.mjs',
       sseEndpoint: `${hostUrl}/sse`,
       rpcEndpoint: `${hostUrl}/api/mcp/execute`,
       totalTools: TOOLS.length

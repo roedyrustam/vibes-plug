@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOOLS, TOOL_PROFILES, handleRpcRequest } from '../bin/mcp-server.mjs';
+import { TOOLS, TOOL_PROFILES, handleRpcRequest } from '../cli/mcp-server.mjs';
 
 test('MCP JSON-RPC Server Contract Suite', async (t) => {
   await t.test('handles initialize handshake with v5.2.1 metadata', async () => {

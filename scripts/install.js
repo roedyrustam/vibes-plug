@@ -166,7 +166,7 @@ function installForCursor(projectDir) {
     const mcpServers = {
         "vibes-plug-tools": {
             command: process.execPath,
-            args: [path.join(PLUGIN_ROOT, 'bin', 'mcp-server.mjs')]
+            args: [path.join(PLUGIN_ROOT, 'cli', 'mcp-server.mjs')]
         },
         "xerj": {
             command: "xerj",
@@ -255,7 +255,7 @@ function installForWindsurf(projectDir) {
         const mcpServers = {
             "vibes-plug-tools": {
                 command: process.execPath,
-                args: [path.join(PLUGIN_ROOT, 'bin', 'mcp-server.mjs')]
+                args: [path.join(PLUGIN_ROOT, 'cli', 'mcp-server.mjs')]
             },
             "xerj": {
                 command: "xerj",
@@ -313,7 +313,7 @@ function main() {
     const args = process.argv.slice(2);
     if (args.length > 0 && !args[0].startsWith('-')) {
         const { spawnSync } = require('child_process');
-        const vibesCli = path.join(PLUGIN_ROOT, 'bin', 'vibes.mjs');
+        const vibesCli = path.join(PLUGIN_ROOT, 'cli', 'vibes.mjs');
         const result = spawnSync(process.execPath, [vibesCli, ...args], {
             stdio: 'inherit',
             cwd: process.cwd()

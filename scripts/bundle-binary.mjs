@@ -25,7 +25,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PLUGIN_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(PLUGIN_ROOT, 'dist');
-const ENTRY_FILE = path.join(PLUGIN_ROOT, 'bin', 'vibes.mjs');
+const ENTRY_FILE = path.join(PLUGIN_ROOT, 'cli', 'vibes.mjs');
 
 /**
  * Calculates SHA-256 checksum of a buffer or file

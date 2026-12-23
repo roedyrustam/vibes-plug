@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { TOOLS as MCP_TOOLS, handleRpcRequest } from '../../../bin/mcp-server.mjs';
+import { TOOLS as MCP_TOOLS, handleRpcRequest } from '../../../cli/mcp-server.mjs';
 import { createCustomAgent } from '../../create-agent.mjs';
 import { loadMemory, recordDecision, generateCompactCheckpoint } from '../../memory-daemon.mjs';
 import { compileCache, getCacheStatus } from '../../compile-cache.mjs';

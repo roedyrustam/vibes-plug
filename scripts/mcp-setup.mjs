@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PLUGIN_ROOT = path.resolve(__dirname, '..');
-const MCP_SERVER_BIN = path.join(PLUGIN_ROOT, 'bin', 'mcp-server.mjs');
+const MCP_SERVER_BIN = path.join(PLUGIN_ROOT, 'cli', 'mcp-server.mjs');
 
 /**
  * Returns canonical MCP server snippet

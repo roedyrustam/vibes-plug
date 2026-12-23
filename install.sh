@@ -67,8 +67,8 @@ mkdir -p "${BIN_DIR}"
 CLI_LINK="${BIN_DIR}/vibes"
 
 rm -f "${CLI_LINK}"
-ln -sf "${TARGET_DIR}/bin/vibes.mjs" "${CLI_LINK}"
-chmod +x "${TARGET_DIR}/bin/vibes.mjs" "${CLI_LINK}"
+ln -sf "${TARGET_DIR}/cli/vibes.mjs" "${CLI_LINK}"
+chmod +x "${TARGET_DIR}/cli/vibes.mjs" "${CLI_LINK}"
 
 echo -e "\n${GREEN}✓ Created CLI link at ${CLI_LINK}${RESET}"
 

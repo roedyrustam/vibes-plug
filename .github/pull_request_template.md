@@ -5,7 +5,7 @@
 - [ ] 🌟 New Skill (`skills/<skill-name>`)
 - [ ] ⚡ Enhancement to an existing Skill
 - [ ] 🤖 Subagent / Swarm Orchestrator update
-- [ ] 🛠️ CLI (`bin/vibes.mjs`), MCP Server, or Studio Cockpit tooling
+- [ ] 🛠️ CLI (`cli/vibes.mjs`), MCP Server, or Studio Cockpit tooling
 - [ ] 📚 Documentation, Catalog, or Rules update
 - [ ] 🐛 Bug fix / CI / Test remediation
 

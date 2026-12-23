@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { TOOLS as MCP_TOOLS, getActiveProfile, TOOL_PROFILES } from '../../../bin/mcp-server.mjs';
+import { TOOLS as MCP_TOOLS, getActiveProfile, TOOL_PROFILES } from '../../../cli/mcp-server.mjs';
 import { planSwarm, executeSwarm } from '../../swarm-runner.mjs';
 import { PLUGIN_ROOT, DAG_PRESETS } from '../catalog-data.mjs';
 import { readJsonBody } from '../http-utils.mjs';

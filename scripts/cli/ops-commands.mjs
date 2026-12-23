@@ -29,7 +29,7 @@ export async function runVersion(pluginRoot, action, type) {
   const pkgPath = path.join(pluginRoot, 'package.json');
   const pluginJsonPath = path.join(pluginRoot, 'plugin.json');
   const changelogPath = path.join(pluginRoot, 'CHANGELOG.md');
-  const vivesMjsPath = path.join(pluginRoot, 'bin', 'vibes.mjs');
+  const vivesMjsPath = path.join(pluginRoot, 'cli', 'vibes.mjs');
 
   try {
     const pkg = JSON.parse(await fs.readFile(pkgPath, 'utf8'));
@@ -61,7 +61,7 @@ export async function runVersion(pluginRoot, action, type) {
       { path: path.join(pluginRoot, '.codex-plugin', 'plugin.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: path.join(pluginRoot, '.cursor-plugin', 'plugin.json'), from: `"version": "${current}"`, to: `"version": "${next}"` },
       { path: vivesMjsPath, from: `CLI (v${current})`, to: `CLI (v${next})` },
-      { path: path.join(pluginRoot, 'bin', 'mcp-server.mjs'), from: `v${current}`, to: `v${next}` },
+      { path: path.join(pluginRoot, 'cli', 'mcp-server.mjs'), from: `v${current}`, to: `v${next}` },
       { path: path.join(pluginRoot, 'scripts', 'studio-server.mjs'), from: `v${current}`, to: `v${next}` },
       { path: path.join(pluginRoot, 'extensions', 'vscode', 'package.json'), from: `"version": "${current}"`, to: `"version": "${next}"` }
     ];
