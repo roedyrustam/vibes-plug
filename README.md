@@ -3,9 +3,9 @@
 
 # ⚡ VibesPlug v5.2.1
 
-**Stop shipping AI slop. Add deterministic guardrails to any AI IDE in 30 seconds.**
+**20 Core Deterministic Verifiers — < 2% False Positive, UU PDP Ready, Vendor-Agnostic PR Gate.**
 
-Executable AST checks, 30 standalone domain verifiers, SARIF v2.1.0 PR gates, and safe auto-fixes across **Antigravity, Cursor, Claude Code, Windsurf, and Codex** — loading only the **10–18 skills** matching your stack (not all 160).
+Add executable AST guardrails, cross-IDE policy parity (`Cursor`, `Claude Code`, `Codex`, `Antigravity`), and SARIF v2.1.0 PR gates in 30 seconds — loading only the **10–18 active modules** matching your stack instead of bloated prompt packs.
 
 <p align="center">
   <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
@@ -15,7 +15,7 @@ Executable AST checks, 30 standalone domain verifiers, SARIF v2.1.0 PR gates, an
   <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Telemetry-Off_by_Default-22c55e?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
 </p>
 
-[🇬🇧 English](#english) | [🇮🇩 Bahasa Indonesia](#bahasa-indonesia) | [🇨🇳 中文](#mandarin) | [🇩🇪 Deutsch](#german) | [🇯🇵 日本語](#japanese) | [📊 Benchmarks](BENCHMARKS.md) | [⭐ Star](https://github.com/roedyrustam/vibes-plug)
+[🇬🇧 English](#english) | [🇮🇩 Bahasa Indonesia](#bahasa-indonesia) | [🇨🇳 中文](#mandarin) | [🇩🇪 Deutsch](#german) | [🇯🇵 日本語](#japanese) | [📊 Benchmarks](docs/BENCHMARKS.md) | [🧭 Strategy](docs/DIFFERENTIATION_STRATEGY.md) | [⭐ Star](https://github.com/roedyrustam/vibes-plug)
 </div>
 
 ---
@@ -53,8 +53,8 @@ npx vibes-plug --all --dry-run   # preview IDE rule targets without writing
 npx vibes-plug --claude --project .
 ```
 
-- **Local verification:** `npm run test:p0` (`30/30` P0, action E2E & negative verifier tests) • `npm run eval:ab` (`12/12`) • `npm run freshness` (`30/30`) • `npm run audit:tarball` (`2.99 MB`, `0` lifecycle hooks)
-- **Full reports:** [`BENCHMARKS.md`](BENCHMARKS.md) • [`docs/CASE_STUDIES.md`](docs/CASE_STUDIES.md) • [`SECURITY.md`](SECURITY.md)
+- **Local verification:** `npm test` (`32/32` suites + `1,066` files Anti-Slop strict at `0.0%` false positives) • `npm run doctor` (`6/6`) • `npm run eval:ab` (`12/12`) • `npm run bench:skills` (`100%` recall, `95.9%` token savings) • `npm run audit:tarball` (`2.03 MB`, `0` lifecycle hooks)
+- **Full reports:** [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) • [`docs/DIFFERENTIATION_STRATEGY.md`](docs/DIFFERENTIATION_STRATEGY.md) • [`docs/CASE_STUDIES.md`](docs/CASE_STUDIES.md) • [`SECURITY.md`](SECURITY.md)
 - **Optional shell installers:** [`install.sh`](install.sh) (Linux/macOS/WSL) • [`install.ps1`](install.ps1) (Windows PowerShell)
 
 </details>
@@ -81,24 +81,26 @@ npx vibes-plug --claude --project .
 
 | Metric / Capability | Vanilla Vibe Coding (Prompts) | Static IDE Rules (.cursorrules) | ⚡ VibesPlug Pro (Swarm) |
 | :--- | :--- | :--- | :--- |
-| **Agent Coordination** | ❌ 1 confused LLM doing everything | ⚠️ Static rules without orchestration | 🤖 **Swarm Director & 160 Specialists** |
+| **Deterministic PR Gate** | ❌ No merge enforcement | ⚠️ Advisory prose only | 🛡️ **20 Core Verifiers + SARIF v2.1.0 (< 2% FP target)** |
+| **Regional & FinTech Compliance** | ❌ Generic prompts | ⚠️ Basic docs | 💳 **UU PDP No. 27/2022, DOKU SNAP BI HMAC, Double-Entry Ledger** |
+| **Cross-IDE Policy Parity** | ❌ Locked to one session | ⚠️ Manual copy & drift | 🧭 **`vibes bridge policy [compile\|check]` (SHA-256 Hash Gate)** |
+| **Agent Coordination** | ❌ 1 confused LLM doing everything | ⚠️ Static rules without orchestration | 🤖 **Swarm Director & Focused Working Sets (10–18 active)** |
 | **Full-Stack Lifecycle** | ❌ Fragmented & prone to regressions | ⚠️ Ad-hoc guidance | 🚀 **Autonomous 8-Phase Zero-To-Prod** |
-| **Self-Evolving Skills** | ❌ Stale knowledge | ❌ Manual rule authoring | 🧬 **`vibes evolve` & Multi-Platform Codex Generator** |
+| **Self-Evolving Rules** | ❌ Stale chat history | ❌ Manual rule authoring | 🧬 **`vibes guard:promote` → `.vibes/local-rules.json` → All IDEs** |
 | **CI Resilience** | ❌ Breaks on node version mismatches | ❌ No auto-remediation | 🩺 **Autonomous CI Auto-Healer (`vibes ci:heal`)** |
 | **Tech Stack** | ⚠️ Often outputs legacy 2022 patterns | ⚠️ Stale prompts | ⚡ **React 19, Next.js 16+, Tailwind v4, Bun 1.2+** |
 | **Code Gardening & QA** | ❌ Hallucinated dead code & slop | ❌ No automated debt check | 🧹 **Tech-Debt Auditor & Defensive Verification** |
 | **Anti-Slop Gate** | ❌ Lazy stubs, placeholder stubs, & fluff | ⚠️ Untested static prompts | 🛡️ **Anti-Slop AST Scanner & Pre-Disk Gate** |
-| **Payment & Micro-Economy** | ❌ Incomplete integrations | ⚠️ Basic docs | 💳 **DOKU Checkout, SNAP BI, Stripe, M2M Agent Wallets** |
-| **Visual Studio Cockpit** | ❌ None | ❌ None | 🎨 **Interactive 2D Graph (2,424 edges) & Swarm Blackboard** |
-| **Native MCP Server** | ❌ None | ❌ None | 🔌 **Stdio & SSE MCP v1.x Server with 51 Frontier Tools & Profile Masking** |
-| **Distribution** | ⚠️ Complex global installs | ⚠️ Manual copying | 📦 **Single-Binary (`vibes package:binary`) & 1-Line Shell Installers** |
+| **Visual Studio Cockpit** | ❌ None | ❌ None | 🎨 **Interactive 2D Graph, Policy Parity & Swarm Blackboard** |
+| **Native MCP Server** | ❌ None | ❌ None | 🔌 **Stdio & SSE MCP v1.x Server with Profile Masking** |
+| **Distribution** | ⚠️ Complex global installs | ⚠️ Manual copying | 📦 **Single-Binary (`vibes package:binary`) & Zero Lifecycle Hooks** |
 | **IDE Portability** | ❌ Locked to one interface | ⚠️ Cursor only | 🌐 **Antigravity, Cursor, Claude Code, Codex, Windsurf, Trae** |
 
 ---
 
-## 🧩 The 160-Skill Arsenal (Category Breakdown)
+## 🧩 Verifier-Backed Domain Library (160 Optional Modules, Load Only 10–18)
 
-VibesPlug Pro is powered by **160 specialized AI domain skills**, coordinated autonomously by the master ideation orchestrators (`brainstorming` and `zero-to-prod-orchestrator`).
+Rather than dumping every prompt into your context window, VibesPlug centers on **20 Core Deterministic Verifiers** (see [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)) backed by an optional library of **160 domain modules** that are auto-selected per stack (`npx vibes-plug pack smart --install`) for **95.9% lower token overhead**.
 
 > 📖 **Browse Complete Directory**: View the comprehensive [160-Skill Interactive Catalog (`CATALOG.md`)](CATALOG.md) or explore the interactive live showcase at [**vibes-plug.vercel.app**](https://vibes-plug.vercel.app/) or generate machine-readable indexes anytime via `vibes docs markdown` or `vibes docs json`.
 
@@ -299,7 +301,7 @@ Vibes-Plug includes a native extension package in [`extensions/vscode/`](extensi
 <a name="english"></a>
 ## 🇬🇧 English Version
 
-Welcome to **VibesPlug**. Built as a structured engineering plugin rather than loose prompt files, VibesPlug pairs 160 specialized skills and 9 subagents with deterministic guardrails and an MCP server. It adapts payload depth across frontier model tiers (`Gemini 2.5 Pro/Flash`, `Claude Opus 4 / Sonnet 4`, `OpenAI GPT-4.1 / o3`, `DeepSeek-R1/V3`, and local SLMs) with `reasoning`, `balanced`, and `fast` skill shaping and graceful availability fallbacks.
+Welcome to **VibesPlug** — **20 Core Deterministic Verifiers — < 2% False Positive, UU PDP Ready, Vendor-Agnostic PR Gate.** Rather than competing on raw prompt count, VibesPlug enforces deterministic AST checks, **UU PDP No. 27/2022** & **DOKU SNAP BI** compliance, and SHA-256 cross-IDE policy parity across Cursor, Claude Code, Codex, and Antigravity. When you need domain context, it loads only the **10–18 active modules** matching your stack (from an optional library of 160).
 
 ### 🚀 Universal Installation Guide (All IDEs & LLMs)
 *Supported Platforms: Google Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline / Roo Code), Kimi, and Kiro.*
@@ -463,7 +465,7 @@ jobs:
 <a name="bahasa-indonesia"></a>
 ## 🇮🇩 Versi Bahasa Indonesia
 
-Selamat datang di **VibesPlug**. Berbeda dengan kumpulan prompt biasa, VibesPlug memadukan 160 skill domain terstruktur, 9 sub-agen spesialis, 385 guardrail deterministik, dan MCP server. Payload konteks disesuaikan secara adaptif untuk berbagai model frontier (`Gemini 2.5 Pro/Flash`, `Claude Opus 4 / Sonnet 4`, `OpenAI GPT-4.1 / o3`, `DeepSeek-R1/V3`, serta SLM lokal) dengan mode `reasoning`, `balanced`, dan `fast` serta fallback penyedia otomatis.
+Selamat datang di **VibesPlug** — **20 Core Deterministic Verifiers — < 2% False Positive, UU PDP Ready, Vendor-Agnostic PR Gate.** VibesPlug tidak lagi berfokus pada kuantitas prompt, melainkan pada keandalan verifikasi deterministik (AST, Anti-Slop, SARIF PR gate), kepatuhan **UU PDP No. 27/2022** & **DOKU SNAP BI**, serta paritas kebijakan SHA-256 lintas Cursor, Claude Code, Codex, dan Antigravity. Saat butuh konteks domain, sistem hanya memuat **10–18 modul aktif** sesuai stack proyek Anda (dari pustaka opsional 160 modul).
 
 ### 🚀 Panduan Instalasi Universal (Semua IDE & LLM)
 *Platform Didukung: Google Antigravity (AGY), Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline / Roo Code), Kimi, dan Kiro.*

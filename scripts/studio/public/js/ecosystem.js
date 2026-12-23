@@ -4,6 +4,8 @@
 async function loadBridgeView() {
   const cardsEl = document.getElementById('bridge-platform-cards');
   const termEl = document.getElementById('bridge-terminal');
+  const policyStatusEl = document.getElementById('bridge-policy-status');
+  const policySummaryEl = document.getElementById('bridge-policy-summary');
   if (!cardsEl) return;
   try {
     const res = await fetch('/api/bridge/status');
@@ -15,18 +17,24 @@ async function loadBridgeView() {
     const rep = json.report;
     if (termEl) termEl.textContent = JSON.stringify(rep, null, 2);
 
+    const pMap = rep.platforms || {};
     const platforms = [
-      { id: 'antigravity', name: 'Google Antigravity IDE', icon: '🌌', dir: '.agents/', file: rep.antigravity ? 'AGENTS.md' : 'Missing', status: rep.antigravity },
-      { id: 'claude', name: 'Anthropic Claude Code', icon: '🤖', dir: '.claude/', file: rep.claude ? 'CLAUDE.md' : 'Missing', status: rep.claude },
-      { id: 'cursor', name: 'Cursor AI IDE', icon: '⚡', dir: '.cursor/', file: rep.cursor ? '.cursorrules' : 'Missing', status: rep.cursor },
-      { id: 'codex', name: 'OpenAI Codex IDE', icon: '🧠', dir: '.codex/', file: rep.codex ? 'CODEX.md' : 'Missing', status: rep.codex }
+      { id: 'antigravity', name: 'Google Antigravity IDE', icon: '🌌', dir: '.agents/', fallbackFile: 'AGENTS.md' },
+      { id: 'claude', name: 'Anthropic Claude Code', icon: '🤖', dir: '.claude/', fallbackFile: 'CLAUDE.md' },
+      { id: 'cursor', name: 'Cursor AI IDE', icon: '⚡', dir: '.cursor/', fallbackFile: '.cursorrules' },
+      { id: 'codex', name: 'OpenAI Codex IDE', icon: '🧠', dir: '.codex/', fallbackFile: 'CODEX.md' }
     ];
 
     cardsEl.innerHTML = platforms.map(function(p) {
-      const color = p.status ? 'var(--success)' : 'var(--warning)';
-      const badgeText = p.status ? 'SYNCHRONIZED' : 'UNINITIALIZED';
-      const ruleStatus = (rep.rules && rep.rules[p.id]) ? '✓ Valid' : '— Missing';
-      const symlinkStatus = (rep.symlinks && rep.symlinks[p.id]) ? '✓ Active' : '— Standard';
+      const info = pMap[p.id] || {};
+      const isConfigured = Boolean(info.configured);
+      const color = isConfigured ? 'var(--success)' : 'var(--warning)';
+      const badgeText = isConfigured ? 'SYNCHRONIZED' : 'UNINITIALIZED';
+      const filesLabel = Array.isArray(info.filesPresent) && info.filesPresent.length > 0
+        ? info.filesPresent.join(', ')
+        : p.fallbackFile + ' (missing)';
+      const antiSlopStatus = info.hasAntiSlop ? '✓ Active' : '— Missing';
+      const skillStatus = info.hasCurrentSkills ? '✓ Synced' : '— Pending';
 
       return '<div class="panel-box" style="margin-bottom: 0; border-left: 3px solid ' + color + ';">' +
         '<div style="display: flex; justify-content: space-between; align-items: flex-start;">' +
@@ -34,18 +42,66 @@ async function loadBridgeView() {
             '<div style="font-weight: 700; color: #fff; font-size: 1rem; display: flex; align-items: center; gap: 8px;">' +
               '<span>' + escapeHtml(p.icon) + '</span> <span>' + escapeHtml(p.name) + '</span>' +
             '</div>' +
-            '<div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Config: ' + escapeHtml(p.file) + ' | Base: ' + escapeHtml(p.dir) + '</div>' +
+            '<div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Config: ' + escapeHtml(filesLabel) + ' | Base: ' + escapeHtml(p.dir) + '</div>' +
           '</div>' +
           '<span class="stat-chip" style="color: ' + color + '; border: 1px solid ' + color + '; font-size: 0.7rem;">' + badgeText + '</span>' +
         '</div>' +
         '<div style="display: flex; gap: 12px; margin-top: 14px; font-size: 0.8rem; color: var(--text-muted);">' +
-          '<span>Rules: ' + escapeHtml(ruleStatus) + '</span>' +
-          '<span>Symlinks: ' + escapeHtml(symlinkStatus) + '</span>' +
+          '<span>Anti-Slop: ' + escapeHtml(antiSlopStatus) + '</span>' +
+          '<span>Skills: ' + escapeHtml(skillStatus) + '</span>' +
         '</div>' +
       '</div>';
     }).join('');
+
+    const parity = rep.policyParity;
+    if (policyStatusEl && policySummaryEl && parity && !parity.error) {
+      const pColor = parity.inSync ? 'var(--success)' : 'var(--warning)';
+      policyStatusEl.textContent = parity.inSync ? 'IN SYNC (' + parity.policyHash + ')' : 'DRIFT (' + parity.policyHash + ')';
+      policyStatusEl.style.color = pColor;
+      policyStatusEl.style.borderColor = pColor;
+      const sum = parity.summary || {};
+      const targetRows = (parity.targets || []).map(function(t) {
+        const badge = t.status === 'in_sync' ? 'var(--success)' : (t.status === 'drifted' ? 'var(--danger)' : 'var(--warning)');
+        return '<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 6px; font-family: var(--font-mono); font-size: 0.76rem;">' +
+          '<span>' + escapeHtml(t.relPath) + '</span>' +
+          '<span style="color: ' + badge + ';">' + escapeHtml(t.status.toUpperCase()) + (t.foundHash ? ' (' + escapeHtml(t.foundHash) + ')' : '') + '</span>' +
+        '</div>';
+      }).join('');
+      policySummaryEl.innerHTML =
+        '<div style="margin-bottom: 10px;">Active Skills: <strong style="color:#fff;">' + escapeHtml(sum.activeSkillsCount || 0) + '</strong> | Local Rules: <strong style="color:#fff;">' + escapeHtml(sum.localRulesCount || 0) + '</strong> | Profile: <strong style="color:#fff;">' + escapeHtml(sum.toolProfile || 'core') + '</strong> | Tier: <strong style="color:#fff;">' + escapeHtml(sum.modelTier || 'balanced') + '</strong></div>' +
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px;">' + targetRows + '</div>';
+    }
   } catch (err) {
     if (termEl) termEl.textContent = '// Bridge view load error: ' + err.message;
+  }
+}
+
+async function compileBridgePolicyFromUi() {
+  const btn = document.getElementById('btn-compile-policy');
+  const term = document.getElementById('bridge-terminal');
+  if (btn) { btn.disabled = true; btn.textContent = 'Compiling...'; }
+  try {
+    const res = await fetch('/api/bridge/policy/compile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const json = await res.json();
+    if (term) term.textContent = JSON.stringify(json, null, 2);
+    if (!json.success) {
+      showToast('Policy compile failed: ' + extractErrorMessage(json, 'Error'), 'error');
+      return;
+    }
+    showToast('Cross-IDE policy compiled (hash: ' + json.policyHash + ')!', 'success');
+    await loadBridgeView();
+  } catch (err) {
+    showToast('Policy compile error: ' + err.message, 'error');
+    if (term) term.textContent = '// Policy compile error: ' + err.message;
+  } finally {
+    if (btn) {
+      if (!studioReadOnly) btn.disabled = false;
+      btn.textContent = 'Compile Policy';
+    }
   }
 }
 
@@ -69,7 +125,10 @@ async function syncBridgeFromUi() {
     showToast('Sync error: ' + err.message);
     if (term) term.textContent = '// Sync error: ' + err.message;
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '⚡ Sync Universal Bridge'; }
+    if (btn) {
+      if (!studioReadOnly) btn.disabled = false;
+      btn.textContent = '⚡ Sync Universal Bridge';
+    }
   }
 }
 

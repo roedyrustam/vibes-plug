@@ -561,6 +561,24 @@ nums.map(n => n * 2).filter(n => n > 4);</textarea>
           </div>
         </div>
 
+        <div class="panel-box" id="bridge-policy-panel">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h4 style="font-size: 0.98rem; font-weight: 600; color: #fff;">Cross-IDE Policy Compiler &amp; Parity Gate</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+                Compile <code>.vibesrc.json</code> &amp; <code>.vibes/local-rules.json</code> into native rules for Cursor, Claude Code, Codex, and Antigravity with deterministic SHA-256 hash checks.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span id="bridge-policy-status" class="stat-chip" style="border: 1px solid var(--card-border);">CHECKING...</span>
+              <button type="button" id="btn-compile-policy" class="btn btn-primary" data-mutating="true" onclick="compileBridgePolicyFromUi()">Compile Policy</button>
+            </div>
+          </div>
+          <div id="bridge-policy-summary" style="margin-top: 14px; font-size: 0.82rem; color: var(--text-muted);">
+            Loading canonical policy parity...
+          </div>
+        </div>
+
         <div class="panel-box">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
             <h4 style="font-size: 0.95rem; font-weight: 600; color: #fff;">Bridge Diagnostic Output</h4>

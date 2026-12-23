@@ -112,7 +112,7 @@ Commands:
   tdd:micro <file>          In-memory micro-TDD contract check
   visual:heal <file>        UI & responsive layout self-healing patches
   finops [status|record|reset] Track token economics & prompt caching metrics
-  bridge [status|sync|check|bundle] Cross-IDE rule & skill parity bridge
+  bridge [status|sync|check|policy|bundle] Cross-IDE rule parity & policy compiler bridge
   learn <skill-name> [opts] Synthesize a skill from codebase, OpenAPI, or docs
   memory <action> [args]    Episodic project memory & TTL pruning (record, query, prune, checkpoint, list)
   mcp | mcp:setup           Start native MCP server (stdio/SSE) or generate client config

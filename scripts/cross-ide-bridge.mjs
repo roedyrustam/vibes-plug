@@ -27,6 +27,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ECOSYSTEM_META } from './lib/metadata.mjs';
+import { writeCompiledPolicy, verifyPolicyParity } from './lib/policy-compiler.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -177,6 +178,12 @@ export async function checkBridgeStatus(targetDir = process.cwd()) {
 
     pInfo.configured = pInfo.filesPresent.length > 0;
     statusReport.platforms[key] = pInfo;
+  }
+
+  try {
+    statusReport.policyParity = await verifyPolicyParity(targetDir);
+  } catch (err) {
+    statusReport.policyParity = { inSync: false, error: err.message };
   }
 
   return statusReport;
@@ -511,7 +518,46 @@ async function main() {
     return;
   }
 
-  console.log('Usage: vibes bridge [status|sync|bundle] [--dir <dir>] [--target all|auto|claude|cursor|codex|windsurf|cline|trae|kimi|kiro]');
+  if (command === 'policy') {
+    const sub = args[1] || 'check';
+    const jsonMode = args.includes('--json');
+    const dryRun = args.includes('--dry-run');
+    if (sub === 'compile' || sub === 'sync') {
+      const outcome = await writeCompiledPolicy(targetDir, { dryRun });
+      if (jsonMode) {
+        console.log(JSON.stringify(outcome, null, 2));
+      } else {
+        const modeLabel = dryRun ? 'DRY RUN' : 'COMPILED';
+        console.log(`\n⚡ Cross-IDE Policy ${modeLabel} (hash: ${outcome.policyHash}, ${outcome.summary.activeSkillsCount} skills, ${outcome.summary.localRulesCount} local rules)`);
+        for (const item of outcome.written) {
+          console.log(`  ✅ ${item.name.padEnd(24)} -> ${item.relPath} (${item.status}, ${item.bytes} bytes)`);
+        }
+      }
+      return;
+    }
+    if (sub === 'check' || sub === 'status') {
+      const parity = await verifyPolicyParity(targetDir);
+      if (jsonMode) {
+        console.log(JSON.stringify(parity, null, 2));
+      } else if (parity.inSync) {
+        console.log(`✅ Cross-IDE policy parity passed (${parity.checkedCount}/${parity.checkedCount} targets synced, hash: ${parity.policyHash})`);
+      } else {
+        console.error(`❌ Cross-IDE policy drift detected (expected hash: ${parity.policyHash})`);
+        if (parity.missingTargets.length > 0) {
+          console.error(`   Missing/unmanaged: ${parity.missingTargets.join(', ')}`);
+        }
+        if (parity.driftedTargets.length > 0) {
+          console.error(`   Drifted: ${parity.driftedTargets.join(', ')}`);
+        }
+      }
+      if (!parity.inSync && sub === 'check') process.exit(1);
+      return;
+    }
+    console.error('Usage: vibes bridge policy [compile|check] [--dir <dir>] [--dry-run] [--json]');
+    process.exit(1);
+  }
+
+  console.log('Usage: vibes bridge [status|sync|check|policy|bundle] [--dir <dir>] [--target all|auto|claude|cursor|codex|windsurf|cline|trae|kimi|kiro]');
 }
 
 if (process.argv[1] && process.argv[1].endsWith('cross-ide-bridge.mjs')) {

@@ -50,6 +50,7 @@ export const READ_ONLY_MUTATING_PATHS = new Set([
   '/api/heal/diagnose',
   '/api/registry/install',
   '/api/bridge/sync',
+  '/api/bridge/policy/compile',
   '/api/skill/learn',
   '/api/inject',
   '/api/recipes/inject',

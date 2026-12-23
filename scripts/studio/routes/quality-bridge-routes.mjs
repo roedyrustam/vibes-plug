@@ -229,6 +229,36 @@ export async function handleQualityBridgeRoutes({
     return true;
   }
 
+  if (req.method === 'GET' && pathname === '/api/bridge/policy') {
+    try {
+      const targetDir = resolveSafeWorkspacePath(searchParams.get('dir'));
+      const { verifyPolicyParity } = await import('../../lib/policy-compiler.mjs');
+      const parity = await verifyPolicyParity(targetDir);
+      sendJson({ success: true, parity });
+    } catch (err) {
+      sendError(err.statusCode || 500, err);
+    }
+    return true;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/bridge/policy/compile') {
+    if (!requireAuth()) return true;
+    try {
+      const parsed = await readJsonBody(req);
+      const targetDir = resolveSafeWorkspacePath(parsed.dir || parsed.targetDir);
+      const { writeCompiledPolicy, verifyPolicyParity } = await import('../../lib/policy-compiler.mjs');
+      const outcome = await writeCompiledPolicy(targetDir, {
+        dryRun: Boolean(parsed.dryRun),
+        platforms: Array.isArray(parsed.platforms) ? parsed.platforms : undefined
+      });
+      const parity = await verifyPolicyParity(targetDir);
+      sendJson({ success: true, ...outcome, parity });
+    } catch (err) {
+      sendError(err.statusCode || 500, err);
+    }
+    return true;
+  }
+
   if (req.method === 'GET' && pathname === '/api/bridge/bundle') {
     try {
       const targetDir = resolveSafeWorkspacePath(searchParams.get('dir'));
