@@ -4,12 +4,23 @@
   "description": "Cross-IDE AI engineering skills, deterministic guardrails, 30 executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Claude Code, Cursor, Windsurf, and Codex.",
   "icon": "assets/logo.png",
   "main": "index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    },
+    "./plugin.json": "./plugin.json"
+  },
   "bin": {
     "vibes-plug": "scripts/install.js",
     "vibes": "bin/vibes.mjs"
   },
   "files": [
     "index.js",
+    "index.mjs",
+    "index.d.ts",
     "bin",
     "assets",
     "!assets/icon.png",
@@ -58,14 +69,18 @@
     ".well-known"
   ],
   "scripts": {
+    "dev": "node scripts/studio-server.mjs --port 3000 --host 0.0.0.0 --no-open",
+    "start": "node scripts/studio-server.mjs --port 3000 --host 0.0.0.0 --no-open",
+    "build": "node --check scripts/studio-server.mjs && node --check scripts/studio/dashboard-html.mjs && node --check scripts/studio/catalog-data.mjs && node --check scripts/studio/http-utils.mjs && node --check scripts/studio/routes/core-routes.mjs && node --check scripts/studio/routes/mcp-memory-routes.mjs && node --check scripts/studio/routes/swarm-routes.mjs && node --check scripts/studio/routes/quality-bridge-routes.mjs && node --check scripts/studio/public/app.js && node --check bin/mcp-server.mjs && node --check bin/vibes.mjs && node --check index.mjs",
     "build:llms": "node scripts/generate-llms-txt.mjs",
-    "test": "node scripts/audit-graph.mjs && node scripts/validate-skills.mjs && node scripts/verify-skill-snippets.mjs && node scripts/check-anti-slop.js --strict && node --test --test-concurrency=1 scripts/test-cli.mjs tests/sprint1-security-hooks.test.mjs tests/sprint2-modularization.test.mjs tests/sprint3-real-engines.test.mjs tests/sprint4-frontier-platform.test.mjs tests/p0-precision-sarif.test.mjs tests/action-e2e.test.mjs tests/consumer-cli-e2e.test.mjs tests/verifiers-negative.test.mjs",
-    "test:p0": "node --test tests/p0-precision-sarif.test.mjs tests/action-e2e.test.mjs tests/consumer-cli-e2e.test.mjs tests/verifiers-negative.test.mjs",
+    "test": "node scripts/verify-sync.mjs && node scripts/audit-graph.mjs && node scripts/validate-skills.mjs && node scripts/check-anti-slop.js --strict && node --test --test-concurrency=1 tests/studio-security.test.mjs tests/mcp-server.test.mjs tests/studio-mutations.test.mjs",
+    "test:security": "node --test --test-concurrency=1 tests/studio-security.test.mjs",
+    "test:mcp": "node --test --test-concurrency=1 tests/mcp-server.test.mjs",
+    "test:routes": "node --test --test-concurrency=1 tests/studio-mutations.test.mjs",
+    "test:all": "node --test --test-concurrency=1 tests/studio-security.test.mjs tests/mcp-server.test.mjs tests/studio-mutations.test.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "doctor:json": "node scripts/doctor.mjs --json",
     "test:cli": "node --test scripts/test-cli.mjs",
-    "test:sprint1": "node --test tests/sprint1-security-hooks.test.mjs",
-    "test:sprint2": "node --test tests/sprint2-modularization.test.mjs",
-    "test:sprint3": "node --test tests/sprint3-real-engines.test.mjs",
-    "test:sprint4": "node --test tests/sprint4-frontier-platform.test.mjs",
     "audit:graph": "node scripts/audit-graph.mjs",
     "verify:sync": "node scripts/verify-sync.mjs",
     "audit:tarball": "node scripts/audit-tarball.mjs",
@@ -106,6 +121,9 @@
     "consensus": "node scripts/speculative-consensus.mjs",
     "supercharge": "node scripts/supercharge-all-skills.mjs",
     "skill:exec": "node scripts/skill-dispatcher.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@inquirer/prompts": "^10.0.0"

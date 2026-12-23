@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibes-Plug Studio Cockpit | 160-Skill Swarm Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/studio/styles.css">
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="/vibes-logo.png" alt="VibesPlug 3D Logo" style="width: 38px; height: 38px; border-radius: 9px; border: 1px solid rgba(6, 182, 212, 0.35); box-shadow: 0 2px 10px rgba(0,0,0,0.5);" />
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="brand-title">VibesPlug Pro Studio</div>
+            <div class="brand-tag">v5.2.1</div>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">Autonomous 160-Agent Swarm Operating System</div>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-chip">
+          <span>Skills:</span>
+          <span class="num" id="stat-total-skills">160</span>
+        </div>
+        <div class="stat-chip">
+          <span>Installed:</span>
+          <span class="num" id="stat-installed-skills">0</span>
+        </div>
+        <div class="stat-chip">
+          <span>MCP Transport:</span>
+          <span class="num" style="color: var(--success);">SSE ACTIVE</span>
+        </div>
+        <div class="stat-chip">
+          <span>KV-Cache:</span>
+          <span class="num" id="stat-cache-status">LOCKED (P1)</span>
+        </div>
+        <div class="stat-chip">
+          <span>FinOps Saved:</span>
+          <span class="num" id="stat-finops-saved" style="color: #4ade80;">$0.000</span>
+        </div>
+        <button type="button" id="auth-token-btn" class="stat-chip auth-chip" onclick="openAuthModal()" title="Configure Studio Bearer token for mutating API endpoints">
+          Auth Token
+        </button>
+        <a href="/showcase" target="_blank" rel="noopener noreferrer" class="stat-chip" style="text-decoration: none; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08); font-weight: 600;">
+          🌐 Web Showcase
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div id="readonly-banner" class="readonly-banner" role="status" aria-live="polite">
+    <strong>READ-ONLY MODE</strong>
+    <span>Endpoint mutasi dinonaktifkan oleh server. Anda tetap dapat menelusuri katalog skills, grafik, memori, dan telemetri.</span>
+  </div>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav">
+    <button type="button" class="tab-btn active" data-tab="tab-arsenal">160-Skill Arsenal</button>
+    <button type="button" class="tab-btn" data-tab="tab-detector">🔍 Stack Detector</button>
+    <button type="button" class="tab-btn" data-tab="tab-subagents">Swarm &amp; Agent Studio</button>
+    <button type="button" class="tab-btn" data-tab="tab-dag">Visual DAG Canvas</button>
+    <button type="button" class="tab-btn" data-tab="tab-engines">Superintelligence (P1–P6)</button>
+    <button type="button" class="tab-btn" data-tab="tab-recipes">Curated Recipes</button>
+    <button type="button" class="tab-btn" data-tab="tab-mcp">Remote MCP (SSE)</button>
+    <button type="button" class="tab-btn" data-tab="tab-memory">Memory &amp; Checkpoints</button>
+    <button type="button" class="tab-btn" data-tab="tab-bridge">Cross-IDE Bridge</button>
+    <button type="button" class="tab-btn" data-tab="tab-graphrag">Hybrid GraphRAG</button>
+    <button type="button" class="tab-btn" data-tab="tab-synthesizer">Skill Synthesizer &amp; Gate</button>
+    <button type="button" class="tab-btn" data-tab="tab-swarm-bus">Live Swarm Stream</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <!-- View 1: Skill Arsenal -->
+    <div id="tab-arsenal" class="view-pane active">
+      <div class="filter-bar">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="skill-search" class="search-input" placeholder="Search 160 skills (press '/' to focus)...">
+        </div>
+        <div class="category-pills">
+          <button type="button" class="pill-btn active" data-category="all">All Domains (160)</button>
+          <button type="button" class="pill-btn" data-category="frontend">Frontend &amp; UI</button>
+          <button type="button" class="pill-btn" data-category="backend">Backend &amp; API</button>
+          <button type="button" class="pill-btn" data-category="ai">Frontier AI &amp; MCP</button>
+          <button type="button" class="pill-btn" data-category="saas">SaaS &amp; FinTech</button>
+          <button type="button" class="pill-btn" data-category="security">Testing &amp; Security</button>
+          <button type="button" class="pill-btn" data-category="data">Data &amp; DevOps</button>
+        </div>
+      </div>
+
+      <div id="skills-container" class="skills-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </div>
+
+    <!-- View 2: Swarm & Agent Studio -->
+    <div id="tab-subagents" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Swarm Planner & Topology Simulator -->
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <h3>Autonomous Swarm Planner &amp; Topology Simulator</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Enter a task to dynamically synthesize topology (Fan-Out/Fan-In, Pipeline Saga, or Critic-Validator) and map domain workers.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary" onclick="setSwarmPreset('saas')">SaaS &amp; Billing</button>
+              <button type="button" class="btn btn-secondary" onclick="setSwarmPreset('api')">Contract API</button>
+              <button type="button" class="btn btn-secondary" onclick="setSwarmPreset('audit')">Security Audit</button>
+            </div>
+          </div>
+
+          <div class="grid-2col" style="margin-top: 12px; margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="swarm-task-input">Task Specification</label>
+              <input type="text" id="swarm-task-input" class="text-input" placeholder="e.g. Build multi-tenant SaaS with DOKU QRIS billing, Next.js 16 UI, and PostgreSQL RLS" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="swarm-reasoning-select">Thinking Budget Profile (Reasoning Depth)</label>
+              <select id="swarm-reasoning-select" class="text-input" style="background: rgba(15,23,42,0.7); color: #fff;">
+                <option value="auto">Auto-Detect (Adaptive Complexity Cascade)</option>
+                <option value="speed">Speed (Flash-Lite / Haiku — 1K tokens)</option>
+                <option value="balanced" selected>Balanced (Flash / Sonnet — 8K tokens)</option>
+                <option value="deep">Deep Thinking (Pro / Opus / o3 — 32K tokens)</option>
+                <option value="exhaustive">Exhaustive Invariant Prover (Pro Ext / o3 High — 64K tokens)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" id="btn-plan-swarm" class="btn btn-primary" onclick="runSwarmPlan()">Plan Swarm Topology</button>
+            <button type="button" id="btn-exec-swarm" class="btn btn-secondary" data-mutating="true" onclick="runSwarmExecute()">Simulate Execution</button>
+            <button type="button" id="btn-dispatch-swarm" class="btn btn-secondary" data-mutating="true" onclick="runSwarmDispatch()">Dispatch Live Workers</button>
+          </div>
+
+          <div id="swarm-live-stage" class="swarm-topo-stage" style="display: none;"></div>
+          <div id="swarm-plan-output" class="result-terminal">// Enter a task and click 'Plan Swarm Topology' to inspect execution topology...</div>
+        </div>
+
+        <!-- Visual Subagent Creator -->
+        <div class="panel-box">
+          <h3>Visual Custom Specialist Agent Builder</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Scaffold customized specialist subagents bound to skills, formatted universally for Antigravity, Claude Code, and Cursor.
+          </p>
+
+          <div class="grid-2col">
+            <div class="form-group">
+              <label for="agent-name-input">Agent Name (kebab-case)</label>
+              <input type="text" id="agent-name-input" class="text-input" placeholder="e.g. fintech-auditor" />
+            </div>
+            <div class="form-group">
+              <label for="agent-platform-select">Target Platform</label>
+              <select id="agent-platform-select" class="select-input">
+                <option value="all">Universal (Antigravity, Claude Code, Cursor)</option>
+                <option value="antigravity">Antigravity (.agents/agents/)</option>
+                <option value="claude">Claude Code (.claude/agents/)</option>
+                <option value="cursor">Cursor IDE (.cursor/rules/)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="agent-desc-input">Agent Role &amp; Mission Description</label>
+            <input type="text" id="agent-desc-input" class="text-input" placeholder="e.g. Specialist for payment gateways, SNAP BI idempotency, and audit compliance" />
+          </div>
+
+          <div class="form-group">
+            <label>Select Active Skills (click cards or type comma-separated)</label>
+            <input type="text" id="agent-skills-input" class="text-input" placeholder="senior-frontend, doku-payment-gateway, anti-slop" />
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" data-mutating="true" onclick="createCustomAgentFromUi()">Scaffold Custom Subagent</button>
+          </div>
+        </div>
+
+        <!-- Native Subagents Cards -->
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 16px;">Core Native Subagent Registry (Swarm Topologies)</h3>
+          <div id="subagents-container" class="subagent-grid">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Visual DAG Canvas -->
+    <div id="tab-dag" class="view-pane">
+      <div class="panel-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+          <div>
+            <h3>Visual Topological DAG Swarm Canvas</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              Interactive directed acyclic graph editor. Design and simulate multi-agent pipelines with dynamic thinking budgets.
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <select id="dag-preset-select" class="form-input" style="width: auto; padding: 6px 14px;" onchange="loadDagPreset(this.value)">
+              <option value="zero-to-prod">8-Phase Zero-to-Prod Saga</option>
+              <option value="critic-validator">Critic-Validator Gate</option>
+              <option value="agentic-commerce">Agentic M2M &amp; FinTech Settlement</option>
+            </select>
+            <button type="button" class="btn btn-primary" onclick="simulateDagExecution()">▶ Run DAG Simulation</button>
+          </div>
+        </div>
+
+        <div id="dag-canvas-container" style="background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); border-radius: 12px; min-height: 400px; position: relative; overflow-x: auto; padding: 24px;">
+          <svg id="dag-svg" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;"></svg>
+          <div id="dag-nodes-container" style="display: flex; align-items: center; justify-content: space-around; min-height: 350px; position: relative; z-index: 2; gap: 24px; flex-wrap: wrap;"></div>
+        </div>
+
+        <div id="dag-trace-box" style="margin-top: 20px; display: none;">
+          <h4 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--primary);">Execution Trace &amp; Topological Sequence:</h4>
+          <pre id="dag-trace-output" style="background: rgba(0,0,0,0.5); padding: 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.82rem; color: #a5f3fc; border: 1px solid var(--card-border); max-height: 200px; overflow-y: auto;"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 3: Superintelligence (P1-P5) -->
+    <div id="tab-engines" class="view-pane">
+      <div style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff;">Sovereign Superintelligence Engines (P1–P6)</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">
+          Sub-millisecond static verification, deterministic caching, AST symbol inspection, and theorem-proving engines.
+        </p>
+      </div>
+      <div class="engine-grid">
+        <div class="engine-card">
+          <div class="engine-tier">P1 ENGINE</div>
+          <div class="engine-title">KV-Cache Prefix Optimizer</div>
+          <p class="engine-desc">
+            Locks deterministic >1024 token prompt prefix for Gemini 4 Pro, Claude 5.1, and GPT-5 to slash billing by 75-90% and achieve 10x TTFT.
+          </p>
+          <div class="engine-status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success);">
+            ACTIVE (1468 Tokens)
+          </div>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-tier">P2 ENGINE</div>
+          <div class="engine-title">In-Memory SQL Sandbox</div>
+          <p class="engine-desc">
+            Simulates PostgreSQL DDL, validates schema migrations in-memory, detects destructive drops, and enforces Row-Level Security (RLS).
+          </p>
+          <div class="engine-status-badge" style="background: rgba(6, 182, 212, 0.15); color: var(--primary); border: 1px solid var(--primary);">
+            READY (vibes db:eval)
+          </div>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-tier">P3 ENGINE</div>
+          <div class="engine-title">Living AST Codebase Graph</div>
+          <p class="engine-desc">
+            Parses TypeScript, Python, and Go symbols surgically. Extracts function bodies and calculates dependency blast-radius without context dumping.
+          </p>
+          <div class="engine-status-badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid #3b82f6);">
+            READY (vibes ast)
+          </div>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-tier">P4 ENGINE</div>
+          <div class="engine-title">Process Reward Arbiter (PRM)</div>
+          <p class="engine-desc">
+            Multi-draft speculative consensus engine. Scores competing AI code generations across Type Safety, Anti-Slop, and Resilience.
+          </p>
+          <div class="engine-status-badge" style="background: rgba(168, 85, 247, 0.15); color: var(--accent); border: 1px solid var(--accent);">
+            READY (vibes arbitrate)
+          </div>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-tier">P5 ENGINE</div>
+          <div class="engine-title">Neuro-Symbolic Invariant SMT</div>
+          <p class="engine-desc">
+            Mathematically proves state machine transitions, reachability, and deadlock freedom, generating formal SMT-LIB 2.0 specs for Z3.
+          </p>
+          <div class="engine-status-badge" style="background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger);">
+            READY (vibes verify)
+          </div>
+        </div>
+
+        <div class="engine-card">
+          <div class="engine-tier">P6 ENGINE</div>
+          <div class="engine-title">Ephemeral WASM/VM Sandbox</div>
+          <p class="engine-desc">
+            Ultra-low latency (&lt;2ms) isolated micro-sandbox for evaluating AI-generated code with wall-clock timeout kill and zero host access.
+          </p>
+          <div class="engine-status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success);">
+            READY (vibes sandbox)
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Ephemeral Sandbox Playground -->
+      <div class="panel-box" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 1.1rem; color: #fff; font-weight: 700;">Ephemeral Micro-Sandbox Playground (P6)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              Dry-run arbitrary untrusted JavaScript/TypeScript logic in an isolated micro-sandbox with sub-millisecond execution.
+            </p>
+          </div>
+          <button type="button" id="btn-eval-sandbox" class="btn btn-primary" data-mutating="true" onclick="evalSandboxFromUi()">▶ Run in Sandbox</button>
+        </div>
+
+        <div class="grid-2col">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="sandbox-code-input">Sandbox Code (JavaScript)</label>
+            <textarea id="sandbox-code-input" class="textarea-input" style="height: 120px; font-family: var(--font-mono); font-size: 0.82rem;">const nums = [1, 2, 3, 4, 5];
+nums.map(n => n * 2).filter(n => n > 4);</textarea>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Sandbox Output &amp; Diagnostics</label>
+            <div id="sandbox-output-terminal" class="result-terminal" style="height: 120px; min-height: 120px; padding: 12px; font-size: 0.8rem;">// Click 'Run in Sandbox' to execute logic in isolated micro-sandbox...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Token Economics & KV-Cache Monitor -->
+      <div class="panel-box" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 1.1rem; color: #fff; font-weight: 700;">Prompt Cache Hit Rate &amp; Local FinOps Telemetry</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              Empirical cost savings and TTFT acceleration across Gemini, Claude, and OpenAI via deterministic prefix pinning.
+            </p>
+          </div>
+          <button type="button" id="btn-recompile-cache" class="btn btn-secondary" data-mutating="true" onclick="recompileCacheFromUi()">Recompile Prefix</button>
+        </div>
+
+        <div class="grid-2col">
+          <div style="background: rgba(15,23,42,0.6); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Active Prefix Status</div>
+            <div id="cache-stats-text" style="font-family: var(--font-mono); font-size: 0.88rem; color: #38bdf8; line-height: 1.6;">
+              Prefix Size: ~1,468 tokens (5,576 bytes)<br>
+              TTFT Speedup: 10x (&lt;100ms first token)<br>
+              Status: Locked (.cache-prefix.json)
+            </div>
+          </div>
+          <div style="background: rgba(15,23,42,0.6); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted);">Realized Session FinOps</span>
+              <div style="display: flex; gap: 6px;">
+                <a href="/api/finops/export?format=markdown" download="FINOPS_REPORT.md" class="btn-action" style="text-decoration: none; display: inline-flex; align-items: center;">📥 Export MD</a>
+                <a href="/api/finops/export?format=csv" download="finops_report.csv" class="btn-action" style="text-decoration: none; display: inline-flex; align-items: center;">📥 Export CSV</a>
+                <button type="button" class="btn-action" data-mutating="true" onclick="resetFinOpsFromUi()">Reset</button>
+              </div>
+            </div>
+            <div id="finops-realized-text" style="font-family: var(--font-mono); font-size: 0.88rem; color: #4ade80; line-height: 1.6;">
+              Realized Savings: $0.000 USD<br>
+              Cached Tokens: 0 / 0 (0.0% hit ratio)<br>
+              Total Turns Tracked: 0
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 4: Curated Recipes -->
+    <div id="tab-recipes" class="view-pane">
+      <div style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff;">Curated Skill Bundles &amp; Recipes</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">
+          Pre-assembled production bundles designed to instantly equip AI agents for specialized domains.
+        </p>
+      </div>
+      <div id="recipes-container" class="recipe-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </div>
+
+    <!-- View 5: Remote MCP Console -->
+    <div id="tab-mcp" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(139, 92, 246, 0.1)); border: 1px solid var(--card-border-active); border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff;">Remote Model Context Protocol (MCP v1.x)</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              Server-Sent Events (SSE) stream active. Connect Claude Desktop, Cursor, Windsurf, or Zed to access the 160 skills and P1–P8 engines.
+            </p>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div style="font-family: var(--font-mono); font-size: 0.9rem; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 14px; border-radius: 8px; color: var(--primary); display: flex; align-items: center; gap: 12px;">
+              <span>http://localhost:__VIBES_PORT__/sse</span>
+              <button type="button" class="btn-action" onclick="copyMcpUrl()">Copy URL</button>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn-action" data-mutating="true" onclick="autoConfigureMcpFromUi('claude')">⚡ Auto-Config Claude</button>
+              <button type="button" class="btn-action" data-mutating="true" onclick="autoConfigureMcpFromUi('cursor')">⚡ Auto-Config Cursor</button>
+              <button type="button" class="btn-action" data-mutating="true" onclick="autoConfigureMcpFromUi('all')">⚡ Config All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="panel-box">
+            <h3>Interactive MCP Tool Runner</h3>
+            <div class="form-group">
+              <label for="mcp-tool-select">Select MCP Tool</label>
+              <select id="mcp-tool-select" class="select-input" onchange="onMcpToolChange()">
+                <option value="vibes_list_skills">vibes_list_skills (Discover 160 skills)</option>
+                <option value="vibes_get_skill">vibes_get_skill (Inspect skill markdown)</option>
+                <option value="vibes_ast_query">vibes_ast_query (P3 AST symbol query)</option>
+                <option value="vibes_eval_sql">vibes_eval_sql (P2 In-memory SQL simulator)</option>
+                <option value="vibes_arbitrate_code">vibes_arbitrate_code (P4 PRM draft arbiter)</option>
+                <option value="vibes_verify_invariants">vibes_verify_invariants (P5 Invariant prover)</option>
+                <option value="vibes_compile_cache">vibes_compile_cache (P1 Cache prefix compiler)</option>
+                <option value="vibes_memory">vibes_memory (Episodic project memory)</option>
+                <option value="vibes_swarm">vibes_swarm (Autonomous multi-agent swarm)</option>
+                <option value="vibes_batch">vibes_batch (Parallel multi-tool execution)</option>
+                <option value="vibes_critic_validate">vibes_critic_validate (Critic-in-the-Loop Quality Gate)</option>
+                <option value="vibes_visual_audit">vibes_visual_audit (Pillar 7 UI visual critic)</option>
+                <option value="vibes_eval_sandbox">vibes_eval_sandbox (Ephemeral WASM/VM sandbox)</option>
+                <option value="vibes_swarm_dispatch">vibes_swarm_dispatch (Headless concurrent swarm)</option>
+                <option value="vibes_finops_report">vibes_finops_report (Local FinOps token tracker)</option>
+                <option value="vibes_graph_query">vibes_graph_query (Codebase AST symbol graph)</option>
+                <option value="vibes_pr_review">vibes_pr_review (Autonomous PR review bot)</option>
+                <option value="vibes_self_heal">vibes_self_heal (Autonomous self-healing test runner)</option>
+                <option value="vibes_registry_search">vibes_registry_search (Search skill registry hub)</option>
+                <option value="vibes_registry_install">vibes_registry_install (Install modular skill from registry)</option>
+                <option value="vibes_bridge_status">vibes_bridge_status (Universal Cross-IDE Bridge status)</option>
+                <option value="vibes_bridge_sync">vibes_bridge_sync (Synchronize Cross-IDE Bridge)</option>
+                <option value="vibes_verify_gate">vibes_verify_gate (In-memory Pre-Disk Verification Gate)</option>
+                <option value="vibes_swarm_bus">vibes_swarm_bus (Query or broadcast Swarm Event Bus)</option>
+                <option value="vibes_graph_search">vibes_graph_search (Local Hybrid GraphRAG BM25+Vector)</option>
+                <option value="vibes_package_extension">vibes_package_extension (Package companion VSIX archive)</option>
+                <option value="vibes_learn_skill">vibes_learn_skill (Autonomous skill synthesis engine)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="mcp-payload-input">Tool Arguments (JSON)</label>
+              <textarea id="mcp-payload-input" class="textarea-input">{}</textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span id="mcp-elapsed" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums;">
+                Latency: 0ms
+              </span>
+              <button type="button" id="mcp-exec-btn" class="btn btn-primary" data-mutating="true" onclick="executeMcpTool()">
+                Execute Tool
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <h3>Tool Execution Output</h3>
+              <button type="button" class="btn-action" onclick="copyMcpOutput()">Copy JSON</button>
+            </div>
+            <div id="mcp-output-terminal" class="result-terminal">// Select a tool and click 'Execute Tool' to inspect live response...</div>
+
+            <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">IDE MCP Config (Claude Desktop / Cursor)</span>
+                <button type="button" class="btn-action" onclick="copyIdeConfig()">Copy Config</button>
+              </div>
+              <pre style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8; overflow-x: auto;">{
+  "mcpServers": {
+    "vibes-plug": {
+      "url": "http://localhost:__VIBES_PORT__/sse"
+    }
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 6: Memory & Checkpoints -->
+    <div id="tab-memory" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <h3>Episodic Project Memory &amp; Checkpoint Manager</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Zero Context Amnesia: Record architectural decisions and compile ultra-compact handoff checkpoints (&lt;150t) into CHECKPOINT.md.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" data-mutating="true" onclick="generateCheckpointFromUi()">Generate Compact Checkpoint</button>
+          </div>
+
+          <!-- Add Decision Inline -->
+          <div class="grid-2col" style="margin-top: 8px;">
+            <div class="form-group">
+              <label for="mem-text-input">Architectural Decision</label>
+              <input type="text" id="mem-text-input" class="text-input" placeholder="e.g. Use Drizzle ORM instead of Prisma for sub-millisecond edge cold-starts" />
+            </div>
+            <div class="form-group">
+              <label for="mem-cat-select">Category</label>
+              <select id="mem-cat-select" class="select-input">
+                <option value="Architecture">Architecture</option>
+                <option value="Database">Database &amp; Schema</option>
+                <option value="Security">Security &amp; Auth</option>
+                <option value="FinTech">FinTech &amp; Billing</option>
+                <option value="Frontend">Frontend &amp; UI</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-secondary" data-mutating="true" onclick="recordDecisionFromUi()">Record Architectural Decision</button>
+          </div>
+        </div>
+
+        <!-- Decisions Log -->
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <h3>Recorded Project Decisions</h3>
+            <span id="mem-count-badge" class="stat-chip">0 decisions logged</span>
+          </div>
+
+          <div id="memory-log-container" class="result-terminal" style="min-height: 240px;">
+            // Loading project memory graph...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Cross-IDE Bridge -->
+    <div id="tab-bridge" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3>Universal Cross-IDE State Bridge</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Synchronize 160 skills, core rules, and memory across Antigravity, Claude Code, Cursor IDE, and OpenAI Codex.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <select id="bridge-target-select" class="select-input" style="width: auto; padding: 6px 12px;">
+                <option value="all">Target: All Platforms</option>
+                <option value="antigravity">Antigravity (.agents/)</option>
+                <option value="claude">Claude Code (.claude/)</option>
+                <option value="cursor">Cursor IDE (.cursor/)</option>
+                <option value="codex">OpenAI Codex (.codex/)</option>
+              </select>
+              <button type="button" id="btn-sync-bridge" class="btn btn-primary" data-mutating="true" onclick="syncBridgeFromUi()">⚡ Sync Universal Bridge</button>
+              <button type="button" class="btn btn-secondary" onclick="downloadBridgeBundle()">📦 Download Context Bundle</button>
+            </div>
+          </div>
+
+          <div id="bridge-platform-cards" class="grid-2col" style="margin-top: 20px;">
+            <!-- Rendered dynamically by loadBridgeView() -->
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <h4 style="font-size: 0.95rem; font-weight: 600; color: #fff;">Bridge Diagnostic Output</h4>
+            <button type="button" class="btn-action" onclick="loadBridgeView()">Refresh Status</button>
+          </div>
+          <pre id="bridge-terminal" class="result-terminal">// Click 'Sync Universal Bridge' or 'Refresh Status' to inspect platform parity...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Hybrid GraphRAG Search -->
+    <div id="tab-graphrag" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3>Local Hybrid GraphRAG Codebase Search</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Lexical BM25 (Lucene) + TF-IDF Vector Cosine Similarity + AST symbol connectivity ranking. Sub-millisecond local execution.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary" onclick="setGraphSearchPreset('start studio server')">Studio Server</button>
+              <button type="button" class="btn btn-secondary" onclick="setGraphSearchPreset('doku checkout payment')">DOKU Payment</button>
+              <button type="button" class="btn btn-secondary" onclick="setGraphSearchPreset('token cache prefix')">Token Cache</button>
+              <button type="button" class="btn btn-secondary" onclick="setGraphSearchPreset('anti slop verify')">Anti-Slop</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 16px;">
+            <div style="position: relative; flex: 1;">
+              <input type="text" id="graph-search-input" class="text-input" placeholder="Enter natural language query or symbol name (e.g. 'verify candidate code sandbox')..." onkeydown="if(event.key==='Enter') runGraphSearchFromUi();" />
+            </div>
+            <select id="graph-topk-select" class="select-input" style="width: 120px;">
+              <option value="3">Top 3</option>
+              <option value="5" selected>Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="20">Top 20</option>
+            </select>
+            <button type="button" id="btn-graph-search" class="btn btn-primary" onclick="runGraphSearchFromUi()">🔍 Search Graph</button>
+          </div>
+        </div>
+
+        <div id="graph-results-container" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="result-terminal" style="text-align: center; color: var(--text-muted);">
+            Type a query or click a preset above to search indexed codebase symbols and definitions.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Skill Synthesizer & Pre-Disk Gate -->
+    <div id="tab-synthesizer" class="view-pane">
+      <div class="grid-2col" style="align-items: flex-start;">
+        <!-- Left: Autonomous Skill Synthesizer -->
+        <div class="panel-box">
+          <h3>Autonomous Skill Synthesizer</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+            Scaffold and integrate production-grade bilingual skills, auto-registered into brainstorming and zero-to-prod orchestrators.
+          </p>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label for="synth-name-input">Skill Name (kebab-case)</label>
+            <input type="text" id="synth-name-input" class="text-input" placeholder="e.g. temporal-workflow-orchestrator" />
+          </div>
+
+          <div class="grid-2col">
+            <div class="form-group">
+              <label for="synth-cat-select">Domain Category</label>
+              <select id="synth-cat-select" class="select-input">
+                <option value="backend">Backend &amp; System Design</option>
+                <option value="frontend">Frontend &amp; UI/UX</option>
+                <option value="ai">Frontier AI &amp; MCP</option>
+                <option value="saas">SaaS &amp; FinTech</option>
+                <option value="security">Testing &amp; Security</option>
+                <option value="data">Data &amp; Orchestration</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="synth-dest-select">Destination</label>
+              <select id="synth-dest-select" class="select-input">
+                <option value="project">Active Project (.agents/skills/)</option>
+                <option value="plugin">Plugin Core (skills/)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="synth-repo-input">Source Repository / Pattern Path (Optional)</label>
+            <input type="text" id="synth-repo-input" class="text-input" placeholder="e.g. https://github.com/temporalio/sdk-typescript or ./packages/core" />
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;">
+              <input type="checkbox" id="synth-dry-run" style="accent-color: var(--primary);" /> Dry Run (Preview Only)
+            </label>
+            <button type="button" id="btn-synthesize-skill" class="btn btn-primary" data-mutating="true" onclick="synthesizeSkillFromUi()">⚡ Synthesize Skill</button>
+          </div>
+
+          <pre id="synth-output-terminal" class="result-terminal" style="margin-top: 16px; max-height: 280px;">// Skill synthesis output will display here...</pre>
+        </div>
+
+        <!-- Right: Pre-Disk Verification Gate -->
+        <div class="panel-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3>Pre-Disk Verification Gate</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Atomic in-memory AST syntax, Anti-Slop, security taint, and micro-sandbox verification before writing to disk.
+              </p>
+            </div>
+            <select id="gate-lang-select" class="select-input" style="width: auto; padding: 4px 10px;">
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="json">JSON</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 6px; margin-top: 14px; margin-bottom: 8px;">
+            <button type="button" class="btn-action" onclick="setGatePreset('valid')">Clean Code</button>
+            <button type="button" class="btn-action" onclick="setGatePreset('catch-slop')">Empty Catch Slop</button>
+            <button type="button" class="btn-action" onclick="setGatePreset('infinite-loop')">Infinite Loop</button>
+            <button type="button" class="btn-action" onclick="setGatePreset('syntax-error')">Syntax Error</button>
+          </div>
+
+          <div class="form-group">
+            <textarea id="gate-code-input" class="textarea-input" style="height: 180px; font-family: var(--font-mono); font-size: 0.82rem;" placeholder="// Paste candidate code here to test against the Pre-Disk Gate..."></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div id="gate-status-badge" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Status: Ready</div>
+            <button type="button" id="btn-verify-gate" class="btn btn-primary" data-mutating="true" onclick="verifyGateCandidateFromUi()">🛡️ Verify Candidate</button>
+          </div>
+
+          <pre id="gate-output-terminal" class="result-terminal" style="margin-top: 14px; max-height: 240px;">// Verification report will appear here...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Live Swarm Event Bus & SSE Stream -->
+    <div id="tab-swarm-bus" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <h3>Real-Time Swarm Concurrency Bus</h3>
+                <span id="swarm-bus-status" class="stat-chip" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success);">
+                  ● Connected (SSE)
+                </span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Live Server-Sent Events stream from the Swarm Dispatcher. Observes subagent lifecycles, memory writes, tool calls, and broadcast signals.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="btn-toggle-stream" class="btn btn-secondary" onclick="toggleSwarmStream()">Pause Stream</button>
+              <button type="button" class="btn btn-ghost" onclick="clearSwarmStream()">Clear Terminal</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <input type="text" id="swarm-broadcast-input" class="text-input" placeholder="Broadcast inter-agent signal or coordination message..." onkeydown="if(event.key==='Enter') broadcastSwarmFromUi();" />
+            <button type="button" class="btn btn-primary" data-mutating="true" onclick="broadcastSwarmFromUi()">📡 Broadcast Signal</button>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 14px; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Filter:</span>
+            <button type="button" class="pill-btn active" data-swarm-filter="all" onclick="filterSwarmEvents('all', this)">All Events</button>
+            <button type="button" class="pill-btn" data-swarm-filter="agent" onclick="filterSwarmEvents('agent', this)">Agent Lifecycle</button>
+            <button type="button" class="pill-btn" data-swarm-filter="tool" onclick="filterSwarmEvents('tool', this)">Tool Execution</button>
+            <button type="button" class="pill-btn" data-swarm-filter="memory" onclick="filterSwarmEvents('memory', this)">Memory</button>
+            <button type="button" class="pill-btn" data-swarm-filter="broadcast" onclick="filterSwarmEvents('broadcast', this)">Broadcasts</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Streaming Event Stream (/api/swarm/stream)</span>
+            <span id="swarm-event-count" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--primary);">0 events captured</span>
+          </div>
+          <div id="swarm-live-log" class="result-terminal" style="min-height: 380px; max-height: 520px; overflow-y: auto; font-size: 0.8rem; line-height: 1.6;">
+            // Connecting to real-time Swarm Event Bus SSE stream...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View: Smart Project Stack Detector -->
+    <div id="tab-detector" class="view-pane">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-box">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+            <div>
+              <h3>🔍 Smart Project Stack Detector &amp; Auto-Bundler</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                Inspects workspace files (package.json, Cargo.toml, go.mod, pubspec.yaml, wrangler.toml, Dockerfile, etc.) to automatically detect frameworks and recommend a tailored bundle of specialized Vibes-Plug skills.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary" onclick="runStackDetect(false)">Inspect Workspace</button>
+              <button type="button" class="btn btn-primary" data-mutating="true" onclick="runStackDetect(true)">⚡ Inspect &amp; Inject Bundle</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="detect-dir-input">Target Project Directory (defaults to current project root)</label>
+              <div style="display: flex; gap: 10px;">
+                <input type="text" id="detect-dir-input" class="text-input" placeholder="Leave empty for current workspace or enter absolute path..." style="flex: 1;" />
+                <button type="button" class="btn btn-primary" onclick="runStackDetect(false)">Run Detection</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2col" style="gap: 20px;">
+          <div class="panel-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Detected Stacks &amp; Heuristics</span>
+              <span id="detect-stack-count" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--primary);">0 Stacks</span>
+            </div>
+            <div id="detect-stacks-list" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+              <div style="color: var(--text-muted); font-size: 0.85rem;">Click 'Run Detection' to scan the workspace.</div>
+            </div>
+
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Trigger Rules &amp; Manifest Sources</span>
+            <div id="detect-rules-list" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto;">
+              <!-- Rules output -->
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Recommended Skill Bundle</span>
+              <span id="detect-skills-count" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--success);">0 Skills</span>
+            </div>
+            <div id="detect-skills-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto;">
+              <!-- Recommended skills list -->
+            </div>
+            <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="button" id="btn-detect-apply" class="btn btn-primary" data-mutating="true" style="display: none;" onclick="runStackDetect(true)">Install Detected Skills to .agents/skills/</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Recipe Builder Drawer (Multi-select) -->
+  <div id="recipe-builder-drawer" class="recipe-drawer" style="display: none;">
+    <div class="drawer-count">
+      <span id="drawer-selected-count">0</span> Skills Selected
+    </div>
+    <div class="drawer-actions">
+      <button type="button" class="btn btn-primary" data-mutating="true" onclick="injectSelectedSkills()">Inject to Project</button>
+      <button type="button" class="btn btn-secondary" onclick="exportSelectedJson()">Export JSON</button>
+      <button type="button" class="btn btn-secondary" onclick="copySelectedCli()">Copy CLI</button>
+      <button type="button" class="btn btn-ghost" onclick="clearSelectedSkills()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Skill Detail Modal -->
+  <div id="skill-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-skill-title">skill-name</h2>
+        <button type="button" id="modal-close" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-skill-body" class="modal-body">
+        <!-- Content -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-copy-prompt" class="btn btn-secondary">Copy Trigger Prompt</button>
+        <button type="button" id="modal-inject-btn" class="btn btn-primary" data-mutating="true">Inject into Local Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Auth Token Modal -->
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-content auth-modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Studio Auth Token</h2>
+        <button type="button" id="auth-modal-close" class="close-btn" aria-label="Close auth modal" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="auth-modal-hint">
+          Jika server dijalankan dengan <code>VIBES_STUDIO_TOKEN</code> atau <code>VIBES_MCP_TOKEN</code>, masukkan token di sini untuk mengaktifkan endpoint tulis. Token hanya disimpan di <code>sessionStorage</code> tab ini.
+        </p>
+        <label for="auth-token-input" style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px;">Bearer Token</label>
+        <input type="password" id="auth-token-input" class="text-input" style="width: 100%;" placeholder="Masukkan token Studio..." autocomplete="off" onkeydown="if(event.key==='Enter') saveAuthToken();" />
+        <div id="auth-status-msg" class="auth-status-msg"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="clearAuthToken()">Hapus Token</button>
+        <button type="button" class="btn btn-primary" onclick="saveAuthToken()">Simpan Token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span id="toast-message">Message</span>
+  </div>
+
+  <footer>
+    <p>Vibes-Plug Pro v5.2.1 &bull; Model-Agnostic AI Swarm Architecture &bull; Roedy Rustam &bull; 160 Skills</p>
+  </footer>
+
+  <script>window.__VIBES_PORT__ = __VIBES_PORT__;</script>
+  <script src="/studio/app.js" defer></script>
+</body>
+</html>

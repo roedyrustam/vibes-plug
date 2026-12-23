@@ -15,7 +15,7 @@ let cachedMeta = null;
 export function getEcosystemMetadata(forceRefresh = false) {
   if (cachedMeta && !forceRefresh) return cachedMeta;
 
-  let version = '5.2.0';
+  let version = '5.2.1';
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'package.json'), 'utf8'));
     if (pkg.version) version = String(pkg.version);
