@@ -1,5 +1,10 @@
 import { ECOSYSTEM_META } from '../lib/metadata.mjs';
 
+// Legacy tool-call aliases retained for backward compatibility; validated against the canonical schema.
+export const TOOL_ALIASES = Object.freeze({
+  vibes_ci_heal: 'vibes_self_heal'
+});
+
 export const TOOLS = [
   {
     name: 'vibes_ast_query',

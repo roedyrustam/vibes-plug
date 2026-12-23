@@ -17,6 +17,7 @@ import { resolveSkillAlias } from '../scripts/lib/domain-catalog.mjs';
 import { loadEngine, getLoadedEngines, resetLoadedEnginesForTest } from '../scripts/mcp/lazy-engines.mjs';
 import {
   TOOLS,
+  TOOL_ALIASES,
   TOOL_PROFILES,
   MCP_RESOURCES,
   getActiveProfile,
@@ -31,6 +32,39 @@ import {
   createSlidingWindowRateLimiter,
   createSseServer
 } from '../scripts/mcp/transport-http.mjs';
+import { validateToolArguments } from '../scripts/mcp/argument-validator.mjs';
+
+export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze([
+  '2025-11-25',
+  '2025-06-18',
+  '2025-03-26'
+]);
+const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
+
+export function negotiateProtocolVersion(requestedVersion) {
+  if (typeof requestedVersion === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion)) {
+    return requestedVersion;
+  }
+  if (typeof requestedVersion === 'string' && requestedVersion.length > 0) {
+    return SUPPORTED_PROTOCOL_VERSIONS[0];
+  }
+  return DEFAULT_PROTOCOL_VERSION;
+}
+
+/**
+ * Serializes async tasks so stdio JSON-RPC responses preserve request order
+ * and never interleave notifications between frames.
+ */
+export function createSerialQueue() {
+  let tail = Promise.resolve();
+  return {
+    enqueue(task) {
+      const next = tail.then(task, task);
+      tail = next.catch(() => {});
+      return next;
+    }
+  };
+}
 
 export function createToolsListChangedNotification() {
   return {
@@ -96,7 +130,7 @@ export async function handleRpcRequest(request, options = {}) {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: '2025-03-26',
+        protocolVersion: negotiateProtocolVersion(params?.protocolVersion),
         capabilities: {
           tools: { listChanged: true },
           resources: { subscribe: false }
@@ -278,13 +312,32 @@ export async function handleRpcRequest(request, options = {}) {
 
   if (method === 'tools/call') {
     const { name, arguments: args } = params || {};
+    const canonicalName = TOOL_ALIASES[name] || name;
+    const toolDef = TOOLS.find((tool) => tool.name === canonicalName);
+    if (!toolDef) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message: `Tool '${name}' not found.` }
+      };
+    }
+    const validation = validateToolArguments(toolDef, args);
+    if (!validation.valid) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message: `Invalid arguments for tool '${name}': ${validation.errors.join('; ')}` }
+      };
+    }
     try {
       const { MCP_TOOL_HANDLERS } = await import('../scripts/mcp/handlers/index.mjs');
-      const handler = MCP_TOOL_HANDLERS[name];
+      const handler = MCP_TOOL_HANDLERS[name] || MCP_TOOL_HANDLERS[canonicalName];
       if (!handler) {
-        throw new Error(`Tool '${name}' not found.`);
+        throw new Error(`Tool '${name}' has no registered handler.`);
       }
-      const contentText = await handler(args, createHandlerContext(emitNotification));
+      const contentText = typeof handler === 'function'
+        ? await handler(args || {}, createHandlerContext(emitNotification))
+        : await handler;
       return {
         jsonrpc: '2.0',
         id,
@@ -296,7 +349,10 @@ export async function handleRpcRequest(request, options = {}) {
       return {
         jsonrpc: '2.0',
         id,
-        error: { code: -32000, message: err.message }
+        result: {
+          isError: true,
+          content: [{ type: 'text', text: `Error: ${err.message}` }]
+        }
       };
     }
   }
@@ -314,28 +370,47 @@ export function startStdioServer() {
     output: process.stdout,
     terminal: false
   });
+  const queue = createSerialQueue();
+
+  const writeFrame = (payload) => new Promise((resolve) => {
+    const ok = process.stdout.write(JSON.stringify(payload) + '\n');
+    if (ok) resolve();
+    else process.stdout.once('drain', resolve);
+  });
 
   process.stderr.write(`⚡ [Vibes-Plug MCP Server v${ECOSYSTEM_META.version}] Listening on stdio (profile: ${getActiveProfile()})...\n`);
 
-  rl.on('line', async (line) => {
+  rl.on('line', (line) => {
     const trimmed = line.trim();
     if (!trimmed) return;
 
-    try {
-      const request = JSON.parse(trimmed);
-      const pendingNotifications = [];
-      const response = await handleRpcRequest(request, {
-        onNotification: (n) => pendingNotifications.push(n)
-      });
-      if (response) {
-        process.stdout.write(JSON.stringify(response) + '\n');
+    queue.enqueue(async () => {
+      let request;
+      try {
+        request = JSON.parse(trimmed);
+      } catch (e) {
+        process.stderr.write(`[MCP Error] Failed to parse input: ${e.message}\n`);
+        await writeFrame({ jsonrpc: '2.0', id: null, error: { code: -32700, message: `Parse error: ${e.message}` } });
+        return;
       }
-      for (const notif of pendingNotifications) {
-        process.stdout.write(JSON.stringify(notif) + '\n');
+
+      try {
+        const pendingNotifications = [];
+        const response = await handleRpcRequest(request, {
+          onNotification: (n) => pendingNotifications.push(n)
+        });
+        if (response) await writeFrame(response);
+        for (const notif of pendingNotifications) {
+          await writeFrame(notif);
+        }
+      } catch (e) {
+        await writeFrame({
+          jsonrpc: '2.0',
+          id: request?.id ?? null,
+          error: { code: -32603, message: e.message }
+        });
       }
-    } catch (e) {
-      process.stderr.write(`[MCP Error] Failed to parse input: ${e.message}\n`);
-    }
+    });
   });
 
   process.on('SIGINT', () => process.exit(0));

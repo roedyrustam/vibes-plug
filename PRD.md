@@ -1,6 +1,6 @@
 # 📋 Product Requirements Document (PRD): Skill-as-a-Tool (SaaT) Engine
 **Product**: `vibes-plug` Skill Supercharger & Tool Execution Engine  
-**Version**: 5.2.0  
+**Version**: 6.0.0  
 **Status**: APPROVED ARCHITECTURE  
 **Target Release**: Q4 2026  
 
@@ -47,7 +47,7 @@ The **Skill-as-a-Tool (SaaT) Engine** bridges declarative skill knowledge with d
 | **Token Overhead** | < 250 tokens per tool call | Strict JSON Schema parameters; zero conversational slop |
 | **Availability Fallback** | 100% Graceful Degradation | Configured provider fallback across Fast / Balanced / Deep Reasoning tiers without stubs |
 | **Quality Gate** | 100% Anti-Slop Compliance | Enforces 7 Pillars: no `// TODO`, no fake stubs, no syntax narration |
-| **Test Coverage** | > 90% Branch Coverage | Vitest / Node test runner verification for all skill action adapters |
+| **Test Coverage** | Ratcheting gate: >=60% lines / >=55% branches | `npm run test:coverage` (Node test runner built-in coverage); raise thresholds as suites expand |
 
 ---
 

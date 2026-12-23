@@ -1,6 +1,6 @@
 # 📚 System Architecture & Component Documentation
 **System**: `vibes-plug` Skill-as-a-Tool (SaaT) Engine  
-**Release**: 5.2.0  
+**Release**: 6.0.0  
 
 ---
 

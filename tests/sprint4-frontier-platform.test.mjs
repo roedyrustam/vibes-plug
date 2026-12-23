@@ -361,7 +361,7 @@ describe('Sprint 4: Frontier Platform Optimization (Adaptive Shaping, Verifiers,
 
     assert.equal(/Cloudflare Turnstile|Anti-Bot Bypassing|Fingerprint Masking/i.test(browserSkill), false);
     assert.equal(/AI Hacker|exploit generation/i.test(redTeamSkill), false);
-    assert.ok(securityMd.includes('5.2.x'));
+    assert.ok(securityMd.includes('6.0.x'));
 
     const { stdout: dryRunOut } = await execFileAsync(process.execPath, [
       path.join('scripts', 'install.js'),

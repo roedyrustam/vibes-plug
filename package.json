@@ -23,7 +23,8 @@
     "index.d.ts",
     "cli",
     "assets",
-    "!assets/icon.png",
+    "sidecars",
+    "!sidecars/**/.agents/**",
     "agents",
     "templates",
     "mcp.json",
@@ -69,22 +70,26 @@
     ".well-known"
   ],
   "scripts": {
-    "dev": "node scripts/studio-server.mjs --port 3000 --host 0.0.0.0 --no-open",
-    "start": "node scripts/studio-server.mjs --port 3000 --host 0.0.0.0 --no-open",
-    "build": "node --check scripts/studio-server.mjs && node --check scripts/studio/dashboard-html.mjs && node --check scripts/studio/catalog-data.mjs && node --check scripts/studio/http-utils.mjs && node --check scripts/studio/routes/core-routes.mjs && node --check scripts/studio/routes/mcp-memory-routes.mjs && node --check scripts/studio/routes/swarm-routes.mjs && node --check scripts/studio/routes/quality-bridge-routes.mjs && node --check scripts/lib/policy-compiler.mjs && node --check scripts/studio/public/js/core.js && node --check scripts/studio/public/js/arsenal.js && node --check scripts/studio/public/js/ops.js && node --check scripts/studio/public/js/ecosystem.js && node --check scripts/studio/public/js/live.js && node --check cli/mcp-server.mjs && node --check cli/vibes.mjs && node --check index.mjs",
+    "dev": "node scripts/studio-server.mjs --port 3000 --no-open",
+    "start": "node scripts/studio-server.mjs --port 3000 --no-open",
+    "build": "node --check scripts/studio-server.mjs && node --check scripts/studio/dashboard-html.mjs && node --check scripts/studio/catalog-data.mjs && node --check scripts/studio/http-utils.mjs && node --check scripts/studio/routes/core-routes.mjs && node --check scripts/studio/routes/mcp-memory-routes.mjs && node --check scripts/studio/routes/swarm-routes.mjs && node --check scripts/studio/routes/quality-bridge-routes.mjs && node --check scripts/lib/policy-compiler.mjs && node --check scripts/lib/rule-files.mjs && node --check scripts/sync-rule-files.mjs && node --check scripts/sandbox-worker.mjs && node --check scripts/mcp/argument-validator.mjs && node --check scripts/studio/public/js/core.js && node --check scripts/studio/public/js/arsenal.js && node --check scripts/studio/public/js/ops.js && node --check scripts/studio/public/js/ecosystem.js && node --check scripts/studio/public/js/live.js && node --check cli/mcp-server.mjs && node --check cli/vibes.mjs && node --check index.mjs",
     "build:llms": "node scripts/generate-llms-txt.mjs",
-    "test": "node scripts/verify-sync.mjs && node scripts/audit-graph.mjs && node scripts/validate-skills.mjs && node scripts/check-anti-slop.js --strict && node --test --test-concurrency=1 tests/studio-security.test.mjs tests/mcp-server.test.mjs tests/studio-mutations.test.mjs tests/policy-compiler.test.mjs tests/cli.test.mjs",
-    "test:security": "node --test --test-concurrency=1 tests/studio-security.test.mjs",
+    "test": "node scripts/verify-sync.mjs && node scripts/audit-graph.mjs && node scripts/validate-skills.mjs && node scripts/check-anti-slop.js --strict && node --test --test-concurrency=1 \"tests/*.test.mjs\"",
+    "test:security": "node --test --test-concurrency=1 tests/studio-security.test.mjs tests/sprint0-security-hardening.test.mjs tests/sprint1-security-hooks.test.mjs",
     "test:mcp": "node --test --test-concurrency=1 tests/mcp-server.test.mjs",
     "test:routes": "node --test --test-concurrency=1 tests/studio-mutations.test.mjs",
     "test:policy": "node --test --test-concurrency=1 tests/policy-compiler.test.mjs",
-    "test:cli-smoke": "node --test --test-concurrency=1 tests/cli.test.mjs",
-    "test:all": "node --test --test-concurrency=1 tests/studio-security.test.mjs tests/mcp-server.test.mjs tests/studio-mutations.test.mjs tests/policy-compiler.test.mjs tests/cli.test.mjs",
+    "test:cli-smoke": "node --test --test-concurrency=1 tests/cli.test.mjs tests/consumer-cli-e2e.test.mjs",
+    "test:p0": "node --test --test-concurrency=1 tests/action-e2e.test.mjs tests/p0-precision-sarif.test.mjs tests/verifiers-negative.test.mjs",
+    "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-lines=60 --test-coverage-branches=55 --test-coverage-functions=60 \"tests/*.test.mjs\"",
+    "test:all": "node --test --test-concurrency=1 \"tests/*.test.mjs\" scripts/test-cli.mjs",
     "doctor": "node scripts/doctor.mjs",
     "doctor:json": "node scripts/doctor.mjs --json",
     "test:cli": "node --test scripts/test-cli.mjs",
     "audit:graph": "node scripts/audit-graph.mjs",
     "verify:sync": "node scripts/verify-sync.mjs",
+    "sync:rules": "node scripts/sync-rule-files.mjs",
+    "check:rules": "node scripts/sync-rule-files.mjs --check",
     "audit:tarball": "node scripts/audit-tarball.mjs",
     "audit:bloat": "node scripts/audit-skill-bloat.mjs",
     "compact:skills": "node scripts/compact-skills.mjs",
@@ -125,7 +130,7 @@
     "skill:exec": "node scripts/skill-dispatcher.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "dependencies": {
     "@inquirer/prompts": "^10.0.0"

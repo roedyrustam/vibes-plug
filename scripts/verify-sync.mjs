@@ -10,6 +10,40 @@ import path from 'node:path';
 import { getEcosystemMetadata, PLUGIN_ROOT } from './lib/metadata.mjs';
 import { SKILL_GUARD_RULES } from './rules/index.mjs';
 import { SKILL_DOMAIN_MAP, SKILL_ALIASES } from './lib/domain-catalog.mjs';
+import { checkRuleFiles } from './lib/rule-files.mjs';
+
+export function checkDocumentVersions(rootDir, version) {
+  const violations = [];
+  const docVersionChecks = [
+    { rel: 'PRD.md', pattern: /\*\*Version\*\*:\s*([0-9]+\.[0-9]+\.[0-9]+)/, label: '**Version**' },
+    { rel: 'DOCUMENTATION.md', pattern: /\*\*Release\*\*:\s*([0-9]+\.[0-9]+\.[0-9]+)/, label: '**Release**' },
+    { rel: 'README.md', pattern: /^#\s+.*VibesPlug\s+v([0-9]+\.[0-9]+\.[0-9]+)/m, label: 'title version' }
+  ];
+  for (const check of docVersionChecks) {
+    const fullPath = path.join(rootDir, check.rel);
+    if (!fs.existsSync(fullPath)) continue;
+    const raw = fs.readFileSync(fullPath, 'utf8');
+    const match = raw.match(check.pattern);
+    if (!match) {
+      violations.push(`${check.rel} missing ${check.label} (expected ${version})`);
+    } else if (match[1] !== version) {
+      violations.push(`${check.rel} ${check.label} (${match[1]}) !== package.json (${version})`);
+    }
+  }
+
+  const securityPath = path.join(rootDir, 'SECURITY.md');
+  if (fs.existsSync(securityPath)) {
+    const securityRaw = fs.readFileSync(securityPath, 'utf8');
+    const supportedMatch = securityRaw.match(/\|\s*([0-9]+\.[0-9]+)\.x\s*\|\s*:white_check_mark:/);
+    const expectedSeries = version.split('.').slice(0, 2).join('.');
+    if (!supportedMatch) {
+      violations.push(`SECURITY.md missing supported version series row (expected ${expectedSeries}.x)`);
+    } else if (supportedMatch[1] !== expectedSeries) {
+      violations.push(`SECURITY.md supported version series (${supportedMatch[1]}.x) !== package.json (${expectedSeries}.x)`);
+    }
+  }
+  return violations;
+}
 
 export function runVerifySync() {
   const meta = getEcosystemMetadata(true);
@@ -114,6 +148,14 @@ export function runVerifySync() {
     }
   }
 
+  const ruleReport = checkRuleFiles(PLUGIN_ROOT);
+  if (!ruleReport.inSync) {
+    violations.push(`IDE rule entrypoints drifted from ${ruleReport.canonicalFile}: ${ruleReport.driftedFiles.join(', ')} (run npm run sync:rules)`);
+  }
+
+  const docVersionViolations = checkDocumentVersions(PLUGIN_ROOT, meta.version);
+  violations.push(...docVersionViolations);
+
   const guardedFiles = [
     'cli/mcp-server.mjs',
     'scripts/hook-handler.mjs',
@@ -141,6 +183,8 @@ export function runVerifySync() {
     'scripts/install.js',
     'scripts/studio-server.mjs',
     'scripts/cross-ide-bridge.mjs',
+    'scripts/sync-rule-files.mjs',
+    'rules/AGENTS.md',
     'scripts/agent-card-generator.mjs',
     'scripts/bundle-binary.mjs',
     'BENCHMARK_REPORT.md',

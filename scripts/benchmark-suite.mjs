@@ -34,8 +34,8 @@ const TELEMETRY_DIR = path.join(PLUGIN_ROOT, '.agents', 'telemetry');
 const BENCHMARK_FILE = path.join(TELEMETRY_DIR, 'benchmark_results.json');
 
 export const PERFORMANCE_BUDGETS = {
-  sandbox_exec: { name: 'Ephemeral Micro-Sandbox Execution', budgetMs: 25.0, type: 'latency' },
-  verify_gate: { name: 'Pre-Disk Verification Gate', budgetMs: 50.0, type: 'latency' },
+  sandbox_exec: { name: 'Ephemeral Micro-Sandbox Execution', budgetMs: 600.0, type: 'latency' },
+  verify_gate: { name: 'Pre-Disk Verification Gate', budgetMs: 800.0, type: 'latency' },
   ast_indexing: { name: 'AST Symbol Indexing Throughput', budgetSymbolsPerSec: 300, type: 'throughput' },
   graph_search: { name: 'Hybrid GraphRAG Search (Top-5)', budgetMs: 150.0, type: 'latency' },
   kv_cache: { name: 'Deterministic KV-Cache Prefix Compilation', budgetMs: 500.0, type: 'latency' },

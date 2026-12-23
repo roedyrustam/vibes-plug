@@ -19,7 +19,7 @@
  *   vibes bridge [status|sync|bundle]
  * 
  * @author Roedy Rustam
- * @version 5.2.0
+ * @version 6.0.0
  */
 
 import fs from 'node:fs/promises';
@@ -28,6 +28,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ECOSYSTEM_META } from './lib/metadata.mjs';
 import { writeCompiledPolicy, verifyPolicyParity } from './lib/policy-compiler.mjs';
+import { RULE_TARGETS, CANONICAL_RULE_FILE } from './lib/rule-files.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -236,12 +237,8 @@ export async function detectInstalledPlatforms(targetDir = process.cwd()) {
  * @returns {Promise<string>}
  */
 async function getMasterRuleContent() {
-  const agentsPath = path.join(PLUGIN_ROOT, 'AGENTS.md');
-  try {
-    return await fs.readFile(agentsPath, 'utf8');
-  } catch {
-    return `# Core Rule for Vibes-Plug Agents\nUniversal ${ECOSYSTEM_META.skillCount}-Skill Swarm Architecture.\n`;
-  }
+  const agentsPath = path.join(PLUGIN_ROOT, CANONICAL_RULE_FILE);
+  return await fs.readFile(agentsPath, 'utf8');
 }
 
 /**
@@ -369,10 +366,7 @@ ${memorySummary}
 `;
 }
 
-const RULE_BRIDGE_TARGETS = [
-  'AGENTS.md', 'CLAUDE.md', 'CODEX.md', '.clinerules',
-  '.cursorrules', '.kimirules', '.kirorules', '.traerules', '.windsurfrules'
-];
+const RULE_BRIDGE_TARGETS = RULE_TARGETS;
 
 /**
  * Verifies that multi-IDE rule entrypoints are byte-identical to rules/AGENTS.md,

@@ -2,25 +2,33 @@
 
 /**
  * Vibes-Plug Ephemeral Micro-Sandbox Engine (2026 Edition)
- * 
+ *
  * Part of the Superintelligence Engineering Substrate.
- * Provides isolated, sub-millisecond execution for untrusted AI-generated code,
- * regex evaluation, and pure function dry-runs with zero host blast radius.
- * 
+ * Provides isolated execution for AI-generated code, regex evaluation,
+ * and pure function dry-runs with bounded child-process blast radius.
+ *
  * Safety Guarantees:
- * - Zero File System Access (no fs, path traversal)
- * - Zero Network Access (no fetch, http, net)
- * - Zero Process / Child Process Access (no child_process, process.exit, env)
- * - Strict Wall-Clock Execution Timeout (default: 1000ms)
- * - Clean In-Memory Context Isolation (null prototype globals)
+ * - Runs every evaluation in a fresh child process with Node's permission model
+ *   (`--permission`, read allowlist limited to the sandbox worker itself).
+ * - No host filesystem, network, child-process, worker-thread, or addon access.
+ * - Zero host environment secrets inherited by the worker.
+ * - Strict wall-clock timeout with forced child kill, plus memory cap.
+ * - Null-prototype VM realm, codeGeneration strings disabled, primitive-only IPC.
  */
 
-import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { types } from 'node:util';
 import nodeModule from 'node:module';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const WORKER_PATH = path.join(__dirname, 'sandbox-worker.mjs');
+const WORKER_TIMEOUT_GRACE_MS = 2500;
+const WORKER_MEMORY_MB = 64;
 
 export const SANDBOX_PRESETS = {
   STRICT_PURE: {
@@ -40,73 +48,68 @@ export const SANDBOX_PRESETS = {
   }
 };
 
-// Host objects must never cross into the sandbox realm: any host function exposes the host
-// Function constructor via .constructor, which compiles code with full process access.
-// The sandbox global is therefore null-prototype, console is defined inside the context,
-// and only primitives (strings/numbers) are ever read back out.
-const CONSOLE_BOOTSTRAP = `
-(() => {
-  const logs = [];
-  const fmt = (args) => args.map((a) => {
-    if (typeof a === 'string') return a;
-    try { return typeof a === 'object' && a !== null ? JSON.stringify(a) : String(a); }
-    catch { return '[unserializable]'; }
-  }).join(' ');
-  Object.defineProperty(globalThis, '__vibesLogs', { value: logs, enumerable: false });
-  globalThis.console = Object.freeze({
-    log: (...a) => { logs.push(fmt(a)); },
-    info: (...a) => { logs.push(fmt(a)); },
-    warn: (...a) => { logs.push('[WARN] ' + fmt(a)); },
-    error: (...a) => { logs.push('[ERROR] ' + fmt(a)); }
-  });
-})();
-`;
-
-const READ_LOGS = 'JSON.stringify(globalThis.__vibesLogs)';
-const READ_RESULT = '(() => { try { const s = JSON.stringify(globalThis.__vibesResult); return s === undefined ? "null" : s; } catch (e) { return JSON.stringify("[unserializable: " + (e && e.message) + "]"); } })()';
-
-export function createIsolatedSandbox(options = {}) {
-  const timeoutMs = typeof options.timeoutMs === 'number' ? options.timeoutMs : 1000;
-  const context = vm.createContext(Object.create(null), {
-    name: 'vibes-ephemeral-sandbox',
-    codeGeneration: { strings: false, wasm: Boolean(options.allowWasm) },
-    microtaskMode: 'afterEvaluate'
-  });
-  vm.runInContext(CONSOLE_BOOTSTRAP, context, { timeout: timeoutMs });
-
-  const readLogs = () => {
-    try {
-      const raw = vm.runInContext(READ_LOGS, context, { timeout: 50 });
-      return typeof raw === 'string' ? JSON.parse(raw) : [];
-    } catch (err) {
-      return [`[sandbox] log extraction failed: ${err.message}`];
+/**
+ * Builds the hardened child-process argv and environment for the sandbox worker.
+ * Exported for regression tests that assert permission-model lockdown.
+ */
+export function buildSandboxWorkerInvocation(payload, timeoutMs = 1000) {
+  const effectiveTimeout = typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 1000;
+  const args = [
+    '--permission',
+    `--allow-fs-read=${WORKER_PATH}`,
+    `--max-old-space-size=${WORKER_MEMORY_MB}`,
+    '--no-warnings',
+    WORKER_PATH
+  ];
+  return {
+    command: process.execPath,
+    args,
+    options: {
+      input: JSON.stringify(payload),
+      encoding: 'utf8',
+      timeout: effectiveTimeout + WORKER_TIMEOUT_GRACE_MS,
+      killSignal: 'SIGKILL',
+      maxBuffer: 8 * 1024 * 1024,
+      windowsHide: true,
+      cwd: os.tmpdir(),
+      env: {
+        PATH: process.env.PATH || '',
+        SystemRoot: process.env.SystemRoot || '',
+        NODE_NO_WARNINGS: '1'
+      }
     }
   };
-
-  return { context, timeoutMs, readLogs };
 }
 
-/**
- * Extracts a message from a value thrown inside the sandbox without invoking any
- * sandbox-defined getter, toString, or Proxy trap (which could hang the host).
- */
-function safeErrorMessage(err) {
-  if (err === null || (typeof err !== 'object' && typeof err !== 'function')) {
-    return `Sandbox threw a non-Error value: ${String(err)}`;
+function runSandboxWorker(payload, timeoutMs) {
+  const invocation = buildSandboxWorkerInvocation(payload, timeoutMs);
+  const result = spawnSync(invocation.command, invocation.args, invocation.options);
+
+  if (result.error) {
+    if (result.error.code === 'ETIMEDOUT') {
+      return { error: `Execution timed out after ${timeoutMs}ms` };
+    }
+    return { error: `Sandbox worker failed: ${result.error.message}` };
   }
-  if (types.isProxy(err)) return 'Sandbox threw a Proxy object';
-  const desc = Object.getOwnPropertyDescriptor(err, 'message');
-  if (desc && typeof desc.value === 'string') return desc.value;
-  return 'Sandbox threw an object without a string message';
+  if (result.status !== 0) {
+    const stderr = (result.stderr || '').trim().split(/\r?\n/)[0];
+    return { error: `Sandbox worker exited with code ${result.status}${stderr ? `: ${stderr}` : ''}` };
+  }
+  const raw = (result.stdout || '').trim();
+  if (!raw) {
+    return { error: 'Sandbox worker returned empty output' };
+  }
+  try {
+    return { data: JSON.parse(raw) };
+  } catch (err) {
+    return { error: `Sandbox worker returned invalid JSON: ${err.message}` };
+  }
 }
 
 function fallbackStripTypeScript(code) {
   let cleaned = code;
-  // Strip interfaces: interface Foo { ... }
   cleaned = cleaned.replace(/\binterface\s+[A-Za-z_$][\w$]*\s*(?:<[^>]*>)?(?:\s+extends\s+[^{]+)?\s*\{[^}]*\}/g, '');
-  // Strip type aliases: type Foo = ...;
   cleaned = cleaned.replace(/\btype\s+[A-Za-z_$][\w$]*\s*(?:<[^>]*>)?\s*=[^;]+;/g, '');
-  // Transform enums: enum Tax { Std = 10 } -> const Tax = Object.freeze({ Std: 10 });
   cleaned = cleaned.replace(/\benum\s+([A-Za-z_$][\w$]*)\s*\{([^}]+)\}/g, (m, name, body) => {
     const pairs = body.split(',').map(item => {
       const parts = item.trim().split('=').map(s => s.trim());
@@ -119,18 +122,15 @@ function fallbackStripTypeScript(code) {
     }).filter(Boolean).join(', ');
     return `const ${name} = Object.freeze({ ${pairs} });`;
   });
-  // Strip variable type annotations: const x: Item = ... -> const x = ...
   cleaned = cleaned.replace(/(\b(?:const|let|var)\s+[A-Za-z_$][\w$]*)\s*:\s*[A-Za-z_$][\w$<>\[\]|, ]*(?=\s*=)/g, '$1');
-  // Strip return type annotations on functions
   cleaned = cleaned.replace(/(\)\s*):\s*[A-Za-z_$][\w$<>\[\]|, ]*(?=\s*=>|\s*\{)/g, '$1');
-  // Strip "as" assertions
   cleaned = cleaned.replace(/\s+as\s+[A-Za-z_$][\w$<>\[\]|,]*/g, '');
   return cleaned;
 }
 
 /**
  * Strips TypeScript syntax using Node's native type stripper (Node >= 22.13)
- * with backward-compatible fallback for Node.js 20.x LTS.
+ * with backward-compatible fallback.
  */
 export function stripTypeScript(code) {
   if (typeof nodeModule.stripTypeScriptTypes === 'function') {
@@ -146,8 +146,6 @@ export function stripTypeScript(code) {
       process.emitWarning = previous;
     }
   }
-
-  // Graceful fallback for Node.js < 22.13 (e.g. Node 20.x LTS runner matrix)
   return fallbackStripTypeScript(code);
 }
 
@@ -176,8 +174,6 @@ export function executeInSandbox(code, options = {}) {
     return { success: false, error: 'Code must be a non-empty string', executionTimeMs: 0, logs: [], result: null };
   }
 
-  // Fast-fail lint for obvious intent. Not a security boundary: string concatenation bypasses it.
-  // Isolation is enforced by the null-prototype realm and codeGeneration lockdown below.
   const FORBIDDEN_PATTERNS = [
     /\bprocess\b/,
     /\brequire\b/,
@@ -214,71 +210,31 @@ export function executeInSandbox(code, options = {}) {
     }
   }
 
-  let sandbox;
-  try {
-    sandbox = createIsolatedSandbox(options);
-  } catch (err) {
-    return { success: false, error: `Sandbox bootstrap failed: ${err.message}`, executionTimeMs: elapsed(), logs: [], result: null };
-  }
-  const { context, timeoutMs, readLogs } = sandbox;
-
-  // Syntax-check standalone first: a program that is valid on its own cannot close the
-  // wrapper block below, so user code cannot escape the in-realm catch.
+  const timeoutMs = typeof options.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : 1000;
   const sanitizedSource = normalizeSandboxSource(source);
-  try {
-    new vm.Script(sanitizedSource, { filename: 'ephemeral-sandbox.js' });
-  } catch (err) {
-    return { success: false, error: err.message, executionTimeMs: elapsed(), logs: [], result: null, transpiled };
+  const workerOutcome = runSandboxWorker({
+    mode: 'eval',
+    source: sanitizedSource,
+    timeoutMs
+  }, timeoutMs);
+
+  if (workerOutcome.error) {
+    return { success: false, error: workerOutcome.error, executionTimeMs: elapsed(), logs: [], result: null, transpiled };
   }
-
-  // Thrown values are inspected inside the realm (under the timeout). Letting a hostile
-  // object propagate to the host would let Node's error decoration trigger its getters
-  // outside the watchdog and hang the process.
-  const wrapped = normalizeSandboxSource(
-    'try {\n' + sanitizedSource + '\n} catch (__vibesErr) {\n'
-    + '  globalThis.__vibesThrew = true;\n'
-    + '  let __m;\n'
-    + '  try { __m = (__vibesErr !== null && typeof __vibesErr === "object") ? String(__vibesErr.message) : String(__vibesErr); }\n'
-    + '  catch (__x) { __m = "Sandbox threw an unserializable error"; }\n'
-    + '  globalThis.__vibesErrMsg = __m;\n'
-    + '}'
-  );
-
-  try {
-    const script = new vm.Script(wrapped, { filename: 'ephemeral-sandbox.js', lineOffset: -1 });
-    const value = script.runInContext(context, { timeout: timeoutMs, breakOnSigint: true });
-
-    if (vm.runInContext('globalThis.__vibesThrew === true', context, { timeout: 50 }) === true) {
-      const msg = vm.runInContext('typeof globalThis.__vibesErrMsg === "string" ? globalThis.__vibesErrMsg : "Sandbox error"', context, { timeout: 50 });
-      return { success: false, error: String(msg), executionTimeMs: elapsed(), logs: readLogs(), result: null, transpiled };
-    }
-
-    let result = null;
-    if (value === null || value === undefined) {
-      result = null;
-    } else if (typeof value === 'object' || typeof value === 'function') {
-      context.__vibesResult = value;
-      const serialized = vm.runInContext(READ_RESULT, context, { timeout: Math.max(50, timeoutMs) });
-      result = typeof serialized === 'string' ? JSON.parse(serialized) : null;
-    } else if (typeof value === 'symbol') {
-      result = value.toString();
-    } else if (typeof value === 'bigint') {
-      result = value.toString();
-    } else {
-      result = value;
-    }
-
-    return { success: true, result, executionTimeMs: elapsed(), logs: readLogs(), error: null, transpiled };
-  } catch (err) {
-    const isHostError = err instanceof Error && !types.isProxy(err);
-    const message = isHostError ? err.message : safeErrorMessage(err);
-    return { success: false, error: message, executionTimeMs: elapsed(), logs: readLogs(), result: null, transpiled };
-  }
+  const data = workerOutcome.data || {};
+  return {
+    success: data.success === true,
+    result: data.result ?? null,
+    logs: Array.isArray(data.logs) ? data.logs : [],
+    error: data.error ?? null,
+    executionTimeMs: elapsed(),
+    transpiled
+  };
 }
 
 /**
- * Executes an exported function of a WebAssembly module inside the isolated realm.
- * The module receives no imports, so it can only compute over its own linear memory.
+ * Executes an exported function of a WebAssembly module in the hardened worker.
+ * The module receives no imports, so it can only compute over its linear memory.
  * @param {Uint8Array|Buffer|number[]} wasmBytes
  * @param {{ exportName?: string, args?: Array<number>, timeoutMs?: number }} [options]
  */
@@ -300,43 +256,51 @@ export function executeWasmModule(wasmBytes, options = {}) {
     return { success: false, error: 'Input is not a WebAssembly binary (missing \\0asm magic header)', executionTimeMs: 0, result: null };
   }
 
-  const { context, timeoutMs } = createIsolatedSandbox({ timeoutMs: options.timeoutMs ?? 1000, allowWasm: true });
-  // Payloads cross as JSON strings so no host typed arrays leak into the realm.
-  context.__wasmBytes = JSON.stringify(bytes);
-  context.__wasmArgs = JSON.stringify(args);
-  context.__wasmExport = exportName;
+  const timeoutMs = options.timeoutMs ?? 1000;
+  const workerOutcome = runSandboxWorker({
+    mode: 'wasm',
+    bytes,
+    args,
+    exportName,
+    timeoutMs
+  }, timeoutMs);
 
-  const runner = `(() => {
-    const mod = new WebAssembly.Module(new Uint8Array(JSON.parse(globalThis.__wasmBytes)));
-    const inst = new WebAssembly.Instance(mod, {});
-    const fn = inst.exports[globalThis.__wasmExport];
-    if (typeof fn !== 'function') {
-      return JSON.stringify({ error: 'Export not found or not a function', exports: Object.keys(inst.exports) });
-    }
-    const out = fn(...JSON.parse(globalThis.__wasmArgs));
-    return JSON.stringify({ value: typeof out === 'bigint' ? out.toString() : out, exports: Object.keys(inst.exports) });
-  })()`;
-
-  try {
-    const raw = vm.runInContext(runner, context, { timeout: timeoutMs });
-    const parsed = JSON.parse(raw);
-    if (parsed.error) {
-      return { success: false, error: parsed.error, exports: parsed.exports, executionTimeMs: elapsed(), result: null };
-    }
-    return { success: true, result: parsed.value ?? null, exports: parsed.exports, executionTimeMs: elapsed(), error: null };
-  } catch (err) {
-    const message = err instanceof Error && !types.isProxy(err) ? err.message : safeErrorMessage(err);
-    return { success: false, error: message, executionTimeMs: elapsed(), result: null };
+  if (workerOutcome.error) {
+    return { success: false, error: workerOutcome.error, executionTimeMs: elapsed(), result: null };
   }
+  const data = workerOutcome.data || {};
+  return {
+    success: data.success === true,
+    result: data.result ?? null,
+    exports: data.exports,
+    error: data.error ?? null,
+    executionTimeMs: elapsed()
+  };
+}
+
+/**
+ * Compiles candidate JavaScript in the sandbox worker for syntax validation only.
+ * @param {string} code
+ * @returns {{ valid: boolean, error: string|null }}
+ */
+export function checkSyntaxInSandbox(code) {
+  const workerOutcome = runSandboxWorker({
+    mode: 'syntax',
+    source: normalizeSandboxSource(code)
+  }, 1000);
+  if (workerOutcome.error) {
+    return { valid: false, error: workerOutcome.error };
+  }
+  return {
+    valid: workerOutcome.data?.valid === true,
+    error: workerOutcome.data?.error ?? null
+  };
 }
 
 /**
  * Pre-Disk Verification Gate
- * Audits candidate code in-memory for syntax, Anti-Slop Directive, and Visual Pillar 7 standards
+ * Audits candidate code for syntax, Anti-Slop Directive, and Visual Pillar 7 standards
  * before permitting disk persistence.
- * @param {string} target - Code string or file path
- * @param {Object} [options]
- * @returns {Promise<Object>}
  */
 export async function verifyCandidateCode(target, options = {}) {
   let code = String(target || '');
@@ -349,7 +313,7 @@ export async function verifyCandidateCode(target, options = {}) {
       code = await fs.readFile(target, 'utf8');
     }
   } catch (err) {
-    // Target is inline candidate code string
+    void err;
   }
 
   const report = {
@@ -366,20 +330,17 @@ export async function verifyCandidateCode(target, options = {}) {
     summary: ''
   };
 
-  // 1. In-memory Syntax / AST validation
-  try {
-    new vm.Script(normalizeSandboxSource(code), { filename: 'candidate_eval.js' });
-  } catch (err) {
+  const syntaxResult = checkSyntaxInSandbox(code);
+  if (!syntaxResult.valid) {
     const isTsOrJsx = /^\s*(import|export)\b/m.test(code) || /\b(interface|type|enum)\s+[A-Za-z0-9_$]+/m.test(code) || /<[A-Za-z0-9_$-]+[^>]*>/m.test(code);
     if (!isTsOrJsx) {
       report.syntaxValid = false;
-      report.syntaxError = err.message;
+      report.syntaxError = syntaxResult.error;
       report.verdict = 'REJECTED';
       report.canPersistToDisk = false;
     }
   }
 
-  // 2. Anti-Slop Directive validation
   const { criticValidate } = await import('./critic-validator.mjs');
   let lang = options.language;
   if (!lang && filePath) {
@@ -405,7 +366,6 @@ export async function verifyCandidateCode(target, options = {}) {
     report.canPersistToDisk = false;
   }
 
-  // 3. Visual UI Sanitation (Pillar 7)
   const isMarkupFile = /\.(tsx|jsx|html|vue|svelte)$/i.test(filePath || '');
   const hasUiMarkup = isMarkupFile || (/<[a-z0-9]+[^>]*className=|<button\s+[^>]*>|<form\s+[^>]*>/i.test(code) && !code.includes('export function criticValidate'));
   if (hasUiMarkup) {
@@ -423,7 +383,6 @@ export async function verifyCandidateCode(target, options = {}) {
     }
   }
 
-  // 4. Contextual Per-Skill Guardrails (Auto-matched by file extension & imports)
   try {
     const { evaluateContextualSkillGuards } = await import('./skill-rules-engine.mjs');
     const skillGuards = await evaluateContextualSkillGuards({
@@ -498,14 +457,13 @@ Options:
     return;
   }
 
-  // If argument is a file that exists, read it
   try {
     const fileStat = await fs.stat(code);
     if (fileStat.isFile()) {
       code = await fs.readFile(code, 'utf8');
     }
   } catch (err) {
-    // Treat as inline code
+    void err;
   }
 
   console.log('🧪 Executing code in Ephemeral Sandbox...');

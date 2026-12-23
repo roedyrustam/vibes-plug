@@ -6,6 +6,33 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+export const MUTATING_MCP_TOOLS = new Set([
+  'vibes_tool_profile',
+  'vibes_memory',
+  'vibes_inject_skill',
+  'vibes_compile_cache',
+  'vibes_swarm',
+  'vibes_swarm_dispatch',
+  'vibes_registry_install',
+  'vibes_bridge_sync',
+  'vibes_learn_skill',
+  'vibes_blackboard',
+  'vibes_evolve_skill',
+  'vibes_git_hooks',
+  'vibes_package_extension',
+  'vibes_run_benchmark',
+  'vibes_detect_stack',
+  'vibes_drift_heal',
+  'vibes_worktree_swarm',
+  'vibes_visual_heal',
+  'vibes_audit_tarball',
+  'vibes_sentinel_audit',
+  'vibes_self_heal',
+  'vibes_swarm_bus',
+  'vibes_finops_report',
+  'vibes_a2a_card'
+]);
+
 export const CORE_TOOL_HANDLERS = {
   async vibes_ast_query(args, ctx) {
     const { action, filePath, symbolName } = args || {};
@@ -219,28 +246,45 @@ export const CORE_TOOL_HANDLERS = {
     if (!Array.isArray(calls) || calls.length === 0) {
       throw new Error("Argument 'calls' must be a non-empty array of tool invocations.");
     }
-    const executed = await Promise.allSettled(
-      calls.map(async (c, idx) => {
-        if (c.tool === 'vibes_batch') {
-          throw new Error("Nested 'vibes_batch' execution is disallowed.");
-        }
-        const subRes = await ctx.handleRpcRequest({
-          jsonrpc: '2.0',
-          id: `batch-${idx}`,
-          method: 'tools/call',
-          params: { name: c.tool, arguments: c.arguments || {} }
-        });
-        if (subRes.error) {
-          throw new Error(subRes.error.message);
-        }
-        const text = subRes.result?.content?.[0]?.text;
+    const executeOne = async (c, idx) => {
+      if (c.tool === 'vibes_batch') {
+        throw new Error("Nested 'vibes_batch' execution is disallowed.");
+      }
+      const subRes = await ctx.handleRpcRequest({
+        jsonrpc: '2.0',
+        id: `batch-${idx}`,
+        method: 'tools/call',
+        params: { name: c.tool, arguments: c.arguments || {} }
+      });
+      if (subRes.error) {
+        throw new Error(subRes.error.message);
+      }
+      if (subRes.result?.isError) {
+        throw new Error(subRes.result.content?.[0]?.text || 'Execution failed');
+      }
+      const text = subRes.result?.content?.[0]?.text;
+      try {
+        return { tool: c.tool, success: true, data: JSON.parse(text) };
+      } catch {
+        return { tool: c.tool, success: true, data: text };
+      }
+    };
+
+    // State-mutating tools must run sequentially so later calls observe earlier state changes.
+    const hasMutatingCall = calls.some((c) => MUTATING_MCP_TOOLS.has(c?.tool));
+    let executed;
+    if (hasMutatingCall) {
+      executed = [];
+      for (let idx = 0; idx < calls.length; idx++) {
         try {
-          return { tool: c.tool, success: true, data: JSON.parse(text) };
-        } catch {
-          return { tool: c.tool, success: true, data: text };
+          executed.push({ status: 'fulfilled', value: await executeOne(calls[idx], idx) });
+        } catch (error) {
+          executed.push({ status: 'rejected', reason: error });
         }
-      })
-    );
+      }
+    } else {
+      executed = await Promise.allSettled(calls.map((c, idx) => executeOne(c, idx)));
+    }
 
     const results = executed.map((res, i) => (
       res.status === 'fulfilled'

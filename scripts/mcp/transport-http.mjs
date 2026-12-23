@@ -203,7 +203,7 @@ export function createSseServer({
     }
 
     if (pathname === '/mcp' || pathname === '/sse' || pathname === '/messages') {
-      const clientKey = req.headers['mcp-session-id'] || req.socket?.remoteAddress || 'unknown';
+      const clientKey = req.socket?.remoteAddress || 'unknown';
       const limitCheck = limiter.check(String(clientKey));
       if (!limitCheck.allowed) {
         res.writeHead(429, {

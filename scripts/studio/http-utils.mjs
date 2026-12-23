@@ -30,44 +30,50 @@ export function formatErrorResponse(statusCode, errorOrMessage, code) {
   return { error: { code: resolvedCode, message } };
 }
 
-export const READ_ONLY_MUTATING_PATHS = new Set([
-  '/messages',
-  '/api/mcp/execute',
-  '/api/mcp/setup',
-  '/api/swarm/execute',
-  '/api/swarm/dispatch',
-  '/api/swarm/broadcast',
-  '/api/swarm/steer',
-  '/api/agents/create',
-  '/api/memory/record',
-  '/api/memory/checkpoint',
-  '/api/cache/compile',
-  '/api/sandbox/eval',
-  '/api/sandbox/verify',
-  '/api/finops/record',
-  '/api/finops/reset',
-  '/api/extension/package',
-  '/api/heal/diagnose',
-  '/api/registry/install',
-  '/api/bridge/sync',
-  '/api/bridge/policy/compile',
-  '/api/skill/learn',
-  '/api/inject',
-  '/api/recipes/inject',
-  '/api/blackboard',
-  '/api/evolve',
-  '/api/worktrees'
+// Default-deny: any write method is treated as mutating unless the route is explicitly
+// listed here as a pure compute/read endpoint. New POST routes are therefore protected
+// by read-only mode and authentication without having to remember to register them.
+export const READ_ONLY_SAFE_POST_PATHS = new Set([
+  '/api/critic/validate',
+  '/api/visual-audit',
+  '/api/graph/query',
+  '/api/graph/search',
+  '/api/registry/search',
+  '/api/budget/analyze',
+  '/api/consensus',
+  '/api/search/semantic',
+  '/api/tdd/micro',
+  '/api/swarm/plan',
+  '/api/dag/simulate'
 ]);
+
+export const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export function isValidSkillSlug(name) {
   return typeof name === 'string' && KEBAB_SLUG_REGEX.test(name.trim());
 }
 
+export function isWriteRequest(method) {
+  return WRITE_METHODS.has(String(method || '').toUpperCase());
+}
+
 export function isMutatingPath(method, pathname) {
-  if (method !== 'POST' && method !== 'PUT' && method !== 'PATCH' && method !== 'DELETE') {
+  if (!isWriteRequest(method)) {
     return false;
   }
-  return READ_ONLY_MUTATING_PATHS.has(pathname);
+  return !READ_ONLY_SAFE_POST_PATHS.has(pathname);
+}
+
+export function isTrustProxyEnabled() {
+  return process.env.VIBES_TRUST_PROXY === '1';
+}
+
+export function resolveClientIp(req, { trustProxy = isTrustProxyEnabled() } = {}) {
+  if (trustProxy) {
+    const forwarded = String(req?.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+    if (forwarded) return forwarded;
+  }
+  return req?.socket?.remoteAddress || 'unknown';
 }
 
 export function isAllowedStudioOrigin(origin, req) {
@@ -122,8 +128,8 @@ export function resolveSafeWorkspacePath(inputPath, baseDir = process.cwd()) {
   return resolvedTarget;
 }
 
-export function isAuthorizedStudioRequest(req) {
-  const expectedToken = process.env.VIBES_STUDIO_TOKEN || process.env.VIBES_MCP_TOKEN || '';
+export function isAuthorizedStudioRequest(req, expectedTokenOverride) {
+  const expectedToken = expectedTokenOverride || process.env.VIBES_STUDIO_TOKEN || process.env.VIBES_MCP_TOKEN || '';
   if (!expectedToken) return true;
   const authHeader = String(req.headers.authorization || '');
   const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';

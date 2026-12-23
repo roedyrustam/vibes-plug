@@ -73,7 +73,7 @@ npx vibes-plug --claude --project .
 
 - **Strictly Opt-In Telemetry**: Disabled by default (`enabled: false`), zero silent writes, zero events unless explicitly enabled via `vibes telemetry enable` and `VIBES_TELEMETRY_KEY`.
 - **Zero npm Lifecycle Scripts**: No `preinstall` / `postinstall` scripts; continuously audited by `npm run audit:tarball`.
-- **Least-Privilege Local Services**: MCP SSE and Studio Cockpit bind strictly to loopback (`127.0.0.1`) with Origin/Host checks. Full policy in [`SECURITY.md`](SECURITY.md).
+- **Least-Privilege Local Services**: MCP SSE and Studio Cockpit bind to loopback (`127.0.0.1`) by default with Origin/Host checks, default-deny write handling, and per-session bearer tokens automatically generated if a non-loopback host is configured. Full policy in [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -150,7 +150,7 @@ VibesPlug embeds 8 local CLI/MCP verification and context-compression engines al
 | **P3: AST Subgraph Engine** | `vibes ast <action> [args]` | In-memory AST symbol inspection (`symbols`), targeted function isolation (`inspect`), and dependency blast radius calculation without token bloat. |
 | **P4: Speculative PRM Arbiter**| `vibes arbitrate [draftA] [draftB]`| Heuristic Process Reward Model (PRM) evaluator scoring competing code drafts across Type Safety, Anti-Slop, Error Resilience, and Algorithmic Complexity. |
 | **P5: Invariant Verifier (SMT)**| `vibes verify-invariants [file]` | Proves state machine transitions (SaaS billing, auth, orders), detects unreachable states and deadlocks, and generates SMT-LIB 2.0 specifications for Z3/CVC5. |
-| **P6: Ephemeral WASM/VM Sandbox**| `vibes sandbox "<code\|file>"` | Ultra-low latency (<2ms) isolated micro-sandbox evaluating AI code with wall-clock timeout kill and zero host access. |
+| **P6: Ephemeral Process Sandbox**| `vibes sandbox "<code\|file>"` | Fresh permission-restricted child process (`--permission`, worker-only fs read, 64 MB memory cap, stripped env) evaluating AI code with wall-clock kill and no host fs/process access. |
 | **P7: Universal SaaT Dispatcher** | `vibes skill exec <skill> <act>` | Turns all 160 declarative skills & 1,004 smoke-tested code blueprints into deterministic executable tools across 8 domain adapters, per-skill AST/Regex guardrails (`rules`/`verify`), contextual file/intent auto-routing (`skill="auto"`), language-segmented loading (`read --lang=en\|id` for 45–55% token savings), 9 multi-skill chains (`vibes skill chain`), and subagent micro-slices (`.skill-slices.json`). |
 | **P8: Schema Drift Healer** | `vibes drift:heal [sql] [ts]` | Detects structural drift between PostgreSQL DDL schemas and TypeScript/Zod/OpenAPI contracts (missing columns, nullability, RLS) and synthesizes a zero-drift healing patch. |
 
@@ -259,7 +259,7 @@ vibes package:vscode
 # Interactive Project Scaffolding Wizard (custom stack & tailored skills)
 vibes wizard
 
-# Execute and verify code in Ephemeral Micro-Sandbox (<2ms execution, timeout protection)
+# Execute and verify code in Ephemeral Process Sandbox (permission-restricted child process, timeout kill)
 vibes sandbox "<code|file>" [--timeout <ms>]
 
 # Dispatch parallel multi-agent workers concurrently with automated skill binding & synthesis

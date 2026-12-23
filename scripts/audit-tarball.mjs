@@ -12,6 +12,7 @@
  */
 
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -80,6 +81,71 @@ export function validatePackedFiles(files = []) {
     }
   }
   return violations;
+}
+
+/**
+ * Validates every asset reference declared by sidecar manifests.
+ * Ensures paths stay inside the package root, exist on disk, and are included
+ * in the packed tarball when `packedPaths` is provided.
+ */
+export async function validateSidecarAssets(rootDir = PLUGIN_ROOT, packedPaths = null) {
+  const violations = [];
+  const sidecarsDir = path.join(rootDir, 'sidecars');
+  let entries = [];
+  try {
+    entries = await fs.readdir(sidecarsDir, { withFileTypes: true });
+  } catch {
+    return violations;
+  }
+  const packedSet = Array.isArray(packedPaths)
+    ? new Set(packedPaths.map((p) => String(typeof p === 'string' ? p : p.path).replace(/\\/g, '/')))
+    : null;
+  const rootResolved = path.resolve(rootDir);
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const manifestPath = path.join(sidecarsDir, entry.name, 'sidecar.json');
+    let manifest;
+    try {
+      manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+    } catch {
+      continue;
+    }
+    const manifestRel = path.relative(rootDir, manifestPath).replace(/\\/g, '/');
+    if (packedSet && !packedSet.has(manifestRel)) {
+      violations.push({ type: 'sidecar_manifest_unpacked', path: manifestRel });
+    }
+    const refs = new Set([
+      manifest.icon,
+      manifest.logo,
+      manifest.ui_config?.icon
+    ].filter((v) => typeof v === 'string' && v.length > 0));
+
+    for (const ref of refs) {
+      const resolved = path.resolve(path.dirname(manifestPath), ref);
+      const rel = path.relative(rootResolved, resolved);
+      if (rel.startsWith('..') || path.isAbsolute(rel)) {
+        violations.push({ type: 'sidecar_asset_outside_root', path: `${manifestRel}:${ref}` });
+        continue;
+      }
+      const relPosix = rel.replace(/\\/g, '/');
+      if (!fsSyncExists(resolved)) {
+        violations.push({ type: 'sidecar_asset_missing', path: relPosix });
+      }
+      if (packedSet && !packedSet.has(relPosix)) {
+        violations.push({ type: 'sidecar_asset_unpacked', path: relPosix });
+      }
+    }
+  }
+  return violations;
+}
+
+function fsSyncExists(filePath) {
+  try {
+    return fsSync.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
 }
 
 async function hashFileSha256(filePath) {
@@ -157,8 +223,9 @@ export async function auditTarball(options = {}) {
   const packInfo = extractLastJsonArray(stdout)[0];
   const packedFiles = packInfo?.files || [];
   const fileViolations = validatePackedFiles(packedFiles);
+  const sidecarViolations = await validateSidecarAssets(rootDir, packedFiles);
 
-  const violations = [...scriptViolations, ...fileViolations];
+  const violations = [...scriptViolations, ...fileViolations, ...sidecarViolations];
   return {
     passed: violations.length === 0,
     packageName: pkg.name,

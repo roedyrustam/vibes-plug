@@ -52,7 +52,7 @@ test('MCP JSON-RPC Server Contract Suite', async (t) => {
       method: 'tools/call',
       params: { name: 'nonexistent_tool_xyz', arguments: {} }
     });
-    assert.equal(badTool.error.code, -32000);
+    assert.equal(badTool.error.code, -32602);
     assert.match(badTool.error.message, /not found/i);
 
     const badMethod = await handleRpcRequest({

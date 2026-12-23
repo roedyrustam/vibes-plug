@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Process-Isolated Sandbox & Sidecar Packaging (Sprint 4)
+- **Permission-Restricted Worker Sandbox (`scripts/sandbox-worker.mjs`, `scripts/wasm-sandbox.mjs`)**: Code, TypeScript transpilation output, syntax checks, and WASM execution now run in a fresh child process launched with Node's `--permission` model, an fs-read allowlist containing only the worker file, `--max-old-space-size=64`, a stripped environment, and forced `SIGKILL` timeout handling. The main process no longer imports `node:vm`; the worker keeps the null-prototype realm with string code generation disabled and primitive-only IPC.
+- **Benchmark Budgets Truth Sync**: Process-isolation overhead adjusted `sandbox_exec` and `verify_gate` budgets (`600 ms` / `800 ms`), `README.md`, `SECURITY.md`, and `BENCHMARK_REPORT.md` updated to describe the process sandbox instead of sub-2ms VM claims.
+- **Sidecar Packaging (`package.json`, `scripts/audit-tarball.mjs`)**: Package tarball now includes `sidecars/` (excluding runtime `.agents/` state) and `assets/icon.png`. New `validateSidecarAssets()` in the tarball audit verifies every sidecar `icon`/`logo`/`ui_config.icon` reference stays inside the package root, exists on disk, and is actually packed.
+
+### Single-Source Release Hygiene (Sprint 3)
+- **Generated IDE Rule Files (`scripts/lib/rule-files.mjs`, `scripts/sync-rule-files.mjs`)**: `rules/AGENTS.md` is now the explicit canonical master rule. `npm run sync:rules` regenerates all 9 root entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `.clinerules`, `.cursorrules`, `.kimirules`, `.kirorules`, `.traerules`, `.windsurfrules`); `npm run check:rules` fails on drift without writing. `cross-ide-bridge.mjs` now reads the canonical file directly.
+- **`verify-sync.mjs` Extensions**: The sync gate now fails on rule-entrypoint drift and on version drift in `PRD.md` (`**Version**`), `DOCUMENTATION.md` (`**Release**`), `README.md` title, and `SECURITY.md` supported-version series, and scans `rules/AGENTS.md` for stale versions/counts.
+- **Tag-Only Publishing (`.github/workflows/publish.yml`)**: Releases now trigger exclusively on `v*` tag pushes. Branch pushes, `release` events, and `workflow_dispatch` auto-bumping were removed; the workflow fails fast when the tag version does not match `package.json` and never mutates repository history.
+
+### MCP Conformance & Robustness (Sprint 2)
+- **Protocol Version Negotiation (`cli/mcp-server.mjs`)**: `initialize` now echoes any supported client `protocolVersion` (`2025-11-25`, `2025-06-18`, `2025-03-26`) and falls back safely for unsupported requests or omitted params.
+- **Runtime Argument Validation (`scripts/mcp/argument-validator.mjs`)**: `tools/call` validates `arguments` against the tool `inputSchema` (required keys, types, enums, arrays, nested objects) and returns JSON-RPC `-32602` with a precise message. Unknown tools also return `-32602`. Legacy handler alias `vibes_ci_heal` is retained via `TOOL_ALIASES`.
+- **Structured Tool Errors**: Handler exceptions now return an MCP tool result with `isError: true` and readable text instead of a JSON-RPC transport error, so models can recover from failures.
+- **Ordered Stdio Transport**: Added `createSerialQueue()`; stdio responses and `notifications/tools/list_changed` frames are serialized in request order with stdout backpressure handling and `-32700` parse-error responses.
+- **Batch Safety (`vibes_batch`)**: Batches containing state-mutating tools execute sequentially (preserving call order) while pure read/compute batches remain concurrent. `isError` sub-results are surfaced as failed batch items.
+
+### Security / Keamanan
+- **Studio Cockpit Loopback Default & Token Gate (`scripts/studio-server.mjs`, `scripts/studio/http-utils.mjs`)**: Default bind host changed from `0.0.0.0` to `127.0.0.1`; `dev`/`start` npm scripts no longer force `--host 0.0.0.0`. Binding a non-loopback host now auto-generates a per-process bearer token (logged to stderr) and every write request requires the token whenever one is configured.
+- **Default-Deny Mutation Classification**: `isMutatingPath()` now treats every write method (`POST`/`PUT`/`PATCH`/`DELETE`) as mutating unless the path is explicitly listed in `READ_ONLY_SAFE_POST_PATHS` (11 pure compute routes). Previously unlisted POST routes bypassed read-only mode and rate limiting.
+- **Spoof-Resistant Client IP Rate Limiting**: Studio rate limiter keys on `req.socket.remoteAddress`; `X-Forwarded-For` is only honored when `VIBES_TRUST_PROXY=1`. MCP HTTP/SSE limiter now keys on socket address instead of the client-controlled `Mcp-Session-Id` header.
+- **Documentation Truth Sync**: `SECURITY.md` and `README.md` now accurately describe Studio binding/token behavior and clarify that the `node:vm` evaluator is a trusted-code playground, not a hardened sandbox boundary. Supported version table updated to `6.0.x`.
+
+### Changed
+- **Full Test Suite in `npm test`**: `npm test` and CI now run all `tests/*.test.mjs` (103 tests, previously 32) including sprint 1-4, negative verifier, SARIF precision, and action E2E suites. Added `test:p0`, `test:coverage`, and expanded `test:security` / `test:cli-smoke`.
+- **Coverage Gate**: Added `npm run test:coverage` with initial thresholds (lines >= 60%, branches >= 55%, functions >= 60%) wired into CI. `npm audit` gate no longer uses `continue-on-error`.
+- **Runtime Baseline**: `engines.node` raised to `>=22.0.0`; CI matrix now tests Node 22.x and 24.x.
+- **Legacy CLI Suite Repair (`scripts/test-cli.mjs`)**: Updated stale assertions for the extracted Studio JS modules, object-shaped error payloads, and 99.9 drift score (one hub skill intentionally has no code blocks). Synced the two drifted `.cursor/skills` mirrors (`brainstorming`, `zero-to-prod-orchestrator`).
+- **Version Docs Sync**: `PRD.md`, `ERD.md`, and `DOCUMENTATION.md` now reflect `6.0.0` (previously `5.2.0`).
+
 ## [6.0.0] - 2026-12-24
 
 ### Fixed / Diperbaiki
