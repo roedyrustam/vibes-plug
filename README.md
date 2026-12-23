@@ -617,7 +617,7 @@ Setiap skill dari 160 skill dilengkapi dengan eksekusi deterministik dan guardra
 <a name="mandarin"></a>
 ## 🇨🇳 中文版 (Mandarin)
 
-欢迎使用 **VibesPlug**。本插件将 160 项领域工程技能、9 个专业子代理、385 条确定性规则与原生 MCP 服务器结合，并针对主流模型（Gemini 2.5 Pro/Flash、Claude Opus 4 / Sonnet 4、GPT-4.1 / o3、DeepSeek-R1/V3 及本地 SLM）提供按层级裁剪的上下文输出。
+欢迎使用 **VibesPlug** — **20 个核心确定性验证器 — 误报率 < 2%、支持 UU PDP 第 27/2022 号法规合规、厂商无关 PR 门禁。** VibesPlug 不再堆砌静态提示词，而是通过确定性 AST 检查、**UU PDP / DOKU SNAP BI** 合规验证以及跨 Cursor、Claude Code、Codex 与 Antigravity 的 SHA-256 策略一致性门禁保障代码质量。按需仅加载与当前技术栈匹配的 **10–18 个活跃模块**（来自可选的 160 模块库），详情见 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)。
 
 ### 🚀 通用安装指南 (所有 IDE 和 LLM)
 *支持的平台: Google Antigravity, Claude Code, Cursor IDE, OpenAI Codex CLI, Windsurf, Trae, VSCode (Cline), Kimi, Kiro。*
@@ -687,10 +687,11 @@ npm test
 ### 💻 核心 CLI 命令
 - `vibes init <project-name>` — 初始化 8 阶段端到端项目架构。
 - `vibes ui` — 终端交互式 TUI 界面，可视化选择与安装技能。
-- `vibes studio [--port <n>]` — 启动本地 Web Studio 驾驶舱仪表板 (160 个技能可视化探索、子代理集群与 P1-P5 引擎)。
+- `vibes studio [--port <n>]` — 启动本地 Web Studio 驾驶舱仪表板 (策略一致性门禁、模块探索与 P1-P8 引擎)。
+- `vibes bridge policy [compile|check]` — 将 `.vibesrc.json` 与 `.vibes/local-rules.json` 编译为多 IDE 原生规则并校验 SHA-256 哈希一致性。
 - `vibes recipe list` — 列出预置技能配方套件 (ai-stack, fullstack-pro, fintech-core, spec-driven-api)。
-- `vibes docs [markdown|json]` — 导出 160 个技能的完整目录至终端、`CATALOG.md` 或 `CATALOG.json`。
-- `vibes guard` — 运行完整的 Sovereign Guard CI 生产就绪验证流水线 (P1–P5 + Anti-Slop)。
+- `vibes docs [markdown|json]` — 导出可选模块目录至终端、`CATALOG.md` 或 `CATALOG.json`。
+- `vibes guard` — 运行完整的 20 个核心验证器与 Sovereign Guard CI 门禁流水线 (支持 SARIF v2.1.0)。
 - `vibes compile-cache` — 编译并锁定确定性 KV-Cache 前缀 (>1024 tokens)，降低 75-90% 代币开销。
 - `vibes db:eval` — 在内存沙箱中模拟和审计 SQL DDL 迁移及 RLS 策略。
 - `vibes ast <action>` — 精确查询 AST 代码符号并计算重构影响范围 (blast-radius)。
@@ -706,7 +707,7 @@ npm test
 <a name="german"></a>
 ## 🇩🇪 Deutsche Version (German)
 
-Willkommen bei **VibesPlug**. Dieses Plugin kombiniert 160 spezialisierte Engineering-Skills, 9 Subagenten, 385 deterministische Prüfregeln und einen nativen MCP-Server mit adaptiver Kontext-Kompaktierung für aktuelle KI-Modelle (Gemini 2.5 Pro/Flash, Claude Opus 4 / Sonnet 4, GPT-4.1 / o3, DeepSeek-R1/V3).
+Willkommen bei **VibesPlug** — **20 deterministische Kern-Verifizierer — < 2 % Fehlalarme, UU-PDP-bereit, herstellerunabhängiges PR-Gate.** Statt reiner Prompt-Sammlungen setzt VibesPlug deterministische AST-Prüfungen, **UU PDP Nr. 27/2022**- & **DOKU SNAP BI**-Compliance sowie SHA-256-Policy-Parität über Cursor, Claude Code, Codex und Antigravity hinweg durch. Bei Bedarf werden nur **10–18 aktive Module** passend zum Stack geladen (aus einer optionalen Bibliothek mit 160 Modulen); Details in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
 ### 🚀 Universelle Installationsanleitung (Alle IDEs & LLMs)
 *Unterstützte Plattformen: Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, Trae, VSCode (Cline), Kimi, Kiro.*
@@ -776,10 +777,11 @@ npm test
 ### 💻 Wichtigste CLI-Befehle
 - `vibes init <project-name>` — Initialisiert die 8-Phasen-Zero-To-Prod-Architektur.
 - `vibes ui` — Interaktives Terminal-TUI zur visuellen Auswahl und Installation von Skills.
-- `vibes studio [--port <n>]` — Startet das lokale Web-Studio-Dashboard (visueller 160-Skill-Explorer, Subagenten-Swarm und P1–P5 Cockpit).
+- `vibes studio [--port <n>]` — Startet das lokale Web-Studio-Dashboard (Policy-Paritäts-Gate, Modul-Explorer und P1–P8 Cockpit).
+- `vibes bridge policy [compile|check]` — Kompiliert `.vibesrc.json` und `.vibes/local-rules.json` in native IDE-Regeln mit SHA-256-Drift-Prüfung.
 - `vibes recipe list` — Listet kuratierte Skill-Pakete auf (ai-stack, fullstack-pro, fintech-core, spec-driven-api).
-- `vibes docs [markdown|json]` — Exportiert den vollständigen 160-Skill-Katalog ins Terminal, als `CATALOG.md` oder `CATALOG.json`.
-- `vibes guard` — Führt die vollständige Sovereign Guard CI-Validierung aus (P1–P5 + Anti-Slop).
+- `vibes docs [markdown|json]` — Exportiert den optionalen Modulkatalog ins Terminal, als `CATALOG.md` oder `CATALOG.json`.
+- `vibes guard` — Führt alle 20 Kern-Verifizierer und das Sovereign Guard CI-Gate aus (inkl. SARIF v2.1.0).
 - `vibes compile-cache` — Kompiliert deterministische KV-Cache-Präfixe (>1024 Tokens) für 75–90% Kostensenkung.
 - `vibes db:eval` — Simuliert und prüft SQL-DDL-Migrationen im Speicher auf RLS-Sicherheit.
 - `vibes ast <action>` — Führt AST-Symbolabfragen durch und berechnet den Refactoring-Blast-Radius.
@@ -795,7 +797,7 @@ npm test
 <a name="japanese"></a>
 ## 🇯🇵 日本語版 (Japanese)
 
-**VibesPlug** へようこそ。160 の専門エンジニアリングスキル、9 つのサブエージェント、385 の決定論的ガードレール、およびネイティブ MCP サーバーを統合し、主要な LLM（Gemini 2.5 Pro/Flash、Claude Opus 4 / Sonnet 4、GPT-4.1 / o3、DeepSeek-R1/V3）向けにコンテキストを適応的に最適化します。
+**VibesPlug** へようこそ — **20 のコア決定論的ベリファイア — 誤検知率 < 2%、UU PDP 対応、ベンダー非依存 PR ゲート。** 単なるプロンプト集ではなく、決定論的 AST チェック、**UU PDP No. 27/2022**・**DOKU SNAP BI** コンプライアンス、Cursor / Claude Code / Codex / Antigravity 間の SHA-256 ポリシー整合性ゲートを提供します。必要に応じてスタックに合致する **10–18 のアクティブモジュール**のみを読み込みます（全160モジュールの任意ライブラリより選定）。詳細は [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) をご覧ください。
 
 ### 🚀 ユニバーサルインストールガイド (すべての IDE と LLM)
 *サポートされているプラットフォーム: Google Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, Trae, VSCode (Cline), Kimi, Kiro。*
@@ -865,10 +867,11 @@ npm test
 ### 💻 主な CLI コマンド
 - `vibes init <project-name>` — 8フェーズ Zero-To-Prod 開発プロジェクトを初期化。
 - `vibes ui` — スキルを視覚的に選択してインストールするインタラクティブなターミナル TUI。
-- `vibes studio [--port <n>]` — ローカル Web Studio コックピットダッシュボードを起動 (160スキルの視覚的探索、サブエージェント、P1-P5)。
+- `vibes studio [--port <n>]` — ローカル Web Studio コックピットを起動 (ポリシー整合性ゲート、モジュール探索、P1–P8 エンジン)。
+- `vibes bridge policy [compile|check]` — `.vibesrc.json` と `.vibes/local-rules.json` を各 IDE ネイティブ形式へコンパイルし、SHA-256 ハッシュで整合性を検証。
 - `vibes recipe list` — キュレーションされたスキルレシピ一覧 (ai-stack, fullstack-pro, fintech-core, spec-driven-api)。
-- `vibes docs [markdown|json]` — 160のスキル全カタログをターミナル、`CATALOG.md`、または `CATALOG.json` に出力。
-- `vibes guard` — 完全な Sovereign Guard CI パイプラインを実行 (P1–P5 + Anti-Slop)。
+- `vibes docs [markdown|json]` — 任意モジュールカタログをターミナル、`CATALOG.md`、または `CATALOG.json` に出力。
+- `vibes guard` — 20 のコアベリファイアおよび Sovereign Guard CI ゲートを実行 (SARIF v2.1.0 出力対応)。
 - `vibes compile-cache` — 決定論的 KV-Cache プレフィックス (>1024 トークン) をコンパイルし、コストを 75-90% 削減。
 - `vibes db:eval` — インメモリで SQL DDL マイグレーションをシミュレーションし、RLS ポリシーを監査。
 - `vibes ast <action>` — AST シンボルを外科的に検索し、依存関係の影響範囲 (blast-radius) を計算。
