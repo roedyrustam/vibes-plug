@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed / Diperbaiki
+- Added `.claude-plugin/marketplace.json` and `plugin.json` so the repository can be added as a Claude plugin marketplace.
+
+### Changed / Diubah
+- **Breaking:** renamed `bin/` to `cli/` because claude.ai refuses plugins with a `bin/` folder. Update MCP configs or symlinks that point to `bin/...`.
+
 ## [5.2.1] - 2026-12-19
 
 ### Added / Ditambahkan
