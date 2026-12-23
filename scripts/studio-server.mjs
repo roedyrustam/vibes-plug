@@ -31,6 +31,7 @@ import {
   isAllowedStudioOrigin,
   resolveAllowedOrigin,
   isAuthorizedStudioRequest,
+  formatErrorResponse,
   SECURITY_HEADERS
 } from './studio/http-utils.mjs';
 
@@ -62,7 +63,7 @@ export async function startStudioServer(options = {}) {
     const origin = req.headers.origin;
     if (origin && !isAllowedStudioOrigin(origin, req)) {
       res.writeHead(403, { 'Content-Type': 'application/json', ...SECURITY_HEADERS });
-      res.end(JSON.stringify({ error: 'Forbidden: Untrusted cross-origin request rejected' }));
+      res.end(JSON.stringify(formatErrorResponse(403, 'Untrusted cross-origin request rejected', 'FORBIDDEN_ORIGIN')));
       return;
     }
 
@@ -77,13 +78,12 @@ export async function startStudioServer(options = {}) {
       res.end(JSON.stringify(data));
     };
 
+    const sendError = (statusCode, errorOrMessage, code, extra = {}) => {
+      sendJson({ ...formatErrorResponse(statusCode, errorOrMessage, code), ...extra }, statusCode);
+    };
+
     const rejectReadOnly = () => {
-      sendJson({
-        error: {
-          code: 'READ_ONLY_MODE',
-          message: 'Mutating endpoints are disabled while Studio Server runs in read-only mode'
-        }
-      }, 403);
+      sendError(403, 'Mutating endpoints are disabled while Studio Server runs in read-only mode', 'READ_ONLY_MODE');
     };
 
     const requireAuth = () => {
@@ -92,7 +92,7 @@ export async function startStudioServer(options = {}) {
         return false;
       }
       if (!isAuthorizedStudioRequest(req)) {
-        sendJson({ error: 'Unauthorized: Valid studio token required' }, 401);
+        sendError(401, 'Valid studio token required', 'UNAUTHORIZED');
         return false;
       }
       return true;
@@ -125,6 +125,7 @@ export async function startStudioServer(options = {}) {
       readOnly,
       sseClients,
       sendJson,
+      sendError,
       requireAuth
     };
 
@@ -134,8 +135,7 @@ export async function startStudioServer(options = {}) {
       }
     }
 
-    res.writeHead(404, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
-    res.end('Not Found');
+    sendError(404, `Route '${pathname}' not found`, 'NOT_FOUND');
   });
 
   // Attach non-blocking live file watcher on skills/ for real-time SSE invalidation

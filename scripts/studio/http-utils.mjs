@@ -11,6 +11,24 @@ export const SECURITY_HEADERS = Object.freeze({
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 });
 
+export function inferErrorCode(statusCode = 500) {
+  if (statusCode === 400) return 'BAD_REQUEST';
+  if (statusCode === 401) return 'UNAUTHORIZED';
+  if (statusCode === 403) return 'FORBIDDEN';
+  if (statusCode === 404) return 'NOT_FOUND';
+  if (statusCode === 413) return 'PAYLOAD_TOO_LARGE';
+  return 'INTERNAL_ERROR';
+}
+
+export function formatErrorResponse(statusCode, errorOrMessage, code) {
+  const isErrorObj = errorOrMessage && typeof errorOrMessage === 'object';
+  const message = isErrorObj
+    ? String(errorOrMessage.message || 'Request failed')
+    : String(errorOrMessage || 'Request failed');
+  const resolvedCode = code || (isErrorObj && errorOrMessage.code) || inferErrorCode(statusCode);
+  return { error: { code: resolvedCode, message } };
+}
+
 export const READ_ONLY_MUTATING_PATHS = new Set([
   '/messages',
   '/api/mcp/execute',
@@ -88,6 +106,7 @@ export function resolveSafeWorkspacePath(inputPath, baseDir = process.cwd()) {
   if (typeof inputPath !== 'string' || inputPath.includes('\0')) {
     const err = new Error('Invalid file path');
     err.statusCode = 400;
+    err.code = 'INVALID_PATH';
     throw err;
   }
   const resolvedBase = path.resolve(baseDir);
@@ -95,6 +114,7 @@ export function resolveSafeWorkspacePath(inputPath, baseDir = process.cwd()) {
   if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(resolvedBase + path.sep)) {
     const err = new Error('Path traversal blocked: target must stay within workspace');
     err.statusCode = 400;
+    err.code = 'PATH_TRAVERSAL_BLOCKED';
     throw err;
   }
   return resolvedTarget;
@@ -125,6 +145,7 @@ export function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
         settled = true;
         const err = new Error('Request payload exceeds 1MB limit');
         err.statusCode = 413;
+        err.code = 'PAYLOAD_TOO_LARGE';
         req.resume();
         reject(err);
         return;
@@ -139,6 +160,7 @@ export function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
       } catch {
         const err = new Error('Invalid JSON payload');
         err.statusCode = 400;
+        err.code = 'INVALID_JSON';
         reject(err);
       }
     });

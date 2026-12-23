@@ -3,7 +3,7 @@ let currentCategory = 'all';
 let searchQuery = '';
 let activeModalSkill = null;
 const selectedSkills = new Set();
-const studioPort = window.__VIBES_PORT__ || Number(location.port) || 3000;
+const studioPort = window.__VIBES_STUDIO_PORT__ || Number(location.port) || 3000;
 const STUDIO_TOKEN_STORAGE_KEY = 'vibes_studio_token';
 let studioReadOnly = false;
 
@@ -33,13 +33,13 @@ function openAuthModal(message = '', isError = false) {
     status.textContent = message || (getStudioToken() ? 'Token aktif di sesi ini.' : 'Belum ada token tersimpan.');
     status.className = 'auth-status-msg' + (isError ? ' error' : (getStudioToken() ? ' success' : ''));
   }
-  modal.style.display = 'flex';
+  modal.classList.add('open');
   if (input) setTimeout(() => input.focus(), 50);
 }
 
 function closeAuthModal() {
   const modal = document.getElementById('auth-modal');
-  if (modal) modal.style.display = 'none';
+  if (modal) modal.classList.remove('open');
 }
 
 function saveAuthToken() {
@@ -153,11 +153,50 @@ if (authModalEl) {
   });
 }
 
-function showToast(message) {
+let toastTimer = null;
+
+function extractErrorMessage(payload, fallback = 'Request failed') {
+  if (!payload) return fallback;
+  const err = typeof payload === 'object' && 'error' in payload ? payload.error : payload;
+  if (typeof err === 'string' && err.trim()) return err;
+  if (err && typeof err === 'object' && typeof err.message === 'string' && err.message.trim()) {
+    return err.code ? `[${err.code}] ${err.message}` : err.message;
+  }
+  return fallback;
+}
+
+function inferToastType(message) {
+  const lower = String(message || '').toLowerCase();
+  if (/(error|failed|gagal|diblokir|required|invalid|tidak valid|diperlukan|\(401\)|\(403\)|\(500\))/.test(lower)) {
+    return 'error';
+  }
+  if (/(warning|peringatan|read-only|dihapus|cleared)/.test(lower)) {
+    return 'warning';
+  }
+  if (/(success|berhasil|disimpan|injected|copied|complete|completed|synchronized|synthesized|recompiled|passed|logged|generated|created|dispatched)/.test(lower)) {
+    return 'success';
+  }
+  return 'info';
+}
+
+function showToast(message, type) {
   const toast = document.getElementById('toast');
-  document.getElementById('toast-message').textContent = message;
+  const msgEl = document.getElementById('toast-message');
+  if (!toast || !msgEl) return;
+  const resolvedType = type || inferToastType(message);
+  toast.className = 'toast toast-' + resolvedType;
+  msgEl.textContent = String(message || '');
   toast.style.display = 'flex';
-  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3800);
+}
+
+function closeAllModals() {
+  closeModal();
+  closeAuthModal();
+  document.querySelectorAll('.modal-backdrop.open').forEach(el => {
+    el.classList.remove('open');
+  });
 }
 
 // Tab Navigation
@@ -200,7 +239,7 @@ window.addEventListener('keydown', (e) => {
     searchInput.focus();
   }
   if (e.key === 'Escape') {
-    closeModal();
+    closeAllModals();
   }
 });
 
@@ -266,7 +305,7 @@ document.getElementById('modal-inject-btn').addEventListener('click', async () =
       document.getElementById('modal-inject-btn').disabled = true;
       loadData();
     } else {
-      showToast(result.error || 'Failed to inject');
+      showToast(extractErrorMessage(result, 'Failed to inject'), 'error');
     }
   } catch (err) {
     showToast('Error injecting skill: ' + err.message);
@@ -321,7 +360,7 @@ async function injectSelectedSkills() {
       clearSelectedSkills();
       loadData();
     } else {
-      showToast('Injection failed: ' + result.error);
+      showToast('Injection failed: ' + extractErrorMessage(result), 'error');
     }
   } catch (err) {
     showToast('Error: ' + err.message);
@@ -663,7 +702,7 @@ async function createCustomAgentFromUi() {
       document.getElementById('agent-desc-input').value = '';
       document.getElementById('agent-skills-input').value = '';
     } else {
-      showToast('Failed to create agent: ' + data.error);
+      showToast('Failed to create agent: ' + extractErrorMessage(data), 'error');
     }
   } catch (err) {
     showToast('Error: ' + err.message);
@@ -970,7 +1009,7 @@ async function autoConfigureMcpFromUi(client) {
       const summary = json.results.map(r => r.client + ': ' + r.status).join(', ');
       showToast('MCP Setup: ' + summary);
     } else {
-      showToast('Setup error: ' + (json.error || 'Failed'));
+      showToast('Setup error: ' + extractErrorMessage(json, 'Failed'), 'error');
     }
   } catch (err) {
     showToast('Setup error: ' + err.message);
@@ -1006,7 +1045,7 @@ async function evalSandboxFromUi() {
     if (data.success) {
       showToast('Sandbox execution completed (' + data.executionTimeMs + 'ms)');
     } else {
-      showToast('Sandbox execution error: ' + (data.error || 'Failed'));
+      showToast('Sandbox execution error: ' + extractErrorMessage(data, 'Failed'), 'error');
     }
   } catch (err) {
     term.textContent = '// Error: ' + err.message;
@@ -1155,7 +1194,7 @@ async function loadBridgeView() {
     const res = await fetch('/api/bridge/status');
     const json = await res.json();
     if (!json.success || !json.report) {
-      if (termEl) termEl.textContent = '// Failed to load bridge status: ' + (json.error || 'Unknown error');
+      if (termEl) termEl.textContent = '// Failed to load bridge status: ' + extractErrorMessage(json, 'Unknown error');
       return;
     }
     const rep = json.report;
@@ -1259,7 +1298,7 @@ async function runGraphSearchFromUi() {
     });
     const json = await res.json();
     if (!json.success || !json.results) {
-      container.innerHTML = '<div class="result-terminal">// No matches or error: ' + (json.error || 'Unknown error') + '</div>';
+      container.innerHTML = '<div class="result-terminal">// No matches or error: ' + escapeHtml(extractErrorMessage(json, 'Unknown error')) + '</div>';
       return;
     }
 
@@ -1375,7 +1414,7 @@ async function synthesizeSkillFromUi() {
       showToast('Skill ' + name + ' synthesized successfully!');
       await loadSkillsCatalog();
     } else {
-      showToast('Synthesizer error: ' + (json.error || 'Failed'));
+      showToast('Synthesizer error: ' + extractErrorMessage(json, 'Failed'), 'error');
     }
   } catch (err) {
     term.textContent = '// Error: ' + err.message;
@@ -1435,7 +1474,7 @@ async function verifyGateCandidateFromUi() {
       showToast('Candidate passed Pre-Disk Verification Gate!');
     } else {
       if (badge) {
-        badge.textContent = 'Status: REJECTED (' + (json.error || json.reason || 'Failed') + ')';
+        badge.textContent = 'Status: REJECTED (' + (json.error ? extractErrorMessage(json, 'Failed') : (json.reason || 'Failed')) + ')';
         badge.style.color = 'var(--danger)';
       }
       showToast('Candidate rejected by Verification Gate');
@@ -1652,7 +1691,7 @@ async function runStackDetect(apply = false) {
       body: JSON.stringify({ targetDir: targetDir || undefined, apply: apply })
     });
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
+    if (data.error) throw new Error(extractErrorMessage(data));
 
     if (stackCountEl) stackCountEl.textContent = data.detectedStacks.length + ' Stacks';
     if (data.detectedStacks.length === 0) {

@@ -1,14 +1,14 @@
 {
   "schema": "vibes-skill-slices/v5.2.1",
   "version": "5.2.1",
-  "compiledAt": "2026-12-15T19:53:57.398Z",
-  "contentDigest": "4facb30cc31965229ef0167ba11705076a8d2e27a57cfe0eaf0758cafa54e57b",
+  "compiledAt": "2026-12-23T17:06:59.726Z",
+  "contentDigest": "a6dd12797ee20c3327251b6cfebe434b9a01de848c81a11129e23c886b3a4e81",
   "totalSkills": 160,
-  "totalCodeBlueprints": 890,
+  "totalCodeBlueprints": 834,
   "domains": {
     "ai-llm": {
       "count": 32,
-      "blueprints": 146,
+      "blueprints": 136,
       "skills": [
         "a2a-agent-protocol-expert",
         "affective-computing-emotion-ai",
@@ -46,7 +46,7 @@
     },
     "api-contracts": {
       "count": 31,
-      "blueprints": 139,
+      "blueprints": 137,
       "skills": [
         "api-design-expert",
         "api-gateway-proxy-expert",
@@ -83,7 +83,7 @@
     },
     "database-storage": {
       "count": 14,
-      "blueprints": 71,
+      "blueprints": 67,
       "skills": [
         "ai-cloud-sandbox-expert",
         "data-pipeline-etl-expert",
@@ -120,7 +120,7 @@
     },
     "frontend": {
       "count": 28,
-      "blueprints": 205,
+      "blueprints": 191,
       "skills": [
         "angular-expert",
         "astro-framework-expert",
@@ -154,7 +154,7 @@
     },
     "mobile-desktop": {
       "count": 12,
-      "blueprints": 60,
+      "blueprints": 47,
       "skills": [
         "app-promo-media-expert",
         "apple-ecosystem-expert",
@@ -172,7 +172,7 @@
     },
     "testing-security": {
       "count": 32,
-      "blueprints": 195,
+      "blueprints": 182,
       "skills": [
         "agentic-m2m-settlement",
         "ai-code-review-autonomous",
@@ -210,10 +210,10 @@
     }
   },
   "metrics": {
-    "fullRegistryTokensApprox": 267441,
-    "compiledSlicesTokensApprox": 52709,
-    "avgTokensPerSlice": 329,
-    "tokenReductionPercent": "80%"
+    "fullRegistryTokensApprox": 264331,
+    "compiledSlicesTokensApprox": 50884,
+    "avgTokensPerSlice": 318,
+    "tokenReductionPercent": "81%"
   },
   "slices": {
     "a2a-agent-protocol-expert": {
@@ -2023,7 +2023,7 @@
     },
     "brainstorming": {
       "skill": "brainstorming",
-      "version": "5.2.0",
+      "version": "5.2.1",
       "domain": "api-contracts",
       "description": "Master ideation protocol & architectural matrix before coding begins",
       "supportedActions": [
@@ -2043,33 +2043,16 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 1,
-      "languagesAvailable": [
-        "text"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint",
-          "language": "text",
-          "lines": 2
-        }
-      ],
-      "connectedSkillsCount": 26,
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
+      "connectedSkillsCount": 2,
       "connectedSkills": [
-        "ai-llm-integration-expert",
-        "anti-slop",
-        "api-design-expert",
-        "autonomous-tdd-debugger",
-        "ci-cd-devops-architect",
-        "database-orm-expert",
-        "design-system-architect",
-        "docker-container-expert"
+        "session-memory-manager",
+        "zero-to-prod-orchestrator"
       ],
       "cli": "vibes skill exec brainstorming verify",
-      "snippet": {
-        "lang": "text",
-        "code": "Context Discovery -> Product Ideation -> Stack & NFRs -> Understanding Lock (Gate)\n  -> Design Exploration -> UX/DX Review -> PRD.md / ERD.md / BLUEPRINT.md -> Handoff"
-      }
+      "snippet": null
     },
     "browser-automation-expert": {
       "skill": "browser-automation-expert",
@@ -9449,10 +9432,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 4,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
-        "bash",
-        "css"
+        "bash"
       ],
       "codeBlueprints": [
         {
@@ -9469,11 +9451,6 @@
           "title": "3. Stack-Specific Guidelines Search",
           "language": "bash",
           "lines": 1
-        },
-        {
-          "title": "Blueprint 1: Blueprint 1",
-          "language": "css",
-          "lines": 41
         }
       ],
       "connectedSkillsCount": 13,
@@ -9514,27 +9491,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 3,
-      "languagesAvailable": [
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: Recipe 1: Contextual Chunk Prepending before Vector Indexing",
-          "language": "typescript",
-          "lines": 56
-        },
-        {
-          "title": "Blueprint 2: Recipe 2: Reciprocal Rank Fusion (RRF) Hybrid Search with Drizzle ORM",
-          "language": "typescript",
-          "lines": 54
-        },
-        {
-          "title": "Blueprint 3: Recipe 3: Cross-Encoder Re-Ranking Pipeline with FlashRank",
-          "language": "typescript",
-          "lines": 20
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 14,
       "connectedSkills": [
         "ai-llm-integration-expert",
@@ -9547,10 +9506,7 @@
         "llm-finops-router"
       ],
       "cli": "vibes skill exec vector-db-rag-expert verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "import { generateText } from 'ai';\nimport { google } from '@ai-sdk/google';\nexport interface ChunkWithContext {\n  id: string;\n  originalText: string;"
-      }
+      "snippet": null
     },
     "vercel-ai-sdk-expert": {
       "skill": "vercel-ai-sdk-expert",
@@ -9573,34 +9529,9 @@
       ],
       "guardRulesCount": 7,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 8,
-      "languagesAvailable": [
-        "text",
-        "tsx",
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: 1. Next.js 16 Route Handler with Multi-Step Tool Calling & Step Hooks",
-          "language": "typescript",
-          "lines": 47
-        },
-        {
-          "title": "Blueprint 2: 2. Streaming Type-Safe Structured Objects (`streamObject`)",
-          "language": "typescript",
-          "lines": 36
-        },
-        {
-          "title": "Blueprint 3: 3. Client Hook Integration (`useChat` with Interactive Tool Invocations)",
-          "language": "tsx",
-          "lines": 74
-        },
-        {
-          "title": "Blueprint 4: 4. Multimodal Attachments (Images, PDFs & Audio)",
-          "language": "typescript",
-          "lines": 31
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 15,
       "connectedSkills": [
         "ai-llm-integration-expert",
@@ -9613,10 +9544,7 @@
         "mcp-server-architect"
       ],
       "cli": "vibes skill exec vercel-ai-sdk-expert verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "// app/api/chat/route.ts\nimport { anthropic } from '@ai-sdk/anthropic';\nexport const maxDuration = 60; // Allow long-running agentic reasoning\n\nexport async function POST(req: Request) {"
-      }
+      "snippet": null
     },
     "visual-ui-auditor": {
       "skill": "visual-ui-auditor",
@@ -9639,28 +9567,9 @@
       ],
       "guardRulesCount": 11,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 3,
-      "languagesAvailable": [
-        "text",
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: Core Architectural Topologies",
-          "language": "text",
-          "lines": 22
-        },
-        {
-          "title": "Blueprint 2: 2. The Complementary Dual-Probe Reconcile Engine (`diff`)",
-          "language": "text",
-          "lines": 11
-        },
-        {
-          "title": "Blueprint",
-          "language": "typescript",
-          "lines": 8
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 13,
       "connectedSkills": [
         "anti-slop",
@@ -9673,10 +9582,7 @@
         "hig"
       ],
       "cli": "vibes skill exec visual-ui-auditor verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "import { expect, test } from '@playwright/test';\n\ntest('visual audit verifies zero horizontal overflow and crisp 44px controls', async ({ page }) => {\n  await page.setViewportSize({ width: 1440, height: 900 });\n  await page.goto('/', { waitUntil: 'networkidle' });"
-      }
+      "snippet": null
     },
     "voice-ai-realtime-agent": {
       "skill": "voice-ai-realtime-agent",
@@ -9699,27 +9605,15 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 3,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "python",
-        "text",
-        "typescript"
+        "text"
       ],
       "codeBlueprints": [
         {
           "title": "Blueprint",
           "language": "text",
           "lines": 6
-        },
-        {
-          "title": "Blueprint 1: 2. Production Recipe: LiveKit Agents + OpenAI Realtime (Python)",
-          "language": "python",
-          "lines": 54
-        },
-        {
-          "title": "Blueprint 2: 3. Production Recipe: Gemini Multimodal Live Audio (TypeScript / Node.js)",
-          "language": "typescript",
-          "lines": 90
         }
       ],
       "connectedSkillsCount": 16,
@@ -9734,10 +9628,7 @@
         "gemini-agent-booster"
       ],
       "cli": "vibes skill exec voice-ai-realtime-agent verify",
-      "snippet": {
-        "lang": "python",
-        "code": "# agent.py - Production Voice Agent Worker with LiveKit & OpenAI Realtime\nimport asyncio\nimport os\nfrom livekit import rtc\nfrom livekit.agents import ("
-      }
+      "snippet": null
     },
     "vue-frontend-expert": {
       "skill": "vue-frontend-expert",
@@ -9760,11 +9651,10 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 7,
+      "codeBlueprintsCount": 2,
       "languagesAvailable": [
         "bash",
-        "typescript",
-        "vue"
+        "typescript"
       ],
       "codeBlueprints": [
         {
@@ -9776,16 +9666,6 @@
           "title": "2. Global State Management (Pinia)",
           "language": "typescript",
           "lines": 13
-        },
-        {
-          "title": "Blueprint 1: Blueprint 1: Vue 3.5+ Typed Component with Reactive Props Destructure & `defineModel<T>()` (`AdaptiveMetricCard.vue`)",
-          "language": "vue",
-          "lines": 52
-        },
-        {
-          "title": "Blueprint 2: Blueprint 2: Nuxt 4+ SSR Hydration-Safe `useAsyncData` & Nitro Server Route",
-          "language": "typescript",
-          "lines": 29
         }
       ],
       "connectedSkillsCount": 12,
@@ -9826,35 +9706,9 @@
       ],
       "guardRulesCount": 9,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 5,
-      "languagesAvailable": [
-        "rust",
-        "toml",
-        "typescript",
-        "wit"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: Blueprint 1",
-          "language": "rust",
-          "lines": 42
-        },
-        {
-          "title": "Blueprint 2: 3. Non-Blocking Browser Web Worker WASM Bridge (TypeScript)",
-          "language": "typescript",
-          "lines": 29
-        },
-        {
-          "title": "Blueprint 3: Blueprint 3",
-          "language": "typescript",
-          "lines": 30
-        },
-        {
-          "title": "Blueprint 4: 1. WASI 0.2 Component Model (`WIT` Interface Contract)",
-          "language": "wit",
-          "lines": 16
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 14,
       "connectedSkills": [
         "ai-cloud-sandbox-expert",
@@ -9867,10 +9721,7 @@
         "local-slm-edge-ai-expert"
       ],
       "cli": "vibes skill exec wasm-edge-computing-expert verify",
-      "snippet": {
-        "lang": "rust",
-        "code": "// src/lib.rs\nuse sha2::{Digest, Sha256};\n    pub fn digest_hex(&self) -> String {\n        self.digest_hex.clone()\n    }"
-      }
+      "snippet": null
     },
     "web-3d-graphics-expert": {
       "skill": "web-3d-graphics-expert",
@@ -9893,32 +9744,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 4,
-      "languagesAvailable": [
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: A. Three.js WebGPU + TSL (Three Shading Language)",
-          "language": "typescript",
-          "lines": 31
-        },
-        {
-          "title": "Blueprint 2: C. Babylon.js WebGPUEngine, 3D Gaussian Splatting & CSG 2.0 (Manifold Math)",
-          "language": "typescript",
-          "lines": 64
-        },
-        {
-          "title": "Blueprint 3: Blueprint 3",
-          "language": "typescript",
-          "lines": 150
-        },
-        {
-          "title": "Blueprint 4: Blueprint 4",
-          "language": "typescript",
-          "lines": 17
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 11,
       "connectedSkills": [
         "anti-slop",
@@ -9931,10 +9759,7 @@
         "visual-ui-auditor"
       ],
       "cli": "vibes skill exec web-3d-graphics-expert verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "import * as THREE from 'three/webgpu';\nimport { color, float, positionLocal, time, vec3, Fn } from 'three/tsl';\nconst canvas = document.querySelector('#canvas') as HTMLCanvasElement;\nconst renderer = new THREE.WebGPURenderer({ canvas, antialias: true });\nrenderer.setSize(window.innerWidth, window.innerHeight);"
-      }
+      "snippet": null
     },
     "web-game-engine-expert": {
       "skill": "web-game-engine-expert",
@@ -9957,9 +9782,8 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 7,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "tsx",
         "typescript"
       ],
       "codeBlueprints": [
@@ -9967,21 +9791,6 @@
           "title": "Blueprint",
           "language": "typescript",
           "lines": 6
-        },
-        {
-          "title": "Blueprint 1: Blueprint 1",
-          "language": "typescript",
-          "lines": 40
-        },
-        {
-          "title": "Blueprint 2: Blueprint 2",
-          "language": "typescript",
-          "lines": 53
-        },
-        {
-          "title": "Blueprint 3: 4. Input Management: Pointer Lock & Gamepad API",
-          "language": "typescript",
-          "lines": 32
         }
       ],
       "connectedSkillsCount": 10,
@@ -10022,35 +9831,9 @@
       ],
       "guardRulesCount": 15,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 5,
-      "languagesAvailable": [
-        "css",
-        "json",
-        "mermaid",
-        "tsx"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: Example: Recreated Hero Component (`HeroSection.tsx`)",
-          "language": "tsx",
-          "lines": 42
-        },
-        {
-          "title": "Blueprint 2: Example: Extracted Tailwind CSS v4 Theme (`tokens.css`)",
-          "language": "css",
-          "lines": 14
-        },
-        {
-          "title": "Blueprint 3: The Inconsistency Register Contract (`cloner/inconsistency-register.json`)",
-          "language": "json",
-          "lines": 13
-        },
-        {
-          "title": "Blueprint 4: Blueprint 4",
-          "language": "css",
-          "lines": 11
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 10,
       "connectedSkills": [
         "anti-slop",
@@ -10063,10 +9846,7 @@
         "ui-ux-pro-max"
       ],
       "cli": "vibes skill exec website-design-cloner verify",
-      "snippet": {
-        "lang": "tsx",
-        "code": "import React from 'react';\nimport { ArrowRight } from 'lucide-react';\nexport function HeroSection() {\n  return (\n    <section className=\"relative bg-neutral-50 dark:bg-neutral-950 py-20 md:py-28 px-6\">"
-      }
+      "snippet": null
     },
     "webxr-ar-vr-expert": {
       "skill": "webxr-ar-vr-expert",
@@ -10089,28 +9869,9 @@
       ],
       "guardRulesCount": 8,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 3,
-      "languagesAvailable": [
-        "tsx",
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: 1. Babylon.js WebXR Setup (Gold Standard)",
-          "language": "typescript",
-          "lines": 67
-        },
-        {
-          "title": "Blueprint 2: 2. React Three Fiber Setup (`@react-three/xr`)",
-          "language": "tsx",
-          "lines": 30
-        },
-        {
-          "title": "Blueprint 3: 3. Production Blueprint: Spatial Hit-Testing Reticle & Pinch Placement (`src/xr/spatial-reticle.ts`)",
-          "language": "typescript",
-          "lines": 68
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 8,
       "connectedSkills": [
         "anti-slop",
@@ -10123,10 +9884,7 @@
         "web-game-engine-expert"
       ],
       "cli": "vibes skill exec webxr-ar-vr-expert verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "import {\n  Scene,\nexport async function initBabylonWebXR(scene: Scene) {\n  // 1. Initialize Default WebXR Experience with AR + VR fallbacks\n  const xr: WebXRDefaultExperience = await scene.createDefaultXRExperienceAsync({"
-      }
+      "snippet": null
     },
     "xerj-search-expert": {
       "skill": "xerj-search-expert",
@@ -10149,10 +9907,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 4,
+      "codeBlueprintsCount": 3,
       "languagesAvailable": [
-        "json",
-        "text"
+        "json"
       ],
       "codeBlueprints": [
         {
@@ -10169,11 +9926,6 @@
           "title": "3. Cursor (`.cursor/mcp.json`)",
           "language": "json",
           "lines": 11
-        },
-        {
-          "title": "Blueprint 1: Key Capabilities",
-          "language": "text",
-          "lines": 15
         }
       ],
       "connectedSkillsCount": 8,
@@ -10214,32 +9966,15 @@
       ],
       "guardRulesCount": 8,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 4,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "bash",
-        "json",
-        "typescript"
+        "json"
       ],
       "codeBlueprints": [
         {
           "title": "1. Knip Dead-Code & Dependency Audit Configuration (`knip.json`)",
           "language": "json",
           "lines": 13
-        },
-        {
-          "title": "Blueprint 1: 3. Cyclomatic Complexity & Type-Erosion Static Analyzer (TypeScript)",
-          "language": "typescript",
-          "lines": 43
-        },
-        {
-          "title": "Blueprint 2: 4. Tarjan/DFS Circular Module Dependency Detector (TypeScript)",
-          "language": "typescript",
-          "lines": 37
-        },
-        {
-          "title": "Blueprint 3: 2. Automated Zero-Debt Pre-Release Gate (`scripts/verify-zero-debt.sh`)",
-          "language": "bash",
-          "lines": 16
         }
       ],
       "connectedSkillsCount": 16,
@@ -10261,7 +9996,7 @@
     },
     "zero-to-prod-orchestrator": {
       "skill": "zero-to-prod-orchestrator",
-      "version": "5.2.0",
+      "version": "5.2.1",
       "domain": "api-contracts",
       "description": "Master orchestrator to build apps from zero to production readiness",
       "supportedActions": [
@@ -10281,38 +10016,26 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 2,
+      "codeBlueprintsCount": 1,
       "languagesAvailable": [
-        "text",
-        "typescript"
+        "text"
       ],
       "codeBlueprints": [
         {
-          "title": "The 8-Phase Master Fullstack Pipeline",
+          "title": "The 8-Phase Master Pipeline",
           "language": "text",
           "lines": 2
-        },
-        {
-          "title": "Blueprint 1: 8-Phase Zero-to-Prod Gate State Machine (TypeScript)",
-          "language": "typescript",
-          "lines": 25
         }
       ],
-      "connectedSkillsCount": 26,
+      "connectedSkillsCount": 2,
       "connectedSkills": [
-        "ai-llm-integration-expert",
-        "anti-slop",
-        "api-design-expert",
-        "autonomous-tdd-debugger",
         "brainstorming",
-        "ci-cd-devops-architect",
-        "database-orm-expert",
-        "design-system-architect"
+        "session-memory-manager"
       ],
       "cli": "vibes skill exec zero-to-prod-orchestrator verify",
       "snippet": {
         "lang": "text",
-        "code": "PHASE 1 (Discovery/PRD) -> PHASE 2 (Foundation) -> PHASE 3 (DB/ORM) -> PHASE 4 (Backend/AI)\n  -> PHASE 5 (Frontend/UI) -> PHASE 6 (QA/Security) -> PHASE 7 (DevOps/GEO) -> PHASE 8 (Launch)"
+        "code": "P1 (Discovery/PRD) -> P2 (Foundation) -> P3 (DB/ORM) -> P4 (Backend/AI)\n  -> P5 (Frontend/UI) -> P6 (QA/Security) -> P7 (DevOps/GEO) -> P8 (Launch)"
       }
     },
     "zero-trust-secret-vault": {
@@ -10336,33 +10059,9 @@
       ],
       "guardRulesCount": 10,
       "nfrContract": "100% complete zero-placeholder implementation",
-      "codeBlueprintsCount": 5,
-      "languagesAvailable": [
-        "toml",
-        "typescript"
-      ],
-      "codeBlueprints": [
-        {
-          "title": "Blueprint 1: 1. Fail-Fast Boot-Time Environment Contract (TypeScript + Zod)",
-          "language": "typescript",
-          "lines": 26
-        },
-        {
-          "title": "Blueprint 2: Blueprint 2",
-          "language": "typescript",
-          "lines": 57
-        },
-        {
-          "title": "Blueprint 3: Blueprint 3",
-          "language": "typescript",
-          "lines": 27
-        },
-        {
-          "title": "Blueprint 4: Blueprint 4",
-          "language": "typescript",
-          "lines": 54
-        }
-      ],
+      "codeBlueprintsCount": 0,
+      "languagesAvailable": [],
+      "codeBlueprints": [],
       "connectedSkillsCount": 20,
       "connectedSkills": [
         "authentication-identity-expert",
@@ -10375,10 +10074,7 @@
         "docker-container-expert"
       ],
       "cli": "vibes skill exec zero-trust-secret-vault verify",
-      "snippet": {
-        "lang": "typescript",
-        "code": "// src/config/env.ts\nimport { z } from 'zod';\nconst serverEnvSchema = z.object({\n  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),\n  DATABASE_URL: z.string().url().startsWith('postgres'),"
-      }
+      "snippet": null
     }
   }
 }

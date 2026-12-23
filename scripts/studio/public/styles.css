@@ -959,7 +959,32 @@ main {
   display: none;
   align-items: center;
   gap: 10px;
+  max-width: min(440px, calc(100vw - 32px));
   animation: slideIn 0.25s ease-out;
+}
+
+.toast.toast-success {
+  border-color: #22c55e;
+  background: #0f2419;
+  color: #bbf7d0;
+}
+
+.toast.toast-error {
+  border-color: #ef4444;
+  background: #2a1215;
+  color: #fecaca;
+}
+
+.toast.toast-warning {
+  border-color: #f59e0b;
+  background: #271d0b;
+  color: #fde68a;
+}
+
+.toast.toast-info {
+  border-color: var(--primary);
+  background: #0f1f33;
+  color: #bae6fd;
 }
 
 @keyframes slideIn {

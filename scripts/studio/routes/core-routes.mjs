@@ -30,7 +30,7 @@ const SHOWCASE_MIME_TYPES = {
 
 const ROOT_SHOWCASE_ASSETS = new Set(['/styles.css', '/app.js', '/skills-data.js', '/vibes-logo.png']);
 
-export async function handleCoreRoutes({ req, res, pathname, port, allowedOrigin, readOnly, sendJson }) {
+export async function handleCoreRoutes({ req, res, pathname, port, allowedOrigin, readOnly, sendJson, sendError }) {
   if (req.method !== 'GET') return false;
 
   if (pathname === '/' || pathname === '/index.html') {
@@ -132,14 +132,14 @@ export async function handleCoreRoutes({ req, res, pathname, port, allowedOrigin
   if (pathname.startsWith('/api/skills/')) {
     const skillName = pathname.replace('/api/skills/', '').trim();
     if (!isValidSkillSlug(skillName)) {
-      sendJson({ error: 'Invalid skill name format' }, 400);
+      sendError(400, 'Invalid skill name format');
       return true;
     }
     const details = await getSkillDetails(skillName);
     if (details) {
       sendJson(details);
     } else {
-      sendJson({ error: 'Skill not found' }, 404);
+      sendError(404, 'Skill not found');
     }
     return true;
   }
@@ -195,7 +195,7 @@ export async function handleCoreRoutes({ req, res, pathname, port, allowedOrigin
         edges
       });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }

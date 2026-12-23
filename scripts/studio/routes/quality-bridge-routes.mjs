@@ -8,21 +8,21 @@ export async function handleQualityBridgeRoutes({
   res,
   pathname,
   searchParams,
-  sendJson,
+  sendJson, sendError,
   requireAuth
 }) {
   if (req.method === 'POST' && pathname === '/api/critic/validate') {
     try {
       const { target, language, strictness } = await readJsonBody(req);
       if (!target) {
-        sendJson({ error: 'Target code or text is required' }, 400);
+        sendError(400, 'Target code or text is required');
         return true;
       }
       const { criticValidate } = await import('../../critic-validator.mjs');
       const report = criticValidate(target, { language, strictness });
       sendJson({ success: true, report });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -31,14 +31,14 @@ export async function handleQualityBridgeRoutes({
     try {
       const { target, viewport } = await readJsonBody(req);
       if (!target) {
-        sendJson({ error: 'Target code or file path is required' }, 400);
+        sendError(400, 'Target code or file path is required');
         return true;
       }
       const { visualAudit } = await import('../../visual-critic.mjs');
       const report = visualAudit(target, { viewport });
       sendJson({ success: true, report });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -51,7 +51,7 @@ export async function handleQualityBridgeRoutes({
       const result = executeInSandbox(code, { timeoutMs });
       sendJson(result);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -62,14 +62,14 @@ export async function handleQualityBridgeRoutes({
       const { code, target, language } = await readJsonBody(req);
       const toVerify = code || target;
       if (!toVerify) {
-        sendJson({ error: 'Code or target is required' }, 400);
+        sendError(400, 'Code or target is required');
         return true;
       }
       const { verifyCandidateCode } = await import('../../wasm-sandbox.mjs');
       const outcome = await verifyCandidateCode(toVerify, { language });
       sendJson({ success: true, ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -79,14 +79,14 @@ export async function handleQualityBridgeRoutes({
       const parsed = await readJsonBody(req);
       const querySym = parsed.symbolName || parsed.query || parsed.symbol;
       if (!querySym) {
-        sendJson({ error: 'Symbol name or query is required' }, 400);
+        sendError(400, 'Symbol name or query is required');
         return true;
       }
       const { querySymbolGraph } = await import('../../graphrag-indexer.mjs');
       const outcome = await querySymbolGraph(querySym);
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -96,7 +96,7 @@ export async function handleQualityBridgeRoutes({
       const parsed = await readJsonBody(req);
       const searchQuery = parsed.query || parsed.search || parsed.target;
       if (!searchQuery) {
-        sendJson({ error: 'Search query is required' }, 400);
+        sendError(400, 'Search query is required');
         return true;
       }
       const topK = Number(parsed.topK) || 5;
@@ -104,7 +104,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = await hybridSearch(searchQuery, { topK });
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -118,7 +118,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = await packageVsix({ dryRun });
       sendJson({ success: true, ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -131,7 +131,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = await reviewPullRequest(target);
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -145,13 +145,13 @@ export async function handleQualityBridgeRoutes({
       const { diagnoseAndHeal, validateTestCommand } = await import('../../self-healer.mjs');
       const validation = validateTestCommand(command);
       if (!validation.valid) {
-        sendJson({ error: validation.error, status: 'REJECTED', passed: false }, 400);
+        sendError(400, validation.error, 'INVALID_COMMAND', { status: 'REJECTED', passed: false });
         return true;
       }
       const outcome = await diagnoseAndHeal(validation.command, { dryRun });
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -163,7 +163,7 @@ export async function handleQualityBridgeRoutes({
       const skills = await listRegistrySkills({ category });
       sendJson({ success: true, count: skills.length, skills });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -172,14 +172,14 @@ export async function handleQualityBridgeRoutes({
     try {
       const { query: searchQuery, category } = await readJsonBody(req);
       if (!searchQuery) {
-        sendJson({ error: 'Search query is required' }, 400);
+        sendError(400, 'Search query is required');
         return true;
       }
       const { searchRegistry } = await import('../../registry-manager.mjs');
       const matches = await searchRegistry(searchQuery, { category });
       sendJson({ success: true, count: matches.length, matches });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -189,7 +189,7 @@ export async function handleQualityBridgeRoutes({
     try {
       const { skillName } = await readJsonBody(req);
       if (!skillName || !isValidSkillSlug(skillName)) {
-        sendJson({ error: 'Valid kebab-case skill name is required' }, 400);
+        sendError(400, 'Valid kebab-case skill name is required');
         return true;
       }
       const { installSkill } = await import('../../registry-manager.mjs');
@@ -197,7 +197,7 @@ export async function handleQualityBridgeRoutes({
       invalidateSkillsCatalogCache();
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -209,7 +209,7 @@ export async function handleQualityBridgeRoutes({
       const report = await checkBridgeStatus(targetDir);
       sendJson({ success: true, report });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -224,7 +224,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = await syncBridge(targetDir, { target });
       sendJson({ success: true, ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -240,7 +240,7 @@ export async function handleQualityBridgeRoutes({
       });
       res.end(bundle);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -251,7 +251,7 @@ export async function handleQualityBridgeRoutes({
       const parsed = await readJsonBody(req);
       const skillName = parsed.name || parsed.skillName;
       if (!skillName || !isValidSkillSlug(skillName)) {
-        sendJson({ error: 'Valid kebab-case skill name is required' }, 400);
+        sendError(400, 'Valid kebab-case skill name is required');
         return true;
       }
       const { synthesizeSkill } = await import('../../skill-synthesizer.mjs');
@@ -265,7 +265,7 @@ export async function handleQualityBridgeRoutes({
       invalidateSkillsCatalogCache();
       sendJson({ success: true, ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -275,12 +275,12 @@ export async function handleQualityBridgeRoutes({
     try {
       const { skill } = await readJsonBody(req);
       if (!skill || !isValidSkillSlug(skill)) {
-        sendJson({ error: 'Valid kebab-case skill name is required' }, 400);
+        sendError(400, 'Valid kebab-case skill name is required');
         return true;
       }
       const sourceDir = path.resolve(SKILLS_DIR, skill.trim());
       if (!sourceDir.startsWith(SKILLS_DIR + path.sep)) {
-        sendJson({ error: 'Path traversal blocked' }, 400);
+        sendError(400, 'Path traversal blocked');
         return true;
       }
       const targetBaseDir = path.resolve(process.cwd(), '.agents', 'skills');
@@ -291,7 +291,7 @@ export async function handleQualityBridgeRoutes({
       invalidateSkillsCatalogCache();
       sendJson({ success: true, message: `Skill ${skill} injected successfully` });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -301,7 +301,7 @@ export async function handleQualityBridgeRoutes({
     try {
       const { skills } = await readJsonBody(req);
       if (!Array.isArray(skills) || skills.length === 0) {
-        sendJson({ error: 'Array of skill names is required' }, 400);
+        sendError(400, 'Array of skill names is required');
         return true;
       }
       const targetBaseDir = path.resolve(process.cwd(), '.agents', 'skills');
@@ -322,7 +322,7 @@ export async function handleQualityBridgeRoutes({
       if (injected.length > 0) invalidateSkillsCatalogCache();
       sendJson({ success: true, count: injected.length, injected });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -332,14 +332,14 @@ export async function handleQualityBridgeRoutes({
       const body = await readJsonBody(req);
       const task = body.task || body.input || body.prompt;
       if (!task || typeof task !== 'string') {
-        sendJson({ error: 'Valid task description or code string is required' }, 400);
+        sendError(400, 'Valid task description or code string is required');
         return true;
       }
       const { optimizeThinkingBudget } = await import('../../token-budget-optimizer.mjs');
       const outcome = await optimizeThinkingBudget(task);
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -352,7 +352,7 @@ export async function handleQualityBridgeRoutes({
       if (skillName) {
         const single = ecosystem.skills.find(s => s.skillName === skillName);
         if (!single) {
-          sendJson({ error: `Skill '${skillName}' not found in catalog` }, 404);
+          sendError(404, `Skill '${skillName}' not found in catalog`);
           return true;
         }
         sendJson(single);
@@ -360,7 +360,7 @@ export async function handleQualityBridgeRoutes({
         sendJson(ecosystem);
       }
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -370,7 +370,7 @@ export async function handleQualityBridgeRoutes({
       const body = await readJsonBody(req);
       const drafts = Array.isArray(body?.drafts) ? body.drafts : [];
       if (drafts.length === 0) {
-        sendJson({ error: 'At least one candidate draft is required in drafts array' }, 400);
+        sendError(400, 'At least one candidate draft is required in drafts array');
         return true;
       }
       const { reconcileSpeculativeDrafts } = await import('../../speculative-consensus.mjs');
@@ -379,7 +379,7 @@ export async function handleQualityBridgeRoutes({
       const result = await reconcileSpeculativeDrafts(drafts, { spec, verify });
       sendJson(result);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -398,7 +398,7 @@ export async function handleQualityBridgeRoutes({
       }
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -429,7 +429,7 @@ export async function handleQualityBridgeRoutes({
         applied: Boolean(apply && fixResult.fixCount > 0)
       });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -445,7 +445,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = await evolveSkill({ name: skillTarget, fromRepo, category, dryRun, generateRules });
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -459,7 +459,7 @@ export async function handleQualityBridgeRoutes({
       const results = await localSemanticEngine.search(query, { topK, type });
       sendJson({ success: true, count: results.length, results });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -473,7 +473,7 @@ export async function handleQualityBridgeRoutes({
       const outcome = compileAndVerifyMicroTdd(code, spec, { timeoutMs });
       sendJson({ success: true, ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -496,7 +496,7 @@ export async function handleQualityBridgeRoutes({
       }
       sendJson({ success: true, applied: Boolean(apply && outcome.fixCount > 0), ...outcome });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }

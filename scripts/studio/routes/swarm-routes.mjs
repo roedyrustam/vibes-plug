@@ -12,20 +12,20 @@ export async function handleSwarmRoutes({
   searchParams,
   host,
   port,
-  sendJson,
+  sendJson, sendError,
   requireAuth
 }) {
   if (req.method === 'POST' && pathname === '/api/swarm/plan') {
     try {
       const { task, reasoning } = await readJsonBody(req);
       if (!task) {
-        sendJson({ error: 'Task description is required' }, 400);
+        sendError(400, 'Task description is required');
         return true;
       }
       const plan = planSwarm(task, { reasoning: reasoning === 'auto' ? null : reasoning });
       sendJson({ success: true, plan });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -35,13 +35,13 @@ export async function handleSwarmRoutes({
     try {
       const { task, reasoning } = await readJsonBody(req);
       if (!task) {
-        sendJson({ error: 'Task description is required' }, 400);
+        sendError(400, 'Task description is required');
         return true;
       }
       const result = await executeSwarm(task, { reasoning: reasoning === 'auto' ? null : reasoning });
       sendJson({ success: true, ...result });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -69,7 +69,7 @@ export async function handleSwarmRoutes({
         stepsCompleted: preset.nodes.length
       });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -90,7 +90,7 @@ export async function handleSwarmRoutes({
       const activeSwarms = swarmBus.getActiveSwarms();
       sendJson({ success: true, count: events.length, activeSwarms, events });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -104,7 +104,7 @@ export async function handleSwarmRoutes({
       const event = emitSwarmEvent('agent:broadcast', { message, source: parsed.source || 'STUDIO' });
       sendJson({ success: true, event });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -115,7 +115,7 @@ export async function handleSwarmRoutes({
       const data = await loadFinOpsData();
       sendJson({ success: true, data });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -128,7 +128,7 @@ export async function handleSwarmRoutes({
       const updated = await recordFinOpsUsage(entry);
       sendJson({ success: true, data: updated });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -140,7 +140,7 @@ export async function handleSwarmRoutes({
       const fresh = await resetFinOpsData();
       sendJson({ success: true, data: fresh });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -157,7 +157,7 @@ export async function handleSwarmRoutes({
       });
       res.end(report);
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -167,14 +167,14 @@ export async function handleSwarmRoutes({
     try {
       const { task, concurrency, reasoning } = await readJsonBody(req);
       if (!task) {
-        sendJson({ error: 'Task description is required' }, 400);
+        sendError(400, 'Task description is required');
         return true;
       }
       const { dispatchSwarm } = await import('../../swarm-dispatcher.mjs');
       const outcome = await dispatchSwarm(task, { concurrency, reasoning });
       sendJson(outcome);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -223,7 +223,7 @@ export async function handleSwarmRoutes({
         }
       });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -234,7 +234,7 @@ export async function handleSwarmRoutes({
       const entries = swarmBus.listBlackboard();
       sendJson({ success: true, count: entries.length, entries });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -249,7 +249,7 @@ export async function handleSwarmRoutes({
       const entry = swarmBus.setBlackboard(key, value, { author });
       sendJson({ success: true, entry });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -261,7 +261,7 @@ export async function handleSwarmRoutes({
       const outcome = await generateA2ACard({ url: hostUrl, save: false });
       sendJson(outcome.card);
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -272,7 +272,7 @@ export async function handleSwarmRoutes({
       const worktrees = await worktreeSwarm.listWorktrees();
       sendJson({ success: true, count: worktrees.length, worktrees });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -304,7 +304,7 @@ export async function handleSwarmRoutes({
         sendJson({ success: true, count: worktrees.length, worktrees });
       }
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -321,7 +321,7 @@ export async function handleSwarmRoutes({
       const event = swarmBus.publish('agent:steer', { directive: message, author });
       sendJson({ success: true, entry, event });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }

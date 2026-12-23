@@ -84,14 +84,18 @@ test('Studio Server P0/P1 Security & Integrity Suite', async (t) => {
       body: JSON.stringify({ targetFile: '../../etc/passwd', apply: false })
     });
     assert.equal(healRes.status, 400);
-    assert.match(healRes.body, /Path traversal blocked/i);
+    const healErr = JSON.parse(healRes.body);
+    assert.equal(healErr.error.code, 'PATH_TRAVERSAL_BLOCKED');
+    assert.match(healErr.error.message, /Path traversal blocked/i);
 
     const bridgeRes = await sendRawRequest({
       port,
       path: '/api/bridge/status?dir=../../etc'
     });
     assert.equal(bridgeRes.status, 400);
-    assert.match(bridgeRes.body, /Path traversal blocked/i);
+    const bridgeErr = JSON.parse(bridgeRes.body);
+    assert.equal(bridgeErr.error.code, 'PATH_TRAVERSAL_BLOCKED');
+    assert.match(bridgeErr.error.message, /Path traversal blocked/i);
 
     const detectRes = await sendRawRequest({
       port,
@@ -101,6 +105,7 @@ test('Studio Server P0/P1 Security & Integrity Suite', async (t) => {
       body: JSON.stringify({ targetDir: '/etc' })
     });
     assert.equal(detectRes.status, 400);
+    assert.equal(JSON.parse(detectRes.body).error.code, 'PATH_TRAVERSAL_BLOCKED');
   });
 
   await t.test('enforces 1MB JSON limit (413) and rejects malformed JSON (400)', async () => {

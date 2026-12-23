@@ -394,7 +394,7 @@ nums.map(n => n * 2).filter(n => n > 4);</textarea>
           </div>
           <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
             <div style="font-family: var(--font-mono); font-size: 0.9rem; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 14px; border-radius: 8px; color: var(--primary); display: flex; align-items: center; gap: 12px;">
-              <span>http://localhost:__VIBES_PORT__/sse</span>
+              <span>http://localhost:{{VIBES_PORT}}/sse</span>
               <button type="button" class="btn-action" onclick="copyMcpUrl()">Copy URL</button>
             </div>
             <div style="display: flex; gap: 6px;">
@@ -471,7 +471,7 @@ nums.map(n => n * 2).filter(n => n > 4);</textarea>
               <pre style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8; overflow-x: auto;">{
   "mcpServers": {
     "vibes-plug": {
-      "url": "http://localhost:__VIBES_PORT__/sse"
+      "url": "http://localhost:{{VIBES_PORT}}/sse"
     }
   }
 }</pre>
@@ -872,7 +872,7 @@ nums.map(n => n * 2).filter(n => n > 4);</textarea>
     <p>Vibes-Plug Pro v5.2.1 &bull; Model-Agnostic AI Swarm Architecture &bull; Roedy Rustam &bull; 160 Skills</p>
   </footer>
 
-  <script>window.__VIBES_PORT__ = __VIBES_PORT__;</script>
+  <script>window.__VIBES_STUDIO_PORT__ = {{VIBES_PORT}};</script>
   <script src="/studio/app.js" defer></script>
 </body>
 </html>

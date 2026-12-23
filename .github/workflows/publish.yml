@@ -54,8 +54,10 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Run Full Quality, Sync, A/B Eval & Tarball Gate
+      - name: Run Full Quality, Build, Doctor, Sync, A/B Eval & Tarball Gate
         run: |
+          npm run build
+          npm run doctor
           npm run verify:sync
           npm run eval:ab
           npm run audit:tarball -- --write-manifest

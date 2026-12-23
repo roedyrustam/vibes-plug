@@ -44,6 +44,11 @@ jobs:
           node scripts/eval-ab.mjs --mode=offline
           node scripts/check-ecosystem-freshness.mjs --offline
 
+      - name: Run Build Syntax Gate & Unified Doctor
+        run: |
+          npm run build
+          npm run doctor
+
       - name: Run Sovereign Anti-Slop Strict Audit (Zero Slop Standard)
         run: node scripts/check-anti-slop.js --strict
 
@@ -99,8 +104,8 @@ jobs:
           bash -n install.sh
         if: runner.os != 'Windows'
 
-      - name: Run Full CLI, Studio, Security & Engine Test Suite
-        run: node --test --test-concurrency=1 scripts/test-cli.mjs tests/sprint1-security-hooks.test.mjs tests/sprint2-modularization.test.mjs tests/sprint3-real-engines.test.mjs
+      - name: Run Full CLI, MCP, Studio Security & Mutation Test Suite
+        run: node --test --test-concurrency=1 tests/studio-security.test.mjs tests/mcp-server.test.mjs tests/studio-mutations.test.mjs tests/cli.test.mjs scripts/test-cli.mjs
 
       - name: Run Autonomous CI Healer Diagnostics on Failure
         if: failure()

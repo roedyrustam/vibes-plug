@@ -22,5 +22,5 @@ function loadIndexTemplate() {
 
 export function generateStudioHtml(currentPort = 3000) {
   const safePort = Number.isInteger(Number(currentPort)) ? Number(currentPort) : 3000;
-  return loadIndexTemplate().replace(/__VIBES_PORT__/g, String(safePort));
+  return loadIndexTemplate().replace(/\{\{VIBES_PORT\}\}/g, String(safePort));
 }

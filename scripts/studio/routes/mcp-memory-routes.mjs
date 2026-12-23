@@ -12,7 +12,7 @@ export async function handleMcpMemoryRoutes({
   searchParams,
   allowedOrigin,
   sseClients,
-  sendJson,
+  sendJson, sendError,
   requireAuth
 }) {
   // Remote MCP Server-Sent Events (SSE) Stream
@@ -50,7 +50,7 @@ export async function handleMcpMemoryRoutes({
 
       sendJson({ status: 'accepted', response }, 202);
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 400);
+      sendError(err.statusCode || 400, err);
     }
     return true;
   }
@@ -65,7 +65,7 @@ export async function handleMcpMemoryRoutes({
     try {
       const { tool, arguments: args } = await readJsonBody(req);
       if (!tool) {
-        sendJson({ error: 'Tool name is required' }, 400);
+        sendError(400, 'Tool name is required');
         return true;
       }
       const rpcReq = {
@@ -79,7 +79,7 @@ export async function handleMcpMemoryRoutes({
       const elapsedMs = Date.now() - start;
       sendJson({ result: rpcRes, elapsedMs });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -92,7 +92,7 @@ export async function handleMcpMemoryRoutes({
       const results = await setupAllClients({ client, force });
       sendJson({ success: true, results });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -102,13 +102,13 @@ export async function handleMcpMemoryRoutes({
     try {
       const { name, description, skills, platform } = await readJsonBody(req);
       if (!name) {
-        sendJson({ error: 'Agent name is required' }, 400);
+        sendError(400, 'Agent name is required');
         return true;
       }
       const result = await createCustomAgent({ name, description, skills, platform });
       sendJson({ success: true, agent: result });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -118,7 +118,7 @@ export async function handleMcpMemoryRoutes({
       const mem = await loadMemory();
       sendJson({ success: true, memory: mem });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -128,13 +128,13 @@ export async function handleMcpMemoryRoutes({
     try {
       const { decision, category, skills } = await readJsonBody(req);
       if (!decision) {
-        sendJson({ error: 'Decision text is required' }, 400);
+        sendError(400, 'Decision text is required');
         return true;
       }
       const item = await recordDecision(decision, { category, skills });
       sendJson({ success: true, item });
     } catch (err) {
-      sendJson({ error: err.message }, err.statusCode || 500);
+      sendError(err.statusCode || 500, err);
     }
     return true;
   }
@@ -145,7 +145,7 @@ export async function handleMcpMemoryRoutes({
       const result = await generateCompactCheckpoint();
       sendJson({ success: true, checkpoint: result });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -155,7 +155,7 @@ export async function handleMcpMemoryRoutes({
       const status = await getCacheStatus();
       sendJson({ success: true, ...status });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }
@@ -167,7 +167,7 @@ export async function handleMcpMemoryRoutes({
       const status = await getCacheStatus();
       sendJson({ success: true, compile, ...status });
     } catch (err) {
-      sendJson({ error: err.message }, 500);
+      sendError(500, err);
     }
     return true;
   }

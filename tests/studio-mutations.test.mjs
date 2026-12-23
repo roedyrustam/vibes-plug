@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { startStudioServer } from '../scripts/studio-server.mjs';
 
 function sendRequest({ port, method = 'GET', reqPath = '/', headers = {}, body = null }) {
@@ -52,6 +53,14 @@ test('Studio Modular Static Assets, Security Headers & Mutating Routes Suite', a
     assert.match(htmlRes.body, /src="\/studio\/app\.js"/);
     assert.match(htmlRes.body, /id="readonly-banner"/);
     assert.match(htmlRes.body, /id="auth-modal"/);
+    assert.doesNotMatch(htmlRes.body, /\{\{VIBES_PORT\}\}/);
+    assert.match(htmlRes.body, new RegExp(`window\\.__VIBES_STUDIO_PORT__ = ${port};`));
+    const inlineScripts = [...htmlRes.body.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    for (const match of inlineScripts) {
+      if (match[1].trim()) {
+        assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'studio-inline.js' }));
+      }
+    }
 
     const cssRes = await sendRequest({ port, reqPath: '/studio/styles.css' });
     assert.equal(cssRes.status, 200);
