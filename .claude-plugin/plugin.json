@@ -1,0 +1,34 @@
+{
+  "name": "vibes-plug",
+  "version": "5.2.1",
+  "description": "Cross-IDE engineering skills, deterministic guardrails, executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex.",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "homepage": "https://github.com/roedyrustam/vibes-plug",
+  "repository": "https://github.com/roedyrustam/vibes-plug.git",
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "multi-agent-swarm",
+    "mcp-server",
+    "model-context-protocol",
+    "claude-code",
+    "cursor-rules",
+    "antigravity",
+    "openai-codex",
+    "vibe-coding",
+    "agentic-ai",
+    "skill-as-a-tool",
+    "reverse-engineering",
+    "ghidra",
+    "binary-analysis",
+    "rea",
+    "fullstack",
+    "fintech",
+    "zero-to-prod",
+    "anti-slop",
+    "windsurf"
+  ]
+}

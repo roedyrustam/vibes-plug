@@ -1,0 +1,16 @@
+{
+  "name": "vibes-plug",
+  "owner": {
+    "name": "Roedy Rustam"
+  },
+  "metadata": {
+    "description": "Cross-IDE engineering skills, deterministic guardrails, executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex."
+  },
+  "plugins": [
+    {
+      "name": "vibes-plug",
+      "source": "./",
+      "description": "Cross-IDE engineering skills, deterministic guardrails, executable verifiers, and MCP server with 160 specialized skills and 9 specialist subagents for Antigravity, Cursor, Claude Code, Windsurf, and OpenAI Codex."
+    }
+  ]
+}
