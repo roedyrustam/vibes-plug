@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="28" role="img" aria-label="VERIFIERS: 20 CORE">
+  <title>VERIFIERS: 20 CORE</title>
+  <clipPath id="r"><rect width="154" height="28" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="84" height="28" fill="#0d1117"/>
+    <rect x="84" width="70" height="28" fill="#10b981"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.5" letter-spacing="0.6">
+    <text x="42" y="18" fill="#e2e8f0" font-weight="600">VERIFIERS</text>
+    <text x="119" y="18" fill="#052e22" font-weight="700">20 CORE</text>
+  </g>
+</svg>

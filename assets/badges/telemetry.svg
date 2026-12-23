@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="28" role="img" aria-label="TELEMETRY: OFF BY DEFAULT">
+  <title>TELEMETRY: OFF BY DEFAULT</title>
+  <clipPath id="r"><rect width="198" height="28" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="84" height="28" fill="#0d1117"/>
+    <rect x="84" width="114" height="28" fill="#22c55e"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.5" letter-spacing="0.5">
+    <text x="42" y="18" fill="#e2e8f0" font-weight="600">TELEMETRY</text>
+    <text x="141" y="18" fill="#052e16" font-weight="700">OFF BY DEFAULT</text>
+  </g>
+</svg>

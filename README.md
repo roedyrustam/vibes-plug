@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./logo.jpg" alt="VibesPlug Logo" width="140" style="border-radius: 18px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);" />
+  <img src="./assets/logo.png" alt="VibesPlug Logo" width="140" style="border-radius: 18px; margin-bottom: 12px;" />
 
 # ⚡ VibesPlug v5.2.1
 
@@ -8,11 +8,11 @@
 Add executable AST guardrails, cross-IDE policy parity (`Cursor`, `Claude Code`, `Codex`, `Antigravity`), and SARIF v2.1.0 PR gates in 30 seconds — loading only the **10–18 active modules** matching your stack instead of bloated prompt packs.
 
 <p align="center">
-  <a href="https://vibes-plug.vercel.app/"><img src="https://img.shields.io/badge/Showcase-Live-06b6d4?style=for-the-badge&logo=vercel&labelColor=0d1117" alt="Web Showcase" /></a>
-  <a href="https://www.npmjs.com/package/vibes-plug"><img src="https://img.shields.io/npm/v/vibes-plug?style=for-the-badge&logo=npm&color=ef4444&labelColor=0d1117" alt="NPM Version" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/stargazers"><img src="https://img.shields.io/github/stars/roedyrustam/vibes-plug?style=for-the-badge&logo=github&color=FFD700&labelColor=0d1117" alt="GitHub Stars" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="https://img.shields.io/badge/Telemetry-Off_by_Default-22c55e?style=for-the-badge&logo=shield&labelColor=0d1117" alt="Security Policy" /></a>
+  <a href="https://vibes-plug.vercel.app/"><img src="./assets/badges/showcase.svg" alt="Web Showcase" height="28" /></a>
+  <a href="https://www.npmjs.com/package/vibes-plug"><img src="./assets/badges/npm.svg" alt="NPM Version" height="28" /></a>
+  <a href="docs/BENCHMARKS.md"><img src="./assets/badges/verifiers.svg" alt="20 Core Verifiers" height="28" /></a>
+  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/LICENSE"><img src="./assets/badges/license.svg" alt="License" height="28" /></a>
+  <a href="https://github.com/roedyrustam/vibes-plug/blob/main/SECURITY.md"><img src="./assets/badges/telemetry.svg" alt="Security Policy" height="28" /></a>
 </p>
 
 [🇬🇧 English](#english) | [🇮🇩 Bahasa Indonesia](#bahasa-indonesia) | [🇨🇳 中文](#mandarin) | [🇩🇪 Deutsch](#german) | [🇯🇵 日本語](#japanese) | [📊 Benchmarks](docs/BENCHMARKS.md) | [🧭 Strategy](docs/DIFFERENTIATION_STRATEGY.md) | [⭐ Star](https://github.com/roedyrustam/vibes-plug)
@@ -61,10 +61,10 @@ npx vibes-plug --claude --project .
 
 ---
 
-### 🎬 Swarm Director in Action
+### 🎬 Deterministic Cross-IDE PR Gate in Action
 
 <div align="center">
-  <img src="./vibes-swarm-demo.gif" alt="VibesPlug Swarm Demo" width="95%" style="border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.5);" />
+  <img src="./assets/vibes-gate-flow.svg" alt="VibesPlug Deterministic Cross-IDE PR Gate Flow" width="95%" />
 </div>
 
 ---
@@ -887,9 +887,9 @@ npm test
 Support open-source AI innovation! Drop a ⭐ star on this repo to help it reach more developers worldwide.
 
 <div align="center">
-  <a href="https://star-history.com/#roedyrustam/vibes-plug&Date">
-    <img src="https://api.star-history.com/svg?repos=roedyrustam/vibes-plug&type=Date" alt="Star History Chart" width="100%" style="max-width: 800px; border-radius: 12px; margin-top: 10px;" />
-  </a>
+  <p>
+    <a href="https://star-history.com/#roedyrustam/vibes-plug&Date"><strong>📈 View live Star History chart on star-history.com →</strong></a>
+  </p>
 </div>
 
 ---
