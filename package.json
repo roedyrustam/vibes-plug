@@ -133,7 +133,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "@inquirer/prompts": "^10.0.0"
+    "@inquirer/prompts": "^10.0.2"
   },
   "repository": {
     "type": "git",
